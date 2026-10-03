@@ -201,14 +201,14 @@ export class AdminService {
     const activities = await this.transactionRepository.find({
       take: limit,
       order: { createdAt: 'DESC' },
-      select: ['id', 'description', 'amount', 'type', 'userId', 'createdAt'],
+      select: ['id', 'name', 'amount', 'type', 'userId', 'createdAt'],
     });
 
     return {
       activities: activities.map((a) => ({
         id: a.id,
         action: `${a.type} transaction`,
-        description: a.description,
+        description: a.name,
         amount: a.amount,
         userId: a.userId,
         timestamp: a.createdAt,

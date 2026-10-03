@@ -10,6 +10,7 @@ import type {
   Column,
   Row,
   RowClickDetail,
+  SelectionChangeDetail,
 } from '@/components/notion-table/notion-table.js';
 import { transactionsApi } from '@services/api';
 import { getMerchantLogo } from '@/lib/brand-logos';
@@ -20,10 +21,9 @@ import type { Transaction, Category, Account } from '@/types/entities';
 const COLUMNS: Column[] = [
   { key: 'logo', label: '', type: 'image', width: 40 },
   { key: 'date', label: 'Date', width: 120 },
-  { key: 'description', label: 'Description' },
-  // The AI's friendly name; the bank's own text stays editable in Description.
-  { key: 'name', label: 'Name', width: 160, readonly: true },
+  { key: 'name', label: 'Name' },
   { key: 'category', label: 'Category', width: 160, type: 'select' },
+  { key: 'tags', label: 'Tags', width: 160, type: 'multiselect' },
   { key: 'account', label: 'Account', width: 160 },
   // Text, not number: the leading '+' that marks income must survive editing.
   { key: 'amount', label: 'Amount', width: 120, align: 'right' },
@@ -35,25 +35,34 @@ interface TransactionTableProps {
   transactions: Transaction[];
   accounts: Account[];
   categories: Category[];
+  tags?: { id: string; name: string }[];
   loading?: boolean;
   /** Account prefilled on new rows (falls back to the first account). */
   defaultAccountId?: string;
   onRowClick?: (transaction: Transaction) => void;
+  /** Ctrl/Cmd+click toggles a row, Shift+click selects a range; the ids feed the page's bulk actions. */
+  selectedIds?: string[];
+  onSelectionChange?: (ids: string[]) => void;
   /** Inline editing, row/column handles and + New only exist while this is on. */
   editing?: boolean;
 }
 
 const byName = (list: { id: string; name: string }[]) =>
   new Map(list.map((x) => [x.name.trim().toLowerCase(), x.id]));
+const sameSet = (a: string[], b: string[]) =>
+  a.length === b.length && a.every((x) => b.includes(x));
 const today = () => new Date().toISOString().slice(0, 10);
 
 export function TransactionTable({
   transactions,
   accounts,
   categories,
+  tags = [],
   loading,
   defaultAccountId,
   onRowClick,
+  selectedIds = [],
+  onSelectionChange,
   editing = false,
 }: TransactionTableProps) {
   const ref = useRef<NotionTable>(null);
@@ -75,6 +84,8 @@ export function TransactionTable({
   // blank just because the (paginated) accounts list hasn't loaded or doesn't include it.
   const accountName = new Map(accounts.map((a) => [a.id, a.name]));
   const categoryName = new Map(categories.map((c) => [c.id, c.name]));
+  const tagName = new Map(tags.map((t) => [t.id, t.name]));
+  const tagNames = tags.map((t) => t.name).sort((a, b) => a.localeCompare(b));
   const categoryNames = categories.map((c) => c.name).sort((a, b) => a.localeCompare(b));
 
   const toRow = (t: Transaction): Row => {
@@ -84,9 +95,9 @@ export function TransactionTable({
       id: t.id,
       logo: (t.type !== 'transfer' && getMerchantLogo(t.merchantName)?.src) || '',
       date: String(t.date).slice(0, 10),
-      description: t.description ?? '',
-      name: t.aiDisplayName ?? '',
+      name: t.name ?? '',
       category: t.category?.name ?? categoryName.get(t.categoryId) ?? '',
+      tags: (t.tags ?? []).map((x) => tagName.get(x.id) ?? x.name),
       account: t.type === 'transfer' && to ? `${from} → ${to}` : from,
       amount: `${t.type === 'income' ? '+' : ''}${Number(t.amount)}`,
     };
@@ -98,19 +109,19 @@ export function TransactionTable({
 
   const load = () => {
     if (!ref.current) return;
-    ref.current.columns = COLUMNS.map((c) =>
-      c.key === 'category' ? { ...c, options: categoryNames } : { ...c },
-    );
+    const options: Record<string, string[]> = { category: categoryNames, tags: tagNames };
+    ref.current.columns = COLUMNS.map((c) => ({ ...c, options: options[c.key] }));
     ref.current.rowKey = 'id';
     ref.current.newRow = () => ({ date: today(), account: accountName.get(newAccountId) ?? '' });
     ref.current.rows = JSON.parse(snapshot);
+    if (selectedIds.length) onSelectionChange?.([]);
     setDirty(false);
   };
 
   // Server data only replaces the grid while there are no unsaved edits.
   useEffect(() => {
     if (!dirty) load();
-  }, [snapshot, loading, categoryNames.join('|')]);
+  }, [snapshot, loading, categoryNames.join('|'), tagNames.join('|')]);
 
   useEffect(() => {
     const el = ref.current;
@@ -121,18 +132,30 @@ export function TransactionTable({
       const t = byId.get((e as CustomEvent<RowClickDetail>).detail.row.id as string);
       if (t) onRowClick?.(t);
     };
+    const select = (e: Event) => {
+      const rows = (e as CustomEvent<SelectionChangeDetail>).detail.rows;
+      onSelectionChange?.(rows.map((r) => r.id as string).filter(Boolean));
+    };
     el.addEventListener('change', markDirty);
+    el.addEventListener('selection-change', select);
     el.addEventListener('row-click', open);
     return () => {
       el.removeEventListener('change', markDirty);
+      el.removeEventListener('selection-change', select);
       el.removeEventListener('row-click', open);
     };
-  }, [byId, onRowClick, loading]);
+  }, [byId, onRowClick, onSelectionChange, loading]);
+
+  // The page cleared its selection (after a bulk action, or "clear"): drop the highlight.
+  useEffect(() => {
+    if (!selectedIds.length) ref.current?.clearSelection();
+  }, [selectedIds.length]);
 
   const save = async () => {
     const el = ref.current;
     if (!el) return;
     const catIds = byName(categories);
+    const tagIds = byName(tags);
     const accIds = byName(accounts);
     const errors: string[] = [];
     const updates: Record<string, unknown>[] = [];
@@ -141,6 +164,7 @@ export function TransactionTable({
 
     el.rows.forEach((row, i) => {
       const cell = (k: string) => String(row[k] ?? '').trim();
+      const pickedTags = (row.tags as string[] | undefined) ?? [];
       const line = `Row ${i + 1}`;
       // rowKey = 'id': added and duplicated rows have no id, so any id is an original.
       const id = row.id as string | undefined;
@@ -149,7 +173,10 @@ export function TransactionTable({
       const before = original && toRow(original);
       // Only touched cells are parsed: a missing key (deleted column) or unchanged text is
       // left alone, so a name we can't resolve never blocks saving other edits.
-      const touched = (k: string) => row[k] !== undefined && (!before || cell(k) !== before[k]);
+      const touched = (k: string) =>
+        row[k] !== undefined &&
+        (!before ||
+          (k === 'tags' ? !sameSet(pickedTags, before.tags as string[]) : cell(k) !== before[k]));
       const accountId = (name: string) => {
         const found = accIds.get(name.toLowerCase());
         if (!found) errors.push(`${line}: unknown account "${name}"`);
@@ -162,13 +189,15 @@ export function TransactionTable({
           errors.push(`${line}: date must be YYYY-MM-DD`);
         else fields.date = cell('date');
       }
-      if (touched('description') && cell('description')) fields.description = cell('description');
+      if (touched('name') && cell('name')) fields.name = cell('name');
       if (touched('category')) {
         const name = cell('category');
         if (!name) fields.categoryId = null;
         else if (catIds.has(name.toLowerCase())) fields.categoryId = catIds.get(name.toLowerCase());
         else errors.push(`${line}: unknown category "${name}"`);
       }
+      if (touched('tags'))
+        fields.tagIds = pickedTags.map((n) => tagIds.get(n.toLowerCase())).filter(Boolean);
       const [from, to] = cell('account').split(ARROW);
       const transfer = to !== undefined;
       if (touched('account') && from) {
@@ -186,19 +215,22 @@ export function TransactionTable({
       if (original) {
         const current: Record<string, unknown> = {
           date: String(original.date).slice(0, 10),
-          description: original.description ?? '',
+          name: original.name ?? '',
           categoryId: original.categoryId ?? null,
           accountId: original.accountId,
           transferToAccountId: original.transferToAccountId ?? null,
           amount: Number(original.amount),
           type: original.type,
+          tagIds: (original.tags ?? []).map((x) => x.id),
         };
         const patch: Record<string, unknown> = {};
-        for (const [k, v] of Object.entries(fields)) if (v !== current[k]) patch[k] = v;
+        for (const [k, v] of Object.entries(fields))
+          if (JSON.stringify(v) !== JSON.stringify(current[k])) patch[k] = v;
         if (Object.keys(patch).length) updates.push({ id, version: original.version, ...patch });
-      } else if (cell('description') || cell('amount')) {
+      } else if (cell('name') || cell('amount')) {
         // Rows holding only the + New prefill (date, account) are ignored.
-        if (!fields.description) errors.push(`${line}: description is required`);
+        if (!fields.name) errors.push(`${line}: name is required`);
+        fields.description = fields.name;
         fields.accountId ??= newAccountId;
         if (!fields.accountId) errors.push(`${line}: add an account first`);
         creates.push({ date: today(), ...fields });

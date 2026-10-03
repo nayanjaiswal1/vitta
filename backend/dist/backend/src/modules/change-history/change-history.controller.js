@@ -23,8 +23,8 @@ let ChangeHistoryController = class ChangeHistoryController {
     constructor(changeHistoryService) {
         this.changeHistoryService = changeHistoryService;
     }
-    list(userId, source) {
-        return this.changeHistoryService.list(userId, source);
+    list(userId, source, offset) {
+        return this.changeHistoryService.list(userId, source, Math.max(Number(offset) || 0, 0));
     }
     revert(userId, id) {
         return this.changeHistoryService.revert(userId, id);
@@ -36,8 +36,9 @@ __decorate([
     (0, swagger_1.ApiOperation)({ summary: 'Recent batch changes (newest first), optionally for one source' }),
     __param(0, (0, current_user_decorator_1.CurrentUser)('id')),
     __param(1, (0, common_1.Query)('source')),
+    __param(2, (0, common_1.Query)('offset')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String]),
+    __metadata("design:paramtypes", [String, String, String]),
     __metadata("design:returntype", void 0)
 ], ChangeHistoryController.prototype, "list", null);
 __decorate([

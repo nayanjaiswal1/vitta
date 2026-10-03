@@ -20,6 +20,7 @@ const entities_1 = require("../../database/entities");
 const notifications_gateway_1 = require("../notifications/notifications.gateway");
 const transaction_collaboration_service_1 = require("../transactions/transaction-collaboration.service");
 const assert_group_not_splitwise_synced_util_1 = require("../../common/utils/assert-group-not-splitwise-synced.util");
+const pagination_1 = require("../../common/utils/pagination");
 let GroupsService = class GroupsService {
     constructor(groupRepository, memberRepository, transactionRepository, sourceTransactionRepository, dataSource, notificationsGateway, transactionCollaborationService) {
         this.groupRepository = groupRepository;
@@ -59,11 +60,7 @@ let GroupsService = class GroupsService {
                 search: `%${filters.search}%`,
             });
         }
-        const DEFAULT_LIMIT = 50;
-        const MAX_LIMIT = 1000;
-        queryBuilder
-            .take(Math.min(filters?.limit || DEFAULT_LIMIT, MAX_LIMIT))
-            .skip(filters?.offset || 0);
+        (0, pagination_1.applyOffsetPagination)(queryBuilder, { limit: filters?.limit, offset: filters?.offset });
         const memberships = await queryBuilder.getMany();
         const groups = memberships.map((m) => m.group);
         if (filters?.sortByRecent && groups.length > 0) {
@@ -96,11 +93,12 @@ let GroupsService = class GroupsService {
         const groups = await this.findAll(userId, filters);
         if (groups.length === 0)
             return [];
-        const withMembers = await Promise.all(groups.map((g) => this.groupRepository.findOne({
-            where: { id: g.id },
+        const loaded = await this.groupRepository.find({
+            where: { id: (0, typeorm_2.In)(groups.map((g) => g.id)) },
             relations: ['members', 'members.user'],
-        })));
-        return withMembers.filter((g) => !!g);
+        });
+        const byId = new Map(loaded.map((g) => [g.id, g]));
+        return groups.map((g) => byId.get(g.id)).filter((g) => !!g);
     }
     async findOne(id, userId) {
         const member = await this.memberRepository.findOne({
@@ -475,27 +473,27 @@ let GroupsService = class GroupsService {
         if (transaction.ledgerEntryId) {
             throw new common_1.BadRequestException('Transaction is already split');
         }
-        const { group, memberById, memberByUserId } = dto.groupId
-            ? await this.loadExistingGroupForSplit(dto.groupId, userId)
-            : await this.createGroupForSplit(userId, dto.newGroup);
-        (0, assert_group_not_splitwise_synced_util_1.assertGroupNotSplitwiseSynced)(group);
-        const paidByMemberId = this.resolveGroupParticipantId(dto.paidByMemberId || userId, memberById, memberByUserId);
-        const amount = Number(transaction.amount);
-        let splits;
-        let allocationRows = [];
-        if (dto.splitType === entities_1.LedgerSplitType.ITEMIZED) {
-            const result = this.computeItemizedSplit(transaction.lineItems, dto.allocations, memberById, memberByUserId);
-            splits = result.splits;
-            allocationRows = result.allocationRows;
-        }
-        else {
-            if (!dto.splits) {
-                throw new common_1.BadRequestException('splits is required for non-itemized split types');
-            }
-            splits = dto.splits;
-        }
-        this.assertSplitsSumToAmount(splits, amount);
         const saved = await this.dataSource.transaction(async (manager) => {
+            const { group, memberById, memberByUserId } = dto.groupId
+                ? await this.loadExistingGroupForSplit(dto.groupId, userId)
+                : await this.createGroupForSplit(manager, userId, dto.newGroup);
+            (0, assert_group_not_splitwise_synced_util_1.assertGroupNotSplitwiseSynced)(group);
+            const paidByMemberId = this.resolveGroupParticipantId(dto.paidByMemberId || userId, memberById, memberByUserId);
+            const amount = Number(transaction.amount);
+            let splits;
+            let allocationRows = [];
+            if (dto.splitType === entities_1.LedgerSplitType.ITEMIZED) {
+                const result = this.computeItemizedSplit(transaction.lineItems, dto.allocations, memberById, memberByUserId);
+                splits = result.splits;
+                allocationRows = result.allocationRows;
+            }
+            else {
+                if (!dto.splits) {
+                    throw new common_1.BadRequestException('splits is required for non-itemized split types');
+                }
+                splits = dto.splits;
+            }
+            this.assertSplitsSumToAmount(splits, amount);
             const entry = manager.create(entities_1.LedgerEntry, {
                 groupId: group.id,
                 description: transaction.description,
@@ -523,7 +521,7 @@ let GroupsService = class GroupsService {
             await manager.update(entities_1.Transaction, { id: transaction.id }, { ledgerEntryId: savedEntry.id });
             return savedEntry;
         });
-        await this.recalculateMemberBalances(group.id);
+        await this.recalculateMemberBalances(saved.groupId);
         return saved;
     }
     async deleteSplit(userId, transactionId) {
@@ -566,23 +564,23 @@ let GroupsService = class GroupsService {
         const { memberById, memberByUserId } = await this.loadGroupMembers(groupId);
         return { group, memberById, memberByUserId };
     }
-    async createGroupForSplit(userId, newGroup) {
+    async createGroupForSplit(manager, userId, newGroup) {
         const otherParticipants = newGroup.participants.filter((p) => p.userId !== userId);
         const type = newGroup.type ||
             (otherParticipants.length === 1 ? entities_1.LedgerGroupType.ONE_TO_ONE : entities_1.LedgerGroupType.GROUP);
-        const group = this.groupRepository.create({
+        const group = manager.create(entities_1.LedgerGroup, {
             name: newGroup.name,
             type,
             ownerUserId: userId,
             participantCount: otherParticipants.length + 1,
         });
-        const savedGroup = await this.groupRepository.save(group);
-        const savedSelf = await this.memberRepository.save(this.memberRepository.create({
+        const savedGroup = await manager.save(group);
+        const savedSelf = await manager.save(manager.create(entities_1.LedgerGroupMember, {
             groupId: savedGroup.id,
             userId,
             role: entities_1.LedgerMemberRole.ADMIN,
         }));
-        const savedOthers = await this.memberRepository.save(this.memberRepository.create(otherParticipants.map((participant) => ({
+        const savedOthers = await manager.save(manager.create(entities_1.LedgerGroupMember, otherParticipants.map((participant) => ({
             groupId: savedGroup.id,
             userId: participant.userId || null,
             displayName: participant.displayName || null,

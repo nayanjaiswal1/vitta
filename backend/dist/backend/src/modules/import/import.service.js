@@ -50,6 +50,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 var ImportService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ImportService = void 0;
+const transaction_entity_1 = require("../../database/entities/transaction.entity");
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
@@ -161,8 +162,11 @@ let ImportService = ImportService_1 = class ImportService {
                         if (!account) {
                             throw new common_1.NotFoundException(`Account not found: ${accountId}`);
                         }
+                        const { description, ...txFields } = txData;
                         const transaction = manager.create(entities_1.Transaction, {
-                            ...txData,
+                            ...txFields,
+                            name: '',
+                            metadata: (0, transaction_entity_1.statementMeta)(description),
                             userId,
                             accountId,
                             source: 'import',

@@ -9,11 +9,9 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.GenerateBudgetDto = exports.SmartSuggestionsDto = exports.BulkEditPromptDto = exports.NaturalLanguageQueryDto = exports.GenerateInsightsDto = exports.DetectDuplicatesDto = exports.ParseReceiptDto = exports.AutoCategorizeDto = exports.CATEGORY_ICON_VOCABULARY = exports.AI_ICON_KEYS = void 0;
+exports.GenerateBudgetDto = exports.SmartSuggestionsDto = exports.BulkEditPromptDto = exports.NaturalLanguageQueryDto = exports.GenerateInsightsDto = exports.DetectDuplicatesDto = exports.ParseReceiptDto = exports.AutoCategorizeDto = exports.CATEGORY_ICON_VOCABULARY = void 0;
 const class_validator_1 = require("class-validator");
 const swagger_1 = require("@nestjs/swagger");
-var ai_icons_1 = require("../../../../../shared/constants/ai-icons");
-Object.defineProperty(exports, "AI_ICON_KEYS", { enumerable: true, get: function () { return ai_icons_1.AI_ICON_KEYS; } });
 exports.CATEGORY_ICON_VOCABULARY = [
     'Wallet',
     'Briefcase',

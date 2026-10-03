@@ -37,10 +37,9 @@ import {
   Tag,
   type LucideIcon,
 } from 'lucide-react';
-import type { AiIconKey } from '@shared/constants/ai-icons';
 
-/** An icon for every AI icon key (`aiIconKey`); typed against the shared list. */
-export const categoryIconMap: Record<AiIconKey, LucideIcon> = {
+/** Lucide icon for a lowercase category icon name. */
+export const categoryIconMap: Record<string, LucideIcon> = {
   shopping: ShoppingCart,
   home: Home,
   transport: Car,

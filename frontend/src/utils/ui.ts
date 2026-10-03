@@ -2,6 +2,11 @@
  * UI utility functions for common patterns
  */
 
+import {
+  formatCurrency as formatCurrencyCanonical,
+  formatDate as formatDateCanonical,
+} from './formatting';
+
 /**
  * Get icon component for account type
  */
@@ -47,28 +52,26 @@ export const getBudgetStatusColor = (spent: number, total: number): string => {
 };
 
 /**
- * Format currency amount
+ * Format currency amount.
+ * Delegates to the canonical `utils/formatting` implementation to avoid
+ * duplicate Intl logic; explicit en-US preserves this helper's legacy default.
  */
 export const formatCurrency = (amount: number, currency = 'USD'): string => {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency,
-  }).format(amount);
+  return formatCurrencyCanonical(amount, currency, 'en-US');
 };
 
 /**
- * Format date
+ * Format date.
+ * Delegates to the canonical `utils/formatting` implementation.
  */
 export const formatDate = (date: string | Date, format: 'short' | 'long' = 'short'): string => {
-  const d = typeof date === 'string' ? new Date(date) : date;
-  if (format === 'long') {
-    return d.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
-  }
-  return d.toLocaleDateString('en-US');
+  return formatDateCanonical(
+    date,
+    'en-US',
+    format === 'long'
+      ? { year: 'numeric', month: 'long', day: 'numeric' }
+      : { year: 'numeric', month: 'short', day: 'numeric' },
+  );
 };
 
 /**

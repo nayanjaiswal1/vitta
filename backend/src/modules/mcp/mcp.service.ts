@@ -15,7 +15,6 @@ import { AnalyticsService } from '@modules/analytics/analytics.service';
 import { AuditService } from '@modules/audit/audit.service';
 import { ApiTokensService } from '@modules/api-tokens/api-tokens.service';
 import { StorageService } from '@common/storage/storage.service';
-import { AI_ICON_KEYS } from '@modules/ai/dto/ai.dto';
 import { AiService } from '@modules/ai/ai.service';
 import { JobMonitorService } from '@modules/job-monitor/job-monitor.service';
 import { RecalibrationAction } from '@modules/categories/dto/recalibration.dto';
@@ -230,7 +229,7 @@ export const MCP_TOOLS: McpToolDef[] = [
     name: 'transaction_create',
     category: 'transactions',
     description:
-      "Create a transaction. Pass fields directly for a single transaction — use `lineItems` (each with amount, description, optional categoryId) to record one invoice as ONE transaction with categorized line items, not several transactions (never list items in notes). If `amount` (the charged total) is also given and the items don't add up to it, a \"Tax & other charges\" line is added or a discount is spread across the items. Or pass { transactions: [...] } to create many independent transactions in one call. Every `categoryId` (top-level and per line item) also accepts a plain category name — it is resolved against the user's categories or created if it doesn't exist yet, so you don't need categories_list/category_create first. Before inserting, each transaction is matched against existing ones on the same account (same date, amount, and a similar description) — a match is treated as the same real-world purchase: any fields it's missing (category, notes, lineItems, merchantName, aiDisplayName/aiIconKey) get filled in and any `attachment` gets attached, instead of creating a second row. The response for a matched one carries `duplicate: true` and `matchedTransactionId` — check for that rather than assuming a fresh id means a new row was made. Safe to retry with the same details after a failed call.",
+      "Create a transaction. Pass fields directly for a single transaction — use `lineItems` (each with amount, description, optional categoryId) to record one invoice as ONE transaction with categorized line items, not several transactions (never list items in notes). If `amount` (the charged total) is also given and the items don't add up to it, a \"Tax & other charges\" line is added or a discount is spread across the items. Or pass { transactions: [...] } to create many independent transactions in one call. Every `categoryId` (top-level and per line item) also accepts a plain category name — it is resolved against the user's categories or created if it doesn't exist yet, so you don't need categories_list/category_create first. Before inserting, each transaction is matched against existing ones on the same account (same date, amount, and a similar description) — a match is treated as the same real-world purchase: any fields it's missing (category, notes, lineItems, merchantName, name) get filled in and any `attachment` gets attached, instead of creating a second row. The response for a matched one carries `duplicate: true` and `matchedTransactionId` — check for that rather than assuming a fresh id means a new row was made. Safe to retry with the same details after a failed call.",
     scopes: [ApiTokenScope.WRITE],
     inputSchema: {
       type: 'object',
@@ -267,15 +266,10 @@ export const MCP_TOOLS: McpToolDef[] = [
           description:
             'Who was paid (or who paid), e.g. "Swiggy", "Sharma Medical". Optional — when omitted, a well-known brand in the description is used. Set it for local shops the app does not recognise; leave it out for transfers and payments to friends.',
         },
-        aiDisplayName: {
+        name: {
           type: 'string',
           description:
-            'A clean, human-friendly name for this transaction (max 120 chars), distinct from the raw description — e.g. "Weekly groceries" instead of "DMART AUNDH PUNE#4471". Set this yourself when you have enough context; the app will not auto-generate one for transactions created via this tool.',
-        },
-        aiIconKey: {
-          type: 'string',
-          enum: AI_ICON_KEYS as unknown as string[],
-          description: 'Best-matching icon key for aiDisplayName, from the enum list.',
+            'A clean, human-friendly title for this transaction, distinct from the raw description — e.g. "Weekly groceries" instead of "DMART AUNDH PUNE#4471". Set this yourself when you have enough context; when omitted it is the merchant, else the description.',
         },
         idempotencyKey: {
           type: 'string',
@@ -395,8 +389,7 @@ export const MCP_TOOLS: McpToolDef[] = [
             'Replaces the full tag set with these (names or ids, resolved/created as needed). Pass [] to clear all tags. Omit to leave tags untouched.',
         },
         merchantName: { type: 'string', description: 'Who was paid; "" clears it.' },
-        aiDisplayName: { type: 'string' },
-        aiIconKey: { type: 'string', enum: AI_ICON_KEYS as unknown as string[] },
+        name: { type: 'string' },
         lineItems: {
           type: 'array',
           description:
@@ -1411,8 +1404,6 @@ export class McpService {
     if (!existing.categoryId && tx.categoryId) patch.categoryId = tx.categoryId;
     if (!existing.notes && tx.notes) patch.notes = tx.notes;
     if (!existing.location && tx.location) patch.location = tx.location;
-    if (!existing.aiDisplayName && tx.aiDisplayName) patch.aiDisplayName = tx.aiDisplayName;
-    if (!existing.aiIconKey && tx.aiIconKey) patch.aiIconKey = tx.aiIconKey;
     if (!existing.merchantName && tx.merchantName) patch.merchantName = tx.merchantName;
     if (!existing.lineItems?.length && tx.lineItems?.length) patch.lineItems = tx.lineItems;
     if (Array.isArray(tx.tagIds) && tx.tagIds.length > 0) {

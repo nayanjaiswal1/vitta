@@ -31,6 +31,8 @@ import { extractArrayData } from '@/utils/response';
 import type { ExportFormat } from '@/types/common.types';
 import type { Account } from '@/types/entities';
 
+import SalaryFlowPage from '../../salary-flow/pages/SalaryFlowPage';
+
 // Widget Components
 import { AccountBalancesWidget } from '../components/widgets/AccountBalancesWidget';
 import { TopSpendingWidget } from '../components/widgets/TopSpendingWidget';
@@ -289,6 +291,8 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
+
+      <SalaryFlowPage />
 
       {/* Customizable Widget Grid */}
       {modal.isCustomizing ? (

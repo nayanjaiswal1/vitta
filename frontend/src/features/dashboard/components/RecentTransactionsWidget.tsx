@@ -36,7 +36,7 @@ export function RecentTransactionsWidget({ transactions, onViewAll }: Props) {
               <TransactionIcon transaction={transaction} size="sm" />
               <div>
                 <p className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">
-                  {transaction.aiDisplayName || transaction.description}
+                  {transaction.name}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   {(() => {

@@ -6,9 +6,8 @@ import { toast } from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
-import { accountsApi, aiApi, categoriesApi, groupsApi, transactionsApi } from '@services/api';
+import { accountsApi, aiApi, groupsApi, transactionsApi } from '@services/api';
 import { useAuthStore } from '@/stores/authStore';
-import { memberDisplayName } from '../utils/splitMath';
 import { extractArrayData } from '@/utils/response';
 import { statementSyncApi } from '@/features/statement-sync/api';
 import { queryKeys } from '@/lib/queryKeys';
@@ -16,9 +15,7 @@ import {
   AiBulkPlan,
   AiBulkSource,
   AiNewAccount,
-  AiSplit,
   buildAiBulkPrompt,
-  buildAiSplitPayload,
   currentValue,
   EditableField,
   FIELD_LABELS,
@@ -30,6 +27,7 @@ interface Category {
   id: string;
   name: string;
   type?: string;
+  parentId?: string | null;
 }
 
 interface AiBulkEditPanelProps {
@@ -44,6 +42,8 @@ interface AiBulkEditPanelProps {
   autoRun?: boolean;
   /** Nothing selected: "Run with AI" first finds the rows the instruction is about. */
   searchFirst?: boolean;
+  /** Prompt box → Run → diff only: no intro text, copy-prompt button or raw reply box. */
+  compact?: boolean;
 }
 
 /** The "Edit transactions" mode of the AI sync & edit page. */
@@ -54,6 +54,7 @@ export function AiBulkEditPanel({
   initialInstruction = '',
   autoRun = false,
   searchFirst = false,
+  compact = false,
 }: AiBulkEditPanelProps) {
   const queryClient = useQueryClient();
   const [instruction, setInstruction] = useState(initialInstruction);
@@ -118,8 +119,7 @@ export function AiBulkEditPanel({
         type: t.type,
         amount: t.amount,
         description: t.description,
-        displayName: t.aiDisplayName,
-        icon: t.aiIconKey,
+        name: t.name,
         merchantName: t.merchantName,
         notes: t.notes,
         categoryName: t.category?.name ?? nameById.get(t.categoryId) ?? null,
@@ -184,6 +184,7 @@ export function AiBulkEditPanel({
       {
         accounts,
         groups,
+        topCategories: categories.filter((c) => !c.parentId).map((c) => c.name),
         moneyRules: kit?.moneyRules,
         myName: [user?.firstName, user?.lastName].filter(Boolean).join(' '),
         answered:
@@ -243,97 +244,30 @@ export function AiBulkEditPanel({
       plan: AiBulkPlan;
       newAccounts: AiNewAccount[];
     }) => {
-      // Category names → ids, creating any the AI invented (same as the MCP tools do).
-      const idByName = new Map(categories.map((c) => [c.name.toLowerCase(), c.id]));
-      const accountIdByName = new Map(accounts.map((a) => [a.name.toLowerCase(), a.id]));
-      for (const account of newAccounts) {
-        const created = await accountsApi.create({ ...account, balance: 0 });
-        accountIdByName.set(account.name.toLowerCase(), created.id);
-      }
-      const updates = [];
-      for (const change of p.updates) {
-        const { category, account, toAccount, displayName, icon, ...fields } = change.fields;
-        const patch: Record<string, unknown> = {
-          id: change.id,
-          version: change.version,
+      // One request: the server resolves account/category names, creates what the AI proposed,
+      // applies edits + deletes, then the splits (not revertible — undo one with "Remove split").
+      const result: any = await transactionsApi.bulkApply({
+        updates: p.updates.map(({ id, version, fields }) => ({
+          id,
+          version,
           ...fields,
-          ...(displayName !== undefined && { aiDisplayName: String(displayName) }),
-          ...(icon !== undefined && { aiIconKey: String(icon) }),
-        };
-        if (fields.amount !== undefined) patch.amount = Number(fields.amount);
-        // Account names → ids; an unknown name is dropped rather than guessed.
-        const accountId = (name: unknown) => accountIdByName.get(String(name).toLowerCase());
-        if (account !== undefined && accountId(account)) patch.accountId = accountId(account);
-        if (toAccount !== undefined && accountId(toAccount)) {
-          patch.transferToAccountId = accountId(toAccount);
-        }
-        if (category !== undefined) {
-          const key = String(category).toLowerCase();
-          if (!idByName.has(key)) {
-            const created = await categoriesApi.create({
-              name: String(category),
-              type: (fields.type ?? change.source.type) === 'income' ? 'income' : 'expense',
-            });
-            idByName.set(key, created.id);
-          }
-          patch.categoryId = idByName.get(key);
-        }
-        updates.push(patch);
-      }
-      const result: any =
-        updates.length || p.deletes.length
-          ? await transactionsApi.bulkApply({ updates, deleteIds: p.deletes.map((d) => d.id) })
-          : {};
-
-      // Splits go through the regular split endpoint, after the edits (amount/type may change).
-      // ponytail: not part of the revertible change set — undo one with "Remove split".
-      const fullGroups = new Map<string, any>();
-      const loadGroup = async (id: string) => {
-        if (!fullGroups.has(id)) fullGroups.set(id, await groupsApi.getOne(id));
-        return fullGroups.get(id);
+          ...(fields.amount !== undefined && { amount: Number(fields.amount) }),
+        })),
+        deleteIds: p.deletes.map((d) => d.id),
+        splits: p.splits.map(({ source, with: people, group, myShare }) => ({
+          transactionId: source.id,
+          with: people,
+          group,
+          myShare,
+        })),
+        newAccounts,
+        newCategories: p.newCategories,
+      });
+      return {
+        ...result,
+        splitCount: result.splitCount ?? 0,
+        splitErrors: result.splitErrors ?? [],
       };
-      const findGroup = async (split: AiSplit) => {
-        if (split.group) {
-          const named = groups.find((g) => g.name.toLowerCase() === split.group!.toLowerCase());
-          return named && loadGroup(named.id);
-        }
-        if (split.with.length !== 1) return undefined;
-        // The one-to-one whose other member is this person (its name may be anything).
-        for (const g of groups.filter((g) => g.type === 'one_to_one')) {
-          const full = await loadGroup(g.id);
-          const person = split.with[0].toLowerCase();
-          if (
-            full?.members?.some(
-              (m: any) => m.userId !== me && memberDisplayName(m).toLowerCase() === person,
-            )
-          ) {
-            return full;
-          }
-        }
-        return undefined;
-      };
-      const splitErrors: { id: string; error: string }[] = [];
-      for (const split of p.splits) {
-        const edited = p.updates.find((u) => u.id === split.source.id)?.fields ?? {};
-        const type = String(edited.type ?? split.source.type);
-        try {
-          if (type === 'transfer') throw new Error('a transfer cannot be split');
-          const payload = buildAiSplitPayload(
-            split,
-            Math.abs(Number(edited.amount ?? split.source.amount)),
-            type === 'income',
-            me,
-            await findGroup(split),
-          );
-          await transactionsApi.splitTransaction(split.source.id, payload);
-        } catch (error: any) {
-          splitErrors.push({
-            id: split.source.id,
-            error: error?.response?.data?.message || error.message,
-          });
-        }
-      }
-      return { ...result, splitCount: p.splits.length - splitErrors.length, splitErrors };
     },
     onSuccess: (result: any, { plan: p }) => {
       invalidateTransactionData(queryClient);
@@ -384,16 +318,20 @@ export function AiBulkEditPanel({
 
   return (
     <div className="space-y-5">
-      <p className="text-sm text-muted-foreground">
-        {searchFirst && !found
-          ? 'Describe the change. The AI finds the matching transactions itself, then proposes the edits.'
-          : `${sources.length} transaction${sources.length === 1 ? '' : 's'} ${found ? 'found for your request' : '(your selection, or the current filtered list)'}.`}{' '}
-        Run it here with AI, or copy the prompt into ChatGPT, Claude or Gemini and paste its reply
-        below.
-      </p>
+      {!compact && (
+        <p className="text-sm text-muted-foreground">
+          {searchFirst && !found
+            ? 'Describe the change. The AI finds the matching transactions itself, then proposes the edits.'
+            : `${sources.length} transaction${sources.length === 1 ? '' : 's'} ${found ? 'found for your request' : '(your selection, or the current filtered list)'}.`}{' '}
+          Run it here with AI, or copy the prompt into ChatGPT, Claude or Gemini and paste its reply
+          below.
+        </p>
+      )}
       <section className="space-y-2">
         <label htmlFor="ai-bulk-instruction" className="text-sm font-medium text-foreground">
-          1. What should the AI do?
+          {compact
+            ? 'What should the AI change in these transactions?'
+            : '1. What should the AI do?'}
         </label>
         <Textarea
           id="ai-bulk-instruction"
@@ -417,14 +355,21 @@ export function AiBulkEditPanel({
             )}
             {runMutation.isPending ? 'AI is working…' : 'Run with AI'}
           </Button>
-          <Button size="sm" variant="outline" onClick={copyPrompt} disabled={sources.length === 0}>
-            {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            {copied ? 'Copied' : 'Copy prompt for another AI'}
-          </Button>
+          {!compact && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={copyPrompt}
+              disabled={sources.length === 0}
+            >
+              {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              {copied ? 'Copied' : 'Copy prompt for another AI'}
+            </Button>
+          )}
         </div>
       </section>
 
-      <section className="space-y-2 border-t border-border pt-5">
+      <section className={`space-y-2 ${compact ? 'hidden' : 'border-t border-border pt-5'}`}>
         <div className="flex items-center justify-between gap-2">
           <label htmlFor="ai-bulk-reply" className="text-sm font-medium text-foreground">
             2. AI reply (filled in by Run with AI, or paste one)
@@ -525,29 +470,29 @@ export function AiBulkEditPanel({
                     {String(u.source.date).slice(0, 10)} · {u.source.description} ·{' '}
                     {u.source.amount}
                   </div>
-                  <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
+                  <div className="mt-1.5 overflow-hidden rounded-md border border-border font-mono text-xs">
                     {Object.entries(u.fields).map(([field, value]) => {
                       const before = currentValue(u.source, field as EditableField);
                       return (
-                        <div key={field} className="contents">
-                          <dt className="text-muted-foreground">
-                            {FIELD_LABELS[field as EditableField]}
-                          </dt>
-                          <dd className="min-w-0 break-words">
-                            {before ? (
-                              <span className="text-muted-foreground line-through">{before}</span>
-                            ) : (
-                              <span className="italic text-muted-foreground">empty</span>
-                            )}
-                            <span className="mx-1.5 text-muted-foreground" aria-label="changed to">
-                              →
+                        <div key={field}>
+                          <div className="flex gap-2 bg-destructive/10 px-2 py-0.5 text-destructive">
+                            <span aria-hidden="true">−</span>
+                            <span className="w-24 shrink-0 opacity-70">
+                              {FIELD_LABELS[field as EditableField]}
                             </span>
-                            <span className="font-medium text-foreground">{String(value)}</span>
-                          </dd>
+                            <span className="min-w-0 break-words">{before || '(empty)'}</span>
+                          </div>
+                          <div className="flex gap-2 bg-success/10 px-2 py-0.5 text-success">
+                            <span aria-hidden="true">+</span>
+                            <span className="w-24 shrink-0 opacity-70">
+                              {FIELD_LABELS[field as EditableField]}
+                            </span>
+                            <span className="min-w-0 break-words">{String(value)}</span>
+                          </div>
                         </div>
                       );
                     })}
-                  </dl>
+                  </div>
                 </ReviewRow>
               ))}
               {plan.splits.map((sp) => (

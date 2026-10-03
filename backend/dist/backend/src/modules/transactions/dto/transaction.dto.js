@@ -9,12 +9,11 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SettleTradesDto = exports.BulkApplyTransactionsDto = exports.BulkTransactionPatchDto = exports.MAX_BULK_APPLY = exports.GetStatsDto = exports.UpdateTransactionDto = exports.CreateTransactionDto = exports.TransactionLineItemDto = exports.TransactionScope = exports.TransactionStatus = exports.TransactionType = void 0;
+exports.SettleTradesDto = exports.BulkApplyTransactionsDto = exports.BulkSplitDto = exports.BulkNewCategoryDto = exports.BulkNewAccountDto = exports.BulkTransactionPatchDto = exports.MAX_BULK_APPLY = exports.GetStatsDto = exports.UpdateTransactionDto = exports.CreateTransactionDto = exports.TransactionLineItemDto = exports.TransactionScope = exports.TransactionStatus = exports.TransactionType = void 0;
 const class_validator_1 = require("class-validator");
 const class_transformer_1 = require("class-transformer");
 const swagger_1 = require("@nestjs/swagger");
 const entities_1 = require("../../../database/entities");
-const ai_dto_1 = require("../../ai/dto/ai.dto");
 var TransactionType;
 (function (TransactionType) {
     TransactionType["INCOME"] = "income";
@@ -231,20 +230,14 @@ __decorate([
 ], CreateTransactionDto.prototype, "merchantName", void 0);
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({
-        description: 'Clean, human-friendly display name, distinct from the raw description. Set by the caller (e.g. an MCP client) that already has context — the app never auto-generates this on create.',
-        maxLength: 120,
+        description: 'Clean, human-friendly title, distinct from the raw description (the bank text). When omitted it is the merchant, else the description.',
+        maxLength: 500,
     }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
-    (0, class_validator_1.MaxLength)(120),
+    (0, class_validator_1.MaxLength)(500),
     __metadata("design:type", String)
-], CreateTransactionDto.prototype, "aiDisplayName", void 0);
-__decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'Icon key for aiDisplayName', enum: ai_dto_1.AI_ICON_KEYS }),
-    (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsIn)(ai_dto_1.AI_ICON_KEYS),
-    __metadata("design:type", String)
-], CreateTransactionDto.prototype, "aiIconKey", void 0);
+], CreateTransactionDto.prototype, "name", void 0);
 class UpdateTransactionDto {
 }
 exports.UpdateTransactionDto = UpdateTransactionDto;
@@ -313,22 +306,14 @@ __decorate([
 ], UpdateTransactionDto.prototype, "merchantName", void 0);
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({
-        description: 'Clean, human-friendly display name; the raw description is kept as it is',
-        maxLength: 120,
+        description: 'Clean, human-friendly title; the raw description is kept as it is',
+        maxLength: 500,
     }),
     (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.ValidateIf)((o) => o.aiDisplayName !== null),
     (0, class_validator_1.IsString)(),
-    (0, class_validator_1.MaxLength)(120),
+    (0, class_validator_1.MaxLength)(500),
     __metadata("design:type", String)
-], UpdateTransactionDto.prototype, "aiDisplayName", void 0);
-__decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'Icon key for aiDisplayName', enum: ai_dto_1.AI_ICON_KEYS }),
-    (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.ValidateIf)((o) => o.aiIconKey !== null),
-    (0, class_validator_1.IsIn)(ai_dto_1.AI_ICON_KEYS),
-    __metadata("design:type", String)
-], UpdateTransactionDto.prototype, "aiIconKey", void 0);
+], UpdateTransactionDto.prototype, "name", void 0);
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({ description: 'Transaction date' }),
     (0, class_validator_1.IsOptional)(),
@@ -454,6 +439,81 @@ __decorate([
     (0, class_validator_1.IsUUID)('4'),
     __metadata("design:type", String)
 ], BulkTransactionPatchDto.prototype, "id", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Category by name; a new one is created under its parent' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], BulkTransactionPatchDto.prototype, "category", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Account by name (unknown names are ignored)' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], BulkTransactionPatchDto.prototype, "account", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Transfer target account by name' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], BulkTransactionPatchDto.prototype, "toAccount", void 0);
+class BulkNewAccountDto {
+}
+exports.BulkNewAccountDto = BulkNewAccountDto;
+__decorate([
+    (0, swagger_1.ApiProperty)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(100),
+    __metadata("design:type", String)
+], BulkNewAccountDto.prototype, "name", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Account type, e.g. investment' }),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], BulkNewAccountDto.prototype, "type", void 0);
+class BulkNewCategoryDto {
+}
+exports.BulkNewCategoryDto = BulkNewCategoryDto;
+__decorate([
+    (0, swagger_1.ApiProperty)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(100),
+    __metadata("design:type", String)
+], BulkNewCategoryDto.prototype, "name", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Parent category name; defaults to "Other"' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], BulkNewCategoryDto.prototype, "parent", void 0);
+class BulkSplitDto {
+}
+exports.BulkSplitDto = BulkSplitDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({ format: 'uuid', description: 'The transaction to split' }),
+    (0, class_validator_1.IsUUID)('4'),
+    __metadata("design:type", String)
+], BulkSplitDto.prototype, "transactionId", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ type: [String], description: "People's names (not the caller)" }),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.ArrayMinSize)(1),
+    (0, class_validator_1.IsString)({ each: true }),
+    __metadata("design:type", Array)
+], BulkSplitDto.prototype, "with", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Group name; omitted → the one-to-one with that person' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], BulkSplitDto.prototype, "group", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: "The caller's part of an expense; omitted → equal split" }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.Min)(0),
+    __metadata("design:type", Number)
+], BulkSplitDto.prototype, "myShare", void 0);
 class BulkApplyTransactionsDto {
 }
 exports.BulkApplyTransactionsDto = BulkApplyTransactionsDto;
@@ -477,6 +537,34 @@ __decorate([
     (0, class_validator_1.IsUUID)('4', { each: true }),
     __metadata("design:type", Array)
 ], BulkApplyTransactionsDto.prototype, "deleteIds", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ type: [BulkNewAccountDto], description: 'Accounts to create first' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.ValidateNested)({ each: true }),
+    (0, class_transformer_1.Type)(() => BulkNewAccountDto),
+    __metadata("design:type", Array)
+], BulkApplyTransactionsDto.prototype, "newAccounts", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({ type: [BulkNewCategoryDto], description: 'Parents for new categories' }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.ValidateNested)({ each: true }),
+    (0, class_transformer_1.Type)(() => BulkNewCategoryDto),
+    __metadata("design:type", Array)
+], BulkApplyTransactionsDto.prototype, "newCategories", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        type: [BulkSplitDto],
+        description: 'Splits with people/groups, applied after the edits (each reports its own error)',
+    }),
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.ArrayMaxSize)(exports.MAX_BULK_APPLY),
+    (0, class_validator_1.ValidateNested)({ each: true }),
+    (0, class_transformer_1.Type)(() => BulkSplitDto),
+    __metadata("design:type", Array)
+], BulkApplyTransactionsDto.prototype, "splits", void 0);
 class SettleTradesDto {
 }
 exports.SettleTradesDto = SettleTradesDto;

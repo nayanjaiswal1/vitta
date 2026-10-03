@@ -1,6 +1,6 @@
 import { Tabs } from '@components/tabs';
 import { ErrorBoundary } from '@/components/error-boundary';
-import { BarChart3, Lightbulb, FileText, Download } from 'lucide-react';
+import { BarChart3, BookOpen, Lightbulb, FileText, Download } from 'lucide-react';
 import { useUrlParams } from '@hooks/useUrlParams';
 import { format, startOfMonth, endOfMonth } from 'date-fns';
 import { exportApi } from '@services/api';
@@ -16,8 +16,9 @@ import type { ExportFormat } from '@/types/common.types';
 import AnalyticsPage from './AnalyticsPage';
 import InsightsDashboardPage from '@features/insights/pages/InsightsDashboardPage';
 import ReportsPage from '@features/reports/pages/ReportsPage';
+import LedgerPage from '@features/ledger/pages/LedgerPage';
 
-type AnalyticsTab = 'analytics' | 'insights' | 'reports';
+type AnalyticsTab = 'analytics' | 'insights' | 'reports' | 'ledger';
 
 export default function CombinedAnalyticsPage() {
   const { getParam, setParam } = useUrlParams();
@@ -41,6 +42,11 @@ export default function CombinedAnalyticsPage() {
       id: 'reports' as AnalyticsTab,
       label: 'Reports',
       icon: <FileText className="h-5 w-5" />,
+    },
+    {
+      id: 'ledger' as AnalyticsTab,
+      label: 'Ledger',
+      icon: <BookOpen className="h-5 w-5" />,
     },
   ];
 
@@ -111,6 +117,7 @@ export default function CombinedAnalyticsPage() {
         {activeTab === 'analytics' && <AnalyticsPage />}
         {activeTab === 'insights' && <InsightsDashboardPage />}
         {activeTab === 'reports' && <ReportsPage />}
+        {activeTab === 'ledger' && <LedgerPage />}
       </ErrorBoundary>
     </div>
   );

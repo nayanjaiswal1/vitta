@@ -20,9 +20,11 @@ let TransactionMerchantSubscriber = class TransactionMerchantSubscriber {
             return;
         entity.merchantName =
             (0, merchants_1.canonicalMerchantName)(entity.merchantName) ?? fromDescription(entity.description);
+        if (!entity.name)
+            entity.name = entity.merchantName || entity.description;
     }
     beforeUpdate({ entity, databaseEntity: before }) {
-        if (!entity || !before || entity.description === undefined)
+        if (!entity || !before)
             return;
         const merchant = (0, merchants_1.canonicalMerchantName)(entity.merchantName);
         if (merchant !== before.merchantName) {

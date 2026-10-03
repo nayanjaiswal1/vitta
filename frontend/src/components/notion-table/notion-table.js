@@ -51,6 +51,7 @@ const CSS = `
 .row { display: grid; grid-template-columns: var(--nt-cols); border-bottom: 1px solid var(--_line);
   content-visibility: auto; contain-intrinsic-size: auto 33px; }
 .body .row:hover { background: var(--_hover); }
+.body .row.picked { background: var(--nt-picked, rgba(35,131,226,.16)); }
 .cell { padding: var(--_pad); border-right: 1px solid var(--_line); outline: none; min-height: 1.4em;
   white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; }
 .cell:last-child { border-right: 0; }
@@ -60,6 +61,13 @@ const CSS = `
 .ro { cursor: default; }
 .cell:has(> .pick) { padding: 0; }
 .pick { all: unset; box-sizing: border-box; display: block; width: 100%; min-height: 100%; padding: var(--_pad); cursor: pointer; }
+.cell:has(> .multi) { padding: 0; }
+.multi { all: unset; box-sizing: border-box; display: block; width: 100%; min-height: 1.4em; padding: var(--_pad); cursor: pointer; white-space: pre-wrap; }
+.multi:focus-visible { box-shadow: inset 0 0 0 2px var(--_focus); }
+.opts { position: fixed; inset: auto; margin: 0; min-width: 180px; max-height: 50vh; overflow: auto; padding: 6px; color: inherit;
+  background: var(--_menu); border: 1px solid var(--_line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+.opts label { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 6px; cursor: pointer; }
+.opts label:hover { background: var(--_hover); }
 .pick:focus-visible { box-shadow: inset 0 0 0 2px var(--_focus); }
 .img { display: block; width: 1.4em; height: 1.4em; object-fit: contain; border-radius: 4px; background: #fff; }
 .add { all: unset; box-sizing: border-box; display: block; width: 100%; padding: var(--_pad); opacity: .65; cursor: pointer; }
@@ -108,7 +116,10 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
   #target = null; // what the open menu acts on
   #drag = null; // active handle drag
   #noClick = false; // swallow the click that ends a drag
-  #wrap; #head; #body; #colH; #rowH; #sel; #drop; #menu;
+  #wrap; #head; #body; #colH; #rowH; #sel; #drop; #menu; #opts;
+  #picked = new Set(); // row objects selected with Ctrl/Alt+click
+  #anchor = null; // last row toggled, where an Alt+click range starts
+  #multi = null; // the multiselect cell whose checkbox popover is open
 
   constructor() {
     super();
@@ -123,9 +134,10 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
         <div class="drop" hidden></div>
       </div>
       <button class="add" part="add">${TEXT.add}</button>
-      <div class="menu" part="menu" popover role="menu"></div>`;
+      <div class="menu" part="menu" popover role="menu"></div>
+      <div class="opts" part="menu" popover></div>`;
     const $ = (s) => root.querySelector(s);
-    [this.#wrap, this.#head, this.#body, this.#sel, this.#drop, this.#menu] = ['.wrap', '.head', '.body', '.sel', '.drop', '.menu'].map($);
+    [this.#wrap, this.#head, this.#body, this.#sel, this.#drop, this.#menu, this.#opts] = ['.wrap', '.head', '.body', '.sel', '.drop', '.menu', '.opts'].map($);
     [this.#colH, this.#rowH] = root.querySelectorAll('.handle');
 
     // Edits write straight into the row object, with no re-render, so the caret never jumps.
@@ -146,7 +158,7 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
     });
 
     this.#wrap.addEventListener('keydown', (e) => {
-      const pick = e.target.tagName === 'SELECT';
+      const pick = e.target.tagName === 'SELECT' || e.target.classList.contains('multi');
       const cell = pick ? e.target.parentNode : e.target;
       if (e.isComposing || !cell.classList.contains('cell')) return;
       const row = cell.parentNode;
@@ -169,7 +181,14 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
       if (next) focusEnd(next.children[cell.dataset.c]);
     });
 
+    // Ctrl/Cmd+click toggles a row, Shift+click selects from the anchor row (Ctrl+Shift adds the range), as in a file manager; no caret, no editing, no row-click.
+    const modified = (e) => e.ctrlKey || e.metaKey || e.shiftKey;
+    this.#wrap.addEventListener('mousedown', (e) => { if (modified(e) && e.target.closest?.('.body .row')) e.preventDefault(); });
     this.#wrap.addEventListener('click', (e) => {
+      const hit = modified(e) && e.target.closest?.('.body .row');
+      if (hit) return this.#pick(hit, e.shiftKey, e.ctrlKey || e.metaKey);
+      const btn = e.target.closest?.('.multi');
+      if (btn) return this.#openMulti(btn.parentNode);
       const el = this.readOnly && e.target.closest('.row');
       if (!el || el === this.#head) return;
       const row = this.#data.get(el);
@@ -211,6 +230,16 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
       this.#menu.hidePopover();
       if (this.#hot?.isConnected) focusEnd(this.#hot);
     });
+    this.#opts.addEventListener('change', () => {
+      const td = this.#multi;
+      const col = this.#cols[td.dataset.c];
+      const row = this.#data.get(td.parentNode);
+      const value = [...this.#opts.querySelectorAll('input:checked')].map((i) => i.value);
+      row[col.key] = value;
+      td.firstElementChild.textContent = value.join(', ');
+      this.#emit('cell-change', { row, index: this.#rows.indexOf(row), key: col.key, value });
+    });
+    this.#opts.addEventListener('toggle', (e) => { if (e.newState === 'closed' && this.#multi?.isConnected) this.#multi.firstElementChild.focus(); });
     this.#menu.addEventListener('input', (e) => {
       const q = e.target.value.trim().toLowerCase();
       for (const it of this.#menu.querySelectorAll('.item')) it.hidden = !it.textContent.toLowerCase().includes(q);
@@ -240,12 +269,12 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
     }
   }
 
-  /** @param {{key: string, label?: string, type?: 'text'|'number'|'image'|'select', options?: string[], width?: number, align?: 'left'|'center'|'right', color?: string, readonly?: boolean}[]} cols */
+  /** @param {{key: string, label?: string, type?: 'text'|'number'|'image'|'select'|'multiselect', options?: string[], width?: number, align?: 'left'|'center'|'right', color?: string, readonly?: boolean}[]} cols */
   set columns(cols) { this.#cols = cols; this.#render(); }
   get columns() { return this.#cols; }
 
   /** Rows are mutated in place as the user types. A row's color class lives under row._color. */
-  set rows(rows) { this.#rows = rows; this.#render(); }
+  set rows(rows) { this.#rows = rows; this.#picked.clear(); this.#anchor = null; this.#render(); }
   get rows() { return this.#rows; }
 
   /** Optional `() => row` used to prefill rows added with + New / Enter on the last row. */
@@ -286,7 +315,62 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
     const edit = !this.readOnly;
     this.#cols.forEach((col, c) => el.append(cell(data[col.key] ?? '', col, c, 'cell', edit)));
     this.#data.set(el, data);
+    el.classList.toggle('picked', this.#picked.has(data));
     return el;
+  }
+
+  /** Rows selected with Ctrl/Alt+click, in table order. */
+  get selectedRows() { return this.#rows.filter((r) => this.#picked.has(r)); }
+
+  clearSelection() {
+    this.#picked.clear();
+    this.#anchor = null;
+    this.#paint();
+  }
+
+  #pick(el, range, add) {
+    const data = this.#data.get(el);
+    const from = this.#rows.indexOf(this.#anchor);
+    if (range && from >= 0) {
+      const [a, b] = [from, this.#rows.indexOf(data)].sort((x, y) => x - y);
+      if (!add) this.#picked.clear(); // standard: Shift+click replaces the selection with anchor..row
+      for (const r of this.#rows.slice(a, b + 1)) this.#picked.add(r);
+    } else if (range) {
+      this.#picked.clear();
+      this.#picked.add(data);
+      this.#anchor = data;
+    } else {
+      if (!this.#picked.delete(data)) this.#picked.add(data);
+      this.#anchor = data;
+    }
+    this.#paint();
+    const rows = this.selectedRows;
+    this.#emit('selection-change', { rows, indexes: rows.map((r) => this.#rows.indexOf(r)) });
+  }
+
+  #paint() {
+    for (const el of this.#body.children) el.classList.toggle('picked', this.#picked.has(this.#data.get(el)));
+  }
+
+  // One shared checkbox popover under the clicked multiselect cell; value = checked options, in option order.
+  #openMulti(td) {
+    const col = this.#cols[td.dataset.c];
+    const row = this.#data.get(td.parentNode);
+    const have = new Set(row[col.key] ?? []);
+    const choices = [...new Set([...(col.options ?? []), ...have])];
+    this.#multi = td;
+    this.#opts.replaceChildren(...choices.map((o) => {
+      const label = document.createElement('label');
+      const box = Object.assign(document.createElement('input'), { type: 'checkbox', value: o, checked: have.has(o) });
+      label.append(box, o);
+      return label;
+    }));
+    this.#opts.showPopover();
+    const r = td.getBoundingClientRect();
+    const below = r.bottom + 4 + this.#opts.offsetHeight <= innerHeight;
+    this.#opts.style.left = `${Math.max(8, Math.min(r.left, innerWidth - this.#opts.offsetWidth - 8))}px`;
+    this.#opts.style.top = `${Math.max(8, below ? r.bottom + 4 : r.top - 4 - this.#opts.offsetHeight)}px`;
+    this.#opts.querySelector('input')?.focus();
   }
 
   // Move the two shared handles to the hovered/focused cell's column and row.
@@ -421,7 +505,7 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
       const key = this.#newKey();
       for (const r of this.#rows) r[key] = r[col.key];
       cols.splice(c + 1, 0, { ...col, key });
-    } else if (act === 'clear') for (const r of this.#rows) r[col.key] = '';
+    } else if (act === 'clear') for (const r of this.#rows) r[col.key] = blank(col);
     else if (act === 'del') {
       if (cols.length === 1) return;
       for (const r of this.#rows) delete r[col.key];
@@ -445,10 +529,11 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
       if (act === 'before') el.before(nel); else el.after(nel);
       this.#hot = nel.children[this.#hot?.dataset.c ?? 0];
     } else if (act === 'clear') {
-      for (const col of this.#cols) data[col.key] = '';
+      for (const col of this.#cols) data[col.key] = blank(col);
       for (const td of el.children) {
         const pick = td.querySelector('select');
         if (pick) pick.value = '';
+        else if (td.querySelector('.multi')) td.firstElementChild.textContent = '';
         else td.textContent = '';
       }
     } else if (act === 'del') {
@@ -464,6 +549,8 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
     return `col${k}`;
   }
 }
+
+const blank = (col) => (col.type === 'multiselect' ? [] : '');
 
 function cell(text, col, c, role, edit = true) {
   const el = document.createElement('div');
@@ -489,16 +576,23 @@ function cell(text, col, c, role, edit = true) {
     el.append(pick);
     return el;
   }
+  // A multiselect cell is a button showing the picked values; clicking opens the checkbox popover.
+  const shown = Array.isArray(text) ? text.join(', ') : text;
+  if (col.type === 'multiselect' && role === 'cell' && edit && !col.readonly) {
+    el.append(Object.assign(document.createElement('button'), { className: 'multi', type: 'button', textContent: shown }));
+    el.firstElementChild.setAttribute('aria-label', col.label || col.key);
+    return el;
+  }
   // A `readonly` column shows its values but can't be typed into (its header can be renamed).
   if (col.readonly && role === 'cell') el.classList.add('ro');
   else if (edit) el.setAttribute('contenteditable', 'plaintext-only');
   if (col.type === 'number' && role === 'cell') el.setAttribute('inputmode', 'decimal');
-  el.textContent = text;
+  el.textContent = shown;
   return el;
 }
 
 function focusEnd(el) {
-  const pick = el.querySelector('select');
+  const pick = el.querySelector('select, .multi');
   if (pick) return pick.focus();
   el.focus();
   const sel = getSelection();

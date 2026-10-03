@@ -1,3 +1,4 @@
+import { statementMeta } from '@database/entities/transaction.entity';
 import {
   Injectable,
   ConflictException,
@@ -686,10 +687,12 @@ export class AuthService {
     );
 
     // Save all transactions
-    for (const txData of transactionsData) {
+    for (const { description, ...txData } of transactionsData) {
       await this.transactionRepository.save(
         this.transactionRepository.create({
           ...txData,
+          name: '',
+          metadata: statementMeta(description),
           userId: user.id,
           sourceKind: 'manual' as any, // TransactionSource.MANUAL
           currency: 'USD',

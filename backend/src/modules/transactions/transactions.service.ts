@@ -30,6 +30,7 @@ import { TRANSACTION_CONSTANTS } from '../../shared/constants/auth.constants';
 import { AccountsService } from '../accounts/accounts.service';
 import { AuditService } from '../audit/audit.service';
 import { AuditAction } from '@database/entities';
+import { statementMeta } from '@database/entities/transaction.entity';
 import { TransactionPatternService } from './transaction-pattern.service';
 import {
   TRANSACTION_JOBS_QUEUE,
@@ -98,8 +99,7 @@ export interface CanonicalTransactionCreateInput {
   groupTransactionId?: string | null;
   idempotencyKey?: string;
   merchantName?: string | null;
-  aiDisplayName?: string | null;
-  aiIconKey?: string | null;
+  name?: string | null;
 }
 
 @Injectable()
@@ -256,7 +256,8 @@ export class TransactionsService {
     );
 
     const transaction = manager.create(Transaction, {
-      description: input.description,
+      // Empty until TransactionMerchantSubscriber names it (merchant, else the bank's text).
+      name: input.name || '',
       amount: totalAmount,
       type: input.type as Transaction['type'],
       date: input.date,
@@ -272,9 +273,7 @@ export class TransactionsService {
       referenceNumber: input.referenceNumber || null,
       transferToAccountId,
       merchantName: input.merchantName ?? null,
-      aiDisplayName: input.aiDisplayName || null,
-      aiIconKey: input.aiIconKey || null,
-      metadata: {
+      metadata: statementMeta(input.description, {
         ...this.buildMetadataPatch(
           input as Partial<CreateTransactionDto & UpdateTransactionDto>,
           undefined,
@@ -284,7 +283,7 @@ export class TransactionsService {
           input.currency || account.currency,
         ),
         ...(refundOf && { refundOf }),
-      },
+      }),
     });
 
     const saved = await manager.save(transaction);
@@ -432,6 +431,19 @@ export class TransactionsService {
       );
     }
 
+    if (filters?.accountIds) {
+      queryBuilder.andWhere('transaction.accountId IN (:...accountIds)', {
+        accountIds: filters.accountIds.split(',').filter(Boolean),
+      });
+    }
+
+    if (filters?.uncategorized === 'true' || filters?.uncategorized === true) {
+      queryBuilder
+        .andWhere('transaction.categoryId IS NULL')
+        .andWhere('transaction.type != :transferType', { transferType: TransactionType.TRANSFER })
+        .andWhere('lineItems.id IS NULL');
+    }
+
     if (filters?.statementId) {
       queryBuilder.andWhere('transaction.sourceRef = :statementId', {
         statementId: filters.statementId,
@@ -461,12 +473,12 @@ export class TransactionsService {
 
     if (filters?.search) {
       queryBuilder.andWhere(
-        '(transaction.description ILIKE :search OR category.name ILIKE :search OR account.name ILIKE :search)',
+        "(transaction.name ILIKE :search OR transaction.metadata->>'statementText' ILIKE :search OR category.name ILIKE :search OR account.name ILIKE :search)",
         { search: `%${filters.search}%` },
       );
     }
 
-    const sortField = filters?.sortBy || 'date';
+    const sortField = filters?.sortBy === 'description' ? 'name' : filters?.sortBy || 'date';
     const sortOrder = filters?.sortOrder || 'DESC';
     queryBuilder
       .orderBy(`transaction.${sortField}`, sortOrder as 'ASC' | 'DESC')
@@ -523,7 +535,7 @@ export class TransactionsService {
 
     const [totals, purchases]: [
       { purchaseId: string; refunded: string }[],
-      Pick<Transaction, 'id' | 'description'>[],
+      Pick<Transaction, 'id' | 'name'>[],
     ] = await Promise.all([
       ids.length
         ? this.transactionRepository
@@ -539,7 +551,7 @@ export class TransactionsService {
       purchaseIds.length
         ? this.transactionRepository.find({
             where: { id: In(purchaseIds), userId },
-            select: ['id', 'description'],
+            select: ['id', 'name'],
           })
         : [],
     ]);
@@ -551,7 +563,7 @@ export class TransactionsService {
       return {
         ...v,
         refundedAmount: refundedOf.get(v.id) ?? 0,
-        refundOf: purchase ? { id: purchase.id, description: purchase.description } : null,
+        refundOf: purchase ? { id: purchase.id, description: purchase.name } : null,
       };
     });
   }
@@ -671,7 +683,13 @@ export class TransactionsService {
     };
   }
 
-  async update(id: string, userId: string, updateDto: UpdateTransactionDto) {
+  /** `lean` skips re-reading the full row for the response — bulk callers only need the write. */
+  async update(
+    id: string,
+    userId: string,
+    updateDto: UpdateTransactionDto,
+    { lean = false }: { lean?: boolean } = {},
+  ) {
     return await this.dataSource.transaction(async (manager) => {
       const transactionRepo = manager.getRepository(Transaction);
       const accountRepo = manager.getRepository(Account);
@@ -806,6 +824,7 @@ export class TransactionsService {
         tagIds,
         lineItems: _rawLineItems,
         amount: _amountFromDto,
+        description: statementText,
         ...transactionPatch
       } = updateDto;
       /* eslint-enable @typescript-eslint/no-unused-vars */
@@ -832,6 +851,7 @@ export class TransactionsService {
           return refundOf ? { ...metadata, refundOf } : metadata;
         })(),
       });
+      if (statementText !== undefined) transaction.description = statementText;
       const updated = await transactionRepo.save(transaction);
 
       if (lineItemsPatch !== undefined) {
@@ -905,7 +925,7 @@ export class TransactionsService {
         );
       }
 
-      return this.findOne(updated.id, userId) as unknown as Transaction;
+      return lean ? updated : (this.findOne(updated.id, userId) as unknown as Transaction);
     });
   }
 
@@ -1033,7 +1053,8 @@ export class TransactionsService {
             where: { userId, id: In(updates.map((u) => u.id)) },
             select: [
               'id',
-              'description',
+              'name',
+              'metadata',
               'notes',
               'categoryId',
               'date',
@@ -1041,8 +1062,6 @@ export class TransactionsService {
               'type',
               'accountId',
               'transferToAccountId',
-              'aiDisplayName',
-              'aiIconKey',
               'merchantName',
             ],
           })
@@ -1050,6 +1069,7 @@ export class TransactionsService {
       ).map((t) => [
         t.id,
         {
+          name: t.name,
           description: t.description,
           notes: t.notes,
           categoryId: t.categoryId,
@@ -1062,8 +1082,6 @@ export class TransactionsService {
           type: t.type,
           accountId: t.accountId,
           transferToAccountId: t.transferToAccountId,
-          aiDisplayName: t.aiDisplayName,
-          aiIconKey: t.aiIconKey,
           merchantName: t.merchantName,
         },
       ]),
@@ -1071,7 +1089,7 @@ export class TransactionsService {
 
     for (const { id, ...patch } of updates) {
       try {
-        await this.update(id, userId, patch);
+        await this.update(id, userId, patch, { lean: true });
         updatedIds.push(id);
         changes.push({ entity: 'transaction', id, action: 'update', before: before.get(id) });
       } catch (error) {

@@ -543,6 +543,37 @@ export interface PaginatedResponse<T> {
   limit?: number;
   totalPages?: number;
   hasMore?: boolean;
+  /**
+   * Canonical `meta` shape (see `common.types` `PaginatedResponse` /
+   * `PaginationMeta`). New code should read `meta`; this field is populated
+   * by `normalizePaginatedResponse` for forward compatibility.
+   */
+  meta?: { total: number; page: number; limit: number; pages: number };
+}
+
+/**
+ * Normalize either paginated shape (legacy flat `total/page/limit` in this
+ * file, or canonical `{ data, meta }` in `common.types`) to the canonical
+ * `{ data, meta }` form. Single place to handle the dual-contract drift.
+ */
+export function normalizePaginatedResponse<T>(
+  response: PaginatedResponse<T> | import('./common.types').PaginatedResponse<T>,
+): import('./common.types').PaginatedResponse<T> {
+  if ('meta' in response && response.meta) {
+    return response as import('./common.types').PaginatedResponse<T>;
+  }
+  const legacy = response as PaginatedResponse<T>;
+  const page = legacy.page ?? 1;
+  const limit = legacy.limit ?? legacy.data.length;
+  return {
+    data: legacy.data,
+    meta: {
+      total: legacy.total,
+      page,
+      limit,
+      pages: legacy.totalPages ?? (limit > 0 ? Math.max(1, Math.ceil(legacy.total / limit)) : 1),
+    },
+  };
 }
 
 // ==================== Export Types & Configurations ====================

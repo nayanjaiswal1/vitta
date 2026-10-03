@@ -362,7 +362,7 @@ let StatementSyncService = class StatementSyncService {
             select: [
                 'id',
                 'date',
-                'description',
+                'name',
                 'amount',
                 'type',
                 'accountId',
@@ -420,7 +420,7 @@ let StatementSyncService = class StatementSyncService {
                 amount: (0, typeorm_2.In)([...new Set(rest.map((o) => o.line.tx.amount))]),
                 date: (0, typeorm_2.Between)(shiftDay(days[0], -statement_matcher_1.MATCH_WINDOW_DAYS), shiftDay(days[days.length - 1], statement_matcher_1.MATCH_WINDOW_DAYS)),
             },
-            select: ['id', 'date', 'description', 'amount', 'type', 'accountId'],
+            select: ['id', 'date', 'name', 'metadata', 'amount', 'type', 'accountId'],
         });
         const used = new Set();
         for (const o of rest) {
@@ -456,8 +456,7 @@ let StatementSyncService = class StatementSyncService {
             if (o.line.transfer)
                 continue;
             const text = o.line.tx.description.toLowerCase();
-            const own = accounts.find((a) => a.id !== o.side.accountId &&
-                ownAccountTerms(a).some((term) => text.includes(term)));
+            const own = accounts.find((a) => a.id !== o.side.accountId && ownAccountTerms(a).some((term) => text.includes(term)));
             if (own)
                 o.line.transfer = { accountId: own.id, accountName: own.name };
         }
@@ -484,7 +483,7 @@ let StatementSyncService = class StatementSyncService {
                 amount: (0, typeorm_2.In)([...amounts, ...amounts.map((a) => -a)]),
                 date: (0, typeorm_2.Between)(shiftDay(days[0], -statement_matcher_1.MATCH_WINDOW_DAYS), shiftDay(days[days.length - 1], statement_matcher_1.MATCH_WINDOW_DAYS)),
             },
-            select: ['id', 'date', 'description', 'amount', 'type', 'accountId'],
+            select: ['id', 'date', 'name', 'metadata', 'amount', 'type', 'accountId'],
         });
         if (!candidates.length)
             return;

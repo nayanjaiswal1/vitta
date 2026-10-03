@@ -26,6 +26,8 @@ const entities_1 = require("../../database/entities");
 const entities_2 = require("../../database/entities");
 const document_processing_response_entity_1 = require("../../database/entities/document-processing-response.entity");
 const accounts_module_1 = require("../accounts/accounts.module");
+const categories_module_1 = require("../categories/categories.module");
+const ai_bulk_apply_service_1 = require("./ai-bulk-apply.service");
 const audit_module_1 = require("../audit/audit.module");
 const document_processing_module_1 = require("../document-processing/document-processing.module");
 const groups_module_1 = require("../groups/groups.module");
@@ -72,6 +74,7 @@ exports.TransactionsModule = TransactionsModule = __decorate([
                 },
             }),
             accounts_module_1.AccountsModule,
+            categories_module_1.CategoriesModule,
             audit_module_1.AuditModule,
             (0, common_1.forwardRef)(() => document_processing_module_1.DocumentProcessingModule),
             (0, common_1.forwardRef)(() => groups_module_1.GroupsModule),
@@ -86,6 +89,7 @@ exports.TransactionsModule = TransactionsModule = __decorate([
         ],
         providers: [
             transactions_service_1.TransactionsService,
+            ai_bulk_apply_service_1.AiBulkApplyService,
             transaction_collaboration_service_1.TransactionCollaborationService,
             transaction_document_ingestion_service_1.TransactionDocumentIngestionService,
             transaction_import_service_1.TransactionImportService,

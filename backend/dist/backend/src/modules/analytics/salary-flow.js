@@ -114,7 +114,7 @@ function buildSalaryFlow({ month, accounts, transactions, accountId, }) {
     const row = (t) => ({
         id: t.id,
         date: isoDay(t.date),
-        description: t.aiDisplayName || t.description,
+        description: t.name,
         merchantName: t.merchantName,
         account: accountById.get(t.accountId)?.name ?? '',
         category: t.type === entities_1.TransactionType.TRANSFER ? 'Transfer' : (t.category?.name ?? null),

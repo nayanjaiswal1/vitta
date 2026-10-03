@@ -157,12 +157,18 @@ export const LoadingIndicator: React.FC<LoadingIndicatorProps> = ({
 };
 
 /**
- * Empty state component
+ * Empty state component (legacy virtual-list variant).
+ *
+ * Delegates to the canonical `components/ui/EmptyState` (`description` prop)
+ * to avoid a second EmptyState implementation. `message` is kept as a
+ * backward-compatible alias for `description`.
  */
 export interface EmptyStateProps {
   icon?: ReactNode;
   title?: string;
   message?: string;
+  /** Preferred alias for `message`; canonical EmptyState prop name. */
+  description?: string;
   action?: ReactNode;
   className?: string;
 }
@@ -171,6 +177,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   icon,
   title = 'No items found',
   message = 'There are no items to display',
+  description,
   action,
   className = '',
 }) => {
@@ -181,7 +188,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
     >
       {icon && <div className="mb-4 text-muted-foreground">{icon}</div>}
       <h3 className="text-lg font-medium text-muted-foreground mb-2">{title}</h3>
-      <p className="text-sm text-muted-foreground text-center mb-4">{message}</p>
+      <p className="text-sm text-muted-foreground text-center mb-4">{description ?? message}</p>
       {action && <div>{action}</div>}
     </div>
   );

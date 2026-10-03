@@ -18,9 +18,14 @@ export interface RevertResult {
   failures: { changeSetId: string; entity: string; id: string; message: string }[];
 }
 
+export const CHANGE_HISTORY_PAGE_SIZE = 50;
+
 export const changeHistoryApi = {
-  list: (source?: string) =>
-    api.get('/change-history', { params: source ? { source } : {} }) as Promise<ChangeSetSummary[]>,
+  /** Newest first, one page (50) at a time; `offset` skips the ones already loaded. */
+  list: (source?: string, offset = 0) =>
+    api.get('/change-history', {
+      params: { ...(source && { source }), offset },
+    }) as Promise<ChangeSetSummary[]>,
 
   /** Back to the state before this change set; newer ones are undone too. */
   revert: (id: string) => api.post(`/change-history/${id}/revert`) as Promise<RevertResult>,

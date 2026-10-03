@@ -12,7 +12,6 @@ const typeorm_1 = require("@nestjs/typeorm");
 const chat_service_1 = require("./chat.service");
 const chat_controller_1 = require("./chat.controller");
 const entities_1 = require("../../database/entities");
-const document_processing_module_1 = require("../document-processing/document-processing.module");
 const nlp_module_1 = require("../nlp/nlp.module");
 const transactions_module_1 = require("../transactions/transactions.module");
 let ChatModule = class ChatModule {
@@ -22,7 +21,6 @@ exports.ChatModule = ChatModule = __decorate([
     (0, common_1.Module)({
         imports: [
             typeorm_1.TypeOrmModule.forFeature([entities_1.Transaction, entities_1.Category, entities_1.ChatConversation, entities_1.ChatMessage, entities_1.Account]),
-            document_processing_module_1.DocumentProcessingModule,
             nlp_module_1.NlpModule,
             transactions_module_1.TransactionsModule,
         ],

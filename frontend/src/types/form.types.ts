@@ -23,39 +23,12 @@ import { VariantProps } from 'class-variance-authority';
 // ============================================================================
 
 /**
- * Supported field input types for form configuration
+ * Supported field input types for form configuration.
+ * Canonical definition lives in `./common.types`; re-exported here for
+ * backward compatibility so features import from either path.
  */
-export type FieldType =
-  | 'text'
-  | 'email'
-  | 'password'
-  | 'number'
-  | 'date'
-  | 'datetime-local'
-  | 'color'
-  | 'select'
-  | 'searchable-select'
-  | 'multiselect'
-  | 'creatable-multiselect'
-  | 'textarea'
-  | 'checkbox'
-  | 'radio'
-  | 'switch'
-  | 'currency'
-  | 'percentage'
-  | 'search'
-  | 'custom';
-
-/**
- * Option format for select fields
- */
-export interface SelectOption {
-  value: string | number;
-  label: string;
-  color?: string;
-  icon?: React.ReactNode;
-  disabled?: boolean;
-}
+import type { FieldType, SelectOption } from './common.types';
+export type { FieldType, SelectOption } from './common.types';
 
 /**
  * Conditional logic for showing/hiding fields

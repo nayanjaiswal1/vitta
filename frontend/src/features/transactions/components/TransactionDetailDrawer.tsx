@@ -179,7 +179,7 @@ export default function TransactionDetailDrawer({
             {/* Header */}
             <div className="shrink-0 border-b border-border bg-card">
               {(() => {
-                const displayName = transaction.aiDisplayName || transaction.description;
+                const displayName = transaction.name;
                 return (
                   <div className="px-5 py-4">
                     <div className="flex items-start justify-between gap-3">
@@ -188,8 +188,7 @@ export default function TransactionDetailDrawer({
                         <SheetTitle className="line-clamp-2 text-lg leading-tight">
                           {displayName}
                         </SheetTitle>
-                        {transaction.aiDisplayName &&
-                          transaction.aiDisplayName !== transaction.description && (
+                        {transaction.description !== transaction.name && (
                             <p className="text-xs text-muted-foreground line-clamp-1">
                               {transaction.description}
                             </p>

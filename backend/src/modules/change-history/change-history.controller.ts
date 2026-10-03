@@ -24,8 +24,12 @@ export class ChangeHistoryController {
 
   @Get()
   @ApiOperation({ summary: 'Recent batch changes (newest first), optionally for one source' })
-  list(@CurrentUser('id') userId: string, @Query('source') source?: string) {
-    return this.changeHistoryService.list(userId, source);
+  list(
+    @CurrentUser('id') userId: string,
+    @Query('source') source?: string,
+    @Query('offset') offset?: string,
+  ) {
+    return this.changeHistoryService.list(userId, source, Math.max(Number(offset) || 0, 0));
   }
 
   @Post(':id/revert')

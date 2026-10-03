@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { InvestmentLot, InvestmentInstrument } from '@database/entities';
 import { CreateInvestmentDto, UpdateInvestmentDto } from './dto/investment.dto';
+import { applyOffsetPagination } from '@common/utils/pagination';
 
 @Injectable()
 export class InvestmentsService {
@@ -32,9 +33,6 @@ export class InvestmentsService {
       sortOrder?: 'ASC' | 'DESC';
     },
   ) {
-    const DEFAULT_LIMIT = 50;
-    const MAX_LIMIT = 1000;
-
     // InvestmentLot is soft-deletable; "active" lots are simply the non-deleted
     // rows, which the query builder already excludes by default. There is no
     // dedicated isActive column, so the filter is intentionally a no-op.
@@ -57,9 +55,7 @@ export class InvestmentsService {
     const sortOrder = filters?.sortOrder || 'DESC';
     queryBuilder.orderBy(`investment.${sortField}`, sortOrder as 'ASC' | 'DESC');
 
-    queryBuilder
-      .take(Math.min(filters?.limit || DEFAULT_LIMIT, MAX_LIMIT))
-      .skip(filters?.offset || 0);
+    applyOffsetPagination(queryBuilder, { limit: filters?.limit, offset: filters?.offset });
 
     return queryBuilder.getMany();
   }

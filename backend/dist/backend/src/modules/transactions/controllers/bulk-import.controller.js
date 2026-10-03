@@ -16,6 +16,7 @@ exports.BulkImportController = void 0;
 const common_1 = require("@nestjs/common");
 const swagger_1 = require("@nestjs/swagger");
 const transactions_service_1 = require("../transactions.service");
+const ai_bulk_apply_service_1 = require("../ai-bulk-apply.service");
 const transaction_import_service_1 = require("../transaction-import.service");
 const jwt_auth_guard_1 = require("../../../common/guards/jwt-auth.guard");
 const current_user_decorator_1 = require("../../../common/decorators/current-user.decorator");
@@ -25,9 +26,10 @@ const entities_1 = require("../../../database/entities");
 const merge_transactions_dto_1 = require("../dto/merge-transactions.dto");
 const transaction_dto_1 = require("../dto/transaction.dto");
 let BulkImportController = class BulkImportController {
-    constructor(transactionsService, transactionImportService) {
+    constructor(transactionsService, transactionImportService, aiBulkApplyService) {
         this.transactionsService = transactionsService;
         this.transactionImportService = transactionImportService;
+        this.aiBulkApplyService = aiBulkApplyService;
     }
     bulkDelete(userId, ids) {
         if (!Array.isArray(ids) || ids.length === 0) {
@@ -36,10 +38,10 @@ let BulkImportController = class BulkImportController {
         return this.transactionsService.bulkRemove(userId, ids);
     }
     bulkApply(userId, dto) {
-        if (!dto.updates?.length && !dto.deleteIds?.length) {
-            throw new common_1.BadRequestException('Provide updates and/or deleteIds');
+        if (!dto.updates?.length && !dto.deleteIds?.length && !dto.splits?.length) {
+            throw new common_1.BadRequestException('Provide updates, deleteIds and/or splits');
         }
-        return this.transactionsService.bulkApply(userId, dto);
+        return this.aiBulkApplyService.apply(userId, dto);
     }
     settleTrades(userId, dto) {
         return this.transactionsService.settleTrades(userId, dto);
@@ -154,5 +156,6 @@ exports.BulkImportController = BulkImportController = __decorate([
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     (0, common_1.Controller)('transactions'),
     __metadata("design:paramtypes", [transactions_service_1.TransactionsService,
-        transaction_import_service_1.TransactionImportService])
+        transaction_import_service_1.TransactionImportService,
+        ai_bulk_apply_service_1.AiBulkApplyService])
 ], BulkImportController);

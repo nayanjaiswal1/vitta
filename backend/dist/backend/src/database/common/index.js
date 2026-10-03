@@ -15,6 +15,7 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 __exportStar(require("./base.entity"), exports);
+__exportStar(require("./dates"), exports);
 __exportStar(require("./money"), exports);
 __exportStar(require("./naming-strategy"), exports);
 __exportStar(require("./transformers"), exports);

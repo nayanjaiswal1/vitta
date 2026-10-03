@@ -1,7 +1,6 @@
 import {
   LayoutDashboard,
   ArrowLeftRight,
-  BookOpen,
   Wallet,
   Target,
   Users,
@@ -10,7 +9,6 @@ import {
   Settings,
   Server,
   Database,
-  GitBranch,
 } from 'lucide-react';
 import { FeatureFlag } from '@/types/settings.types';
 
@@ -36,24 +34,11 @@ export interface SidebarMenuGroup {
  */
 export const coreMenuItems: SidebarMenuItem[] = [
   {
-    id: 'salary-flow',
-    label: 'Salary Flow',
-    href: '/salary-flow',
-    icon: GitBranch,
-  },
-  {
     id: 'dashboard',
     label: 'Dashboard',
     href: '/',
     icon: LayoutDashboard,
     feature: FeatureFlag.DASHBOARD,
-  },
-  {
-    id: 'ledger',
-    label: 'Ledger',
-    href: '/ledger',
-    icon: BookOpen,
-    feature: FeatureFlag.BASIC_TRANSACTIONS,
   },
   {
     id: 'transactions',

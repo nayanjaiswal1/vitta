@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ConfirmProcessedDocumentDto = exports.ProcessDocumentDto = exports.ProcessCommandDto = exports.GetMessagesDto = exports.GetConversationsDto = exports.UpdateConversationDto = exports.CreateConversationDto = exports.SendMessageDto = void 0;
+exports.ProcessCommandDto = exports.GetMessagesDto = exports.GetConversationsDto = exports.UpdateConversationDto = exports.CreateConversationDto = exports.SendMessageDto = void 0;
 const class_validator_1 = require("class-validator");
 const swagger_1 = require("@nestjs/swagger");
 const class_transformer_1 = require("class-transformer");
@@ -132,54 +132,3 @@ __decorate([
     (0, swagger_1.ApiProperty)({ example: { description: 'Coffee', amount: 5.5 } }),
     __metadata("design:type", Object)
 ], ProcessCommandDto.prototype, "params", void 0);
-class ProcessDocumentDto {
-}
-exports.ProcessDocumentDto = ProcessDocumentDto;
-__decorate([
-    (0, swagger_1.ApiPropertyOptional)({ example: 'uuid' }),
-    (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsString)(),
-    __metadata("design:type", String)
-], ProcessDocumentDto.prototype, "conversationId", void 0);
-__decorate([
-    (0, swagger_1.ApiPropertyOptional)({ example: 'uuid' }),
-    (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsString)(),
-    __metadata("design:type", String)
-], ProcessDocumentDto.prototype, "accountId", void 0);
-__decorate([
-    (0, swagger_1.ApiPropertyOptional)({ example: 'openai', enum: ['openai', 'gemini', 'ocr_space'] }),
-    (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsString)(),
-    __metadata("design:type", String)
-], ProcessDocumentDto.prototype, "provider", void 0);
-class ConfirmProcessedDocumentDto {
-}
-exports.ConfirmProcessedDocumentDto = ConfirmProcessedDocumentDto;
-__decorate([
-    (0, swagger_1.ApiProperty)({ example: 'uuid' }),
-    (0, class_validator_1.IsString)(),
-    __metadata("design:type", String)
-], ConfirmProcessedDocumentDto.prototype, "requestId", void 0);
-__decorate([
-    (0, swagger_1.ApiPropertyOptional)({ example: 'uuid' }),
-    (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsString)(),
-    __metadata("design:type", String)
-], ConfirmProcessedDocumentDto.prototype, "responseId", void 0);
-__decorate([
-    (0, swagger_1.ApiProperty)({ example: 'uuid' }),
-    (0, class_validator_1.IsString)(),
-    __metadata("design:type", String)
-], ConfirmProcessedDocumentDto.prototype, "accountId", void 0);
-__decorate([
-    (0, swagger_1.ApiPropertyOptional)({ example: 'uuid' }),
-    (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsString)(),
-    __metadata("design:type", String)
-], ConfirmProcessedDocumentDto.prototype, "conversationId", void 0);
-__decorate([
-    (0, swagger_1.ApiPropertyOptional)({ example: { amount: 42.5, merchantName: 'Cafe' } }),
-    (0, class_validator_1.IsOptional)(),
-    __metadata("design:type", Object)
-], ConfirmProcessedDocumentDto.prototype, "extractedData", void 0);

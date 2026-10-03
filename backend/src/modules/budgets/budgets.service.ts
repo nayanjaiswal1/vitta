@@ -24,6 +24,7 @@ import { SubscriptionsService } from '@modules/subscriptions/subscriptions.servi
 import { AuditService } from '../audit/audit.service';
 import { AuditAction } from '@database/entities';
 import { CacheService } from '@common/services/cache.service';
+import { applyOffsetPagination } from '@common/utils/pagination';
 
 @Injectable()
 export class BudgetsService {
@@ -178,8 +179,6 @@ export class BudgetsService {
     },
   ) {
     const isActive = filters?.isActive ?? true;
-    const DEFAULT_LIMIT = 50;
-    const MAX_LIMIT = 1000;
 
     let queryBuilder = this.budgetRepository
       .createQueryBuilder('budget')
@@ -206,8 +205,7 @@ export class BudgetsService {
     queryBuilder.orderBy('budget.createdAt', 'DESC');
 
     if (filters?.limit || filters?.offset) {
-      queryBuilder.take(Math.min(filters.limit || DEFAULT_LIMIT, MAX_LIMIT));
-      queryBuilder.skip(filters.offset || 0);
+      applyOffsetPagination(queryBuilder, { limit: filters.limit, offset: filters.offset });
     }
 
     const budgets = await queryBuilder.getMany();

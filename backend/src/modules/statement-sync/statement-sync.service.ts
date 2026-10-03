@@ -486,7 +486,7 @@ export class StatementSyncService {
       select: [
         'id',
         'date',
-        'description',
+        'name',
         'amount',
         'type',
         'accountId',
@@ -562,7 +562,7 @@ export class StatementSyncService {
           shiftDay(days[days.length - 1], MATCH_WINDOW_DAYS),
         ) as unknown as Date,
       },
-      select: ['id', 'date', 'description', 'amount', 'type', 'accountId'],
+      select: ['id', 'date', 'name', 'metadata', 'amount', 'type', 'accountId'],
     });
     const used = new Set<string>();
     for (const o of rest) {
@@ -607,9 +607,7 @@ export class StatementSyncService {
       if (o.line.transfer) continue;
       const text = o.line.tx.description.toLowerCase();
       const own = accounts.find(
-        (a) =>
-          a.id !== o.side.accountId &&
-          ownAccountTerms(a).some((term) => text.includes(term)),
+        (a) => a.id !== o.side.accountId && ownAccountTerms(a).some((term) => text.includes(term)),
       );
       if (own) o.line.transfer = { accountId: own.id, accountName: own.name };
     }
@@ -652,7 +650,7 @@ export class StatementSyncService {
           shiftDay(days[days.length - 1], MATCH_WINDOW_DAYS),
         ) as unknown as Date,
       },
-      select: ['id', 'date', 'description', 'amount', 'type', 'accountId'],
+      select: ['id', 'date', 'name', 'metadata', 'amount', 'type', 'accountId'],
     });
     if (!candidates.length) return;
     const names = new Map(

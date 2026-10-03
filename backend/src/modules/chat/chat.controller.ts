@@ -6,22 +6,14 @@ import {
   Body,
   Param,
   UseGuards,
-  UseInterceptors,
-  UploadedFile,
-  BadRequestException,
   Query,
   Patch,
-  Res,
 } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse, ApiConsumes } from '@nestjs/swagger';
-import { Response } from 'express';
+import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { ChatService } from './chat.service';
 import {
   SendMessageDto,
   ProcessCommandDto,
-  ProcessDocumentDto,
-  ConfirmProcessedDocumentDto,
   CreateConversationDto,
   UpdateConversationDto,
   GetConversationsDto,
@@ -104,29 +96,6 @@ export class ChatController {
     return this.chatService.sendMessage(userId, sendDto);
   }
 
-  @Post('stream')
-  @ApiOperation({ summary: 'Send chat message with streaming response' })
-  @ApiResponse({ status: 200, description: 'Returns streaming SSE response', type: String })
-  async streamMessage(
-    @CurrentUser('id') userId: string,
-    @Body() sendDto: SendMessageDto,
-    @Res() res: Response,
-  ) {
-    // Set SSE headers
-    res.setHeader('Content-Type', 'text/event-stream');
-    res.setHeader('Cache-Control', 'no-cache');
-    res.setHeader('Connection', 'keep-alive');
-    res.setHeader('X-Accel-Buffering', 'no');
-
-    try {
-      await this.chatService.streamMessage(userId, sendDto, res);
-    } catch (error) {
-      // Send error in SSE format
-      res.write(`data: ${JSON.stringify({ error: error.message })}\n\n`);
-      res.end();
-    }
-  }
-
   @Get('conversations/:conversationId/history')
   @ApiOperation({ summary: 'Get conversation history (legacy)' })
   @ApiResponse({ status: 200, description: 'Returns conversation messages' })
@@ -159,45 +128,5 @@ export class ChatController {
   @ApiResponse({ status: 200, description: 'Returns suggested commands' })
   getSuggestions(@CurrentUser('id') userId: string) {
     return this.chatService.getSuggestions(userId);
-  }
-
-  @Post('upload-document')
-  @UseInterceptors(FileInterceptor('file'))
-  @ApiConsumes('multipart/form-data')
-  @ApiOperation({ summary: 'Upload and process invoice/receipt document' })
-  @ApiResponse({ status: 200, description: 'Document processed and data extracted' })
-  @ApiResponse({ status: 400, description: 'Invalid file or processing error' })
-  async uploadDocument(
-    @CurrentUser('id') userId: string,
-    @UploadedFile() file: Express.Multer.File,
-    @Body() dto: ProcessDocumentDto,
-  ) {
-    if (!file) {
-      throw new BadRequestException('No file uploaded');
-    }
-
-    // Validate file type
-    const allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
-
-    if (!allowedMimeTypes.includes(file.mimetype)) {
-      throw new BadRequestException('Invalid file type. Only JPG, PNG, and PDF files are allowed.');
-    }
-
-    // Validate file size (10MB max)
-    const maxSize = 10 * 1024 * 1024; // 10MB
-    if (file.size > maxSize) {
-      throw new BadRequestException('File size exceeds 10MB limit');
-    }
-
-    return this.chatService.processDocument(userId, file, dto);
-  }
-
-  @Post('confirm-document')
-  @ApiOperation({
-    summary: 'Confirm a processed invoice/receipt as transaction and expense records',
-  })
-  @ApiResponse({ status: 200, description: 'Document confirmed successfully' })
-  confirmDocument(@CurrentUser('id') userId: string, @Body() dto: ConfirmProcessedDocumentDto) {
-    return this.chatService.confirmDocumentTransaction(userId, dto);
   }
 }

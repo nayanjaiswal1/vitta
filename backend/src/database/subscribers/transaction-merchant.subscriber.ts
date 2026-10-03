@@ -24,10 +24,11 @@ export class TransactionMerchantSubscriber implements EntitySubscriberInterface<
     if (!entity) return;
     entity.merchantName =
       canonicalMerchantName(entity.merchantName) ?? fromDescription(entity.description);
+    if (!entity.name) entity.name = entity.merchantName || entity.description;
   }
 
   beforeUpdate({ entity, databaseEntity: before }: UpdateEvent<Transaction>) {
-    if (!entity || !before || entity.description === undefined) return;
+    if (!entity || !before) return;
     const merchant = canonicalMerchantName(entity.merchantName);
     if (merchant !== before.merchantName) {
       // Set by the caller: tidy it, or — when cleared — fall back to the description.

@@ -602,7 +602,7 @@ let ExportService = class ExportService {
             .leftJoinAndSelect('[] /* TODO: load via TransactionTag join */', 'tags')
             .where(where);
         if (filters.search) {
-            queryBuilder.andWhere('transaction.description ILIKE :search', {
+            queryBuilder.andWhere("(transaction.name ILIKE :search OR transaction.metadata->>'statementText' ILIKE :search)", {
                 search: `%${filters.search}%`,
             });
         }

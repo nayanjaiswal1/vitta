@@ -3,25 +3,17 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
 import {
   Account,
-  Category,
   ChatConversation,
   ChatMessage,
   Transaction,
   TransactionType,
 } from '@database/entities';
 import { ChatService } from './chat.service';
-import { DocumentProcessingService } from '../document-processing/document-processing.service';
 import { TransactionsService } from '../transactions/transactions.service';
 import { NlpParserService } from '../nlp/nlp-parser.service';
 import { IntentClassifierService } from '../nlp/intent-classifier.service';
 import { EntityLinkerService } from '../nlp/entity-linker.service';
-import { StorageService } from '@common/storage/storage.service';
-import { TransactionDocumentIngestionService } from '../transactions/transaction-document-ingestion.service';
 import { MessageIntent } from '../nlp/dto/parsed-message.dto';
-
-jest.mock('../document-processing/document-processing.service', () => ({
-  DocumentProcessingService: class DocumentProcessingService {},
-}));
 
 describe('ChatService', () => {
   let service: ChatService;
@@ -49,10 +41,6 @@ describe('ChatService', () => {
           useValue: {},
         },
         {
-          provide: getRepositoryToken(Category),
-          useValue: {},
-        },
-        {
           provide: getRepositoryToken(Account),
           useValue: {
             findOne: jest.fn().mockResolvedValue({ id: 'acc-1' }),
@@ -73,16 +61,8 @@ describe('ChatService', () => {
           },
         },
         {
-          provide: DocumentProcessingService,
-          useValue: {},
-        },
-        {
           provide: TransactionsService,
           useValue: mockTransactionsService,
-        },
-        {
-          provide: TransactionDocumentIngestionService,
-          useValue: {},
         },
         {
           provide: NlpParserService,
@@ -94,10 +74,6 @@ describe('ChatService', () => {
         },
         {
           provide: EntityLinkerService,
-          useValue: {},
-        },
-        {
-          provide: StorageService,
           useValue: {},
         },
       ],

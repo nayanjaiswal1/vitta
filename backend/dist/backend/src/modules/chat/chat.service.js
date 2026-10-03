@@ -19,32 +19,23 @@ const typeorm_2 = require("typeorm");
 const config_1 = require("@nestjs/config");
 const openai_1 = require("openai");
 const entities_1 = require("../../database/entities");
-const document_processing_service_1 = require("../document-processing/document-processing.service");
 const nlp_parser_service_1 = require("../nlp/nlp-parser.service");
 const intent_classifier_service_1 = require("../nlp/intent-classifier.service");
 const entity_linker_service_1 = require("../nlp/entity-linker.service");
 const parsed_message_dto_1 = require("../nlp/dto/parsed-message.dto");
-const pdfParse = require("pdf-parse");
 const transactions_service_1 = require("../transactions/transactions.service");
 const transaction_dto_1 = require("../transactions/dto/transaction.dto");
-const storage_service_1 = require("../../common/storage/storage.service");
-const transaction_document_ingestion_service_1 = require("../transactions/transaction-document-ingestion.service");
-const citation_builder_1 = require("./utils/citation-builder");
 let ChatService = class ChatService {
-    constructor(transactionRepository, categoryRepository, accountRepository, conversationRepository, messageRepository, configService, documentProcessingService, transactionsService, transactionDocumentIngestionService, nlpParser, intentClassifier, entityLinker, storageService) {
+    constructor(transactionRepository, accountRepository, conversationRepository, messageRepository, configService, transactionsService, nlpParser, intentClassifier, entityLinker) {
         this.transactionRepository = transactionRepository;
-        this.categoryRepository = categoryRepository;
         this.accountRepository = accountRepository;
         this.conversationRepository = conversationRepository;
         this.messageRepository = messageRepository;
         this.configService = configService;
-        this.documentProcessingService = documentProcessingService;
         this.transactionsService = transactionsService;
-        this.transactionDocumentIngestionService = transactionDocumentIngestionService;
         this.nlpParser = nlpParser;
         this.intentClassifier = intentClassifier;
         this.entityLinker = entityLinker;
-        this.storageService = storageService;
         this.conversations = new Map();
         const apiKey = this.configService.get('OPENAI_API_KEY');
         if (apiKey) {
@@ -186,124 +177,6 @@ let ChatService = class ChatService {
             throw new common_1.BadRequestException('Chat failed: ' + error.message);
         }
     }
-    async streamMessage(userId, sendDto, res) {
-        let conversationId = sendDto.conversationId;
-        let conversation = null;
-        if (conversationId) {
-            conversation = await this.conversationRepository.findOne({
-                where: { id: conversationId, userId },
-            });
-            if (!conversation) {
-                throw new common_1.NotFoundException('Conversation not found');
-            }
-        }
-        else {
-            const newConv = await this.createConversation(userId, {
-                title: await this.generateConversationTitle(sendDto.message),
-            });
-            conversationId = newConv.id;
-            conversation = await this.conversationRepository.findOne({
-                where: { id: conversationId },
-            });
-        }
-        let context = this.conversations.get(conversationId);
-        if (!context) {
-            const messages = await this.messageRepository.find({
-                where: { conversationId },
-                order: { createdAt: 'ASC' },
-            });
-            context = {
-                userId,
-                messages: messages.map((msg) => ({
-                    role: msg.role,
-                    content: msg.content,
-                })),
-                metadata: conversation?.contextSnapshot || sendDto.context || {},
-            };
-            this.conversations.set(conversationId, context);
-        }
-        await this.saveMessage(conversationId, entities_1.ChatMessageRole.USER, sendDto.message);
-        const query = sendDto.message.toLowerCase();
-        const transactionKeywords = [
-            'spent',
-            'spending',
-            'expense',
-            'income',
-            'balance',
-            'transaction',
-            'transactions',
-            'how much',
-            'total',
-            'category',
-            'groceries',
-            'food',
-            'utilities',
-            'last week',
-            'last month',
-            'this month',
-            'today',
-        ];
-        const needsCitations = transactionKeywords.some((keyword) => query.includes(keyword));
-        context.messages.push({ role: 'user', content: sendDto.message });
-        this.checkOpenAIAvailability();
-        res.write(`data: ${JSON.stringify({ type: 'start', conversationId })}\n\n`);
-        try {
-            let stream;
-            if (needsCitations) {
-                await this.findRelevantTransactions(userId, sendDto.message);
-                const citationBuilder = new citation_builder_1.CitationBuilder();
-                const { transactions } = await this.findRelevantTransactions(userId, sendDto.message);
-                citationBuilder.addSources(transactions);
-                const contextText = citationBuilder.formatContext();
-                const citationInstructions = citationBuilder.getCitationInstructions();
-                const enhancedMessages = [
-                    {
-                        role: 'system',
-                        content: `You are a helpful financial assistant. ${citationInstructions}`,
-                    },
-                    ...context.messages.slice(0, -1),
-                    {
-                        role: 'user',
-                        content: contextText
-                            ? `${sendDto.message}\n\nHere are your recent transactions:\n${contextText}\n\nPlease cite transactions using [N] notation when referencing specific transactions.`
-                            : sendDto.message,
-                    },
-                ];
-                stream = await this.openai.chat.completions.create({
-                    model: 'gpt-3.5-turbo',
-                    messages: enhancedMessages,
-                    temperature: 0.7,
-                    max_tokens: 500,
-                    stream: true,
-                });
-            }
-            else {
-                stream = await this.openai.chat.completions.create({
-                    model: 'gpt-3.5-turbo',
-                    messages: context.messages,
-                    temperature: 0.7,
-                    max_tokens: 500,
-                    stream: true,
-                });
-            }
-            let fullResponse = '';
-            for await (const chunk of stream) {
-                const content = chunk.choices[0]?.delta?.content || '';
-                if (content) {
-                    fullResponse += content;
-                    res.write(`data: ${JSON.stringify({ type: 'chunk', content })}\n\n`);
-                }
-            }
-            await this.saveMessage(conversationId, entities_1.ChatMessageRole.ASSISTANT, fullResponse);
-            context.messages.push({ role: 'assistant', content: fullResponse });
-            res.write(`data: ${JSON.stringify({ type: 'done', conversationId })}\n\n`);
-            res.end();
-        }
-        catch (error) {
-            res.write(`data: ${JSON.stringify({ error: error.message })}\n\n`);
-            res.end();
-        }
-    }
     async getConversationHistory(userId, conversationId) {
         const context = this.conversations.get(conversationId);
         if (!context || context.userId !== userId) {
@@ -346,182 +219,6 @@ let ChatService = class ChatService {
             ],
         };
     }
-    async processDocument(userId, file, dto) {
-        try {
-            const storedFile = await this.storageService.storeUploadedFile(file, { folder: 'chat' });
-            const storedUpload = {
-                ...file,
-                path: storedFile.filePath,
-                filename: storedFile.fileName,
-                destination: storedFile.filePath,
-            };
-            const provider = dto.provider
-                ? dto.provider.toLowerCase()
-                : undefined;
-            const result = await this.documentProcessingService.processDocument({
-                userId,
-                file: storedUpload,
-                provider,
-                accountId: dto.accountId,
-            });
-            const extractedData = result.response.extractedData;
-            const draftTransaction = await this.createDraftFromDocument(userId, dto.accountId, {
-                ...extractedData,
-                provider: result.response.provider,
-                requestId: result.request.id,
-                responseId: result.response.id,
-            });
-            return {
-                success: true,
-                extractedData,
-                draftTransaction,
-                requestId: result.request.id,
-                responseId: result.response.id,
-                provider: result.response.provider,
-                confidence: result.response.confidence,
-                fileInfo: {
-                    fileName: file.originalname,
-                    filePath: result.request.filePath,
-                    mimeType: file.mimetype,
-                    size: file.size,
-                    storageKey: storedFile.storageKey,
-                    url: storedFile.url,
-                },
-                conversationId: dto.conversationId,
-            };
-        }
-        catch (error) {
-            throw new common_1.BadRequestException('Failed to process document: ' + error.message);
-        }
-    }
-    async processImageDocument(file, categories) {
-        const base64Image = file.buffer.toString('base64');
-        const dataUrl = `data:${file.mimetype};base64,${base64Image}`;
-        const categoryList = categories.map((c) => `- ${c.name}`).join('\n');
-        const prompt = `You are a financial document analyzer. Extract transaction details from this receipt/invoice image.
-
-Available Categories:
-${categoryList}
-
-Extract and return ONLY a valid JSON object with these fields:
-{
-  "merchantName": "merchant or vendor name",
-  "amount": total amount as number,
-  "date": "YYYY-MM-DD" (if visible, otherwise null),
-  "items": ["item1", "item2"] (if itemized),
-  "category": "suggested category from the list above",
-  "paymentMethod": "cash/card/etc" (if visible, otherwise null),
-  "description": "brief description for the transaction",
-  "confidence": "high/medium/low" (your confidence in the extraction)
-}
-
-If a field cannot be determined, use null. Be accurate and conservative in your extraction.`;
-        try {
-            const completion = await this.openai.chat.completions.create({
-                model: 'gpt-4o-mini',
-                messages: [
-                    {
-                        role: 'user',
-                        content: [
-                            { type: 'text', text: prompt },
-                            { type: 'image_url', image_url: { url: dataUrl } },
-                        ],
-                    },
-                ],
-                max_tokens: 1000,
-            });
-            const responseText = completion.choices[0]?.message?.content?.trim();
-            if (!responseText) {
-                throw new Error('No response from AI');
-            }
-            const jsonMatch = responseText.match(/\{[\s\S]*\}/);
-            if (!jsonMatch) {
-                throw new Error('Could not extract data from document');
-            }
-            const parsedData = JSON.parse(jsonMatch[0]);
-            const matchedCategory = categories.find((c) => c.name.toLowerCase() === parsedData.category?.toLowerCase());
-            return {
-                ...parsedData,
-                categoryId: matchedCategory?.id || null,
-                categoryName: matchedCategory?.name || 'Uncategorized',
-                type: parsedData.amount > 0 ? entities_1.TransactionType.EXPENSE : entities_1.TransactionType.INCOME,
-            };
-        }
-        catch (error) {
-            throw new Error('Failed to extract data from image: ' + error.message);
-        }
-    }
-    async processPDFDocument(file, categories) {
-        try {
-            if (!this.openai) {
-                throw new Error('OpenAI API key not configured. PDF processing requires AI.');
-            }
-            let pdfData;
-            try {
-                pdfData = await pdfParse(file.buffer);
-            }
-            catch (e) {
-                throw new Error('Failed to parse PDF content. The file might be corrupted.');
-            }
-            const text = pdfData.text;
-            if (!text || text.trim().length < 10) {
-                throw new Error('The PDF contains insufficient text (it might be a scanned image). Please use a native PDF or an image file.');
-            }
-            const categoryList = categories.map((c) => `- ${c.name}`).join('\n');
-            const prompt = `You are a financial document analyzer. Extract transaction details from this receipt/invoice text.
-
-Available Categories:
-${categoryList}
-
-Extract and return ONLY a valid JSON object with these fields:
-{
-  "merchantName": "merchant or vendor name",
-  "amount": total amount as number,
-  "date": "YYYY-MM-DD" (if visible, otherwise null),
-  "items": ["item1", "item2"] (if visible),
-  "category": "suggested category from the list above",
-  "paymentMethod": "cash/card/etc" (if visible, otherwise null),
-  "description": "brief description for the transaction",
-  "confidence": "high/medium/low"
-}
-
-If a field cannot be determined, use null.
-
-Document Text:
-${text.substring(0, 5000)}
-`;
-            const completion = await this.openai.chat.completions.create({
-                model: 'gpt-4o-mini',
-                messages: [
-                    {
-                        role: 'user',
-                        content: prompt,
-                    },
-                ],
-                max_tokens: 1000,
-            });
-            const responseText = completion.choices[0]?.message?.content?.trim();
-            if (!responseText) {
-                throw new Error('No response from AI');
-            }
-            const jsonMatch = responseText.match(/\{[\s\S]*\}/);
-            if (!jsonMatch) {
-                throw new Error('Could not extract JSON data from AI response');
-            }
-            const parsedData = JSON.parse(jsonMatch[0]);
-            const matchedCategory = categories.find((c) => c.name.toLowerCase() === parsedData.category?.toLowerCase());
-            return {
-                ...parsedData,
-                categoryId: matchedCategory?.id || null,
-                categoryName: matchedCategory?.name || 'Uncategorized',
-                type: parsedData.amount > 0 ? entities_1.TransactionType.EXPENSE : entities_1.TransactionType.INCOME,
-            };
-        }
-        catch (error) {
-            console.error(`PDF processing error: ${error.message}`);
-            throw new common_1.BadRequestException(`PDF processing failed: ${error.message}`);
-        }
-    }
     async executeCreateTransaction(userId, data) {
         try {
             const saved = (await this.transactionsService.create(userId, {
@@ -542,27 +239,6 @@ ${text.substring(0, 5000)}
                 message: 'Failed to create transaction. Please provide more details.',
             };
         }
-    }
-    async confirmDocumentTransaction(userId, dto) {
-        const result = await this.transactionDocumentIngestionService.confirmDocumentExpense({
-            userId,
-            requestId: dto.requestId,
-            responseId: dto.responseId,
-            accountId: dto.accountId,
-            extractedData: dto.extractedData,
-        });
-        return {
-            success: true,
-            transaction: result.transaction,
-            expenses: result.expenses,
-            requestId: result.request.id,
-            responseId: result.response.id,
-            idempotent: result.idempotent,
-            transactionCard: this.buildTransactionCard(result.transaction),
-            message: result.idempotent
-                ? 'Document was already confirmed. Returning the existing transaction.'
-                : 'Document confirmed successfully.',
-        };
     }
     async getAccountBalance(userId, accountId) {
         const transactions = await this.transactionRepository.find({
@@ -855,247 +531,6 @@ Use @mentions for people/groups and #hashtags for tags!`;
             deepLink: `/transactions?transactionId=${transaction.id}`,
         };
     }
-    async createDraftFromDocument(userId, accountId, extractedData) {
-        let resolvedAccountId = accountId;
-        if (!resolvedAccountId) {
-            const defaultAccount = await this.accountRepository.findOne({
-                where: { userId },
-                order: { createdAt: 'ASC' },
-            });
-            resolvedAccountId = defaultAccount?.id;
-        }
-        return {
-            amount: extractedData.total || extractedData.amount || null,
-            description: extractedData.description ||
-                extractedData.merchantName ||
-                extractedData.vendorName ||
-                'Receipt',
-            merchantName: extractedData.merchantName || extractedData.vendorName || null,
-            date: extractedData.date || new Date().toISOString().split('T')[0],
-            categoryId: extractedData.categoryId || null,
-            accountId: resolvedAccountId || null,
-            type: extractedData.type === 'income' ? entities_1.TransactionType.INCOME : entities_1.TransactionType.EXPENSE,
-            scope: transaction_dto_1.TransactionScope.PERSONAL,
-            documentSummary: {
-                merchantName: extractedData.merchantName || extractedData.vendorName || null,
-                invoiceNumber: extractedData.invoiceNumber || extractedData.receiptNumber || null,
-                documentDate: extractedData.date || null,
-                subtotal: extractedData.subtotal || null,
-                tax: extractedData.tax || null,
-                tip: extractedData.tip || null,
-                discount: extractedData.discount || null,
-                total: extractedData.total || extractedData.amount || null,
-                currency: extractedData.currency || null,
-                lineItems: extractedData.items || [],
-                provider: extractedData.provider || null,
-                confidence: extractedData.confidence || null,
-                requestId: extractedData.requestId || null,
-                responseId: extractedData.responseId || null,
-            },
-        };
-    }
-    async findRelevantTransactions(userId, query, limit = 50) {
-        const where = { userId };
-        const amountRange = this.extractAmountRange(query);
-        if (amountRange) {
-            where.amount = (0, typeorm_2.Between)(amountRange.min, amountRange.max);
-        }
-        const categoryName = this.extractCategoryFromQuery(query);
-        if (categoryName) {
-            const category = await this.categoryRepository.findOne({
-                where: { userId, name: (0, typeorm_2.ILike)(`%${categoryName}%`) },
-            });
-            if (category) {
-                where.categoryId = category.id;
-            }
-        }
-        const dateRange = this.extractDateRange(query);
-        if (dateRange) {
-            where.date = (0, typeorm_2.Between)(dateRange.start, dateRange.end);
-        }
-        const transactions = await this.transactionRepository.find({
-            where,
-            relations: ['category'],
-            order: { date: 'DESC' },
-            take: limit,
-        });
-        const citationBuilder = new citation_builder_1.CitationBuilder();
-        citationBuilder.addSources(transactions);
-        const citations = citationBuilder.getCitations();
-        return { transactions, citations };
-    }
-    extractAmountRange(query) {
-        const lowerQuery = query.toLowerCase();
-        const betweenMatch = lowerQuery.match(/between\s*(\d+)\s*(?:and|&)\s*(\d+)/);
-        if (betweenMatch) {
-            return {
-                min: Number(betweenMatch[1]),
-                max: Number(betweenMatch[2]),
-            };
-        }
-        const underMatch = lowerQuery.match(/(?:under|less than|below)\s*(\d+)/);
-        if (underMatch) {
-            return { min: 0, max: Number(underMatch[1]) };
-        }
-        const overMatch = lowerQuery.match(/(?:over|more than|above)\s*(\d+)/);
-        if (overMatch) {
-            return { min: Number(overMatch[1]), max: 999999 };
-        }
-        const exactMatch = query.match(/\$?(\d+)/);
-        if (exactMatch) {
-            const amount = Number(exactMatch[1]);
-            if (lowerQuery.includes('spent') || lowerQuery.includes('spent')) {
-                return { min: amount * 0.9, max: amount * 1.1 };
-            }
-        }
-        return null;
-    }
-    extractCategoryFromQuery(query) {
-        const categories = [
-            'groceries',
-            'food',
-            'dining',
-            'restaurant',
-            'utilities',
-            'electricity',
-            'water',
-            'gas',
-            'transport',
-            'transportation',
-            'travel',
-            'entertainment',
-            'shopping',
-            'clothing',
-            'health',
-            'medical',
-            'education',
-            'salary',
-            'income',
-        ];
-        const lowerQuery = query.toLowerCase();
-        for (const category of categories) {
-            if (lowerQuery.includes(category)) {
-                return category;
-            }
-        }
-        return null;
-    }
-    extractDateRange(query) {
-        const lowerQuery = query.toLowerCase();
-        const now = new Date();
-        if (lowerQuery.includes('today')) {
-            const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-            const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
-            return { start, end };
-        }
-        if (lowerQuery.includes('yesterday')) {
-            const yesterday = new Date(now);
-            yesterday.setDate(yesterday.getDate() - 1);
-            const start = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate());
-            const end = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate(), 23, 59, 59);
-            return { start, end };
-        }
-        if (lowerQuery.includes('last week')) {
-            const start = new Date(now);
-            start.setDate(start.getDate() - 7);
-            return { start, end: now };
-        }
-        if (lowerQuery.includes('last month')) {
-            const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-            const end = new Date(now.getFullYear(), now.getMonth(), 0);
-            return { start, end };
-        }
-        if (lowerQuery.includes('this month')) {
-            const start = new Date(now.getFullYear(), now.getMonth(), 1);
-            return { start, end: now };
-        }
-        return null;
-    }
-    parseActionCommand(query) {
-        const lowerQuery = query.toLowerCase();
-        const addTransactionPattern = /add\s+\$?(\d+)(?:\s+(?:for|to))?\s*(.+)/i;
-        const match = lowerQuery.match(addTransactionPattern);
-        if (match) {
-            return {
-                action: 'create_transaction',
-                data: {
-                    amount: Number(match[1]),
-                    description: match[2].trim(),
-                },
-            };
-        }
-        const spentPattern = /(?:paid|spent)\s+\$?(\d+)(?:\s+(?:on|for))?\s*(.+)/i;
-        const spentMatch = lowerQuery.match(spentPattern);
-        if (spentMatch) {
-            return {
-                action: 'create_transaction',
-                data: {
-                    amount: Number(spentMatch[1]),
-                    description: spentMatch[2].trim(),
-                },
-            };
-        }
-        const incomePattern = /(?:received|income|got)\s+\$?(\d+)(?:\s+(?:from))?\s*(.+)/i;
-        const incomeMatch = lowerQuery.match(incomePattern);
-        if (incomeMatch) {
-            return {
-                action: 'create_transaction',
-                data: {
-                    amount: Number(incomeMatch[1]),
-                    description: incomeMatch[2].trim(),
-                },
-            };
-        }
-        return { action: null, data: {} };
-    }
-    async createStreamingResponseWithCitations(userId, conversationId, query, context, res) {
-        this.checkOpenAIAvailability();
-        const { transactions, citations } = await this.findRelevantTransactions(userId, query);
-        const citationBuilder = new citation_builder_1.CitationBuilder();
-        citationBuilder.addSources(transactions);
-        const contextText = citationBuilder.formatContext();
-        const citationInstructions = citationBuilder.getCitationInstructions();
-        const systemPrompt = context.messages.length > 0
-            ? context.messages[0].content
-            : 'You are a helpful financial assistant.';
-        const enhancedMessages = [
-            { role: 'system', content: `${systemPrompt}\n\n${citationInstructions}` },
-            ...context.messages.slice(1),
-            {
-                role: 'user',
-                content: contextText
-                    ? `${query}\n\nHere are your recent transactions:\n${contextText}\n\nPlease cite transactions using [N] notation when referencing specific transactions.`
-                    : query,
-            },
-        ];
-        res.write(`data: ${JSON.stringify({ type: 'start', citations: citations })}\n\n`);
-        try {
-            const stream = await this.openai.chat.completions.create({
-                model: 'gpt-3.5-turbo',
-                messages: enhancedMessages,
-                temperature: 0.7,
-                max_tokens: 500,
-                stream: true,
-            });
-            let fullResponse = '';
-            for await (const chunk of stream) {
-                const content = chunk.choices[0]?.delta?.content || '';
-                if (content) {
-                    fullResponse += content;
-                    res.write(`data: ${JSON.stringify({ type: 'chunk', content })}\n\n`);
-                }
-            }
-            await this.saveMessage(conversationId, entities_1.ChatMessageRole.ASSISTANT, fullResponse, {
-                metadata: { citations },
-            });
-            res.write(`data: ${JSON.stringify({ type: 'done', citations })}\n\n`);
-            res.end();
-        }
-        catch (error) {
-            res.write(`data: ${JSON.stringify({ error: error.message })}\n\n`);
-            res.end();
-        }
-    }
     async createConversation(userId, dto) {
         const conversation = this.conversationRepository.create({
             userId,
@@ -1279,21 +714,16 @@ exports.ChatService = ChatService;
 exports.ChatService = ChatService = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, typeorm_1.InjectRepository)(entities_1.Transaction)),
-    __param(1, (0, typeorm_1.InjectRepository)(entities_1.Category)),
-    __param(2, (0, typeorm_1.InjectRepository)(entities_1.Account)),
-    __param(3, (0, typeorm_1.InjectRepository)(entities_1.ChatConversation)),
-    __param(4, (0, typeorm_1.InjectRepository)(entities_1.ChatMessage)),
+    __param(1, (0, typeorm_1.InjectRepository)(entities_1.Account)),
+    __param(2, (0, typeorm_1.InjectRepository)(entities_1.ChatConversation)),
+    __param(3, (0, typeorm_1.InjectRepository)(entities_1.ChatMessage)),
     __metadata("design:paramtypes", [typeorm_2.Repository,
         typeorm_2.Repository,
         typeorm_2.Repository,
         typeorm_2.Repository,
-        typeorm_2.Repository,
         config_1.ConfigService,
-        document_processing_service_1.DocumentProcessingService,
         transactions_service_1.TransactionsService,
-        transaction_document_ingestion_service_1.TransactionDocumentIngestionService,
         nlp_parser_service_1.NlpParserService,
         intent_classifier_service_1.IntentClassifierService,
-        entity_linker_service_1.EntityLinkerService,
-        storage_service_1.StorageService])
+        entity_linker_service_1.EntityLinkerService])
 ], ChatService);

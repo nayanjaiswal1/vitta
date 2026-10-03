@@ -14,7 +14,6 @@ import {
   ValidateIf,
   ValidateNested,
   IsArray,
-  IsIn,
   ArrayMaxSize,
   ArrayMinSize,
   IsBoolean,
@@ -22,7 +21,6 @@ import {
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { TransactionSource } from '@database/entities';
-import { AI_ICON_KEYS } from '../../ai/dto/ai.dto';
 
 export enum TransactionType {
   INCOME = 'income',
@@ -215,18 +213,13 @@ export class CreateTransactionDto {
 
   @ApiPropertyOptional({
     description:
-      'Clean, human-friendly display name, distinct from the raw description. Set by the caller (e.g. an MCP client) that already has context — the app never auto-generates this on create.',
-    maxLength: 120,
+      'Clean, human-friendly title, distinct from the raw description (the bank text). When omitted it is the merchant, else the description.',
+    maxLength: 500,
   })
   @IsOptional()
   @IsString()
-  @MaxLength(120)
-  aiDisplayName?: string;
-
-  @ApiPropertyOptional({ description: 'Icon key for aiDisplayName', enum: AI_ICON_KEYS })
-  @IsOptional()
-  @IsIn(AI_ICON_KEYS)
-  aiIconKey?: string;
+  @MaxLength(500)
+  name?: string;
 }
 
 export class UpdateTransactionDto {
@@ -288,20 +281,13 @@ export class UpdateTransactionDto {
   merchantName?: string | null;
 
   @ApiPropertyOptional({
-    description: 'Clean, human-friendly display name; the raw description is kept as it is',
-    maxLength: 120,
+    description: 'Clean, human-friendly title; the raw description is kept as it is',
+    maxLength: 500,
   })
   @IsOptional()
-  @ValidateIf((o) => o.aiDisplayName !== null)
   @IsString()
-  @MaxLength(120)
-  aiDisplayName?: string | null;
-
-  @ApiPropertyOptional({ description: 'Icon key for aiDisplayName', enum: AI_ICON_KEYS })
-  @IsOptional()
-  @ValidateIf((o) => o.aiIconKey !== null)
-  @IsIn(AI_ICON_KEYS)
-  aiIconKey?: string | null;
+  @MaxLength(500)
+  name?: string;
 
   @ApiPropertyOptional({ description: 'Transaction date' })
   @IsOptional()
@@ -409,6 +395,10 @@ export interface TransactionFilters {
   type?: TransactionType;
   categoryId?: string;
   accountId?: string;
+  /** Comma-separated account ids; matches the money's own account only (no incoming transfers). */
+  accountIds?: string;
+  /** Only non-transfer rows with no category and no line items. */
+  uncategorized?: boolean | string;
   statementId?: string;
   source?: TransactionSource | string;
   hideSelfTransfers?: boolean | string;
@@ -429,6 +419,67 @@ export class BulkTransactionPatchDto extends UpdateTransactionDto {
   @ApiProperty({ format: 'uuid' })
   @IsUUID('4')
   id: string;
+
+  @ApiPropertyOptional({ description: 'Category by name; a new one is created under its parent' })
+  @IsOptional()
+  @IsString()
+  category?: string;
+
+  @ApiPropertyOptional({ description: 'Account by name (unknown names are ignored)' })
+  @IsOptional()
+  @IsString()
+  account?: string;
+
+  @ApiPropertyOptional({ description: 'Transfer target account by name' })
+  @IsOptional()
+  @IsString()
+  toAccount?: string;
+}
+
+export class BulkNewAccountDto {
+  @ApiProperty()
+  @IsString()
+  @MaxLength(100)
+  name: string;
+
+  @ApiProperty({ description: 'Account type, e.g. investment' })
+  @IsString()
+  type: string;
+}
+
+export class BulkNewCategoryDto {
+  @ApiProperty()
+  @IsString()
+  @MaxLength(100)
+  name: string;
+
+  @ApiPropertyOptional({ description: 'Parent category name; defaults to "Other"' })
+  @IsOptional()
+  @IsString()
+  parent?: string;
+}
+
+export class BulkSplitDto {
+  @ApiProperty({ format: 'uuid', description: 'The transaction to split' })
+  @IsUUID('4')
+  transactionId: string;
+
+  @ApiProperty({ type: [String], description: "People's names (not the caller)" })
+  @IsArray()
+  @ArrayMinSize(1)
+  @IsString({ each: true })
+  with: string[];
+
+  @ApiPropertyOptional({ description: 'Group name; omitted → the one-to-one with that person' })
+  @IsOptional()
+  @IsString()
+  group?: string;
+
+  @ApiPropertyOptional({ description: "The caller's part of an expense; omitted → equal split" })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  myShare?: number;
 }
 
 export class BulkApplyTransactionsDto {
@@ -449,6 +500,31 @@ export class BulkApplyTransactionsDto {
   @ArrayMaxSize(MAX_BULK_APPLY)
   @IsUUID('4', { each: true })
   deleteIds?: string[];
+
+  @ApiPropertyOptional({ type: [BulkNewAccountDto], description: 'Accounts to create first' })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => BulkNewAccountDto)
+  newAccounts?: BulkNewAccountDto[];
+
+  @ApiPropertyOptional({ type: [BulkNewCategoryDto], description: 'Parents for new categories' })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => BulkNewCategoryDto)
+  newCategories?: BulkNewCategoryDto[];
+
+  @ApiPropertyOptional({
+    type: [BulkSplitDto],
+    description: 'Splits with people/groups, applied after the edits (each reports its own error)',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(MAX_BULK_APPLY)
+  @ValidateNested({ each: true })
+  @Type(() => BulkSplitDto)
+  splits?: BulkSplitDto[];
 }
 
 export class SettleTradesDto {

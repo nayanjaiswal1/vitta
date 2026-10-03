@@ -4,11 +4,10 @@ import { BrandLogo } from '@/components/ui/BrandLogo';
 import { DynamicIcon } from '@/components/ui/DynamicIcon';
 import { getMerchantLogo } from '@/lib/brand-logos';
 import type { Transaction } from '@/types/entities';
-import { getCategoryIcon } from '../utils/transactionIcons';
 import { isInflow, transactionKind } from '../utils/transactionKind';
 
 interface TransactionIconProps {
-  transaction: Pick<Transaction, 'type' | 'amount' | 'merchantName' | 'aiIconKey' | 'category'>;
+  transaction: Pick<Transaction, 'type' | 'amount' | 'merchantName' | 'category'>;
   size?: 'sm' | 'md';
 }
 
@@ -31,12 +30,9 @@ export const TransactionIcon = memo<TransactionIconProps>(({ transaction, size =
         ? 'bg-success/10 text-success'
         : 'bg-destructive/10 text-destructive';
 
-  const AiIcon = getCategoryIcon(transaction.aiIconKey ?? null);
   const Arrow =
     kind === 'transfer' ? ArrowLeftRight : isInflow(kind) ? ArrowUpRight : ArrowDownRight;
-  const icon = AiIcon ? (
-    <AiIcon className={s.icon} />
-  ) : transaction.category?.icon ? (
+  const icon = transaction.category?.icon ? (
     <DynamicIcon name={transaction.category.icon} fallback="Tag" className={s.icon} />
   ) : (
     <Arrow className={s.icon} />

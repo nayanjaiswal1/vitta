@@ -14,7 +14,6 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ChatController = void 0;
 const common_1 = require("@nestjs/common");
-const platform_express_1 = require("@nestjs/platform-express");
 const swagger_1 = require("@nestjs/swagger");
 const chat_service_1 = require("./chat.service");
 const chat_dto_1 = require("./dto/chat.dto");
@@ -45,19 +44,6 @@ let ChatController = class ChatController {
     sendMessage(userId, sendDto) {
         return this.chatService.sendMessage(userId, sendDto);
     }
-    async streamMessage(userId, sendDto, res) {
-        res.setHeader('Content-Type', 'text/event-stream');
-        res.setHeader('Cache-Control', 'no-cache');
-        res.setHeader('Connection', 'keep-alive');
-        res.setHeader('X-Accel-Buffering', 'no');
-        try {
-            await this.chatService.streamMessage(userId, sendDto, res);
-        }
-        catch (error) {
-            res.write(`data: ${JSON.stringify({ error: error.message })}\n\n`);
-            res.end();
-        }
-    }
     getConversationHistory(userId, conversationId) {
         return this.chatService.getConversationHistory(userId, conversationId);
     }
@@ -69,23 +55,6 @@ let ChatController = class ChatController {
     }
     getSuggestions(userId) {
         return this.chatService.getSuggestions(userId);
-    }
-    async uploadDocument(userId, file, dto) {
-        if (!file) {
-            throw new common_1.BadRequestException('No file uploaded');
-        }
-        const allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
-        if (!allowedMimeTypes.includes(file.mimetype)) {
-            throw new common_1.BadRequestException('Invalid file type. Only JPG, PNG, and PDF files are allowed.');
-        }
-        const maxSize = 10 * 1024 * 1024;
-        if (file.size > maxSize) {
-            throw new common_1.BadRequestException('File size exceeds 10MB limit');
-        }
-        return this.chatService.processDocument(userId, file, dto);
-    }
-    confirmDocument(userId, dto) {
-        return this.chatService.confirmDocumentTransaction(userId, dto);
     }
 };
 exports.ChatController = ChatController;
@@ -162,17 +131,6 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], ChatController.prototype, "sendMessage", null);
 __decorate([
-    (0, common_1.Post)('stream'),
-    (0, swagger_1.ApiOperation)({ summary: 'Send chat message with streaming response' }),
-    (0, swagger_1.ApiResponse)({ status: 200, description: 'Returns streaming SSE response', type: String }),
-    __param(0, (0, current_user_decorator_1.CurrentUser)('id')),
-    __param(1, (0, common_1.Body)()),
-    __param(2, (0, common_1.Res)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, chat_dto_1.SendMessageDto, Object]),
-    __metadata("design:returntype", Promise)
-], ChatController.prototype, "streamMessage", null);
-__decorate([
     (0, common_1.Get)('conversations/:conversationId/history'),
     (0, swagger_1.ApiOperation)({ summary: 'Get conversation history (legacy)' }),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'Returns conversation messages' }),
@@ -211,32 +169,6 @@ __decorate([
     __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", void 0)
 ], ChatController.prototype, "getSuggestions", null);
-__decorate([
-    (0, common_1.Post)('upload-document'),
-    (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file')),
-    (0, swagger_1.ApiConsumes)('multipart/form-data'),
-    (0, swagger_1.ApiOperation)({ summary: 'Upload and process invoice/receipt document' }),
-    (0, swagger_1.ApiResponse)({ status: 200, description: 'Document processed and data extracted' }),
-    (0, swagger_1.ApiResponse)({ status: 400, description: 'Invalid file or processing error' }),
-    __param(0, (0, current_user_decorator_1.CurrentUser)('id')),
-    __param(1, (0, common_1.UploadedFile)()),
-    __param(2, (0, common_1.Body)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Object, chat_dto_1.ProcessDocumentDto]),
-    __metadata("design:returntype", Promise)
-], ChatController.prototype, "uploadDocument", null);
-__decorate([
-    (0, common_1.Post)('confirm-document'),
-    (0, swagger_1.ApiOperation)({
-        summary: 'Confirm a processed invoice/receipt as transaction and expense records',
-    }),
-    (0, swagger_1.ApiResponse)({ status: 200, description: 'Document confirmed successfully' }),
-    __param(0, (0, current_user_decorator_1.CurrentUser)('id')),
-    __param(1, (0, common_1.Body)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, chat_dto_1.ConfirmProcessedDocumentDto]),
-    __metadata("design:returntype", void 0)
-], ChatController.prototype, "confirmDocument", null);
 exports.ChatController = ChatController = __decorate([
     (0, swagger_1.ApiTags)('Chat'),
     (0, swagger_1.ApiBearerAuth)(),

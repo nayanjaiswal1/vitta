@@ -17,10 +17,14 @@ export const transactionsApi = {
   bulkApply: (data: {
     updates?: Record<string, unknown>[];
     deleteIds?: string[];
+    splits?: Record<string, unknown>[];
+    newAccounts?: { name: string; type: string }[];
+    newCategories?: { name: string; parent?: string }[];
   }): ApiResponse<{
     updatedCount: number;
     deletedCount: number;
     errors?: { id: string; error: string }[];
+    splitErrors?: { id: string; error: string }[];
   }> => api.post('/transactions/bulk-apply', data),
   settleTrades: (data: {
     transactionIds: string[];

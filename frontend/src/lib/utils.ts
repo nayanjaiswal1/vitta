@@ -1,5 +1,11 @@
 import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import {
+  formatCurrency as formatCurrencyCanonical,
+  formatDate as formatDateCanonical,
+  formatNumber as formatNumberCanonical,
+  formatPercentage as formatPercentageCanonical,
+} from '../utils/formatting';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -19,26 +25,28 @@ export function hasNoDataYet(isLoading: boolean, hasActiveFilters: boolean, coun
 }
 
 export function formatCurrency(amount: number, currency = 'USD'): string {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency,
-  }).format(amount);
+  // Reuse canonical Intl implementation; explicit en-US preserves legacy default.
+  return formatCurrencyCanonical(amount, currency, 'en-US');
 }
 
 export function formatDate(date: Date | string, format = 'short'): string {
-  const d = typeof date === 'string' ? new Date(date) : date;
-
-  if (format === 'short') {
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-  }
-
-  return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  // Reuse canonical formatter; map legacy short/long presets to Intl options.
+  return formatDateCanonical(
+    date,
+    'en-US',
+    format === 'short'
+      ? { month: 'short', day: 'numeric', year: 'numeric' }
+      : { month: 'long', day: 'numeric', year: 'numeric' },
+  );
 }
 
 export function formatNumber(num: number): string {
-  return new Intl.NumberFormat('en-US').format(num);
+  return formatNumberCanonical(num, 'en-US');
 }
 
 export function formatPercentage(value: number, decimals = 2): string {
-  return `${value.toFixed(decimals)}%`;
+  return formatPercentageCanonical(value, 'en-US', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
 }

@@ -37,11 +37,12 @@ let ChangeHistoryService = class ChangeHistoryService {
             summary,
         }));
     }
-    async list(userId, source) {
+    async list(userId, source, offset = 0) {
         const sets = await this.changeSetRepository.find({
             where: { userId, ...(source && { source }) },
             order: { createdAt: 'DESC' },
             take: LIST_LIMIT,
+            skip: offset,
         });
         return sets.map(({ changes, ...set }) => ({ ...set, changeCount: changes.length }));
     }

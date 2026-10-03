@@ -8,7 +8,7 @@ import DemoBanner from './DemoBanner';
 import { SkipNav } from '@/components/a11y';
 import { useWebSocket } from '@/hooks/useWebSocket';
 import { API_CONFIG } from '@/config/api.config';
-import { AIChatbot } from '@/components/ai-chatbot';
+import AiSyncChat from '@features/statement-sync/components/AiSyncChat';
 import { BreadcrumbProvider } from '@/context/BreadcrumbContext';
 
 export default function Layout() {
@@ -78,8 +78,8 @@ export default function Layout() {
           </main>
         </div>
 
-        {/* AI Chatbot - Floating Widget */}
-        <AIChatbot />
+        {/* AI sync and edit - Floating chat */}
+        <AiSyncChat />
 
         {/* Quick Add Floating Action Button */}
       </div>

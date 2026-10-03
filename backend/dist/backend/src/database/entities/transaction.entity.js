@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.Transaction = void 0;
+exports.statementMeta = exports.Transaction = void 0;
 const typeorm_1 = require("typeorm");
 const base_entity_1 = require("../common/base.entity");
 const money_1 = require("../common/money");
@@ -24,6 +24,15 @@ const transaction_line_item_entity_1 = require("./transaction-line-item.entity")
 const transaction_tag_entity_1 = require("./transaction-tag.entity");
 const user_entity_1 = require("./user.entity");
 let Transaction = class Transaction extends base_entity_1.VersionedSoftDeletableEntity {
+    get description() {
+        return this.metadata?.statementText ?? this.name ?? '';
+    }
+    set description(text) {
+        this.metadata = { ...this.metadata, statementText: text };
+    }
+    toJSON() {
+        return { ...this, description: this.description };
+    }
 };
 exports.Transaction = Transaction;
 __decorate([
@@ -56,7 +65,7 @@ __decorate([
 __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 500 }),
     __metadata("design:type", String)
-], Transaction.prototype, "description", void 0);
+], Transaction.prototype, "name", void 0);
 __decorate([
     (0, money_1.MoneyColumn)(),
     __metadata("design:type", Number)
@@ -103,14 +112,6 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', length: 255, nullable: true, name: 'merchant_name' }),
     __metadata("design:type", String)
 ], Transaction.prototype, "merchantName", void 0);
-__decorate([
-    (0, typeorm_1.Column)({ type: 'varchar', length: 120, nullable: true, name: 'ai_display_name' }),
-    __metadata("design:type", String)
-], Transaction.prototype, "aiDisplayName", void 0);
-__decorate([
-    (0, typeorm_1.Column)({ type: 'varchar', length: 64, nullable: true, name: 'ai_icon_key' }),
-    __metadata("design:type", String)
-], Transaction.prototype, "aiIconKey", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'uuid', nullable: true, name: 'transfer_to_account_id' }),
     __metadata("design:type", String)
@@ -247,3 +248,8 @@ exports.Transaction = Transaction = __decorate([
     (0, typeorm_1.Check)(`"transfer_to_account_id" IS NULL OR "type" = 'transfer'`),
     (0, typeorm_1.Check)(`("type" = 'transfer') = ("transfer_to_account_id" IS NOT NULL)`)
 ], Transaction);
+const statementMeta = (text, metadata) => ({
+    ...metadata,
+    statementText: text,
+});
+exports.statementMeta = statementMeta;

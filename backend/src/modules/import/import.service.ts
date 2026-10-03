@@ -1,3 +1,4 @@
+import { statementMeta } from '@database/entities/transaction.entity';
 import { Injectable, BadRequestException, NotFoundException, Logger } from '@nestjs/common';
 import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
@@ -182,8 +183,11 @@ export class ImportService {
               throw new NotFoundException(`Account not found: ${accountId}`);
             }
 
+            const { description, ...txFields } = txData;
             const transaction = manager.create(Transaction, {
-              ...txData,
+              ...txFields,
+              name: '',
+              metadata: statementMeta(description),
               userId,
               accountId,
               source: 'import',

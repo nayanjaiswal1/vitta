@@ -4,6 +4,7 @@ import { IsNull, MoreThanOrEqual, Repository } from 'typeorm';
 import { Account, ChangeRecord, ChangeSet, Transaction } from '@database/entities';
 import { TransactionsService } from '../transactions/transactions.service';
 
+/** Page size of `list`; the frontend treats a full page as "there may be older changes". */
 const LIST_LIMIT = 50;
 
 export interface RevertResult {
@@ -44,11 +45,12 @@ export class ChangeHistoryService {
     );
   }
 
-  async list(userId: string, source?: string) {
+  async list(userId: string, source?: string, offset = 0) {
     const sets = await this.changeSetRepository.find({
       where: { userId, ...(source && { source }) },
       order: { createdAt: 'DESC' },
       take: LIST_LIMIT,
+      skip: offset,
     });
     return sets.map(({ changes, ...set }) => ({ ...set, changeCount: changes.length }));
   }

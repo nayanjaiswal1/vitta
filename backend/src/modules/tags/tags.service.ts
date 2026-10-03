@@ -8,6 +8,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Tag } from '@database/entities';
 import { CreateTagDto, UpdateTagDto } from './dto/tag.dto';
+import { applyOffsetPagination } from '@common/utils/pagination';
 
 @Injectable()
 export class TagsService {
@@ -42,8 +43,6 @@ export class TagsService {
     filters?: { includeDefault?: boolean; search?: string; limit?: number; offset?: number },
   ) {
     const includeDefault = filters?.includeDefault !== false;
-    const DEFAULT_LIMIT = 50;
-    const MAX_LIMIT = 1000;
 
     let queryBuilder = this.tagRepository.createQueryBuilder('tag');
 
@@ -62,8 +61,7 @@ export class TagsService {
     queryBuilder.orderBy('tag.name', 'ASC');
 
     if (filters?.limit || filters?.offset) {
-      queryBuilder.take(Math.min(filters.limit || DEFAULT_LIMIT, MAX_LIMIT));
-      queryBuilder.skip(filters.offset || 0);
+      applyOffsetPagination(queryBuilder, { limit: filters.limit, offset: filters.offset });
     }
 
     return queryBuilder.getMany();

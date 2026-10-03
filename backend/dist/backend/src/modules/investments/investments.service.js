@@ -17,6 +17,7 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const entities_1 = require("../../database/entities");
+const pagination_1 = require("../../common/utils/pagination");
 let InvestmentsService = class InvestmentsService {
     constructor(investmentRepository) {
         this.investmentRepository = investmentRepository;
@@ -29,8 +30,6 @@ let InvestmentsService = class InvestmentsService {
         return this.investmentRepository.save(investment);
     }
     async findAll(userId, filters) {
-        const DEFAULT_LIMIT = 50;
-        const MAX_LIMIT = 1000;
         const queryBuilder = this.investmentRepository
             .createQueryBuilder('investment')
             .where('investment.userId = :userId', { userId });
@@ -43,9 +42,7 @@ let InvestmentsService = class InvestmentsService {
         const sortField = filters?.sortBy || 'purchaseDate';
         const sortOrder = filters?.sortOrder || 'DESC';
         queryBuilder.orderBy(`investment.${sortField}`, sortOrder);
-        queryBuilder
-            .take(Math.min(filters?.limit || DEFAULT_LIMIT, MAX_LIMIT))
-            .skip(filters?.offset || 0);
+        (0, pagination_1.applyOffsetPagination)(queryBuilder, { limit: filters?.limit, offset: filters?.offset });
         return queryBuilder.getMany();
     }
     async findByType(userId, type) {

@@ -22,6 +22,7 @@ const subscriptions_service_1 = require("../subscriptions/subscriptions.service"
 const audit_service_1 = require("../audit/audit.service");
 const entities_2 = require("../../database/entities");
 const cache_service_1 = require("../../common/services/cache.service");
+const pagination_1 = require("../../common/utils/pagination");
 let BudgetsService = class BudgetsService {
     constructor(budgetRepository, transactionRepository, categoryRepository, accountRepository, userRepository, notificationsGateway, subscriptionsService, auditService, cacheService) {
         this.budgetRepository = budgetRepository;
@@ -130,8 +131,6 @@ let BudgetsService = class BudgetsService {
     }
     async findAll(userId, filters) {
         const isActive = filters?.isActive ?? true;
-        const DEFAULT_LIMIT = 50;
-        const MAX_LIMIT = 1000;
         let queryBuilder = this.budgetRepository
             .createQueryBuilder('budget')
             .leftJoinAndSelect('budget.category', 'category')
@@ -149,8 +148,7 @@ let BudgetsService = class BudgetsService {
         }
         queryBuilder.orderBy('budget.createdAt', 'DESC');
         if (filters?.limit || filters?.offset) {
-            queryBuilder.take(Math.min(filters.limit || DEFAULT_LIMIT, MAX_LIMIT));
-            queryBuilder.skip(filters.offset || 0);
+            (0, pagination_1.applyOffsetPagination)(queryBuilder, { limit: filters.limit, offset: filters.offset });
         }
         const budgets = await queryBuilder.getMany();
         const spentMap = await this.calculateBudgetsSpentBatch(budgets);

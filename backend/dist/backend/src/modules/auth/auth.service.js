@@ -50,6 +50,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 var AuthService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuthService = void 0;
+const transaction_entity_1 = require("../../database/entities/transaction.entity");
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
@@ -536,9 +537,11 @@ let AuthService = AuthService_1 = class AuthService {
             category: getCat('Utilities'),
             account: checkingAccount,
         });
-        for (const txData of transactionsData) {
+        for (const { description, ...txData } of transactionsData) {
             await this.transactionRepository.save(this.transactionRepository.create({
                 ...txData,
+                name: '',
+                metadata: (0, transaction_entity_1.statementMeta)(description),
                 userId: user.id,
                 sourceKind: 'manual',
                 currency: 'USD',

@@ -9,6 +9,9 @@ export interface Transaction {
   id: string;
   version?: number;
   date: string;
+  /** The title shown everywhere. */
+  name: string;
+  /** The bank's own text (stored in `metadata.statementText`). */
   description: string;
   amount: number;
   currency?: string;
@@ -20,8 +23,6 @@ export interface Transaction {
   reviewNotes?: string | null;
   ownerUserId?: string;
   merchantName?: string | null;
-  aiDisplayName?: string | null;
-  aiIconKey?: string | null;
   paidBy?: TransactionPaidBy | null;
   categoryId: string;
   accountId: string;

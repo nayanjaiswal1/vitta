@@ -17,6 +17,7 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const entities_1 = require("../../database/entities");
+const pagination_1 = require("../../common/utils/pagination");
 let TagsService = class TagsService {
     constructor(tagRepository) {
         this.tagRepository = tagRepository;
@@ -39,8 +40,6 @@ let TagsService = class TagsService {
     }
     async findAll(userId, filters) {
         const includeDefault = filters?.includeDefault !== false;
-        const DEFAULT_LIMIT = 50;
-        const MAX_LIMIT = 1000;
         let queryBuilder = this.tagRepository.createQueryBuilder('tag');
         if (includeDefault) {
             queryBuilder.where('(tag.userId = :userId OR tag.userId IS NULL)', { userId });
@@ -55,8 +54,7 @@ let TagsService = class TagsService {
         }
         queryBuilder.orderBy('tag.name', 'ASC');
         if (filters?.limit || filters?.offset) {
-            queryBuilder.take(Math.min(filters.limit || DEFAULT_LIMIT, MAX_LIMIT));
-            queryBuilder.skip(filters.offset || 0);
+            (0, pagination_1.applyOffsetPagination)(queryBuilder, { limit: filters.limit, offset: filters.offset });
         }
         return queryBuilder.getMany();
     }

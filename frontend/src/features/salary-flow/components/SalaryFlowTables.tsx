@@ -23,9 +23,13 @@ function useOpenTransactions(data: SalaryFlowData) {
     startDate: `${data.month}-01`,
     endDate: format(new Date(year, month, 0), 'yyyy-MM-dd'),
   };
+  // Recent / needs-attention rows come from the salary account plus every account it paid into.
+  const flowAccounts = [data.salaryAccount, ...data.transfers].map((a) => a.accountId).join(',');
   return {
     list: (extra: Record<string, string> = {}) =>
-      navigate(`/transactions?${new URLSearchParams({ ...range, ...extra })}`),
+      navigate(
+        `/transactions?${new URLSearchParams({ ...range, accountIds: flowAccounts, ...extra })}`,
+      ),
     one: (id: string) => navigate(`/transactions?transactionId=${id}`),
   };
 }
@@ -96,7 +100,7 @@ export function TransferDetailsTable({ data }: { data: SalaryFlowData }) {
       title="Account Transfer Details"
       headerLink={{
         label: 'View Transactions',
-        onClick: () => open.list({ accountId: data.salaryAccount.accountId, type: 'transfer' }),
+        onClick: () => open.list({ accountIds: data.salaryAccount.accountId, type: 'transfer' }),
       }}
       columns={columns}
       data={data.transferDetails}
@@ -155,7 +159,7 @@ export function NeedsAttentionTable({ data }: { data: SalaryFlowData }) {
       title="Needs Attention"
       subtitle="(Unlabelled Transactions)"
       badgeCount={data.needsAttention.count}
-      headerLink={{ label: 'View All', onClick: () => open.list() }}
+      headerLink={{ label: 'View All', onClick: () => open.list({ uncategorized: 'true' }) }}
       columns={columns}
       data={data.needsAttention.items}
       keyExtractor={(r) => r.id}

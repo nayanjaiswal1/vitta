@@ -6,7 +6,6 @@ import { RedirectWithParams } from '@/components/RedirectWithParams';
 
 // Lazy load pages
 const DashboardPage = lazy(() => import('@features/dashboard/pages/DashboardPage'));
-const LedgerPage = lazy(() => import('@features/ledger/pages/LedgerPage'));
 const TransactionsPage = lazy(() => import('@features/transactions/pages/TransactionsPage'));
 const DuplicatesPage = lazy(() => import('@features/transactions/pages/DuplicatesPage'));
 const AiSyncPage = lazy(() => import('@features/statement-sync/pages/AiSyncPage'));
@@ -42,7 +41,6 @@ const DataQualityPage = lazy(() => import('@features/data-quality/pages/DataQual
 const JobsPage = lazy(() => import('@features/admin/pages/JobsPage'));
 const SuperAdminPage = lazy(() => import('@features/admin/pages/SuperAdminPage'));
 const McpConsentPage = lazy(() => import('@features/mcp/pages/McpConsentPage'));
-const SalaryFlowPage = lazy(() => import('@features/salary-flow/pages/SalaryFlowPage'));
 
 // Settings tab components
 const AppearanceTab = lazy(() => import('@features/settings/components/AppearanceTab'));
@@ -67,11 +65,11 @@ export const protectedRoutes: RouteObject[] = [
   },
   {
     path: '/salary-flow',
-    element: <SalaryFlowPage />,
+    element: <Navigate to="/" replace />,
   },
   {
     path: '/ledger',
-    element: <LedgerPage />,
+    element: <Navigate to="/analytics?tab=ledger" replace />,
   },
   {
     path: '/transactions',

@@ -1,6 +1,7 @@
 import { Controller, Get, Post, Body, Param, UseGuards, BadRequestException } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { TransactionsService } from '../transactions.service';
+import { AiBulkApplyService } from '../ai-bulk-apply.service';
 import { TransactionImportService } from '../transaction-import.service';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
@@ -18,6 +19,7 @@ export class BulkImportController {
   constructor(
     private readonly transactionsService: TransactionsService,
     private readonly transactionImportService: TransactionImportService,
+    private readonly aiBulkApplyService: AiBulkApplyService,
   ) {}
 
   @Post('bulk-delete')
@@ -32,10 +34,10 @@ export class BulkImportController {
   @Post('bulk-apply')
   @ApiOperation({ summary: 'Bulk update and/or delete transactions in one call' })
   bulkApply(@CurrentUser('id') userId: string, @Body() dto: BulkApplyTransactionsDto) {
-    if (!dto.updates?.length && !dto.deleteIds?.length) {
-      throw new BadRequestException('Provide updates and/or deleteIds');
+    if (!dto.updates?.length && !dto.deleteIds?.length && !dto.splits?.length) {
+      throw new BadRequestException('Provide updates, deleteIds and/or splits');
     }
-    return this.transactionsService.bulkApply(userId, dto);
+    return this.aiBulkApplyService.apply(userId, dto);
   }
 
   @Post('settle-trades')

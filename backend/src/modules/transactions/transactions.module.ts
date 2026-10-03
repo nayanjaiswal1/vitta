@@ -27,6 +27,8 @@ import {
 import { DocumentProcessingRequest } from '@database/entities';
 import { DocumentProcessingResponse } from '@database/entities/document-processing-response.entity';
 import { AccountsModule } from '../accounts/accounts.module';
+import { CategoriesModule } from '../categories/categories.module';
+import { AiBulkApplyService } from './ai-bulk-apply.service';
 import { AuditModule } from '../audit/audit.module';
 import { DocumentProcessingModule } from '../document-processing/document-processing.module';
 import { GroupsModule } from '../groups/groups.module';
@@ -73,6 +75,7 @@ import { GroupsModule } from '../groups/groups.module';
       },
     ),
     AccountsModule,
+    CategoriesModule,
     AuditModule,
     forwardRef(() => DocumentProcessingModule),
     forwardRef(() => GroupsModule),
@@ -87,6 +90,7 @@ import { GroupsModule } from '../groups/groups.module';
   ],
   providers: [
     TransactionsService,
+    AiBulkApplyService,
     TransactionCollaborationService,
     TransactionDocumentIngestionService,
     TransactionImportService,

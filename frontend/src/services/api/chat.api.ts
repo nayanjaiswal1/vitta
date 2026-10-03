@@ -36,27 +36,4 @@ export const chatApi = {
 
   executeCommand: (data: any): ApiResponse<any> => api.post('/chat/command', data),
   getSuggestions: (): ApiResponse<Suggestion[]> => api.get('/chat/suggestions'),
-  uploadDocument: (
-    file: File,
-    conversationId?: string,
-    accountId?: string,
-    provider?: string,
-  ): ApiResponse<any> => {
-    const formData = new FormData();
-    formData.append('file', file);
-    if (conversationId) formData.append('conversationId', conversationId);
-    if (accountId) formData.append('accountId', accountId);
-    if (provider) formData.append('provider', provider);
-
-    return api.post('/chat/upload-document', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-  },
-  confirmDocument: (data: {
-    requestId: string;
-    responseId?: string;
-    accountId: string;
-    conversationId?: string;
-    extractedData?: Record<string, any>;
-  }): ApiResponse<any> => api.post('/chat/confirm-document', data),
 };

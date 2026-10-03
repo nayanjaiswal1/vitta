@@ -1,8 +1,6 @@
 import { IsString, IsOptional, IsNumber, IsArray, MaxLength } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-export { AI_ICON_KEYS, type AiIconKey } from '../../../../../shared/constants/ai-icons';
-
 /**
  * The lucide-react icon component names actually used for `Category.icon` (see
  * `backend/src/database/seeds/default-categories.seed.ts`). Distinct from AI_ICON_KEYS above,

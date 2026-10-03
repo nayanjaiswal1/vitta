@@ -43,6 +43,8 @@ import { QuickFilterChips, type FilterPatch } from '../components/QuickFilterChi
 const FILTER_KEYS = [
   'type',
   'accountId',
+  'accountIds',
+  'uncategorized',
   'categoryId',
   'tagId',
   'startDate',
@@ -58,7 +60,9 @@ import { TransactionTable } from '../components/TransactionTable';
 import TransactionDetailDrawer from '../components/TransactionDetailDrawer';
 import { LinkTransactionModal } from '../components/LinkTransactionModal';
 import { SplitTransactionModal } from '../components/SplitTransactionModal';
-import type { AiSyncMode, AiSyncState } from '@/features/statement-sync/pages/AiSyncPage';
+import type { AiSyncState } from '@/features/statement-sync/pages/AiSyncPage';
+import type { AiSyncMode } from '@/features/statement-sync/components/AiSyncWorkspace';
+import { AiBulkEditPanel } from '../components/AiBulkEditPanel';
 import { TradingModal } from '../components/TradingModal';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -108,6 +112,22 @@ export default function TransactionsPage() {
   const isEditModal = location.pathname.startsWith('/transactions/edit/');
   const modalMode = isNewModal ? 'new' : isEditModal ? 'edit' : null;
   const transactionId = id;
+  // Carried into the new/edit modal routes so closing them returns to the same filtered list.
+  // Opening the plain list starts on expenses; links with their own filters, and a later
+  // "Clear all", are left alone.
+  const defaultedRef = useRef(false);
+  useEffect(() => {
+    if (defaultedRef.current) return;
+    defaultedRef.current = true;
+    if (location.pathname === '/transactions' && !location.search) setParam('type', 'expense');
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on open
+  }, []);
+  const filterSearch = useMemo(() => {
+    const p = new URLSearchParams(location.search);
+    p.delete('transactionId');
+    const q = p.toString();
+    return q ? `?${q}` : '';
+  }, [location.search]);
   // Account to preselect when opening the "new transaction" form, passed via router state
   // (not a URL query param) so it never becomes part of the persisted list filters.
   const newTransactionState = location.state as {
@@ -251,7 +271,7 @@ export default function TransactionsPage() {
   };
 
   const handleCloseModal = () => {
-    navigate('/transactions' + (location.search || ''));
+    navigate('/transactions' + filterSearch);
   };
 
   const handleCloseDrawer = () => {
@@ -551,7 +571,7 @@ export default function TransactionsPage() {
               <div className="inline-flex">
                 <Button
                   onClick={() =>
-                    navigate('/transactions/new', {
+                    navigate(`/transactions/new${filterSearch}`, {
                       state: filters.accountId
                         ? { defaultAccountId: filters.accountId }
                         : undefined,
@@ -662,7 +682,6 @@ export default function TransactionsPage() {
           </div>
           <div className="mt-2 grid grid-cols-4 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
             {[
-              { label: 'AI edit', icon: Sparkles, onClick: () => openAiSync('edit') },
               {
                 label: 'Invest',
                 icon: TrendingUp,
@@ -687,6 +706,19 @@ export default function TransactionsPage() {
               </Button>
             ))}
           </div>
+          {/* Prompt → Run with AI → red/green diff, for the selected rows only. */}
+          <section
+            aria-label="AI edit"
+            className="mt-3 rounded-lg border border-border bg-card p-3"
+          >
+            <AiBulkEditPanel
+              key={selectedIds.join(',')}
+              compact
+              transactions={selectedTransactions}
+              categories={extractArrayData(categories as any)}
+              onApplied={() => setSelectedIds([])}
+            />
+          </section>
         </div>
       )}
 
@@ -700,7 +732,7 @@ export default function TransactionsPage() {
           selectedIds={selectedIds}
           onToggleSelect={handleSelectOne}
           onAddFirst={() =>
-            navigate('/transactions/new', {
+            navigate(`/transactions/new${filterSearch}`, {
               state: filters.accountId ? { defaultAccountId: filters.accountId } : undefined,
             })
           }
@@ -711,8 +743,11 @@ export default function TransactionsPage() {
           transactions={transactions || []}
           accounts={extractArrayData(accounts)}
           categories={categories || []}
+          tags={extractArrayData(tags)}
           defaultAccountId={filters.accountId}
           onRowClick={handleRowClick}
+          selectedIds={selectedIds}
+          onSelectionChange={setSelectedIds}
           loading={isLoading}
           editing={isTableEditing}
         />
@@ -757,12 +792,12 @@ export default function TransactionsPage() {
         transaction={drawerTransactionData}
         open={!!selectedTransactionId}
         onClose={handleCloseDrawer}
-        onEdit={(transaction) => navigate(`/transactions/edit/${transaction.id}`)}
+        onEdit={(transaction) => navigate(`/transactions/edit/${transaction.id}${filterSearch}`)}
         onDelete={handleDelete}
         onHistory={handleHistory}
         onUnmerge={handleUnmerge}
         onAddRefund={(purchase) =>
-          navigate('/transactions/new', {
+          navigate(`/transactions/new${filterSearch}`, {
             state: {
               defaultAccountId: purchase.accountId,
               prefill: {

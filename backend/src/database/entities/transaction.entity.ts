@@ -51,8 +51,26 @@ export class Transaction extends VersionedSoftDeletableEntity {
   @JoinColumn({ name: 'category_id' })
   category!: Category | null;
 
+  /** The title shown everywhere; the bank's own text lives in `metadata.statementText`. */
   @Column({ type: 'varchar', length: 500 })
-  description!: string;
+  name!: string;
+
+  /**
+   * Not a column: the bank's own text (`metadata.statementText`, else the name), kept as the
+   * `description` alias so statement matching, imports, MCP and the statement format are
+   * unchanged. `repository.create({ description })` drops it — pass `statementMeta()` instead.
+   */
+  get description(): string {
+    return (this.metadata?.statementText as string | undefined) ?? this.name ?? '';
+  }
+
+  set description(text: string) {
+    this.metadata = { ...this.metadata, statementText: text };
+  }
+
+  toJSON() {
+    return { ...this, description: this.description };
+  }
 
   @MoneyColumn()
   amount!: number;
@@ -89,12 +107,6 @@ export class Transaction extends VersionedSoftDeletableEntity {
 
   @Column({ type: 'varchar', length: 255, nullable: true, name: 'merchant_name' })
   merchantName!: string | null;
-
-  @Column({ type: 'varchar', length: 120, nullable: true, name: 'ai_display_name' })
-  aiDisplayName!: string | null;
-
-  @Column({ type: 'varchar', length: 64, nullable: true, name: 'ai_icon_key' })
-  aiIconKey!: string | null;
 
   // Transfer pair: each transfer is recorded as two rows, each pointing to its counterparty.
   @Column({ type: 'uuid', nullable: true, name: 'transfer_to_account_id' })
@@ -191,3 +203,9 @@ export class Transaction extends VersionedSoftDeletableEntity {
   @OneToMany(() => TransactionAttachment, (a) => a.transaction)
   attachments!: TransactionAttachment[];
 }
+
+/** `metadata` for a new transaction whose bank text is `text` (see `Transaction.description`). */
+export const statementMeta = (text: string, metadata?: Record<string, unknown> | null) => ({
+  ...metadata,
+  statementText: text,
+});

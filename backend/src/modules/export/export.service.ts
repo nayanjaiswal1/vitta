@@ -792,9 +792,12 @@ export class ExportService {
 
     // Search filter
     if (filters.search) {
-      queryBuilder.andWhere('transaction.description ILIKE :search', {
-        search: `%${filters.search}%`,
-      });
+      queryBuilder.andWhere(
+        "(transaction.name ILIKE :search OR transaction.metadata->>'statementText' ILIKE :search)",
+        {
+          search: `%${filters.search}%`,
+        },
+      );
     }
 
     // Amount range
