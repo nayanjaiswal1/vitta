@@ -267,7 +267,7 @@ export const queryKeys = {
 
   changeHistory: {
     all: ['change-history'] as const,
-    list: (source?: string) => [...queryKeys.changeHistory.all, source ?? 'all'] as const,
+    list: (source?: string) => [...queryKeys.changeHistory.all, 'pages', source ?? 'all'] as const,
   },
 
   statements: {
