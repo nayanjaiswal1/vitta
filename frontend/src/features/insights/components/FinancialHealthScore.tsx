@@ -1,231 +1,73 @@
-import { useState } from 'react';
-import { TrendingUp, TrendingDown, Minus, Info, ChevronDown, ChevronUp } from 'lucide-react';
 import { FinancialHealth } from '../types/insights.types';
-import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
-interface FinancialHealthScoreProps {
-  health: FinancialHealth;
-}
+const tone = (pct: number) =>
+  pct >= 80 ? 'success' : pct >= 60 ? 'info' : pct >= 40 ? 'warning' : 'destructive';
 
-export const FinancialHealthScore: React.FC<FinancialHealthScoreProps> = ({ health }) => {
-  const [showBreakdown, setShowBreakdown] = useState(false);
+const TEXT = {
+  success: 'text-success',
+  info: 'text-info',
+  warning: 'text-warning',
+  destructive: 'text-destructive',
+};
+const BG = {
+  success: 'bg-success',
+  info: 'bg-info',
+  warning: 'bg-warning',
+  destructive: 'bg-destructive',
+};
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'excellent':
-        return 'text-success';
-      case 'good':
-        return 'text-info';
-      case 'fair':
-        return 'text-warning';
-      case 'needs_improvement':
-        return 'text-error';
-      default:
-        return 'text-muted-foreground';
-    }
-  };
-
-  const getScoreColor = (score: number) => {
-    if (score >= 80) return 'hsl(var(--success))';
-    if (score >= 60) return 'hsl(var(--info))';
-    if (score >= 40) return 'hsl(var(--warning))';
-    return 'hsl(var(--error))';
-  };
-
-  const getProgressColor = (score: number) => {
-    if (score >= 80) return 'bg-success';
-    if (score >= 60) return 'bg-info';
-    if (score >= 40) return 'bg-warning';
-    return 'bg-error';
-  };
-
-  const getTrendIcon = () => {
-    switch (health.trend.direction) {
-      case 'up':
-        return <TrendingUp className="w-4 h-4 text-success" />;
-      case 'down':
-        return <TrendingDown className="w-4 h-4 text-error" />;
-      default:
-        return <Minus className="w-4 h-4 text-muted-foreground" />;
-    }
-  };
-
-  const getTrendText = () => {
-    if (health.trend.change === 0) return 'No change from last month';
-    const direction = health.trend.change > 0 ? 'up' : 'down';
-    return `${Math.abs(health.trend.change)} points ${direction} from last month`;
-  };
-
-  const circumference = 2 * Math.PI * 70;
-  const strokeDashoffset = circumference - (health.score / 100) * circumference;
+export function FinancialHealthScore({ health }: { health: FinancialHealth }) {
+  const { breakdown, trend, recommendations = [] } = health;
+  const parts = breakdown
+    ? [
+        { label: 'Savings rate', ...breakdown.savingsRate },
+        { label: 'Budgets kept', ...breakdown.budgetAdherence },
+        { label: 'Spending vs income', ...breakdown.expenseRatio },
+        { label: 'Stability', ...breakdown.stability },
+      ]
+    : [];
 
   return (
-    <div className="bg-card rounded-card shadow-card p-6">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold text-foreground">Financial Health Score</h2>
-        <Button
-          variant="link"
-          size="sm"
-          onClick={() => setShowBreakdown(!showBreakdown)}
-          className="h-auto p-0 flex items-center gap-1"
-        >
-          {showBreakdown ? (
-            <>
-              Hide Details <ChevronUp className="w-4 h-4" />
-            </>
-          ) : (
-            <>
-              Show Details <ChevronDown className="w-4 h-4" />
-            </>
-          )}
-        </Button>
+    <section className="rounded-xl border border-border bg-card p-4">
+      <h2 className="text-sm font-semibold text-foreground">Financial health</h2>
+      <div className="mt-2 flex items-baseline gap-2">
+        <span className={cn('text-3xl font-semibold tabular-nums', TEXT[tone(health.score)])}>
+          {health.score}
+        </span>
+        <span className="text-sm text-muted-foreground">/ 100</span>
+        <span className="ml-auto text-xs capitalize text-muted-foreground">
+          {health.status?.replace('_', ' ')}
+          {!!trend?.change && ` · ${trend.change > 0 ? '+' : ''}${trend.change} vs last month`}
+        </span>
       </div>
 
-      <div className="flex items-center justify-center mb-6">
-        <div className="relative">
-          <svg width="200" height="200" className="transform -rotate-90">
-            {/* Background circle */}
-            <circle
-              cx="100"
-              cy="100"
-              r="70"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="12"
-              className="text-border"
-            />
-            {/* Progress circle */}
-            <circle
-              cx="100"
-              cy="100"
-              r="70"
-              fill="none"
-              stroke={getScoreColor(health.score)}
-              strokeWidth="12"
-              strokeLinecap="round"
-              strokeDasharray={circumference}
-              strokeDashoffset={strokeDashoffset}
-              className="transition-all duration-1000 ease-out"
-            />
-          </svg>
-
-          {/* Score display */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <div className="text-4xl font-bold text-foreground">{health.score}</div>
-            <div className="text-sm text-muted-foreground">out of 100</div>
-          </div>
-        </div>
-      </div>
-
-      <div className="text-center mb-4">
-        <div className={`text-lg font-semibold capitalize ${getStatusColor(health.status)}`}>
-          {health.status.replace('_', ' ')}
-        </div>
-        <div className="flex items-center justify-center gap-2 mt-2 text-sm text-muted-foreground">
-          {getTrendIcon()}
-          <span>{getTrendText()}</span>
-        </div>
-      </div>
-
-      {showBreakdown && (
-        <div className="space-y-4 pt-4 border-t border-border">
-          <h3 className="font-semibold text-foreground mb-3">Score Breakdown</h3>
-
-          {/* Savings Rate */}
-          <div className="space-y-2">
-            <div className="flex justify-between text-sm">
-              <span className="text-foreground">Savings Rate</span>
-              <span className="font-medium text-foreground">
-                {health.breakdown.savingsRate.score}/25
+      <ul className="mt-3 space-y-2">
+        {parts.map((p) => (
+          <li key={p.label}>
+            <div className="flex justify-between text-xs">
+              <span className="text-muted-foreground">{p.label}</span>
+              <span className="tabular-nums text-foreground">
+                {Math.min(100, Math.max(0, p.value)).toFixed(0)}%
               </span>
             </div>
-            <div className="w-full bg-muted rounded-full h-2">
+            <div className="mt-1 h-1 overflow-hidden rounded-full bg-muted">
               <div
-                className={`h-2 rounded-full ${getProgressColor(health.breakdown.savingsRate.score * 4)}`}
-                style={{ width: `${(health.breakdown.savingsRate.score / 25) * 100}%` }}
+                className={cn('h-full rounded-full', BG[tone(p.score * 4)])}
+                style={{ width: `${(p.score / 25) * 100}%` }}
               />
             </div>
-            <p className="text-xs text-muted-foreground">
-              Current: {health.breakdown.savingsRate.value.toFixed(1)}%
-            </p>
-          </div>
+          </li>
+        ))}
+      </ul>
 
-          {/* Budget Adherence */}
-          <div className="space-y-2">
-            <div className="flex justify-between text-sm">
-              <span className="text-foreground">Budget Adherence</span>
-              <span className="font-medium text-foreground">
-                {health.breakdown.budgetAdherence.score}/25
-              </span>
-            </div>
-            <div className="w-full bg-muted rounded-full h-2">
-              <div
-                className={`h-2 rounded-full ${getProgressColor(health.breakdown.budgetAdherence.score * 4)}`}
-                style={{ width: `${(health.breakdown.budgetAdherence.score / 25) * 100}%` }}
-              />
-            </div>
-            <p className="text-xs text-muted-foreground">
-              On track: {health.breakdown.budgetAdherence.value.toFixed(1)}%
-            </p>
-          </div>
-
-          {/* Expense Ratio */}
-          <div className="space-y-2">
-            <div className="flex justify-between text-sm">
-              <span className="text-foreground">Expense Management</span>
-              <span className="font-medium text-foreground">
-                {health.breakdown.expenseRatio.score}/25
-              </span>
-            </div>
-            <div className="w-full bg-muted rounded-full h-2">
-              <div
-                className={`h-2 rounded-full ${getProgressColor(health.breakdown.expenseRatio.score * 4)}`}
-                style={{ width: `${(health.breakdown.expenseRatio.score / 25) * 100}%` }}
-              />
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Expense ratio: {health.breakdown.expenseRatio.value.toFixed(1)}%
-            </p>
-          </div>
-
-          {/* Financial Stability */}
-          <div className="space-y-2">
-            <div className="flex justify-between text-sm">
-              <span className="text-foreground">Financial Stability</span>
-              <span className="font-medium text-foreground">
-                {health.breakdown.stability.score}/25
-              </span>
-            </div>
-            <div className="w-full bg-muted rounded-full h-2">
-              <div
-                className={`h-2 rounded-full ${getProgressColor(health.breakdown.stability.score * 4)}`}
-                style={{ width: `${(health.breakdown.stability.score / 25) * 100}%` }}
-              />
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Stability: {health.breakdown.stability.value.toFixed(1)}%
-            </p>
-          </div>
-
-          {/* Recommendations */}
-          {health.recommendations.length > 0 && (
-            <div className="mt-4 pt-4 border-t border-border">
-              <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
-                <Info className="w-4 h-4" />
-                Recommendations
-              </h4>
-              <ul className="space-y-2">
-                {health.recommendations.map((rec, index) => (
-                  <li key={index} className="text-sm text-muted-foreground flex items-start gap-2">
-                    <span className="text-primary mt-1">•</span>
-                    <span>{rec}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
+      {recommendations.length > 0 && (
+        <ul className="mt-3 space-y-1 border-t border-border pt-3 text-xs text-muted-foreground">
+          {recommendations.slice(0, 3).map((rec) => (
+            <li key={rec}>→ {rec}</li>
+          ))}
+        </ul>
       )}
-    </div>
+    </section>
   );
-};
+}

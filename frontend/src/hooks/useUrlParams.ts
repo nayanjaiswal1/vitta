@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useCallback, useMemo } from 'react';
 
 /**
@@ -6,7 +6,15 @@ import { useCallback, useMemo } from 'react';
  * Eliminates repetitive URLSearchParams code across components
  */
 export function useUrlParams() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+
+  // Like useSearchParams' setter, but commas (legal in a query) stay readable instead of %2C.
+  const setSearchParams = useCallback(
+    (params: URLSearchParams, replace?: boolean) =>
+      navigate({ search: params.toString().replace(/%2C/g, ',') }, { replace }),
+    [navigate],
+  );
 
   /**
    * Get a single parameter value
@@ -61,7 +69,7 @@ export function useUrlParams() {
   const setParams = useCallback(
     (
       newParams: Record<string, string | null>,
-      options?: { replace?: boolean; removeKeys?: string[] },
+      options?: { replace?: boolean; removeKeys?: string[]; replaceHistory?: boolean },
     ) => {
       const params = options?.replace ? new URLSearchParams() : new URLSearchParams(searchParams);
 
@@ -79,7 +87,7 @@ export function useUrlParams() {
         }
       });
 
-      setSearchParams(params);
+      setSearchParams(params, options?.replaceHistory);
     },
     [searchParams, setSearchParams],
   );

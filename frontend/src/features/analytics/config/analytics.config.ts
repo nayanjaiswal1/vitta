@@ -8,14 +8,14 @@ export interface DateRange {
   end: string;
 }
 
-export const DATE_PRESETS: Record<string, { label: string; value: DatePreset }> = {
-  LAST_7_DAYS: { label: 'Last 7 Days', value: 'last7days' },
-  LAST_30_DAYS: { label: 'Last 30 Days', value: 'last30days' },
-  THIS_MONTH: { label: 'This Month', value: 'thisMonth' },
-  LAST_MONTH: { label: 'Last Month', value: 'lastMonth' },
-  THIS_YEAR: { label: 'This Year', value: 'thisYear' },
-  CUSTOM: { label: 'Custom Range', value: 'custom' },
-};
+export const DATE_PRESETS: { label: string; value: DatePreset }[] = [
+  { label: 'Last 7 days', value: 'last7days' },
+  { label: 'Last 30 days', value: 'last30days' },
+  { label: 'This month', value: 'thisMonth' },
+  { label: 'Last month', value: 'lastMonth' },
+  { label: 'This year', value: 'thisYear' },
+  { label: 'Custom', value: 'custom' },
+];
 
 export function getDateRangeFromPreset(preset: DatePreset): DateRange {
   const today = new Date();

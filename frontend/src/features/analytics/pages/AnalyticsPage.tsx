@@ -1,376 +1,176 @@
 import { useQuery } from '@tanstack/react-query';
+import { Link, useNavigate } from 'react-router-dom';
+import { AlertCircle } from 'lucide-react';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import { format, parse } from 'date-fns';
 import { analyticsApi } from '@services/api';
-import { Calendar, AlertCircle, Wallet } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { format, startOfMonth, endOfMonth } from 'date-fns';
-import { getDateRangeFromPreset, type DatePreset } from '../config/analytics.config';
-import { KPICardsGrid } from '../components/KPICard';
 import { QueryBoundary } from '@/design-system';
-import { useUrlParams } from '@/hooks/useUrlParams';
 import { useCurrency } from '@/hooks/useCurrency';
-import { useNavigate } from 'react-router-dom';
 import { useCategoryStats } from '../hooks/useCategoryStats';
-import { useNetWorth } from '../hooks/useNetWorth';
+import { KPICardsGrid } from '../components/KPICard';
+import { type DatePreset } from '../config/analytics.config';
 
-export default function AnalyticsPageRedesigned() {
-  const { symbol } = useCurrency();
-  const { getParam, setParams } = useUrlParams();
+const TREND_MONTHS = 6;
+const TOP_CATEGORIES = 8;
+
+interface Props {
+  startDate: string;
+  endDate: string;
+  onPreset: (preset: DatePreset) => void;
+}
+
+export default function AnalyticsPage({ startDate, endDate, onPreset }: Props) {
+  const { format: money } = useCurrency();
   const navigate = useNavigate();
 
-  const dateRange = (getParam('range') as DatePreset) || 'thisMonth';
-  const startDate = getParam('startDate') || format(startOfMonth(new Date()), 'yyyy-MM-dd');
-  const endDate = getParam('endDate') || format(endOfMonth(new Date()), 'yyyy-MM-dd');
-
-  // Fetch analytics data using multiple endpoints (fallback until backend restart)
-  const {
-    data: overview,
-    isLoading: overviewLoading,
-    error: overviewError,
-  } = useQuery({
-    queryKey: ['analytics-overview', startDate, endDate],
-    queryFn: () => analyticsApi.getOverview({ startDate, endDate }),
-  });
-
-  const { data: categoryData, isLoading: categoryLoading } = useCategoryStats({
-    startDate,
-    endDate,
-  });
-
-  const { data: trendsData, isLoading: trendsLoading } = useQuery({
-    queryKey: ['trends', startDate, endDate],
-    queryFn: () => analyticsApi.getTrends({ startDate, endDate }),
-  });
-
-  const { data: comparisonData, isLoading: comparisonLoading } = useQuery({
+  const comparison = useQuery({
     queryKey: ['comparison', startDate, endDate],
     queryFn: () => analyticsApi.getComparison({ startDate, endDate }),
   });
+  const { data: categoryData } = useCategoryStats({ startDate, endDate });
+  const { data: trendsData } = useQuery({
+    queryKey: ['trends', TREND_MONTHS],
+    queryFn: () => analyticsApi.getTrends({ months: TREND_MONTHS }),
+  });
 
-  const isLoading = overviewLoading || categoryLoading || trendsLoading || comparisonLoading;
-  const error = overviewError;
+  const cur = comparison.data?.currentPeriod;
+  const prev = comparison.data?.previousPeriod;
+  const rate = (p?: { income: number; netCashFlow: number }) =>
+    p && p.income > 0 ? (p.netCashFlow / p.income) * 100 : 0;
 
-  // Build unified analytics structure from multiple endpoints
-  const analytics =
-    overview && comparisonData
-      ? {
-          period: {
-            current: {
-              startDate: comparisonData.currentPeriod.startDate,
-              endDate: comparisonData.currentPeriod.endDate,
-            },
-            previous: {
-              startDate: comparisonData.previousPeriod.startDate,
-              endDate: comparisonData.previousPeriod.endDate,
-            },
-          },
-          kpis: {
-            income: {
-              current: comparisonData.currentPeriod.income,
-              previous: comparisonData.previousPeriod.income,
-              change: comparisonData.changes.income.amount,
-              changePercentage: comparisonData.changes.income.percentage,
-              trend: (comparisonData.changes.income.percentage > 0.01
-                ? 'UP'
-                : comparisonData.changes.income.percentage < -0.01
-                  ? 'DOWN'
-                  : 'FLAT') as 'UP' | 'DOWN' | 'FLAT',
-            },
-            expenses: {
-              current: comparisonData.currentPeriod.expenses,
-              previous: comparisonData.previousPeriod.expenses,
-              change: comparisonData.changes.expenses.amount,
-              changePercentage: comparisonData.changes.expenses.percentage,
-              trend: (comparisonData.changes.expenses.percentage > 0.01
-                ? 'UP'
-                : comparisonData.changes.expenses.percentage < -0.01
-                  ? 'DOWN'
-                  : 'FLAT') as 'UP' | 'DOWN' | 'FLAT',
-            },
-            netSavings: {
-              current: comparisonData.currentPeriod.netCashFlow,
-              previous: comparisonData.previousPeriod.netCashFlow,
-              change: comparisonData.changes.netCashFlow.amount,
-              changePercentage:
-                comparisonData.currentPeriod.income > 0
-                  ? ((comparisonData.currentPeriod.netCashFlow -
-                      comparisonData.previousPeriod.netCashFlow) /
-                      Math.abs(comparisonData.previousPeriod.netCashFlow || 1)) *
-                    100
-                  : 0,
-              trend: (comparisonData.changes.netCashFlow.amount > 0.01
-                ? 'UP'
-                : comparisonData.changes.netCashFlow.amount < -0.01
-                  ? 'DOWN'
-                  : 'FLAT') as 'UP' | 'DOWN' | 'FLAT',
-            },
-            savingsRate: (() => {
-              const currentRate =
-                comparisonData.currentPeriod.income > 0
-                  ? (comparisonData.currentPeriod.netCashFlow /
-                      comparisonData.currentPeriod.income) *
-                    100
-                  : 0;
-              const previousRate =
-                comparisonData.previousPeriod.income > 0
-                  ? (comparisonData.previousPeriod.netCashFlow /
-                      comparisonData.previousPeriod.income) *
-                    100
-                  : 0;
-              const change = currentRate - previousRate;
-              const changePercentage =
-                previousRate !== 0
-                  ? ((currentRate - previousRate) / Math.abs(previousRate)) * 100
-                  : 0;
-              return {
-                current: currentRate,
-                previous: previousRate,
-                change,
-                changePercentage,
-                trend: (change > 0.01 ? 'UP' : change < -0.01 ? 'DOWN' : 'FLAT') as
-                  'UP' | 'DOWN' | 'FLAT',
-              };
-            })(),
-          },
-          categoryBreakdown: {
-            totalSpent: (categoryData as any)?.totalSpent || 0,
-            categories: (categoryData as any)?.categories || [],
-          },
-          monthlyTrends: (trendsData as any)?.trends || [],
-          metadata: {
-            hasData: comparisonData.currentPeriod.transactionCount > 0,
-            transactionCount: comparisonData.currentPeriod.transactionCount,
-            previousTransactionCount: comparisonData.previousPeriod.transactionCount,
-          },
-        }
-      : null;
-
-  const { data: netWorth } = useNetWorth();
-
-  const handleDatePreset = (preset: DatePreset) => {
-    const { start, end } = getDateRangeFromPreset(preset);
-    setParams({
-      range: preset,
-      startDate: start,
-      endDate: end,
-    });
-  };
-
-  const handleStartDateChange = (value: string) => {
-    setParams({
-      range: 'custom',
-      startDate: value,
-    });
-  };
-
-  const handleEndDateChange = (value: string) => {
-    setParams({
-      range: 'custom',
-      endDate: value,
-    });
-  };
-
-  const hasData = analytics?.metadata?.hasData ?? false;
-  const kpis = analytics?.kpis;
-  const categoryBreakdown = analytics?.categoryBreakdown;
-  const monthlyTrends = analytics?.monthlyTrends;
+  const trends = ((trendsData as any)?.trends ?? []).map((t: any) => ({
+    ...t,
+    label: format(parse(t.month, 'yyyy-MM', new Date()), 'MMM'),
+  }));
+  const categories: any[] = (categoryData as any)?.categories ?? [];
+  const totalSpent: number = (categoryData as any)?.totalSpent ?? 0;
+  const txLink = (filter = '') =>
+    `/transactions?type=expense&startDate=${startDate}&endDate=${endDate}${filter}`;
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3 shadow-card">
-        <Calendar className="h-4 w-4 shrink-0 text-muted-foreground" />
-        <div className="inline-flex flex-wrap gap-1 rounded-lg bg-muted p-1">
-          {['last7days', 'last30days', 'thisMonth', 'lastMonth', 'thisYear'].map((preset) => (
-            <Button
-              key={preset}
-              variant={dateRange === preset ? 'secondary' : 'ghost'}
-              size="sm"
-              onClick={() => handleDatePreset(preset as DatePreset)}
-              className="whitespace-nowrap"
-            >
-              {preset === 'last7days' && 'Last 7 days'}
-              {preset === 'last30days' && 'Last 30 days'}
-              {preset === 'thisMonth' && 'This month'}
-              {preset === 'lastMonth' && 'Last month'}
-              {preset === 'thisYear' && 'This year'}
-            </Button>
-          ))}
-        </div>
+    <QueryBoundary
+      isLoading={comparison.isLoading}
+      error={comparison.error}
+      data={comparison.data}
+      isEmpty={() => !cur?.transactionCount}
+      errorTitle="Failed to load analytics"
+      empty={
+        <EmptyState
+          icon={AlertCircle}
+          title="No transactions in this period"
+          description="Pick another period or add a transaction."
+          action={{ label: 'Add transaction', onClick: () => navigate('/transactions') }}
+          secondaryAction={{ label: 'Last month', onClick: () => onPreset('lastMonth') }}
+        />
+      }
+    >
+      {cur && prev && (
+        <div className="space-y-4">
+          <KPICardsGrid
+            format={money}
+            kpis={[
+              { label: 'Income', current: cur.income, previous: prev.income },
+              {
+                label: 'Spent',
+                current: cur.expenses,
+                previous: prev.expenses,
+                lowerIsBetter: true,
+              },
+              { label: 'Saved', current: cur.netCashFlow, previous: prev.netCashFlow },
+              { label: 'Savings rate', current: rate(cur), previous: rate(prev), percent: true },
+            ]}
+          />
 
-        <div className="ml-auto flex items-center gap-2">
-          <input
-            type="date"
-            value={startDate}
-            onChange={(e) => handleStartDateChange(e.target.value)}
-            className="rounded-lg border border-input bg-background px-2.5 py-1.5 text-sm text-foreground transition-colors focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20"
-          />
-          <span className="text-muted-foreground text-sm">to</span>
-          <input
-            type="date"
-            value={endDate}
-            onChange={(e) => handleEndDateChange(e.target.value)}
-            className="rounded-lg border border-input bg-background px-2.5 py-1.5 text-sm text-foreground transition-colors focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20"
-          />
-        </div>
-      </div>
-
-      <QueryBoundary
-        isLoading={isLoading}
-        error={error}
-        data={analytics}
-        isEmpty={() => !hasData}
-        errorTitle="Failed to load analytics data"
-        errorDescription="Please try again."
-        empty={
-          <EmptyState
-            icon={AlertCircle}
-            title="No data available"
-            description="There are no transactions for the selected period."
-            action={{ label: 'Add Transaction', onClick: () => navigate('/transactions') }}
-            secondaryAction={{
-              label: 'View This Month',
-              onClick: () => handleDatePreset('thisMonth'),
-            }}
-          />
-        }
-      >
-        {kpis && (
-          <>
-            <section>
-              <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                Key Performance Indicators
+          <div className="grid gap-4 lg:grid-cols-5">
+            <section className="rounded-xl border border-border bg-card p-4 lg:col-span-3">
+              <h2 className="mb-3 text-sm font-semibold text-foreground">
+                Income vs spending · last {TREND_MONTHS} months
               </h2>
-              <KPICardsGrid kpis={kpis} currencySymbol={symbol()} />
+              <div className="h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={trends} barGap={2}>
+                    <CartesianGrid vertical={false} strokeDasharray="3 3" />
+                    <XAxis dataKey="label" tickLine={false} axisLine={false} />
+                    <YAxis
+                      tickLine={false}
+                      axisLine={false}
+                      width={56}
+                      tickFormatter={(v: number) =>
+                        Intl.NumberFormat('en', { notation: 'compact' }).format(v)
+                      }
+                    />
+                    <Tooltip formatter={(v: number) => money(v)} />
+                    <Legend iconType="circle" iconSize={8} />
+                    <Bar
+                      dataKey="income"
+                      name="Income"
+                      fill="hsl(var(--success))"
+                      radius={[4, 4, 0, 0]}
+                    />
+                    <Bar
+                      dataKey="expenses"
+                      name="Spent"
+                      fill="hsl(var(--destructive))"
+                      radius={[4, 4, 0, 0]}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
             </section>
 
-            <div className="grid items-start gap-4 lg:grid-cols-3">
-              {netWorth && (
-                <section className="rounded-xl border border-border bg-card p-4 shadow-card">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                      <Wallet className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Net Worth</p>
-                      <p className="text-2xl font-bold text-foreground">
-                        {symbol()}
-                        {(netWorth.current?.netWorth ?? netWorth.netWorth ?? 0).toFixed(2)}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="mt-3 flex flex-col gap-1 border-t border-border pt-3 text-sm">
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Assets</span>
-                      <span className="font-semibold text-foreground">
-                        {symbol()}
-                        {(netWorth.current?.assets ?? netWorth.totalAssets ?? 0).toFixed(2)}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Liabilities</span>
-                      <span className="font-semibold text-foreground">
-                        {symbol()}
-                        {(netWorth.current?.liabilities ?? netWorth.totalLiabilities ?? 0).toFixed(
-                          2,
+            <section className="rounded-xl border border-border bg-card p-4 lg:col-span-2">
+              <div className="mb-3 flex items-baseline justify-between">
+                <h2 className="text-sm font-semibold text-foreground">Where the money went</h2>
+                <Link to={txLink()} className="text-xs text-primary hover:underline">
+                  {money(totalSpent)} · view all
+                </Link>
+              </div>
+              {categories.length === 0 ? (
+                <p className="py-8 text-center text-sm text-muted-foreground">No spending.</p>
+              ) : (
+                <ul className="space-y-1">
+                  {categories.slice(0, TOP_CATEGORIES).map((c) => (
+                    <li key={c.categoryId || 'uncategorized'}>
+                      <Link
+                        to={txLink(
+                          c.categoryId ? `&categoryId=${c.categoryId}` : '&uncategorized=true',
                         )}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Investments</span>
-                      <span className="font-semibold text-foreground">
-                        {symbol()}
-                        {(netWorth.current?.investments ?? netWorth.totalInvestments ?? 0).toFixed(
-                          2,
-                        )}
-                      </span>
-                    </div>
-                  </div>
-                </section>
-              )}
-
-              {monthlyTrends && monthlyTrends.length > 0 && (
-                <section className="rounded-xl border border-border bg-card p-4 shadow-card">
-                  <h2 className="mb-2 text-sm font-semibold text-foreground">Monthly Trends</h2>
-                  <div className="space-y-1">
-                    {monthlyTrends.map((month: any) => (
-                      <div
-                        key={month.month}
-                        className="flex items-center justify-between border-b border-border py-2 text-sm last:border-0"
+                        className="block rounded-md px-2 py-1.5 hover:bg-muted"
                       >
-                        <span className="font-medium text-foreground">{month.month}</span>
-                        <div className="flex gap-4">
-                          <span className="text-success">
-                            {symbol()}
-                            {(month.income ?? 0).toFixed(2)}
-                          </span>
-                          <span className="text-destructive">
-                            {symbol()}
-                            {(month.expenses ?? 0).toFixed(2)}
-                          </span>
-                          <span
-                            className={`font-semibold ${
-                              (month.netCashFlow ?? 0) >= 0 ? 'text-primary' : 'text-warning'
-                            }`}
-                          >
-                            {symbol()}
-                            {(month.netCashFlow ?? 0).toFixed(2)}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              {categoryBreakdown &&
-                categoryBreakdown.categories &&
-                categoryBreakdown.categories.length > 0 && (
-                  <section className="rounded-xl border border-border bg-card p-4 shadow-card">
-                    <div className="mb-2 flex items-center justify-between">
-                      <h2 className="text-sm font-semibold text-foreground">
-                        Spending by Category
-                      </h2>
-                      <p className="text-sm text-muted-foreground">
-                        Total:{' '}
-                        <span className="font-semibold text-foreground">
-                          {symbol()}
-                          {categoryBreakdown.totalSpent.toFixed(2)}
-                        </span>
-                      </p>
-                    </div>
-                    <div className="space-y-2">
-                      {categoryBreakdown.categories.map((category: any) => (
-                        <div key={category.categoryId || 'uncategorized'} className="p-3">
-                          <div className="mb-2 flex items-center justify-between text-sm">
-                            <span className="font-medium text-foreground">
-                              {category.categoryName}
+                        <div className="flex justify-between text-sm">
+                          <span className="truncate text-foreground">{c.categoryName}</span>
+                          <span className="tabular-nums text-muted-foreground">
+                            {money(c.amount)}
+                            <span className="ml-2 inline-block w-10 text-right">
+                              {c.percentage.toFixed(0)}%
                             </span>
-                            <div className="flex items-center gap-2">
-                              <span className="text-muted-foreground">
-                                {symbol()}
-                                {category.amount.toFixed(2)}
-                              </span>
-                              <span className="min-w-[3rem] text-right font-semibold text-foreground">
-                                {category.percentage.toFixed(1)}%
-                              </span>
-                            </div>
-                          </div>
-                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                            <div
-                              className="h-full bg-primary transition-all"
-                              style={{ width: `${Math.min(category.percentage, 100)}%` }}
-                            />
-                          </div>
+                          </span>
                         </div>
-                      ))}
-                    </div>
-                  </section>
-                )}
-            </div>
-          </>
-        )}
-      </QueryBoundary>
-    </div>
+                        <div className="mt-1 h-1 overflow-hidden rounded-full bg-muted">
+                          <div
+                            className="h-full rounded-full bg-primary"
+                            style={{ width: `${Math.min(c.percentage, 100)}%` }}
+                          />
+                        </div>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
+        </div>
+      )}
+    </QueryBoundary>
   );
 }

@@ -35,12 +35,9 @@ export interface WidgetDefinition {
   description: string;
   category: WidgetCategory;
   defaultSize: WidgetSize;
-  allowedSizes: WidgetSize[];
   component: React.ComponentType<any>;
   icon: string;
   requiresData?: string[];
-  minWidth?: number;
-  maxWidth?: number;
   /** Fetches its own data, so the dashboard renders it without props. */
   selfContained?: boolean;
   /** Draws its own panel, so the wrapper adds no card around it. */
@@ -55,7 +52,6 @@ const salaryWidget = (
   description: string,
   component: React.ComponentType,
   defaultSize: WidgetSize,
-  allowedSizes: WidgetSize[],
   sections?: WidgetDefinition['sections'],
 ): WidgetDefinition => ({
   id: type,
@@ -64,16 +60,12 @@ const salaryWidget = (
   description,
   category: 'salary-flow',
   defaultSize,
-  allowedSizes,
   component,
   icon: 'Wallet',
   selfContained: true,
   bare: true,
   sections,
 });
-
-const FULL: WidgetSize[] = ['full-width'];
-const FLEX: WidgetSize[] = ['medium', 'large', 'full-width'];
 
 const salaryFlowWidgets = Object.fromEntries(
   [
@@ -83,7 +75,6 @@ const salaryFlowWidgets = Object.fromEntries(
       'Pick the month and the salary account for every Salary Flow widget',
       SalaryFlowHeaderWidget,
       'full-width',
-      FULL,
     ),
     salaryWidget(
       'salary-stats',
@@ -91,7 +82,6 @@ const salaryFlowWidgets = Object.fromEntries(
       'Salary received, transferred, spent, invested and remaining',
       SalaryStatsWidget,
       'full-width',
-      FULL,
     ),
     salaryWidget(
       'salary-credit',
@@ -99,7 +89,6 @@ const salaryFlowWidgets = Object.fromEntries(
       'The salary received and what is left of it',
       SalaryCreditWidget,
       'medium',
-      FLEX,
     ),
     salaryWidget(
       'salary-sent',
@@ -107,7 +96,6 @@ const salaryFlowWidgets = Object.fromEntries(
       'Accounts your salary account moved money to',
       SalarySentWidget,
       'medium',
-      FLEX,
     ),
     salaryWidget(
       'salary-used',
@@ -115,7 +103,6 @@ const salaryFlowWidgets = Object.fromEntries(
       'Spending versus investing out of the salary',
       SalaryUsedForWidget,
       'medium',
-      FLEX,
     ),
     salaryWidget(
       'salary-expenses',
@@ -123,7 +110,6 @@ const salaryFlowWidgets = Object.fromEntries(
       'Spending by category or account',
       SalaryExpensesWidget,
       'large',
-      FLEX,
     ),
     salaryWidget(
       'salary-transfers',
@@ -131,7 +117,6 @@ const salaryFlowWidgets = Object.fromEntries(
       'Where your salary account moved money to',
       SalaryTransfersWidget,
       'medium',
-      FLEX,
     ),
     salaryWidget(
       'salary-investments',
@@ -139,7 +124,6 @@ const salaryFlowWidgets = Object.fromEntries(
       'Money moved into investment accounts',
       SalaryInvestmentsWidget,
       'medium',
-      FLEX,
     ),
     salaryWidget(
       'salary-recent',
@@ -147,7 +131,6 @@ const salaryFlowWidgets = Object.fromEntries(
       'Latest activity on the flow accounts',
       SalaryRecentWidget,
       'large',
-      FLEX,
     ),
     salaryWidget(
       'salary-attention',
@@ -155,7 +138,6 @@ const salaryFlowWidgets = Object.fromEntries(
       'Uncategorised transactions to sort out',
       SalaryAttentionWidget,
       'medium',
-      FLEX,
     ),
   ].map((w) => [w.type, w]),
 );
@@ -169,7 +151,6 @@ export const widgetRegistry: Record<string, WidgetDefinition> = {
     description: 'Overview of all account balances',
     category: 'financial',
     defaultSize: 'medium',
-    allowedSizes: ['small', 'medium'],
     component: StatCards,
     icon: 'Wallet',
     requiresData: ['accounts'],
@@ -181,7 +162,6 @@ export const widgetRegistry: Record<string, WidgetDefinition> = {
     description: 'Monthly income and expense summary',
     category: 'financial',
     defaultSize: 'medium',
-    allowedSizes: ['small', 'medium', 'large'],
     component: StatCards,
     icon: 'DollarSign',
     requiresData: ['stats'],
@@ -193,7 +173,6 @@ export const widgetRegistry: Record<string, WidgetDefinition> = {
     description: 'Latest financial transactions',
     category: 'financial',
     defaultSize: 'large',
-    allowedSizes: ['medium', 'large', 'full-width'],
     component: RecentTransactionsWidget,
     icon: 'List',
     requiresData: ['transactions'],
@@ -205,7 +184,6 @@ export const widgetRegistry: Record<string, WidgetDefinition> = {
     description: 'Breakdown of expenses by category',
     category: 'analytics',
     defaultSize: 'medium',
-    allowedSizes: ['small', 'medium', 'large'],
     component: TopSpendingWidget,
     icon: 'PieChart',
     requiresData: ['categoryStats'],
@@ -217,7 +195,6 @@ export const widgetRegistry: Record<string, WidgetDefinition> = {
     description: 'Budget progress and alerts',
     category: 'budgets',
     defaultSize: 'large',
-    allowedSizes: ['medium', 'large', 'full-width'],
     component: BudgetProgressWidget,
     icon: 'Target',
     requiresData: ['budgets'],
@@ -229,7 +206,6 @@ export const widgetRegistry: Record<string, WidgetDefinition> = {
     description: 'Income and expense trends over time',
     category: 'analytics',
     defaultSize: 'full-width',
-    allowedSizes: ['large', 'full-width'],
     component: CashFlowWidget,
     icon: 'TrendingUp',
     requiresData: ['cashFlow'],
@@ -241,7 +217,6 @@ export const widgetRegistry: Record<string, WidgetDefinition> = {
     description: 'Detailed view of all accounts',
     category: 'financial',
     defaultSize: 'medium',
-    allowedSizes: ['small', 'medium', 'large'],
     component: AccountBalancesWidget,
     icon: 'Wallet',
     requiresData: ['accounts'],
@@ -253,7 +228,6 @@ export const widgetRegistry: Record<string, WidgetDefinition> = {
     description: 'Your highest expense categories',
     category: 'analytics',
     defaultSize: 'medium',
-    allowedSizes: ['small', 'medium', 'large'],
     component: TopSpendingWidget,
     icon: 'TrendingDown',
     requiresData: ['categoryStats'],
@@ -265,7 +239,6 @@ export const widgetRegistry: Record<string, WidgetDefinition> = {
     description: 'Track your savings percentage',
     category: 'financial',
     defaultSize: 'medium',
-    allowedSizes: ['small', 'medium'],
     component: SavingsRateWidget,
     icon: 'PiggyBank',
     requiresData: ['stats'],
@@ -277,7 +250,6 @@ export const widgetRegistry: Record<string, WidgetDefinition> = {
     description: 'Overall financial health metrics',
     category: 'analytics',
     defaultSize: 'medium',
-    allowedSizes: ['medium', 'large'],
     component: FinancialHealthWidget,
     icon: 'Activity',
     requiresData: ['healthMetrics'],
@@ -289,7 +261,6 @@ export const widgetRegistry: Record<string, WidgetDefinition> = {
     description: 'Bills and payments due soon',
     category: 'financial',
     defaultSize: 'medium',
-    allowedSizes: ['small', 'medium', 'large'],
     component: UpcomingBillsWidget,
     icon: 'Calendar',
     requiresData: ['bills'],
@@ -301,7 +272,6 @@ export const widgetRegistry: Record<string, WidgetDefinition> = {
     description: 'Portfolio performance and returns',
     category: 'investments',
     defaultSize: 'medium',
-    allowedSizes: ['medium', 'large'],
     component: InvestmentPerformanceWidget,
     icon: 'TrendingUp',
     requiresData: ['portfolio'],
@@ -313,7 +283,6 @@ export const widgetRegistry: Record<string, WidgetDefinition> = {
     description: 'Track your financial goals',
     category: 'goals',
     defaultSize: 'medium',
-    allowedSizes: ['medium', 'large'],
     component: GoalProgressWidget,
     icon: 'Target',
     requiresData: ['goals'],
@@ -325,7 +294,6 @@ export const widgetRegistry: Record<string, WidgetDefinition> = {
     description: 'Monthly cash flow visualization',
     category: 'analytics',
     defaultSize: 'large',
-    allowedSizes: ['medium', 'large', 'full-width'],
     component: CashFlowWidget,
     icon: 'DollarSign',
     requiresData: ['cashFlow'],
@@ -337,7 +305,6 @@ export const widgetRegistry: Record<string, WidgetDefinition> = {
     description: 'Track your net worth over time',
     category: 'analytics',
     defaultSize: 'medium',
-    allowedSizes: ['medium', 'large', 'full-width'],
     component: NetWorthTrackerWidget,
     icon: 'TrendingUp',
     requiresData: ['netWorth'],
@@ -349,7 +316,6 @@ export const widgetRegistry: Record<string, WidgetDefinition> = {
     description: 'Quick investment portfolio overview',
     category: 'investments',
     defaultSize: 'medium',
-    allowedSizes: ['small', 'medium'],
     component: InvestmentsWidget,
     icon: 'TrendingUp',
     requiresData: ['portfolio'],
@@ -370,10 +336,6 @@ export const getWidgetDefinition = (type: string) => {
 
 export const getSizeClass = (size: WidgetSize): string => {
   switch (size) {
-    case 'small':
-      return 'col-span-1';
-    case 'medium':
-      return 'col-span-1 md:col-span-1';
     case 'large':
       return 'col-span-1 md:col-span-2';
     case 'full-width':

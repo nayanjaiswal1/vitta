@@ -284,6 +284,8 @@ export interface ChatTransactionCard {
 export interface Category {
   id: string;
   name: string;
+  /** URL name for filters, fixed at creation (survives renames); null when the name has no a-z/0-9. */
+  slug?: string | null;
   icon?: string | null;
   color?: string | null;
   type?: 'income' | 'expense' | 'both';
@@ -308,6 +310,8 @@ export type CategoryType = 'income' | 'expense' | 'both';
 export interface Account {
   id: string;
   name: string;
+  /** URL name for filters, fixed at creation (survives renames); null when the name has no a-z/0-9. */
+  slug?: string | null;
   type: AccountType;
   icon?: string | null;
   color?: string | null;

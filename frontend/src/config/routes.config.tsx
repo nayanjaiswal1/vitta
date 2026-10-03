@@ -68,7 +68,7 @@ export const protectedRoutes: RouteObject[] = [
   },
   {
     path: '/ledger',
-    element: <Navigate to="/analytics?tab=ledger" replace />,
+    element: <Navigate to="/transactions" replace />,
   },
   {
     path: '/transactions',
@@ -269,7 +269,7 @@ export const protectedRoutes: RouteObject[] = [
   },
   {
     path: '/data-quality',
-    element: <Navigate to="/analytics?tab=data-quality" replace />,
+    element: <Navigate to="/analytics" replace />,
   },
   {
     path: '/import',

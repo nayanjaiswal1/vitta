@@ -108,7 +108,10 @@ export function WidgetWrapper({
         )}
 
         {/* Widget Content */}
-        <div className={`h-full ${!widget.visible && isCustomizing ? 'opacity-40 grayscale' : ''}`}>
+        <div
+          style={{ maxHeight: widget.config?.maxHeight }}
+          className={`h-full ${widget.config?.maxHeight ? 'overflow-y-auto' : ''} ${!widget.visible && isCustomizing ? 'opacity-40 grayscale' : ''}`}
+        >
           {children}
         </div>
       </div>

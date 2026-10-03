@@ -6,6 +6,13 @@ import { useWidgetPreferences } from '../hooks/useWidgetPreferences';
 import { Button } from '@/components/ui/button';
 import { FormInput } from '@/components/ui/form-input';
 
+// 'small' renders like 'medium' (one column), so it isn't offered.
+const WIDTHS: Array<{ size: WidgetSize; label: string }> = [
+  { size: 'medium', label: '1/3 width' },
+  { size: 'large', label: '2/3 width' },
+  { size: 'full-width', label: 'Full width' },
+];
+
 interface Props {
   widget: WidgetConfig | null;
   isOpen: boolean;
@@ -17,6 +24,7 @@ export function WidgetConfigModal({ widget, isOpen, onClose }: Props) {
   const [config, setConfig] = useState(widget?.config || {});
   const [size, setSize] = useState(widget?.size || 'medium');
   const [title, setTitle] = useState(widget?.config?.title || '');
+  const [maxHeight, setMaxHeight] = useState(widget?.config?.maxHeight?.toString() ?? '');
 
   if (!isOpen || !widget) return null;
 
@@ -29,6 +37,7 @@ export function WidgetConfigModal({ widget, isOpen, onClose }: Props) {
       config: {
         ...config,
         title: title || undefined,
+        maxHeight: Number(maxHeight) > 0 ? Number(maxHeight) : undefined,
       },
     });
     onClose();
@@ -78,24 +87,36 @@ export function WidgetConfigModal({ widget, isOpen, onClose }: Props) {
 
             {/* Size Selection */}
             <div>
-              <label className="block text-sm font-medium text-foreground mb-2">Widget Size</label>
-              <div className="grid grid-cols-2 gap-2">
-                {definition.allowedSizes.map((sizeOption) => (
+              <label className="block text-sm font-medium text-foreground mb-2">Width</label>
+              <div className="grid grid-cols-3 gap-2">
+                {WIDTHS.map((w) => (
                   <Button
-                    key={sizeOption}
+                    key={w.size}
                     type="button"
-                    onClick={() => setSize(sizeOption)}
-                    variant={size === sizeOption ? 'secondary' : 'outline'}
+                    onClick={() => setSize(w.size)}
+                    variant={
+                      size === w.size || (size === 'small' && w.size === 'medium')
+                        ? 'secondary'
+                        : 'outline'
+                    }
                     size="sm"
                   >
-                    {sizeOption === 'small' && 'Small'}
-                    {sizeOption === 'medium' && 'Medium'}
-                    {sizeOption === 'large' && 'Large'}
-                    {sizeOption === 'full-width' && 'Full Width'}
+                    {w.label}
                   </Button>
                 ))}
               </div>
             </div>
+
+            <FormInput
+              id="max-height"
+              label="Max height in px (empty = fit content)"
+              type="number"
+              min={100}
+              step={20}
+              value={maxHeight}
+              onChange={(e) => setMaxHeight(e.target.value)}
+              placeholder="Auto"
+            />
 
             {/* Parts to show (widgets made of several sections) */}
             {definition.sections && (

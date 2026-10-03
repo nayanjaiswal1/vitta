@@ -17,6 +17,24 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const entities_1 = require("../../database/entities");
+const LIST_COLUMNS = [
+    'category.id',
+    'category.name',
+    'category.slug',
+    'category.kind',
+    'category.icon',
+    'category.iconUrl',
+    'category.color',
+    'category.description',
+    'category.isDefault',
+    'category.isActive',
+    'category.isArchived',
+    'category.usageCount',
+    'category.userId',
+    'category.parentId',
+    'category.createdAt',
+    'category.updatedAt',
+];
 let CategoriesService = class CategoriesService {
     constructor(categoryRepository, userCategoryPreferenceRepository, dataSource) {
         this.categoryRepository = categoryRepository;
@@ -48,23 +66,7 @@ let CategoriesService = class CategoriesService {
     async findAll(userId, filters) {
         let defaultCategoriesQuery = this.categoryRepository
             .createQueryBuilder('category')
-            .select([
-            'category.id',
-            'category.name',
-            'category.kind',
-            'category.icon',
-            'category.iconUrl',
-            'category.color',
-            'category.description',
-            'category.isDefault',
-            'category.isActive',
-            'category.isArchived',
-            'category.usageCount',
-            'category.userId',
-            'category.parentId',
-            'category.createdAt',
-            'category.updatedAt',
-        ])
+            .select(LIST_COLUMNS)
             .andWhere('category.isDefault = :isDefault', { isDefault: true })
             .andWhere('category.userId IS NULL')
             .andWhere('category.isActive = :isActive', { isActive: true });
@@ -76,23 +78,7 @@ let CategoriesService = class CategoriesService {
         const defaultCategories = await defaultCategoriesQuery.getMany();
         let customCategoriesQuery = this.categoryRepository
             .createQueryBuilder('category')
-            .select([
-            'category.id',
-            'category.name',
-            'category.kind',
-            'category.icon',
-            'category.iconUrl',
-            'category.color',
-            'category.description',
-            'category.isDefault',
-            'category.isActive',
-            'category.isArchived',
-            'category.usageCount',
-            'category.userId',
-            'category.parentId',
-            'category.createdAt',
-            'category.updatedAt',
-        ])
+            .select(LIST_COLUMNS)
             .andWhere('category.userId = :userId', { userId })
             .andWhere('category.isActive = :isActive', { isActive: true });
         if (filters?.search) {

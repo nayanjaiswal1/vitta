@@ -11,6 +11,10 @@ export class Category extends VersionedSoftDeletableEntity {
   @Column({ type: 'varchar', length: 120 })
   name!: string;
 
+  /** URL name for filters (?category=food): set by a DB trigger on insert, never changed on rename. */
+  @Column({ type: 'varchar', length: 120, nullable: true, update: false })
+  slug!: string | null;
+
   @Column({
     type: 'enum',
     enum: CategoryKind,

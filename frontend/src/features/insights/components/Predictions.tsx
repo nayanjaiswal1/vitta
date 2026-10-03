@@ -1,207 +1,77 @@
-import { TrendingUp, AlertTriangle, Target, Banknote } from 'lucide-react';
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  Legend,
-} from 'recharts';
+import { AlertTriangle } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
+import type { InsightsResponse } from '../types/insights.types';
 
-interface PredictionsProps {
-  predictions: {
-    nextMonthExpenses: number;
-    expectedSavings: number;
-    budgetRisks: string[];
-    confidence: number;
-    byCategory: Array<{
-      category: string;
-      predictedAmount: number;
-      confidence: number;
-      historicalAverage: number;
-      basis: string;
-    }>;
-  };
-}
-
-export const Predictions: React.FC<PredictionsProps> = ({ predictions }) => {
-  const { symbol, format } = useCurrency();
-
-  const chartData = predictions.byCategory.slice(0, 8).map((pred) => ({
-    category: pred.category.length > 15 ? pred.category.substring(0, 12) + '...' : pred.category,
-    predicted: pred.predictedAmount,
-    historical: pred.historicalAverage,
-  }));
-
-  const getConfidenceColor = (confidence: number) => {
-    if (confidence >= 80) return 'text-success';
-    if (confidence >= 60) return 'text-warning';
-    return 'text-error';
-  };
-
-  const getConfidenceBg = (confidence: number) => {
-    if (confidence >= 80) return 'bg-success/10';
-    if (confidence >= 60) return 'bg-warning/10';
-    return 'bg-error/10';
-  };
+export function Predictions({
+  predictions,
+}: {
+  predictions: NonNullable<InsightsResponse['predictions']>;
+}) {
+  const { format } = useCurrency();
+  const top = (predictions.byCategory ?? []).slice(0, 5);
 
   return (
-    <div className="bg-card rounded-card shadow-card p-6">
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-primary/10 rounded-card">
-            <TrendingUp className="w-6 h-6 text-primary" />
-          </div>
-          <div>
-            <h2 className="text-xl font-bold text-foreground">Next Month Predictions</h2>
-            <p className="text-sm text-muted-foreground">Based on 3-month historical analysis</p>
-          </div>
-        </div>
+    <section className="rounded-xl border border-border bg-card p-4">
+      <div className="flex items-baseline justify-between">
+        <h2 className="text-sm font-semibold text-foreground">Next month forecast</h2>
+        <span className="text-xs text-muted-foreground">
+          {predictions.confidence}% confidence · from last 3 months
+        </span>
+      </div>
 
-        <div
-          className={`px-3 py-1 rounded-full text-sm font-medium ${getConfidenceBg(predictions.confidence)} ${getConfidenceColor(predictions.confidence)}`}
-        >
-          {predictions.confidence}% Confidence
+      <div className="mt-2 grid grid-cols-2 gap-3">
+        <div>
+          <p className="text-xs text-muted-foreground">Likely to spend</p>
+          <p className="text-xl font-semibold tabular-nums text-foreground">
+            {format(predictions.nextMonthExpenses)}
+          </p>
+        </div>
+        <div>
+          <p className="text-xs text-muted-foreground">Likely to save</p>
+          <p
+            className={`text-xl font-semibold tabular-nums ${predictions.expectedSavings >= 0 ? 'text-success' : 'text-destructive'}`}
+          >
+            {format(predictions.expectedSavings)}
+          </p>
         </div>
       </div>
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-        <div className="bg-info/10 border border-info/20 rounded-card p-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-muted-foreground mb-1">Projected Expenses</p>
-              <p className="text-3xl font-bold text-foreground">
-                {symbol()}
-                {predictions.nextMonthExpenses.toFixed(2)}
-              </p>
-            </div>
-            <div className="p-3 bg-info/20 rounded-full">
-              <Banknote className="w-6 h-6 text-info" />
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-success/10 border border-success/20 rounded-card p-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-muted-foreground mb-1">Expected Savings</p>
-              <p className="text-3xl font-bold text-foreground">
-                {symbol()}
-                {predictions.expectedSavings.toFixed(2)}
-              </p>
-            </div>
-            <div className="p-3 bg-success/20 rounded-full">
-              <Target className="w-6 h-6 text-success" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Budget Risks */}
-      {predictions.budgetRisks.length > 0 && (
-        <div className="mb-6 bg-warning/10 border border-warning/20 rounded-card p-4">
-          <div className="flex items-start gap-3">
-            <AlertTriangle className="w-5 h-5 text-warning mt-0.5" />
-            <div>
-              <h3 className="font-semibold text-foreground mb-2">Budget Risks Detected</h3>
-              <ul className="space-y-1">
-                {predictions.budgetRisks.map((risk, index) => (
-                  <li key={index} className="text-sm text-foreground/80">
-                    • {risk}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Prediction Chart */}
-      <div className="mb-6">
-        <h3 className="font-semibold text-foreground mb-3">Category-wise Predictions</h3>
-        <ResponsiveContainer width="100%" height={300}>
-          <BarChart data={chartData}>
-            <CartesianGrid strokeDasharray="3 3" className="stroke-border" opacity={0.3} />
-            <XAxis dataKey="category" />
-            <YAxis />
-            <Tooltip formatter={(value: number) => format(value)} />
-            <Legend />
-            <Bar
-              dataKey="predicted"
-              fill="hsl(var(--primary))"
-              name="Predicted"
-              radius={[8, 8, 0, 0]}
-            />
-            <Bar
-              dataKey="historical"
-              fill="hsl(var(--muted-foreground))"
-              name="Historical Avg"
-              radius={[8, 8, 0, 0]}
-            />
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
-
-      {/* Detailed Predictions */}
-      <div className="space-y-3">
-        <h3 className="font-semibold text-foreground mb-3">Detailed Breakdown</h3>
-
-        <div className="grid grid-cols-1 gap-3">
-          {predictions.byCategory.slice(0, 6).map((pred, index) => {
-            const difference = pred.predictedAmount - pred.historicalAverage;
-            const percentChange =
-              pred.historicalAverage > 0 ? (difference / pred.historicalAverage) * 100 : 0;
-
+      {top.length > 0 && (
+        <ul className="mt-3 divide-y divide-border border-t border-border text-sm">
+          {top.map((p) => {
+            const change = p.historicalAverage
+              ? ((p.predictedAmount - p.historicalAverage) / p.historicalAverage) * 100
+              : 0;
             return (
-              <div key={index} className="border border-border rounded-card p-3">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex-1">
-                    <h4 className="font-medium text-foreground mb-1">{pred.category}</h4>
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`text-xs font-medium px-2 py-0.5 rounded ${getConfidenceBg(pred.confidence)} ${getConfidenceColor(pred.confidence)}`}
-                      >
-                        {pred.confidence}% confidence
-                      </span>
-                      {percentChange !== 0 && (
-                        <span
-                          className={`text-xs ${percentChange > 0 ? 'text-error' : 'text-success'}`}
-                        >
-                          {percentChange > 0 ? '↑' : '↓'} {Math.abs(percentChange).toFixed(1)}%
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm font-bold text-foreground">
-                      {symbol()}
-                      {pred.predictedAmount.toFixed(2)}
-                    </p>
-                    <p className="text-xs text-muted-foreground">predicted</p>
-                  </div>
-                </div>
-
-                <div className="text-xs text-muted-foreground">
-                  Historical avg: {symbol()}
-                  {pred.historicalAverage.toFixed(2)}
-                </div>
-              </div>
+              <li key={p.category} className="flex items-center justify-between py-1.5">
+                <span className="truncate text-foreground">{p.category}</span>
+                <span className="tabular-nums text-muted-foreground">
+                  {format(p.predictedAmount)}
+                  {Math.abs(change) >= 1 && (
+                    <span
+                      className={`ml-2 text-xs ${change > 0 ? 'text-destructive' : 'text-success'}`}
+                    >
+                      {change > 0 ? '+' : ''}
+                      {change.toFixed(0)}%
+                    </span>
+                  )}
+                </span>
+              </li>
             );
           })}
-        </div>
-      </div>
+        </ul>
+      )}
 
-      <div className="mt-4 p-3 bg-info/10 border border-info/20 rounded-card">
-        <p className="text-xs text-foreground">
-          <strong>Note:</strong> Predictions are based on your spending patterns from the last 3
-          months. Actual expenses may vary based on seasonal changes, one-time purchases, and
-          lifestyle adjustments.
-        </p>
-      </div>
-    </div>
+      {predictions.budgetRisks.length > 0 && (
+        <ul className="mt-3 space-y-1 rounded-lg bg-warning/10 p-2 text-xs text-foreground">
+          {predictions.budgetRisks.map((risk) => (
+            <li key={risk} className="flex gap-1.5">
+              <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0 text-warning" />
+              {risk}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
-};
+}

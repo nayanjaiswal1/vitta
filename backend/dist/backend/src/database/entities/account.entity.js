@@ -33,6 +33,10 @@ __decorate([
     __metadata("design:type", String)
 ], Account.prototype, "name", void 0);
 __decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 120, nullable: true, update: false }),
+    __metadata("design:type", String)
+], Account.prototype, "slug", void 0);
+__decorate([
     (0, typeorm_1.Column)({ type: 'enum', enum: enums_1.AccountType, enumName: 'account_type' }),
     __metadata("design:type", String)
 ], Account.prototype, "type", void 0);

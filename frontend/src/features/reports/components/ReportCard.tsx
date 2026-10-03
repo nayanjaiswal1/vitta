@@ -134,16 +134,11 @@ export default function ReportCard({
             )}
           </div>
 
-          <div className="flex items-center justify-between text-sm text-muted-foreground">
-            <div className="flex items-center gap-4">
-              <span>Run count: {report.runCount}</span>
-              {report.lastRunAt && (
-                <span>
-                  Last run: {formatDistanceToNow(new Date(report.lastRunAt), { addSuffix: true })}
-                </span>
-              )}
-            </div>
-          </div>
+          {report.lastRunAt && (
+            <p className="text-xs text-muted-foreground">
+              Last run {formatDistanceToNow(new Date(report.lastRunAt), { addSuffix: true })}
+            </p>
+          )}
 
           <div className="flex gap-2">
             <Button

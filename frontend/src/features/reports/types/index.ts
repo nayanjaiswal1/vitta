@@ -116,7 +116,6 @@ export interface Report {
   isFavorite: boolean;
   isShared: boolean;
   sharedWithGroupIds?: string[];
-  runCount: number;
   lastRunAt?: Date;
   userId: string;
   createdAt: Date;

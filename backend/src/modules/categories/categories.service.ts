@@ -23,6 +23,26 @@ import {
 import { CreateCategoryDto, UpdateCategoryDto } from './dto/category.dto';
 import { RecalibrationAction } from './dto/recalibration.dto';
 
+/** Columns returned by the category list. */
+const LIST_COLUMNS = [
+  'category.id',
+  'category.name',
+  'category.slug',
+  'category.kind',
+  'category.icon',
+  'category.iconUrl',
+  'category.color',
+  'category.description',
+  'category.isDefault',
+  'category.isActive',
+  'category.isArchived',
+  'category.usageCount',
+  'category.userId',
+  'category.parentId',
+  'category.createdAt',
+  'category.updatedAt',
+];
+
 @Injectable()
 export class CategoriesService {
   constructor(
@@ -76,23 +96,7 @@ export class CategoriesService {
     // Use getRawMany to get parentId directly from database
     let defaultCategoriesQuery = this.categoryRepository
       .createQueryBuilder('category')
-      .select([
-        'category.id',
-        'category.name',
-        'category.kind',
-        'category.icon',
-        'category.iconUrl',
-        'category.color',
-        'category.description',
-        'category.isDefault',
-        'category.isActive',
-        'category.isArchived',
-        'category.usageCount',
-        'category.userId',
-        'category.parentId',
-        'category.createdAt',
-        'category.updatedAt',
-      ])
+      .select(LIST_COLUMNS)
       .andWhere('category.isDefault = :isDefault', { isDefault: true })
       .andWhere('category.userId IS NULL')
       .andWhere('category.isActive = :isActive', { isActive: true });
@@ -108,23 +112,7 @@ export class CategoriesService {
     // Get user's custom categories
     let customCategoriesQuery = this.categoryRepository
       .createQueryBuilder('category')
-      .select([
-        'category.id',
-        'category.name',
-        'category.kind',
-        'category.icon',
-        'category.iconUrl',
-        'category.color',
-        'category.description',
-        'category.isDefault',
-        'category.isActive',
-        'category.isArchived',
-        'category.usageCount',
-        'category.userId',
-        'category.parentId',
-        'category.createdAt',
-        'category.updatedAt',
-      ])
+      .select(LIST_COLUMNS)
       .andWhere('category.userId = :userId', { userId })
       .andWhere('category.isActive = :isActive', { isActive: true });
 

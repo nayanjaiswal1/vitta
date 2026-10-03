@@ -37,14 +37,17 @@ import TransactionCards from '../components/TransactionCards';
 import FilterModal from '../components/FilterModal';
 import { hideBelowFrom } from '../components/HideSmallAmounts';
 import { QuickFilterChips, type FilterPatch } from '../components/QuickFilterChips';
+import { SLUG_KEY, idsToSlugs, slugsToIds } from '../utils/filterSlugs';
 
 /** Transaction filters kept in the URL. */
 const FILTER_KEYS = [
   'type',
   'accountId',
   'accountIds',
+  'account',
   'uncategorized',
   'categoryId',
+  'category',
   'tagId',
   'startDate',
   'endDate',
@@ -83,7 +86,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/button';
 import { extractArrayData } from '@/utils/response';
 import { hasNoDataYet } from '@/lib/utils';
-import type { Transaction } from '@/types/entities';
+import type { Account, Category, Transaction } from '@/types/entities';
 import { useDeleteTransaction } from '../hooks/useTransactionMutations';
 
 interface ModalState {
@@ -147,10 +150,45 @@ export default function TransactionsPage() {
   const selectedTransactionId = getParam('transactionId');
   const splitTransactionId = getParam('splitTransactionId');
 
-  // Parse filters from URL using the hook
+  const { data: accounts } = useQuery({
+    queryKey: ['accounts'],
+    queryFn: () => accountsApi.getAll(),
+  });
+
+  const { data: categories } = useQuery({
+    queryKey: ['categories'],
+    queryFn: () => categoriesApi.getAll(),
+  });
+  const accountList = useMemo(() => extractArrayData<Account>(accounts as any), [accounts]);
+  const categoryList = useMemo(() => extractArrayData<Category>(categories as any), [categories]);
+  const listsLoaded = Boolean(accounts && categories);
+
+  // Parse filters from URL; ?account=/?category= hold names, turned back into ids here.
   const filters = useMemo(() => {
-    return getParams(FILTER_KEYS);
-  }, [getParams]);
+    const { account, category, ...f } = getParams(FILTER_KEYS);
+    if (account) f.accountIds = slugsToIds(account, accountList);
+    if (category) f.categoryId = slugsToIds(category, categoryList);
+    return f;
+  }, [getParams, accountList, categoryList]);
+  const singleAccountId =
+    filters.accountIds && !filters.accountIds.includes(',') ? filters.accountIds : undefined;
+  const needsLists = Boolean(getParam('account') || getParam('category'));
+
+  // Show account/category filters in the URL by name; pickers and links still write ids,
+  // which are swapped for names (in place, no extra history entry) once the lists load.
+  useEffect(() => {
+    if (!listsLoaded) return;
+    const accountIds = getParam('accountIds') || getParam('accountId');
+    const categoryId = getParam('categoryId');
+    if (!accountIds && !categoryId) return;
+    setParams(
+      {
+        ...(accountIds && { account: idsToSlugs(accountIds, accountList) }),
+        ...(categoryId && { category: idsToSlugs(categoryId, categoryList) }),
+      },
+      { removeKeys: Object.keys(SLUG_KEY), replaceHistory: true },
+    );
+  }, [listsLoaded, getParam, setParams, accountList, categoryList]);
 
   // Saved "hide transactions below X" preference (0 = show all).
   const { data: settings, isLoading: settingsLoading } = useUserSettings();
@@ -178,8 +216,9 @@ export default function TransactionsPage() {
       extractArrayData(lastPage).length === TRANSACTIONS_PAGE_SIZE
         ? allPages.length * TRANSACTIONS_PAGE_SIZE
         : undefined,
-    // Wait for the preference so the list doesn't flash small rows then hide them.
-    enabled: !settingsLoading,
+    // Wait for the preference so the list doesn't flash small rows then hide them, and for
+    // the lists that turn filter names into ids.
+    enabled: !settingsLoading && (listsLoaded || !needsLists),
   });
   const transactions = useMemo(
     () => transactionPages?.pages.flatMap((page) => extractArrayData(page)),
@@ -197,16 +236,6 @@ export default function TransactionsPage() {
     observer.observe(node);
     return () => observer.disconnect();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage, transactions]);
-
-  const { data: accounts } = useQuery({
-    queryKey: ['accounts'],
-    queryFn: () => accountsApi.getAll(),
-  });
-
-  const { data: categories } = useQuery({
-    queryKey: ['categories'],
-    queryFn: () => categoriesApi.getAll(),
-  });
 
   const budgetCategoryId = filters.categoryId?.includes(',') ? undefined : filters.categoryId;
 
@@ -578,9 +607,7 @@ export default function TransactionsPage() {
                 <Button
                   onClick={() =>
                     navigate(`/transactions/new${filterSearch}`, {
-                      state: filters.accountId
-                        ? { defaultAccountId: filters.accountId }
-                        : undefined,
+                      state: singleAccountId ? { defaultAccountId: singleAccountId } : undefined,
                     })
                   }
                   variant="default"
@@ -630,9 +657,11 @@ export default function TransactionsPage() {
         <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&>*]:shrink-0">
           <QuickFilterChips
             filters={filters}
-            accounts={extractArrayData(accounts as any)}
-            categories={extractArrayData(categories as any)}
-            onChange={(patch: FilterPatch) => setParams(patch)}
+            accounts={accountList}
+            categories={categoryList}
+            onChange={(patch: FilterPatch) =>
+              setParams(patch, { removeKeys: Object.keys(patch).map((k) => SLUG_KEY[k] ?? k) })
+            }
           />
           {Object.entries(filters).map(([key, value]: [string, any]) => {
             if (!value || QUICK_FILTER_KEYS.has(key)) return null;
@@ -739,7 +768,7 @@ export default function TransactionsPage() {
           onToggleSelect={handleSelectOne}
           onAddFirst={() =>
             navigate(`/transactions/new${filterSearch}`, {
-              state: filters.accountId ? { defaultAccountId: filters.accountId } : undefined,
+              state: singleAccountId ? { defaultAccountId: singleAccountId } : undefined,
             })
           }
           fullPageEmptyState={hasNoTransactions}
@@ -749,7 +778,7 @@ export default function TransactionsPage() {
           transactions={transactions || []}
           accounts={extractArrayData(accounts)}
           categories={categories || []}
-          defaultAccountId={filters.accountId}
+          defaultAccountId={singleAccountId}
           onRowClick={handleRowClick}
           selectedIds={selectedIds}
           onSelectionChange={setSelectedIds}

@@ -44,6 +44,7 @@ cd frontend && npm run lint && npm run format:check
 - **Page-level tabs live in the URL** as `?tab=<id>` via `useUrlTab(TABS)` (`frontend/src/hooks/useUrlTab.ts`): the first id is the default and is omitted from the URL, unknown values fall back to it. Never `useState` for a page's tabs. Define `const TABS = [...] as const` at module level.
 - Tabs that switch between routes (Settings, Money & People, account detail) stay path-based. Tabs inside a modal/panel/card (view toggles, filters) stay local state.
 - Use the shared `Tabs` (`@components/tabs`) or design-system `Tabs`; don't hand-roll tab markup.
+- Transactions filters show accounts/categories by slug (`?account=hdfc&category=food,rent`). Links and pickers keep writing ids (`accountIds`/`categoryId`); `TransactionsPage` swaps them for the stored `slug` column, which a DB trigger fills on insert and a rename never changes (`features/transactions/utils/filterSlugs.ts`). `useUrlParams` keeps commas unescaped.
 
 ## Claude Code shortcuts
 
