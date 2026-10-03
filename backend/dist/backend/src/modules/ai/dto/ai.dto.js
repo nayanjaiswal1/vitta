@@ -70,6 +70,7 @@ exports.CATEGORY_ICON_VOCABULARY = [
     'PiggyBank',
     'CreditCard',
     'Heart',
+    'HandHeart',
     'MoreHorizontal',
 ];
 class AutoCategorizeDto {

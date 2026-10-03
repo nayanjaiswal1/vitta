@@ -17,7 +17,7 @@ interface TrendChartsProps {
 }
 
 export const TrendCharts: React.FC<TrendChartsProps> = ({ trends }) => {
-  const { symbol } = useCurrency();
+  const { symbol, format } = useCurrency();
 
   // Prepare data for the chart
   const chartData = trends.slice(0, 8).map((trend) => ({
@@ -58,13 +58,9 @@ export const TrendCharts: React.FC<TrendChartsProps> = ({ trends }) => {
         <ResponsiveContainer width="100%" height={300}>
           <BarChart data={chartData}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.5} />
-            <XAxis
-              dataKey="category"
-              stroke="hsl(var(--muted-foreground))"
-              style={{ fontSize: '12px' }}
-            />
-            <YAxis stroke="hsl(var(--muted-foreground))" style={{ fontSize: '12px' }} />
-            <Tooltip formatter={(value: number) => `${symbol()}${value.toFixed(2)}`} />
+            <XAxis dataKey="category" stroke="hsl(var(--muted-foreground))" />
+            <YAxis stroke="hsl(var(--muted-foreground))" />
+            <Tooltip formatter={(value: number) => format(value)} />
             <Legend />
             <Bar
               dataKey="currentMonth"

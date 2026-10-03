@@ -231,6 +231,14 @@ exports.defaultCategories = [
         description: 'Charitable donations',
     },
     {
+        name: 'Family Support',
+        type: entities_1.CategoryKind.EXPENSE,
+        icon: 'HandHeart',
+        color: '#F97316',
+        isDefault: true,
+        description: 'Money sent to family that is not paid back',
+    },
+    {
         name: 'Other Expenses',
         type: entities_1.CategoryKind.EXPENSE,
         icon: 'MoreHorizontal',

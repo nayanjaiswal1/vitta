@@ -9,7 +9,7 @@ interface Props {
 }
 
 export function CashFlowWidget({ data = [], config }: Props) {
-  const { symbol } = useCurrency();
+  const { symbol, format } = useCurrency();
   const income = data.reduce((sum, d) => sum + (Number(d.income) || 0), 0);
   const expenses = data.reduce((sum, d) => sum + (Number(d.expenses) || 0), 0);
   const netCashFlow = income - expenses;
@@ -73,12 +73,13 @@ export function CashFlowWidget({ data = [], config }: Props) {
                   />
                 </linearGradient>
               </defs>
-              <XAxis dataKey="date" tick={{ fontSize: 10 }} />
-              <YAxis tick={{ fontSize: 10 }} />
-              <Tooltip />
+              <XAxis dataKey="date" />
+              <YAxis />
+              <Tooltip formatter={(value: number) => format(value)} />
               <Area
                 type="monotone"
                 dataKey="balance"
+                name="Balance"
                 stroke={isPositive ? 'hsl(var(--success))' : 'hsl(var(--error))'}
                 fillOpacity={1}
                 fill="url(#colorNet)"

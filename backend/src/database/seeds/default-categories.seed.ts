@@ -232,6 +232,14 @@ export const defaultCategories = [
     description: 'Charitable donations',
   },
   {
+    name: 'Family Support',
+    type: CategoryKind.EXPENSE,
+    icon: 'HandHeart',
+    color: '#F97316',
+    isDefault: true,
+    description: 'Money sent to family that is not paid back',
+  },
+  {
     name: 'Other Expenses',
     type: CategoryKind.EXPENSE,
     icon: 'MoreHorizontal',

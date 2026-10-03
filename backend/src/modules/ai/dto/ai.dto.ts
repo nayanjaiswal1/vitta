@@ -65,6 +65,7 @@ export const CATEGORY_ICON_VOCABULARY = [
   'PiggyBank',
   'CreditCard',
   'Heart',
+  'HandHeart',
   'MoreHorizontal',
 ] as const;
 

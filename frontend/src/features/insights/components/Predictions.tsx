@@ -28,7 +28,7 @@ interface PredictionsProps {
 }
 
 export const Predictions: React.FC<PredictionsProps> = ({ predictions }) => {
-  const { symbol } = useCurrency();
+  const { symbol, format } = useCurrency();
 
   const chartData = predictions.byCategory.slice(0, 8).map((pred) => ({
     category: pred.category.length > 15 ? pred.category.substring(0, 12) + '...' : pred.category,
@@ -126,9 +126,9 @@ export const Predictions: React.FC<PredictionsProps> = ({ predictions }) => {
         <ResponsiveContainer width="100%" height={300}>
           <BarChart data={chartData}>
             <CartesianGrid strokeDasharray="3 3" className="stroke-border" opacity={0.3} />
-            <XAxis dataKey="category" style={{ fontSize: '12px' }} />
-            <YAxis style={{ fontSize: '12px' }} />
-            <Tooltip formatter={(value: number) => `${symbol()}${value.toFixed(2)}`} />
+            <XAxis dataKey="category" />
+            <YAxis />
+            <Tooltip formatter={(value: number) => format(value)} />
             <Legend />
             <Bar
               dataKey="predicted"

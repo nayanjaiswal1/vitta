@@ -18,7 +18,7 @@ interface Props {
 
 export function NetWorthTrackerWidget({ data = [], config }: Props) {
   const navigate = useNavigate();
-  const { symbol } = useCurrency();
+  const { symbol, format } = useCurrency();
 
   const latestData = data[data.length - 1];
   const previousData = data[data.length - 2];
@@ -76,12 +76,13 @@ export function NetWorthTrackerWidget({ data = [], config }: Props) {
         <div className="h-32">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={data}>
-              <XAxis dataKey="month" tick={{ fontSize: 10 }} />
-              <YAxis tick={{ fontSize: 10 }} />
-              <Tooltip />
+              <XAxis dataKey="month" />
+              <YAxis />
+              <Tooltip formatter={(value: number) => format(value)} />
               <Line
                 type="monotone"
                 dataKey="netWorth"
+                name="Net Worth"
                 stroke="hsl(var(--primary))"
                 strokeWidth={2}
                 dot={{ r: 3 }}
