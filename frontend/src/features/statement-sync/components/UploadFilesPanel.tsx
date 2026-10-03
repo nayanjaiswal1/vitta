@@ -40,7 +40,6 @@ import {
   UNASSIGNED,
 } from '../combine';
 
-
 interface UploadFilesPanelProps {
   /** Hands the combined data, as a statement file, to the compare → review → apply flow. */
   onReview: (file: File) => void;

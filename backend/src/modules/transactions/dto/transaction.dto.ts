@@ -392,7 +392,9 @@ export class GetStatsDto {
 export interface TransactionFilters {
   startDate?: string;
   endDate?: string;
-  type?: TransactionType;
+  /** Comma-separated for several types. */
+  type?: TransactionType | string;
+  /** Comma-separated for several categories. */
   categoryId?: string;
   accountId?: string;
   /** Comma-separated account ids; matches the money's own account only (no incoming transfers). */

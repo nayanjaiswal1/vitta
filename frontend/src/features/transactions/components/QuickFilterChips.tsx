@@ -29,9 +29,11 @@ interface ChipProps {
   options: Option[];
   isSelected: (value: string) => boolean;
   onSelect: (value: string | null) => void;
+  /** Keep the menu open after a pick, for multi-select chips. */
+  keepOpen?: boolean;
 }
 
-function FilterChip({ label, selected, options, isSelected, onSelect }: ChipProps) {
+function FilterChip({ label, selected, options, isSelected, onSelect, keepOpen }: ChipProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -48,7 +50,13 @@ function FilterChip({ label, selected, options, isSelected, onSelect }: ChipProp
         <DropdownMenuItem onSelect={() => onSelect(null)}>All</DropdownMenuItem>
         <DropdownMenuSeparator />
         {options.map((o) => (
-          <DropdownMenuItem key={o.value} onSelect={() => onSelect(o.value)}>
+          <DropdownMenuItem
+            key={o.value}
+            onSelect={(e) => {
+              if (keepOpen) e.preventDefault();
+              onSelect(o.value);
+            }}
+          >
             <Check
               className={`mr-2 h-3 w-3 ${isSelected(o.value) ? 'opacity-100' : 'opacity-0'}`}
               aria-hidden="true"
@@ -75,15 +83,34 @@ export function QuickFilterChips({
   categories,
   onChange,
 }: QuickFilterChipsProps) {
-  const single = (key: string, label: string, options: Option[]) => (
-    <FilterChip
-      label={label}
-      selected={options.find((o) => o.value === filters[key])?.label}
-      options={options}
-      isSelected={(v) => v === filters[key]}
-      onSelect={(v) => onChange({ [key]: v })}
-    />
-  );
+  /** Multi-select chip: the URL param holds the picked values, comma-separated. */
+  const multi = (key: string, label: string, options: Option[], legacyKey?: string) => {
+    const picked = (filters[key] ?? (legacyKey && filters[legacyKey]) ?? '')
+      .split(',')
+      .filter(Boolean);
+    const selected = picked.length
+      ? picked.length === 1
+        ? options.find((o) => o.value === picked[0])?.label
+        : `${picked.length} ${label.toLowerCase()}s`
+      : undefined;
+    const toggle = (v: string | null) => {
+      const next = v ? (picked.includes(v) ? picked.filter((x) => x !== v) : [...picked, v]) : [];
+      onChange({
+        ...(legacyKey && { [legacyKey]: null }),
+        [key]: next.length ? next.join(',') : null,
+      });
+    };
+    return (
+      <FilterChip
+        label={label}
+        selected={selected}
+        options={options}
+        isSelected={(v) => picked.includes(v)}
+        onSelect={toggle}
+        keepOpen
+      />
+    );
+  };
 
   const toOptions = (list: Array<{ id: string; name: string }>) =>
     list.map((x) => ({ value: x.id, label: x.name }));
@@ -100,13 +127,13 @@ export function QuickFilterChips({
 
   return (
     <>
-      {single(
+      {multi(
         'type',
         'Type',
         FILTER_TYPE_OPTIONS.map((o) => ({ ...o, value: String(o.value) })),
       )}
-      {single('accountId', 'Account', toOptions(accounts))}
-      {single('categoryId', 'Category', toOptions(categories))}
+      {multi('accountIds', 'Account', toOptions(accounts), 'accountId')}
+      {multi('categoryId', 'Category', toOptions(categories))}
       <FilterChip
         label="Date"
         selected={dateLabel}

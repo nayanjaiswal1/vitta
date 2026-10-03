@@ -1,9 +1,8 @@
 import { Fragment } from 'react';
-import { Wallet, ArrowRight } from 'lucide-react';
+import { Wallet } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useCurrency } from '@/hooks/useCurrency';
 import type { Account } from '@/types/entities';
-import { Button } from '@/components/ui/button';
 import { isInvestmentAccount } from '@/features/accounts/config/account-type-config';
 import { AccountIcon } from '@/features/accounts/components/AccountIcon';
 
@@ -54,8 +53,8 @@ export function AccountBalancesWidget({ accounts = [], config }: Props) {
 
       <div className="h-px bg-border mb-4" />
 
-      <div className="flex-1 overflow-y-auto pr-1 custom-scrollbar">
-        {accounts.slice(0, 4).map((account, index) => {
+      <div className="min-h-0 flex-1 overflow-y-auto pr-1 custom-scrollbar">
+        {accounts.map((account, index) => {
           return (
             <Fragment key={account.id}>
               {index > 0 && <div className="h-px bg-border/50 mx-2 my-1" />}
@@ -81,18 +80,6 @@ export function AccountBalancesWidget({ accounts = [], config }: Props) {
           );
         })}
       </div>
-
-      {accounts.length > 4 && (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => navigate('/accounts')}
-          className="mt-3 w-full flex items-center justify-center gap-1.5 text-xs text-muted-foreground hover:text-foreground font-medium py-1.5 rounded-md hover:bg-muted/50 transition-colors"
-        >
-          View All Accounts
-          <ArrowRight className="h-3.5 w-3.5" />
-        </Button>
-      )}
     </div>
   );
 }

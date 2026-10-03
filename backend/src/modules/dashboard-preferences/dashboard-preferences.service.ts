@@ -4,20 +4,23 @@ import { Repository } from 'typeorm';
 import { UserDashboardPreference } from '@database/entities';
 import { UpdateDashboardPreferencesDto, WidgetSize } from './dto/update-preferences.dto';
 
+// The old single 'salary-diagram' widget, split into one widget per part.
+const SALARY_DIAGRAM_WIDGETS: Array<{ type: string; size: WidgetSize }> = [
+  { type: 'salary-credit', size: 'medium' },
+  { type: 'salary-sent', size: 'medium' },
+  { type: 'salary-used', size: 'medium' },
+  { type: 'salary-expenses', size: 'large' },
+];
+
 // Salary Flow's sections lead; the rest are the widgets the dashboard page renders.
 const DEFAULT_WIDGETS: Array<{ type: string; size: WidgetSize }> = [
   { type: 'salary-header', size: 'full-width' },
-  { type: 'salary-stats', size: 'full-width' },
-  { type: 'salary-diagram', size: 'full-width' },
-  { type: 'salary-transfers', size: 'medium' },
-  { type: 'salary-expenses', size: 'medium' },
-  { type: 'salary-investments', size: 'medium' },
+  ...SALARY_DIAGRAM_WIDGETS,
   { type: 'salary-recent', size: 'large' },
   { type: 'salary-attention', size: 'medium' },
   { type: 'budget-overview', size: 'large' },
   { type: 'account-balances', size: 'medium' },
   { type: 'net-worth', size: 'medium' },
-  { type: 'top-spending', size: 'medium' },
   { type: 'cash-flow', size: 'large' },
 ];
 
@@ -37,6 +40,18 @@ export class DashboardPreferencesService {
     if (preferences.widgets.some((w) => !w.type || w.type === 'salary-flow')) {
       await this.dashboardPrefRepository.remove(preferences);
       return this.createDefaultPreferences(userId);
+    }
+    const diagram = preferences.widgets.find((w) => w.type === 'salary-diagram');
+    if (diagram) {
+      // Keep the user's layout; swap the old diagram for its parts in the same spot.
+      preferences.widgets = preferences.widgets
+        .flatMap((w) =>
+          w === diagram
+            ? SALARY_DIAGRAM_WIDGETS.map((d) => ({ ...d, id: d.type, visible: diagram.visible }))
+            : [w],
+        )
+        .map((w, position) => ({ ...w, position }));
+      return this.dashboardPrefRepository.save(preferences);
     }
     return preferences;
   }

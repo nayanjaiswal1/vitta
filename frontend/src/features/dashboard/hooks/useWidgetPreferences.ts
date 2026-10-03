@@ -120,6 +120,8 @@ export function useWidgetPreferences() {
   const addWidget = useCallback(
     (widget: WidgetConfig) => {
       const currentWidgets = getWidgets();
+      // One of each widget: a type already on the dashboard is not added again.
+      if (currentWidgets.some((w) => w.type === widget.type)) return;
       const updatedWidgets = [...currentWidgets, widget];
       updateMutation.mutate({ widgets: updatedWidgets });
     },

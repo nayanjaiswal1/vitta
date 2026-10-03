@@ -25,25 +25,17 @@ function summaryText(summary: Record<string, number>): string {
   );
 }
 
-const SOURCE_LABEL: Record<string, string> = {
-  statement_sync: 'From files',
-  ai_bulk_edit: 'AI edit',
-  trading: 'Trading',
-};
-
 interface ChangeHistoryListProps {
   /** Only show changes made by this feature; omit for all. */
   source?: string;
   title?: string;
-  /** Chat-style feed: oldest first, one bubble per change, no heading. */
-  chat?: boolean;
 }
 
 /**
  * Past batch changes with a "revert to before this" action. Reverting also undoes every newer
  * change (across features), so the data really returns to that point.
  */
-export function ChangeHistoryList({ source, title = 'History', chat }: ChangeHistoryListProps) {
+export function ChangeHistoryList({ source, title = 'History' }: ChangeHistoryListProps) {
   const queryClient = useQueryClient();
   const [pending, setPending] = useState<ChangeSetSummary | null>(null);
 
@@ -88,7 +80,6 @@ export function ChangeHistoryList({ source, title = 'History', chat }: ChangeHis
       type="button"
       size="sm"
       variant="ghost"
-      className={chat ? 'mx-auto flex' : undefined}
       disabled={isFetchingNextPage}
       onClick={() => fetchNextPage()}
     >
@@ -99,29 +90,14 @@ export function ChangeHistoryList({ source, title = 'History', chat }: ChangeHis
 
   return (
     <section className="space-y-2">
-      {!chat && (
-        <h3 className="flex items-center gap-2 text-sm font-medium text-foreground">
-          <History className="h-4 w-4 text-muted-foreground" />
-          {title}
-        </h3>
-      )}
-      {chat && older}
-      <ul className={chat ? 'space-y-3' : 'divide-y divide-border rounded-lg border border-border'}>
-        {(chat ? [...sets].reverse() : sets).map((set) => (
-          <li
-            key={set.id}
-            className={
-              chat
-                ? 'flex max-w-[92%] items-center gap-3 rounded-2xl rounded-tl-sm bg-muted px-3 py-2 text-sm'
-                : 'flex items-center gap-3 px-3 py-2 text-sm'
-            }
-          >
+      <h3 className="flex items-center gap-2 text-sm font-medium text-foreground">
+        <History className="h-4 w-4 text-muted-foreground" />
+        {title}
+      </h3>
+      <ul className="divide-y divide-border rounded-lg border border-border">
+        {sets.map((set) => (
+          <li key={set.id} className="flex items-center gap-3 px-3 py-2 text-sm">
             <div className="min-w-0 flex-1">
-              {chat && (
-                <p className="text-xs font-medium text-primary">
-                  {SOURCE_LABEL[set.source] ?? set.source}
-                </p>
-              )}
               <p className="truncate font-medium text-foreground" title={set.label}>
                 {set.label}
               </p>
@@ -151,7 +127,7 @@ export function ChangeHistoryList({ source, title = 'History', chat }: ChangeHis
           </li>
         ))}
       </ul>
-      {!chat && older}
+      {older}
 
       <ConfirmDialog
         isOpen={!!pending}

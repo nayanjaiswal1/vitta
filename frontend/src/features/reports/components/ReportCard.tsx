@@ -3,7 +3,7 @@ import { getFavoriteLabelForReport } from '../config/reportActionsConfig';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/design-system';
-import { FileText, Star, Calendar, Play, Edit, Copy, Trash2, Download } from 'lucide-react';
+import { Eye, FileText, Star, Calendar, Play, Edit, Copy, Trash2, Download } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { ConfigDrivenMenu, MenuActionItem } from '@/components/shared/ConfigDrivenMenu';
 
@@ -15,6 +15,7 @@ interface ReportCardProps {
   onDelete: (report: Report) => void;
   onToggleFavorite: (report: Report) => void;
   onViewGenerated: (report: Report) => void;
+  onPreview: (report: Report) => void;
 }
 
 export default function ReportCard({
@@ -25,6 +26,7 @@ export default function ReportCard({
   onDelete,
   onToggleFavorite,
   onViewGenerated,
+  onPreview,
 }: ReportCardProps) {
   const getTypeLabel = (type: string) => {
     return type
@@ -53,6 +55,12 @@ export default function ReportCard({
   };
 
   const menuActions: MenuActionItem[] = [
+    {
+      id: 'preview',
+      icon: Eye,
+      label: 'Preview',
+      onClick: () => onPreview(report),
+    },
     {
       id: 'generate',
       icon: Play,
@@ -138,9 +146,18 @@ export default function ReportCard({
           </div>
 
           <div className="flex gap-2">
+            <Button
+              onClick={() => onPreview(report)}
+              variant="outline"
+              className="flex-1"
+              size="sm"
+            >
+              <Eye className="h-4 w-4 mr-2" />
+              Preview
+            </Button>
             <Button onClick={() => onGenerate(report)} className="flex-1" size="sm">
               <Play className="h-4 w-4 mr-2" />
-              Generate
+              Download
             </Button>
             <Button
               onClick={() => onViewGenerated(report)}

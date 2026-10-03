@@ -128,9 +128,7 @@ export default function TransactionCards({
             <TransactionIcon transaction={transaction} />
           )}
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[15px] font-medium text-foreground">
-              {transaction.name}
-            </p>
+            <p className="truncate text-[15px] font-medium text-foreground">{transaction.name}</p>
             <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">
               {transaction.reviewRequired && (
                 <AlertCircle

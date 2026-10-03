@@ -97,6 +97,35 @@ export function WidgetConfigModal({ widget, isOpen, onClose }: Props) {
               </div>
             </div>
 
+            {/* Parts to show (widgets made of several sections) */}
+            {definition.sections && (
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2">Show</label>
+                <div className="grid grid-cols-2 gap-2">
+                  {definition.sections.map((section) => {
+                    const shown = config.sections ?? definition.sections!.map((s) => s.id);
+                    return (
+                      <label key={section.id} className="flex items-center gap-2 text-sm">
+                        <input
+                          type="checkbox"
+                          checked={shown.includes(section.id)}
+                          onChange={(e) =>
+                            setConfig({
+                              ...config,
+                              sections: e.target.checked
+                                ? [...shown, section.id]
+                                : shown.filter((id) => id !== section.id),
+                            })
+                          }
+                        />
+                        {section.label}
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {/* Date Range (if applicable) */}
             {widget.type.includes('trend') ||
               (widget.type.includes('flow') && (

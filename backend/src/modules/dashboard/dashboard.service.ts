@@ -5,7 +5,7 @@ import { Transaction } from '../../database/entities/transaction.entity';
 import { TransactionType } from '../../database/entities/enums';
 import { Category } from '../../database/entities/category.entity';
 import { Reminder } from '../../database/entities/reminder.entity';
-import { Budget } from '../../database/entities/budget.entity';
+import { BudgetsService } from '../budgets/budgets.service';
 
 export interface CategoryStat {
   categoryId: string;
@@ -49,8 +49,7 @@ export class DashboardService {
     private categoryRepository: Repository<Category>,
     @InjectRepository(Reminder)
     private reminderRepository: Repository<Reminder>,
-    @InjectRepository(Budget)
-    private budgetRepository: Repository<Budget>,
+    private readonly budgetsService: BudgetsService,
   ) {}
 
   /**
@@ -114,36 +113,22 @@ export class DashboardService {
   }
 
   /**
-   * Get financial goals
-   * Note: This requires a goals table which doesn't exist yet
-   * For now, we'll use budgets as pseudo-goals
+   * Goals are the user's active budgets: progress is what has been spent against the limit
+   * (there is no separate goals table), and spending past the limit reads as "behind".
    */
   async getGoals(userId: string): Promise<Goal[]> {
-    const currentYear = new Date().getFullYear();
+    const budgets = await this.budgetsService.findAll(userId, { limit: 5 });
 
-    // Get active budgets that could represent savings goals
-    const budgets = await this.budgetRepository.find({
-      where: {
-        userId,
-      },
-      take: 5,
-    });
-
-    // Transform budgets into goals
-    // This is a placeholder - ideally you'd create a separate Goals table
     return budgets.map((budget) => {
       const targetAmount = Number(budget.amount);
-      // Calculate current amount spent against budget
-      // In a real goals system, this would track progress toward savings
-      const currentAmount = 0; // Placeholder
-
+      const currentAmount = Number(budget.spent) || 0;
       return {
         id: budget.id,
-        name: `${budget.name || 'Budget'} Goal`,
+        name: budget.name || 'Budget',
         targetAmount,
         currentAmount,
-        deadline: `${currentYear}-12-31`, // End of year
-        status: 'on_track' as const,
+        deadline: budget.endDate ? new Date(budget.endDate).toISOString().split('T')[0] : '',
+        status: currentAmount > targetAmount ? ('behind' as const) : ('on_track' as const),
       };
     });
   }
@@ -154,17 +139,15 @@ export class DashboardService {
   async getCashFlow(
     userId: string,
     period: 'week' | 'month' | 'year' = 'month',
+    from?: string,
+    to?: string,
   ): Promise<CashFlowData[]> {
-    const endDate = new Date();
-    const startDate = new Date();
+    const endDate = to ? new Date(to) : new Date();
+    const startDate = from ? new Date(from) : new Date();
 
-    // Set date range based on period
-    if (period === 'week') {
-      startDate.setDate(endDate.getDate() - 7);
-    } else if (period === 'month') {
-      startDate.setDate(endDate.getDate() - 30);
-    } else {
-      startDate.setDate(endDate.getDate() - 365);
+    // An explicit range (the dashboard's month filter) wins over the rolling period
+    if (!(from && to)) {
+      startDate.setDate(endDate.getDate() - { week: 7, month: 30, year: 365 }[period]);
     }
 
     const data = await this.transactionRepository

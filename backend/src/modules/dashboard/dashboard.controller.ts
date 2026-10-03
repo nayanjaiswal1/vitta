@@ -58,10 +58,12 @@ export class DashboardController {
   async getCashFlow(
     @Request() req: Record<string, unknown>,
     @Query('period') period?: 'week' | 'month' | 'year',
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
   ) {
     const user = req.user as { id?: string; userId?: string } | undefined;
     const userId = user?.id || user?.userId;
-    return this.dashboardService.getCashFlow(userId, period || 'month');
+    return this.dashboardService.getCashFlow(userId, period || 'month', startDate, endDate);
   }
 
   /**

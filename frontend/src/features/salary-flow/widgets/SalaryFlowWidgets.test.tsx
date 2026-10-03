@@ -5,8 +5,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { SalaryFlowData } from '@shared/types/salary-flow';
 import {
   SalaryAttentionWidget,
-  SalaryDiagramWidget,
+  SalaryCreditWidget,
   SalaryExpensesWidget,
+  SalarySentWidget,
+  SalaryUsedForWidget,
   SalaryFlowHeaderWidget,
   SalaryInvestmentsWidget,
   SalaryRecentWidget,
@@ -40,8 +42,8 @@ const flow: SalaryFlowData = {
   usedFor: { expensesPct: 0, investmentsPct: 0 },
   categories: [],
   spentByAccount: [],
+  spentByBudget: [],
   investments: [],
-  currentlyInAccounts: [{ ...account, amount: 100000 }],
   recentTransactions: [],
   needsAttention: { count: 0, items: [] },
 };
@@ -57,9 +59,11 @@ describe('Salary Flow widgets', () => {
         <MemoryRouter initialEntries={['/salary-flow?month=2026-09']}>
           <SalaryFlowHeaderWidget />
           <SalaryStatsWidget />
-          <SalaryDiagramWidget />
-          <SalaryTransfersWidget />
+          <SalaryCreditWidget />
+          <SalarySentWidget />
+          <SalaryUsedForWidget />
           <SalaryExpensesWidget />
+          <SalaryTransfersWidget />
           <SalaryInvestmentsWidget />
           <SalaryRecentWidget />
           <SalaryAttentionWidget />
@@ -67,12 +71,8 @@ describe('Salary Flow widgets', () => {
       </QueryClientProvider>,
     );
     expect(await screen.findByText('Salary Received')).toBeTruthy();
-    expect(screen.getByText('Salary Flow')).toBeTruthy();
     expect(screen.getByText('Transferred to Accounts')).toBeTruthy();
-    expect(screen.getByText('Expense Categories')).toBeTruthy();
-    expect(screen.getByText('Remaining Balance')).toBeTruthy();
     expect(screen.getByText('Account Transfer Details')).toBeTruthy();
-    expect(screen.getByText('Expense Breakdown')).toBeTruthy();
     expect(screen.getAllByText('Investments').length).toBeGreaterThan(0);
     expect(screen.getByText('Recent Transactions')).toBeTruthy();
     expect(screen.getByText('Needs Attention')).toBeTruthy();

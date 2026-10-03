@@ -53,7 +53,14 @@ const FILTER_KEYS = [
 ];
 const TRANSACTIONS_PAGE_SIZE = 50;
 /** Filters that have their own quick chip, so they aren't repeated as removable chips. */
-const QUICK_FILTER_KEYS = new Set(['type', 'accountId', 'categoryId', 'startDate', 'endDate']);
+const QUICK_FILTER_KEYS = new Set([
+  'type',
+  'accountId',
+  'accountIds',
+  'categoryId',
+  'startDate',
+  'endDate',
+]);
 import FileUploadModal from '../components/FileUploadModal';
 import { TransactionTable } from '../components/TransactionTable';
 import TransactionDetailDrawer from '../components/TransactionDetailDrawer';
@@ -201,12 +208,14 @@ export default function TransactionsPage() {
     queryFn: () => categoriesApi.getAll(),
   });
 
+  const budgetCategoryId = filters.categoryId?.includes(',') ? undefined : filters.categoryId;
+
   // Budget context for the status bar — only fetched (and only shown) when the list is
   // filtered down to a single category, since a budget comparison is only meaningful then.
   const { data: categoryBudgets } = useQuery({
-    queryKey: ['budgets', 'byCategory', filters.categoryId],
-    queryFn: () => budgetsApi.getAll({ categoryId: filters.categoryId }),
-    enabled: !!filters.categoryId,
+    queryKey: ['budgets', 'byCategory', budgetCategoryId],
+    queryFn: () => budgetsApi.getAll({ categoryId: budgetCategoryId }),
+    enabled: !!budgetCategoryId,
   });
 
   // Check if user has email connections
@@ -450,7 +459,7 @@ export default function TransactionsPage() {
   // The one budget (if any) covering the filtered category *right now* — a budget list can
   // hold past/future periods for the same category, so this isn't just "the first result".
   const activeCategoryBudget = useMemo(() => {
-    if (!filters.categoryId) return null;
+    if (!budgetCategoryId) return null;
     const list = extractArrayData(categoryBudgets) as any[];
     const now = new Date();
     return (
@@ -464,7 +473,7 @@ export default function TransactionsPage() {
         return true;
       }) || null
     );
-  }, [categoryBudgets, filters.categoryId]);
+  }, [categoryBudgets, budgetCategoryId]);
 
   const statusBarItems = useMemo(() => {
     const items: StatusBarItem[] = [
@@ -506,7 +515,7 @@ export default function TransactionsPage() {
       const spent = Number(activeCategoryBudget.spent || 0);
       const amount = Number(activeCategoryBudget.amount || 0);
       const pct = amount > 0 ? Math.round((spent / amount) * 100) : 0;
-      const categoryName = getCategoryName(filters.categoryId as string);
+      const categoryName = getCategoryName(budgetCategoryId as string);
       const overBudget = amount > 0 && spent > amount;
 
       items.push({
@@ -525,7 +534,7 @@ export default function TransactionsPage() {
     }
 
     return items;
-  }, [transactionData, unverifiedCount, activeCategoryBudget, filters.categoryId, formatLocale]);
+  }, [transactionData, unverifiedCount, activeCategoryBudget, budgetCategoryId, formatLocale]);
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -632,7 +641,7 @@ export default function TransactionsPage() {
                 key={key}
                 className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 sm:px-3 py-0.5 sm:py-1 text-xs sm:text-sm text-primary"
               >
-                <span className="truncate max-w-[120px] sm:max-w-none">
+                <span className="truncate max-w-[120px] sm:max-w-md">
                   {key}: {typeof value === 'object' ? JSON.stringify(value) : value}
                 </span>
                 <Button

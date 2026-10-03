@@ -1,4 +1,4 @@
-import { PieChart, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import { Button } from '@/components/ui/button';
 
@@ -15,86 +15,129 @@ interface Props {
   onViewAll: () => void;
 }
 
+// Bars run 0–120% of the budget, so the limit sits at 100/120 of the track.
+const SCALE_MAX = 120;
+const LIMIT_LEFT = `${(100 / SCALE_MAX) * 100}%`;
+
+const STATUS = {
+  over: { label: 'Over budget', bar: 'bg-destructive/60', text: 'text-destructive' },
+  watch: { label: 'Watch', bar: 'bg-warning', text: 'text-warning' },
+  ok: { label: 'On track', bar: 'bg-primary', text: 'text-muted-foreground' },
+} as const;
+
 export function BudgetProgressWidget({ budgets, onViewAll }: Props) {
   const { symbol } = useCurrency();
+  const money = (n: number) => `${symbol()}${Math.round(Math.abs(n)).toLocaleString('en-IN')}`;
 
-  const getColor = (percentage: number) => {
-    if (percentage >= 100) return 'bg-destructive';
-    if (percentage >= 80) return 'bg-warning';
-    return 'bg-success';
-  };
+  const now = new Date();
+  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const pacePct = (now.getDate() / daysInMonth) * 100;
+
+  const rows = budgets.map((b) => {
+    const amount = Number(b.amount) || 0;
+    const spent = Number(b.spent) || 0;
+    const pct = (spent / (amount || 1)) * 100;
+    const status = pct > 100 ? 'over' : pct > pacePct ? 'watch' : 'ok';
+    return { ...b, amount, spent, pct, status } as const;
+  });
+
+  const totalAmount = rows.reduce((s, r) => s + r.amount, 0);
+  const totalLeft = totalAmount - rows.reduce((s, r) => s + r.spent, 0);
+  const attention = rows.filter((r) => r.status !== 'ok').length;
+  const daysLeft = daysInMonth - now.getDate() + 1;
 
   return (
     <div className="flex flex-col h-full bg-card p-4">
-      <div className="flex items-center justify-between mb-4">
-        <div>
-          <h3 className="text-sm font-semibold text-foreground">Budget Overview</h3>
-          <p className="text-xs text-muted-foreground mt-0.5">Monthly tracking</p>
-        </div>
-        <div className="p-1.5 bg-primary/10 rounded-lg">
-          <PieChart className="h-4 w-4 text-primary" />
-        </div>
+      <div className="mb-4">
+        <h3 className="text-sm font-semibold text-foreground">Budget Overview</h3>
+        {rows.length > 0 && (
+          <>
+            <p className="mt-1 text-2xl font-extrabold tracking-tight text-foreground">
+              {money(totalLeft)} {totalLeft < 0 ? 'over' : 'left'}{' '}
+              <span className="text-xs font-medium text-muted-foreground">
+                of {money(totalAmount)}
+              </span>
+            </p>
+            <p className="mt-0.5 text-xs font-medium text-muted-foreground">
+              {attention > 0 && `${attention} need${attention === 1 ? 's' : ''} attention`}
+              {attention > 0 && totalLeft > 0 && ' · '}
+              {totalLeft > 0 && `~${money(totalLeft / daysLeft)}/day safe to spend`}
+            </p>
+          </>
+        )}
       </div>
 
-      <div className="flex-1 overflow-y-auto space-y-4 pr-1 custom-scrollbar">
-        {budgets.slice(0, 4).map((budget) => {
-          const percentage = ((Number(budget.spent) || 0) / (Number(budget.amount) || 1)) * 100;
-          const isOverBudget = percentage > 100;
-
+      <div className="flex-1 overflow-y-auto space-y-3 pr-1 custom-scrollbar">
+        {rows.map((r) => {
+          const s = STATUS[r.status];
+          const left = r.amount - r.spent;
           return (
-            <div key={budget.id} className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-foreground">{budget.name}</span>
-                <span className="font-mono text-muted-foreground">
-                  <span
-                    className={`font-semibold ${isOverBudget ? 'text-destructive' : 'text-foreground'}`}
-                  >
-                    {symbol()}
-                    {(Number(budget.spent) || 0).toFixed(0)}
-                  </span>
-                  <span className="text-xs mx-1">/</span>
-                  {symbol()}
-                  {(Number(budget.amount) || 0).toFixed(0)}
+            <div key={r.id}>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-sm font-semibold text-foreground">{r.name}</span>
+                <span
+                  className={`text-sm font-bold ${r.status === 'over' ? s.text : 'text-foreground'}`}
+                >
+                  {money(left)} {left < 0 ? 'over' : 'left'}
                 </span>
               </div>
-
-              <div className="relative h-2 w-full bg-muted rounded-full overflow-hidden">
+              <div className="relative my-1.5 h-3.5">
+                <div className="absolute inset-x-0 top-1/2 h-2.5 -translate-y-1/2 rounded bg-muted" />
                 <div
-                  className={`absolute top-0 left-0 h-full rounded-full transition-all duration-500 ease-out ${getColor(percentage)}`}
-                  style={{ width: `${Math.min(percentage, 100)}%` }}
+                  className={`absolute left-0 top-1/2 h-2.5 -translate-y-1/2 rounded ${s.bar}`}
+                  style={{ width: `${(Math.min(r.pct, 100) / SCALE_MAX) * 100}%` }}
+                />
+                {r.pct > 100 && (
+                  <div
+                    className="absolute top-1/2 h-2.5 -translate-y-1/2 rounded-r bg-destructive"
+                    style={{
+                      left: LIMIT_LEFT,
+                      width: `${(Math.min(r.pct - 100, SCALE_MAX - 100) / SCALE_MAX) * 100}%`,
+                    }}
+                  />
+                )}
+                <div
+                  className="absolute inset-y-0 border-l-2 border-dashed border-muted-foreground"
+                  style={{ left: LIMIT_LEFT }}
+                />
+                <div
+                  className="absolute inset-y-0 w-0.5 bg-foreground"
+                  style={{ left: `${(pacePct / SCALE_MAX) * 100}%` }}
                 />
               </div>
-
-              <div className="flex justify-between items-center text-xs">
-                <span
-                  className={`${isOverBudget ? 'text-destructive font-medium' : 'text-muted-foreground'}`}
-                >
-                  {percentage.toFixed(0)}% used
-                </span>
+              <div className="flex justify-between text-xs">
+                <span className={`font-semibold ${s.text}`}>{s.label}</span>
                 <span className="text-muted-foreground">
-                  {symbol()}
-                  {Math.max((Number(budget.amount) || 0) - (Number(budget.spent) || 0), 0).toFixed(
-                    0,
-                  )}{' '}
-                  left
+                  {money(r.spent)} of {money(r.amount)}
                 </span>
               </div>
             </div>
           );
         })}
 
-        {budgets.length === 0 && (
+        {rows.length === 0 && (
           <div className="flex-1 flex items-center justify-center text-center p-4">
             <p className="text-xs text-muted-foreground">No active budgets</p>
           </div>
         )}
       </div>
 
+      <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+        <span className="inline-flex items-center gap-1">
+          <span className="h-2.5 w-0.5 bg-foreground" />
+          Even pace today
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="h-2.5 border-l-2 border-dashed border-muted-foreground" />
+          Budget limit
+        </span>
+      </div>
+
       <Button
         variant="ghost"
         size="sm"
         onClick={onViewAll}
-        className="mt-3 w-full flex items-center justify-center gap-1.5 text-xs text-primary hover:text-primary/80 font-medium py-1.5 rounded-md hover:bg-primary/5 transition-colors"
+        className="mt-2 w-full flex items-center justify-center gap-1.5 text-xs text-primary hover:text-primary/80 font-medium py-1.5 rounded-md hover:bg-primary/5 transition-colors"
       >
         Manage Budgets
         <ArrowRight className="h-3.5 w-3.5" />

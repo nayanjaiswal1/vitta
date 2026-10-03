@@ -44,20 +44,38 @@ export function AmountRow({
   amount,
   pct,
   className,
+  onClick,
 }: {
   icon: ReactNode;
   name: string;
   amount: string;
   pct?: number;
   className?: string;
+  onClick?: () => void;
 }) {
-  return (
-    <li className={cn('flex min-w-0 items-center gap-2 text-[12.5px]', className)}>
+  const row = (
+    <>
       {icon}
       <span className="min-w-0 flex-1 truncate text-muted-foreground">{name}</span>
       <span className="shrink-0 font-semibold tabular-nums">{amount}</span>
       {pct !== undefined && (
         <span className="w-9 shrink-0 text-right text-muted-foreground">{Math.round(pct)}%</span>
+      )}
+    </>
+  );
+  const layout = 'flex min-w-0 items-center gap-2 text-[12.5px]';
+  return (
+    <li className={className}>
+      {onClick ? (
+        <button
+          type="button"
+          onClick={onClick}
+          className={cn(layout, 'w-full rounded-md text-left hover:bg-muted/60')}
+        >
+          {row}
+        </button>
+      ) : (
+        <div className={layout}>{row}</div>
       )}
     </li>
   );

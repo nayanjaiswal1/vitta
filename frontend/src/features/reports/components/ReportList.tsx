@@ -11,6 +11,7 @@ interface ReportListProps {
   onDelete: (report: Report) => void;
   onToggleFavorite: (report: Report) => void;
   onViewGenerated: (report: Report) => void;
+  onPreview: (report: Report) => void;
 }
 
 export default function ReportList({
@@ -22,6 +23,7 @@ export default function ReportList({
   onDelete,
   onToggleFavorite,
   onViewGenerated,
+  onPreview,
 }: ReportListProps) {
   return (
     <QueryBoundary
@@ -51,6 +53,7 @@ export default function ReportList({
               onDelete={onDelete}
               onToggleFavorite={onToggleFavorite}
               onViewGenerated={onViewGenerated}
+              onPreview={onPreview}
             />
           ))}
         </div>

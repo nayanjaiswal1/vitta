@@ -17,19 +17,20 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const entities_1 = require("../../database/entities");
+const SALARY_DIAGRAM_WIDGETS = [
+    { type: 'salary-credit', size: 'medium' },
+    { type: 'salary-sent', size: 'medium' },
+    { type: 'salary-used', size: 'medium' },
+    { type: 'salary-expenses', size: 'large' },
+];
 const DEFAULT_WIDGETS = [
     { type: 'salary-header', size: 'full-width' },
-    { type: 'salary-stats', size: 'full-width' },
-    { type: 'salary-diagram', size: 'full-width' },
-    { type: 'salary-transfers', size: 'medium' },
-    { type: 'salary-expenses', size: 'medium' },
-    { type: 'salary-investments', size: 'medium' },
+    ...SALARY_DIAGRAM_WIDGETS,
     { type: 'salary-recent', size: 'large' },
     { type: 'salary-attention', size: 'medium' },
     { type: 'budget-overview', size: 'large' },
     { type: 'account-balances', size: 'medium' },
     { type: 'net-worth', size: 'medium' },
-    { type: 'top-spending', size: 'medium' },
     { type: 'cash-flow', size: 'large' },
 ];
 let DashboardPreferencesService = class DashboardPreferencesService {
@@ -43,6 +44,15 @@ let DashboardPreferencesService = class DashboardPreferencesService {
         if (preferences.widgets.some((w) => !w.type || w.type === 'salary-flow')) {
             await this.dashboardPrefRepository.remove(preferences);
             return this.createDefaultPreferences(userId);
+        }
+        const diagram = preferences.widgets.find((w) => w.type === 'salary-diagram');
+        if (diagram) {
+            preferences.widgets = preferences.widgets
+                .flatMap((w) => w === diagram
+                ? SALARY_DIAGRAM_WIDGETS.map((d) => ({ ...d, id: d.type, visible: diagram.visible }))
+                : [w])
+                .map((w, position) => ({ ...w, position }));
+            return this.dashboardPrefRepository.save(preferences);
         }
         return preferences;
     }

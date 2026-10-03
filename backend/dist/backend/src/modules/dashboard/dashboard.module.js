@@ -14,13 +14,13 @@ const dashboard_service_1 = require("./dashboard.service");
 const transaction_entity_1 = require("../../database/entities/transaction.entity");
 const category_entity_1 = require("../../database/entities/category.entity");
 const reminder_entity_1 = require("../../database/entities/reminder.entity");
-const budget_entity_1 = require("../../database/entities/budget.entity");
+const budgets_module_1 = require("../budgets/budgets.module");
 let DashboardModule = class DashboardModule {
 };
 exports.DashboardModule = DashboardModule;
 exports.DashboardModule = DashboardModule = __decorate([
     (0, common_1.Module)({
-        imports: [typeorm_1.TypeOrmModule.forFeature([transaction_entity_1.Transaction, category_entity_1.Category, reminder_entity_1.Reminder, budget_entity_1.Budget])],
+        imports: [typeorm_1.TypeOrmModule.forFeature([transaction_entity_1.Transaction, category_entity_1.Category, reminder_entity_1.Reminder]), budgets_module_1.BudgetsModule],
         controllers: [dashboard_controller_1.DashboardController],
         providers: [dashboard_service_1.DashboardService],
         exports: [dashboard_service_1.DashboardService],

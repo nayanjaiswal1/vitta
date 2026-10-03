@@ -6,10 +6,11 @@ export interface UseCategoryStatsParams {
   endDate?: string;
 }
 
-export function useCategoryStats(params?: UseCategoryStatsParams) {
+export function useCategoryStats(params?: UseCategoryStatsParams, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: ['category-stats', params],
     queryFn: () => analyticsApi.getCategoryBreakdown(params || {}),
     staleTime: 5 * 60 * 1000,
+    enabled: options?.enabled,
   });
 }

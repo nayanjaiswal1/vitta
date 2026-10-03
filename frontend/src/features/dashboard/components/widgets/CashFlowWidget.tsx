@@ -3,20 +3,16 @@ import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'rec
 import { useCurrency } from '@/hooks/useCurrency';
 import type { CashFlowData as ApiCashFlowData } from '@/types/api.types';
 
-interface CashFlowData extends ApiCashFlowData {
-  month?: string;
-  net?: number;
-}
-
 interface Props {
-  data?: CashFlowData[];
+  data?: ApiCashFlowData[];
   config?: Record<string, any>;
 }
 
 export function CashFlowWidget({ data = [], config }: Props) {
   const { symbol } = useCurrency();
-  const latestMonth = data[data.length - 1];
-  const netCashFlow = Number(latestMonth?.net) || 0;
+  const income = data.reduce((sum, d) => sum + (Number(d.income) || 0), 0);
+  const expenses = data.reduce((sum, d) => sum + (Number(d.expenses) || 0), 0);
+  const netCashFlow = income - expenses;
   const isPositive = netCashFlow >= 0;
 
   return (
@@ -34,7 +30,7 @@ export function CashFlowWidget({ data = [], config }: Props) {
           </div>
           <p className="text-lg font-bold text-success">
             {symbol()}
-            {(Number(latestMonth?.income) || 0).toFixed(2)}
+            {income.toFixed(2)}
           </p>
         </div>
 
@@ -45,7 +41,7 @@ export function CashFlowWidget({ data = [], config }: Props) {
           </div>
           <p className="text-lg font-bold text-error">
             {symbol()}
-            {(Number(latestMonth?.expenses) || 0).toFixed(2)}
+            {expenses.toFixed(2)}
           </p>
         </div>
       </div>
@@ -77,12 +73,12 @@ export function CashFlowWidget({ data = [], config }: Props) {
                   />
                 </linearGradient>
               </defs>
-              <XAxis dataKey="month" tick={{ fontSize: 10 }} />
+              <XAxis dataKey="date" tick={{ fontSize: 10 }} />
               <YAxis tick={{ fontSize: 10 }} />
               <Tooltip />
               <Area
                 type="monotone"
-                dataKey="net"
+                dataKey="balance"
                 stroke={isPositive ? 'hsl(var(--success))' : 'hsl(var(--error))'}
                 fillOpacity={1}
                 fill="url(#colorNet)"

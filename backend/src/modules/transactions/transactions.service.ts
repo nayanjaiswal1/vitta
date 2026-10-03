@@ -414,12 +414,15 @@ export class TransactionsService {
     }
 
     if (filters?.type) {
-      queryBuilder.andWhere('transaction.type = :type', { type: filters.type });
+      // Comma-separated for several types.
+      queryBuilder.andWhere('transaction.type IN (:...types)', {
+        types: String(filters.type).split(',').filter(Boolean),
+      });
     }
 
     if (filters?.categoryId) {
-      queryBuilder.andWhere('transaction.categoryId = :categoryId', {
-        categoryId: filters.categoryId,
+      queryBuilder.andWhere('transaction.categoryId IN (:...categoryIds)', {
+        categoryIds: filters.categoryId.split(',').filter(Boolean),
       });
     }
 

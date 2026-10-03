@@ -16,12 +16,14 @@ let TransformInterceptor = class TransformInterceptor {
         if ((0, oauth_spec_routes_1.isOAuthSpecPath)(request.path)) {
             return next.handle();
         }
-        return next.handle().pipe((0, operators_1.map)((data) => ({
-            success: true,
-            data: data?.data !== undefined ? data.data : data,
-            message: data?.message || 'Operation successful',
-            timestamp: new Date().toISOString(),
-        })));
+        return next.handle().pipe((0, operators_1.map)((data) => data instanceof common_1.StreamableFile
+            ? data
+            : {
+                success: true,
+                data: data?.data !== undefined ? data.data : data,
+                message: data?.message || 'Operation successful',
+                timestamp: new Date().toISOString(),
+            }));
     }
 };
 exports.TransformInterceptor = TransformInterceptor;

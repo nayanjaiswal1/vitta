@@ -129,10 +129,10 @@ export interface GeneratedReport {
   format: ReportFormat;
   status: GeneratedReportStatus;
   fileUrl?: string;
-  fileName?: string;
-  fileSize?: number;
+  filePath?: string | null;
+  fileSizeBytes?: string | null;
   metadata?: Record<string, any>;
-  error?: string;
+  errorMessage?: string | null;
   expiresAt?: Date;
   createdAt: Date;
   generatedBy?: string;

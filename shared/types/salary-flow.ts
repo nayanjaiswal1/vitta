@@ -30,6 +30,15 @@ export interface SalaryFlowCategory {
   pct: number;
 }
 
+/** Spending under one category budget (`budgetId` null = spending no budget covers). */
+export interface SalaryFlowBudget {
+  budgetId: string | null;
+  categoryId: string | null;
+  name: string;
+  amount: number;
+  pct: number;
+}
+
 export interface SalaryFlowRow {
   id: string;
   date: string;
@@ -68,9 +77,9 @@ export interface SalaryFlowData extends SalaryFlowBase {
   usedFor: { expensesPct: number; investmentsPct: number };
   categories: SalaryFlowCategory[];
   spentByAccount: SalaryFlowShare[];
+  spentByBudget: SalaryFlowBudget[];
   investments: SalaryFlowShare[];
   /** Today's balances of the accounts the salary flowed through. */
-  currentlyInAccounts: (SalaryFlowAccount & { amount: number })[];
   recentTransactions: SalaryFlowRow[];
   needsAttention: { count: number; items: SalaryFlowRow[] };
 }

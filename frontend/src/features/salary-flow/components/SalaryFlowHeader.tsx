@@ -1,5 +1,5 @@
 import { addMonths, format } from 'date-fns';
-import { ArrowLeftRight, ChevronLeft, ChevronRight, Landmark } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Landmark } from 'lucide-react';
 import type { SalaryFlow } from '@shared/types/salary-flow';
 import { Button } from '@/components/ui/button';
 import { selectClassName } from '@/components/ui/select';
@@ -69,17 +69,6 @@ export function SalaryFlowHeader({
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex min-w-0 items-center gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-          <ArrowLeftRight className="h-5 w-5" />
-        </span>
-        <div className="min-w-0">
-          <h1 className="text-[20px] font-bold leading-tight">Salary Flow</h1>
-          <p className="text-[12px] text-muted-foreground">
-            Complete journey of your salary – from credit to current balance
-          </p>
-        </div>
-      </div>
       <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
         <MonthPicker month={month} onMonth={onMonth} />
         {!!data?.salaryAccounts.length && <AccountPicker data={data} onAccount={onAccount} />}

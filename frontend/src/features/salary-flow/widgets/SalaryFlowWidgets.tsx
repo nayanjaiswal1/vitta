@@ -4,7 +4,10 @@ import type { SalaryFlow, SalaryFlowData } from '@shared/types/salary-flow';
 import { EmptyState, LoadingState } from '@/components/ui/EmptyState';
 import { SalaryFlowHeader } from '../components/SalaryFlowHeader';
 import { SalaryStatCards } from '../components/SalaryStatCards';
-import { SalaryFlowDiagram } from '../components/SalaryFlowDiagram';
+import { Card } from '@/components/ui/card';
+import { SalaryCreditCard } from '../components/flow/SalaryCreditCard';
+import { TransfersColumn } from '../components/flow/TransfersColumn';
+import { UsedForColumn } from '../components/flow/UsedForColumn';
 import { ExpenseBreakdown } from '../components/ExpenseBreakdown';
 import { InvestmentsPanel } from '../components/InvestmentsPanel';
 import {
@@ -14,6 +17,11 @@ import {
 } from '../components/SalaryFlowTables';
 import { useSalaryFlow } from '../useSalaryFlow';
 import { MONTH, toDate } from '../month';
+
+/** What a user can set on a widget (see the widget settings dialog). */
+interface WidgetOptions {
+  sections?: string[];
+}
 
 const hasSalaryAccount = (data: SalaryFlow): data is SalaryFlowData => data.salaryAccount !== null;
 
@@ -31,23 +39,36 @@ function useSalaryFlowView() {
 }
 
 /** A widget that draws once the salary data is ready; the header widget reports load/error/empty. */
-function dataWidget(render: (data: SalaryFlowData, month: string) => JSX.Element) {
-  return function SalaryFlowDataWidget() {
+function dataWidget(
+  render: (data: SalaryFlowData, month: string, config?: WidgetOptions) => JSX.Element,
+) {
+  return function SalaryFlowDataWidget({ config }: { config?: WidgetOptions }) {
     const { data, month } = useSalaryFlowView();
-    return data && hasSalaryAccount(data) ? render(data, month) : null;
+    return data && hasSalaryAccount(data) ? render(data, month, config) : null;
   };
 }
 
+/** The month the dashboard filter is on, so non-salary widgets can follow it. */
+export const useDashboardMonth = () => useSalaryFlowView().month;
+
+/** Month and salary-account pickers; the dashboard shows them in its greeting card. */
+export function SalaryFlowPicker() {
+  const { data, month, update } = useSalaryFlowView();
+  return (
+    <SalaryFlowHeader
+      month={month}
+      onMonth={(m) => update({ month: m })}
+      data={data}
+      onAccount={(id) => update({ accountId: id })}
+    />
+  );
+}
+
+/** Reports loading, error and "no salary account" for the Salary Flow widgets below it. */
 export function SalaryFlowHeaderWidget() {
-  const { data, isLoading, isError, refetch, month, update } = useSalaryFlowView();
+  const { data, isLoading, isError, refetch } = useSalaryFlowView();
   return (
     <div className="min-w-0 space-y-3">
-      <SalaryFlowHeader
-        month={month}
-        onMonth={(m) => update({ month: m })}
-        data={data}
-        onAccount={(id) => update({ accountId: id })}
-      />
       {isLoading ? (
         <LoadingState message="Working out where your salary went…" />
       ) : isError || !data ? (
@@ -78,9 +99,21 @@ export const SalaryStatsWidget = dataWidget((data, month) => (
   </div>
 ));
 
-export const SalaryDiagramWidget = dataWidget((data) => <SalaryFlowDiagram data={data} />);
+export const SalaryCreditWidget = dataWidget((data) => <SalaryCreditCard data={data} />);
+export const SalarySentWidget = dataWidget((data) => (
+  <Card className="h-full min-w-0 p-4">
+    <TransfersColumn data={data} />
+  </Card>
+));
+export const SalaryUsedForWidget = dataWidget((data) => (
+  <Card className="h-full min-w-0 p-4">
+    <UsedForColumn data={data} />
+  </Card>
+));
+export const SalaryExpensesWidget = dataWidget((data) => (
+  <ExpenseBreakdown data={data} className="h-full" />
+));
 export const SalaryTransfersWidget = dataWidget((data) => <TransferDetailsTable data={data} />);
-export const SalaryExpensesWidget = dataWidget((data) => <ExpenseBreakdown data={data} />);
 export const SalaryInvestmentsWidget = dataWidget((data) => <InvestmentsPanel data={data} />);
 export const SalaryRecentWidget = dataWidget((data) => <RecentTransactionsTable data={data} />);
 export const SalaryAttentionWidget = dataWidget((data) => <NeedsAttentionTable data={data} />);

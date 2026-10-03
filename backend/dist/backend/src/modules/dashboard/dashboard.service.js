@@ -20,13 +20,13 @@ const transaction_entity_1 = require("../../database/entities/transaction.entity
 const enums_1 = require("../../database/entities/enums");
 const category_entity_1 = require("../../database/entities/category.entity");
 const reminder_entity_1 = require("../../database/entities/reminder.entity");
-const budget_entity_1 = require("../../database/entities/budget.entity");
+const budgets_service_1 = require("../budgets/budgets.service");
 let DashboardService = class DashboardService {
-    constructor(transactionRepository, categoryRepository, reminderRepository, budgetRepository) {
+    constructor(transactionRepository, categoryRepository, reminderRepository, budgetsService) {
         this.transactionRepository = transactionRepository;
         this.categoryRepository = categoryRepository;
         this.reminderRepository = reminderRepository;
-        this.budgetRepository = budgetRepository;
+        this.budgetsService = budgetsService;
     }
     async getCategoryStats(userId, startDate, endDate) {
         const stats = await this.transactionRepository
@@ -77,37 +77,25 @@ let DashboardService = class DashboardService {
         }));
     }
     async getGoals(userId) {
-        const currentYear = new Date().getFullYear();
-        const budgets = await this.budgetRepository.find({
-            where: {
-                userId,
-            },
-            take: 5,
-        });
+        const budgets = await this.budgetsService.findAll(userId, { limit: 5 });
         return budgets.map((budget) => {
             const targetAmount = Number(budget.amount);
-            const currentAmount = 0;
+            const currentAmount = Number(budget.spent) || 0;
             return {
                 id: budget.id,
-                name: `${budget.name || 'Budget'} Goal`,
+                name: budget.name || 'Budget',
                 targetAmount,
                 currentAmount,
-                deadline: `${currentYear}-12-31`,
-                status: 'on_track',
+                deadline: budget.endDate ? new Date(budget.endDate).toISOString().split('T')[0] : '',
+                status: currentAmount > targetAmount ? 'behind' : 'on_track',
             };
         });
     }
-    async getCashFlow(userId, period = 'month') {
-        const endDate = new Date();
-        const startDate = new Date();
-        if (period === 'week') {
-            startDate.setDate(endDate.getDate() - 7);
-        }
-        else if (period === 'month') {
-            startDate.setDate(endDate.getDate() - 30);
-        }
-        else {
-            startDate.setDate(endDate.getDate() - 365);
+    async getCashFlow(userId, period = 'month', from, to) {
+        const endDate = to ? new Date(to) : new Date();
+        const startDate = from ? new Date(from) : new Date();
+        if (!(from && to)) {
+            startDate.setDate(endDate.getDate() - { week: 7, month: 30, year: 365 }[period]);
         }
         const data = await this.transactionRepository
             .createQueryBuilder('t')
@@ -168,9 +156,8 @@ exports.DashboardService = DashboardService = __decorate([
     __param(0, (0, typeorm_1.InjectRepository)(transaction_entity_1.Transaction)),
     __param(1, (0, typeorm_1.InjectRepository)(category_entity_1.Category)),
     __param(2, (0, typeorm_1.InjectRepository)(reminder_entity_1.Reminder)),
-    __param(3, (0, typeorm_1.InjectRepository)(budget_entity_1.Budget)),
     __metadata("design:paramtypes", [typeorm_2.Repository,
         typeorm_2.Repository,
         typeorm_2.Repository,
-        typeorm_2.Repository])
+        budgets_service_1.BudgetsService])
 ], DashboardService);

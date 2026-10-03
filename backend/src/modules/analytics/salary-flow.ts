@@ -1,4 +1,10 @@
-import { AccountType, TransactionType, type Account, type Transaction } from '@database/entities';
+import {
+  AccountType,
+  TransactionType,
+  type Account,
+  type Budget,
+  type Transaction,
+} from '@database/entities';
 import { addCategorySpend, type CategorySpend } from './category-spend';
 import type { SalaryFlow, SalaryFlowAccount } from '../../../../shared/types/salary-flow';
 
@@ -63,6 +69,7 @@ export function buildSalaryFlow({
   month,
   accounts,
   transactions,
+  budgets = [],
   accountId,
 }: {
   /** YYYY-MM */
@@ -70,6 +77,8 @@ export function buildSalaryFlow({
   accounts: Account[];
   /** Every transaction of the month, with category, lineItems.category and account. */
   transactions: Transaction[];
+  /** Active category budgets of the month; the first one on a category claims its spending. */
+  budgets?: Budget[];
   accountId?: string;
 }): SalaryFlow {
   const accountById = new Map(accounts.map((a) => [a.id, a]));
@@ -161,6 +170,34 @@ export function buildSalaryFlow({
     pct: pctOf(c.amount, spent),
   }));
 
+  const budgetOf = new Map<string, Budget>();
+  for (const b of budgets)
+    if (b.categoryId && !budgetOf.has(b.categoryId)) budgetOf.set(b.categoryId, b);
+  const budgetSpend = new Map<
+    string | null,
+    { categoryId: string | null; name: string; amount: number }
+  >();
+  for (const [categoryId, c] of categoryMap) {
+    const budget = budgetOf.get(categoryId);
+    const key = budget?.id ?? null;
+    const entry = budgetSpend.get(key) ?? {
+      categoryId: budget?.categoryId ?? null,
+      name: budget?.name ?? 'No budget',
+      amount: 0,
+    };
+    entry.amount += c.amount;
+    budgetSpend.set(key, entry);
+  }
+  const spentByBudget = [...budgetSpend]
+    .map(([budgetId, b]) => ({
+      budgetId,
+      ...b,
+      amount: round2(b.amount),
+      pct: pctOf(b.amount, spent),
+    }))
+    .filter((b) => b.amount > 0)
+    .sort((a, b) => b.amount - a.amount);
+
   const signed = (t: Transaction) =>
     t.type === TransactionType.INCOME ? Number(t.amount) : -Number(t.amount);
   const row = (t: Transaction) => ({
@@ -216,12 +253,8 @@ export function buildSalaryFlow({
     },
     categories,
     spentByAccount: byAccount(spentOn, accountById, spent),
+    spentByBudget,
     investments: byAccount(investedIn, accountById, invested),
-    // Today's balances of the accounts the salary flowed through.
-    currentlyInAccounts: [...flow].map((id) => ({
-      ...ref(accountById.get(id)!),
-      amount: round2(Number(accountById.get(id)!.balance)),
-    })),
     recentTransactions: newestFirst.slice(0, LIST_SIZE).map(row),
     needsAttention: {
       count: uncategorised.length,

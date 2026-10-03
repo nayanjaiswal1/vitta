@@ -5,8 +5,10 @@ import {
   Transaction,
   TransactionType,
   Budget,
+  BudgetScope,
   Account,
   InvestmentLot,
+  AccountType,
   LedgerEntry,
 } from '@database/entities';
 import { DateRangeQueryDto, DateRangePreset } from './dto/analytics.dto';
@@ -36,8 +38,12 @@ export class AnalyticsService {
   async getSalaryFlow(userId: string, month = defaultSalaryMonth(), accountId?: string) {
     const [year, mon] = month.split('-').map(Number);
     const next = mon === 12 ? `${year + 1}-01` : `${year}-${String(mon + 1).padStart(2, '0')}`;
-    const [accounts, transactions] = await Promise.all([
+    const [accounts, budgets, transactions] = await Promise.all([
       this.accountRepository.find({ where: { userId } }),
+      this.budgetRepository.find({
+        where: { userId, isActive: true, scope: BudgetScope.CATEGORY },
+        order: { createdAt: 'ASC' },
+      }),
       // `date` is a DATE column, so plain YYYY-MM-DD bounds are timezone-safe.
       this.transactionRepository
         .createQueryBuilder('transaction')
@@ -52,7 +58,13 @@ export class AnalyticsService {
         .andWhere('transaction.deletedAt IS NULL')
         .getMany(),
     ]);
-    return buildSalaryFlow({ month, accounts, transactions, accountId });
+    const lastDay = `${month}-31`;
+    const activeBudgets = budgets.filter(
+      (b) =>
+        String(b.startDate).slice(0, 10) <= lastDay &&
+        (!b.endDate || String(b.endDate).slice(0, 10) >= `${month}-01`),
+    );
+    return buildSalaryFlow({ month, accounts, transactions, budgets: activeBudgets, accountId });
   }
 
   /** Amount of `transaction` attributable to `categoryId` — sums matching line items when
@@ -310,31 +322,48 @@ export class AnalyticsService {
   }
 
   /**
+   * Per-category totals of one transaction type in a range. Reads only the columns the totals
+   * need (not whole transaction rows) and groups in memory because line items split a
+   * transaction across categories.
+   */
+  private async categoryTotals(
+    userId: string,
+    type: 'expense' | 'income',
+    startDate: Date,
+    endDate: Date,
+  ) {
+    const transactions = await this.transactionRepository
+      .createQueryBuilder('transaction')
+      .select(['transaction.id', 'transaction.amount', 'transaction.categoryId'])
+      .leftJoin('transaction.category', 'category')
+      .addSelect(['category.id', 'category.name', 'category.icon', 'category.color'])
+      .leftJoin('transaction.lineItems', 'lineItems')
+      .addSelect(['lineItems.id', 'lineItems.amount', 'lineItems.categoryId'])
+      .leftJoin('lineItems.category', 'lineItemCategory')
+      .addSelect([
+        'lineItemCategory.id',
+        'lineItemCategory.name',
+        'lineItemCategory.icon',
+        'lineItemCategory.color',
+      ])
+      .where('transaction.userId = :userId', { userId })
+      .andWhere('transaction.type = :type', { type })
+      .andWhere('transaction.date BETWEEN :startDate AND :endDate', { startDate, endDate })
+      .andWhere('transaction.deletedAt IS NULL')
+      .getMany();
+
+    const categoryMap = new Map<string, CategorySpend>();
+    for (const transaction of transactions) addCategorySpend(categoryMap, transaction);
+    return categoryMap;
+  }
+
+  /**
    * Get spending by category breakdown
    */
   async getSpendingByCategory(userId: string, queryDto: DateRangeQueryDto) {
     const { startDate, endDate } = this.getDateRange(queryDto);
 
-    const transactions = await this.transactionRepository
-      .createQueryBuilder('transaction')
-      .leftJoinAndSelect('transaction.category', 'category')
-      .leftJoinAndSelect('transaction.lineItems', 'lineItems')
-      .leftJoinAndSelect('lineItems.category', 'lineItemCategory')
-      .where('transaction.userId = :userId', { userId })
-      .andWhere('transaction.type = :type', { type: 'expense' })
-      .andWhere('transaction.date BETWEEN :startDate AND :endDate', {
-        startDate,
-        endDate,
-      })
-      .andWhere('transaction.deletedAt IS NULL')
-      .getMany();
-
-    // LedgerGroup by category
-    const categoryMap = new Map<string, CategorySpend>();
-
-    for (const transaction of transactions) {
-      addCategorySpend(categoryMap, transaction);
-    }
+    const categoryMap = await this.categoryTotals(userId, 'expense', startDate, endDate);
 
     const totalSpent = Array.from(categoryMap.values()).reduce((sum, cat) => sum + cat.amount, 0);
 
@@ -364,25 +393,7 @@ export class AnalyticsService {
   async getIncomeByCategory(userId: string, queryDto: DateRangeQueryDto) {
     const { startDate, endDate } = this.getDateRange(queryDto);
 
-    const transactions = await this.transactionRepository
-      .createQueryBuilder('transaction')
-      .leftJoinAndSelect('transaction.category', 'category')
-      .leftJoinAndSelect('transaction.lineItems', 'lineItems')
-      .leftJoinAndSelect('lineItems.category', 'lineItemCategory')
-      .where('transaction.userId = :userId', { userId })
-      .andWhere('transaction.type = :type', { type: 'income' })
-      .andWhere('transaction.date BETWEEN :startDate AND :endDate', {
-        startDate,
-        endDate,
-      })
-      .andWhere('transaction.deletedAt IS NULL')
-      .getMany();
-
-    const categoryMap = new Map<string, CategorySpend>();
-
-    for (const transaction of transactions) {
-      addCategorySpend(categoryMap, transaction);
-    }
+    const categoryMap = await this.categoryTotals(userId, 'income', startDate, endDate);
 
     const totalIncome = Array.from(categoryMap.values()).reduce((sum, cat) => sum + cat.amount, 0);
 
@@ -708,13 +719,12 @@ export class AnalyticsService {
     startDate.setMonth(startDate.getMonth() - months);
 
     // 1. Fetch all current state data
-    // TODO: originally 3 queries; now only lendBorrow remains; accounts/investments cast to empty
-    const [lendBorrowRaw] = await Promise.all([
+    // Investment accounts already hold their balance, so lots are not added on top (double count).
+    const [accounts, lendBorrowRaw] = await Promise.all([
+      this.accountRepository.find({ where: { userId, isActive: true } }),
       this.lendBorrowRepository.find({ where: { createdByUserId: userId } as any }),
     ]);
-    const accounts: any[] = [];
-    const investments: any[] = [];
-    const lendBorrowRecords: any[] = lendBorrowRaw;
+    const lendBorrowRecords: any[] = lendBorrowRaw.filter((r: any) => r.status !== 'settled');
 
     // 2. Calculate Current Totals
     let currentAssets = 0;
@@ -732,12 +742,9 @@ export class AnalyticsService {
       }
     }
 
-    // Investments (Assets)
-    const totalInvestmentValue = investments.reduce(
-      (sum, inv) => sum + Number(inv.currentValue || 0),
-      0,
-    );
-    currentAssets += totalInvestmentValue;
+    const totalInvestmentValue = accounts
+      .filter((a) => a.type === AccountType.INVESTMENT)
+      .reduce((sum, a) => sum + Number(a.balance), 0);
 
     // Lend/Borrow
     let totalLent = 0;
@@ -757,13 +764,16 @@ export class AnalyticsService {
 
     // 3. Calculate Historical Trends
     // We need transactions to reverse-engineer account balances
-    const transactions = await this.transactionRepository.find({
-      where: {
-        userId,
-        date: Between(startDate, endDate),
-      },
-      order: { date: 'DESC' }, // Reverse order for backtracking
-    });
+    // Only account balance effects are walked back, so with no accounts there is nothing to read.
+    const transactions = accountBalances.size
+      ? await this.transactionRepository.find({
+          where: {
+            userId,
+            date: Between(startDate, endDate),
+          },
+          order: { date: 'DESC' }, // Reverse order for backtracking
+        })
+      : [];
 
     const trends = [];
 

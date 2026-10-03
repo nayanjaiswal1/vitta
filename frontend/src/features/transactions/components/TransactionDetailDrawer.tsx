@@ -189,10 +189,10 @@ export default function TransactionDetailDrawer({
                           {displayName}
                         </SheetTitle>
                         {transaction.description !== transaction.name && (
-                            <p className="text-xs text-muted-foreground line-clamp-1">
-                              {transaction.description}
-                            </p>
-                          )}
+                          <p className="text-xs text-muted-foreground line-clamp-1">
+                            {transaction.description}
+                          </p>
+                        )}
                         <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                           <span
                             className={`rounded-full px-2 py-0.5 text-xs font-medium uppercase tracking-wide ${KIND_BADGE_CLASS[kind]}`}

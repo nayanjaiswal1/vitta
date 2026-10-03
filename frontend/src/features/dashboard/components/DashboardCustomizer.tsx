@@ -142,7 +142,7 @@ export function DashboardCustomizer({ isCustomizing, onToggleCustomizing }: Prop
 
       {/* Help Tooltip */}
       {isCustomizing && showHelpTooltip && (
-        <div className="fixed top-20 right-6 z-40 bg-primary/10 border border-primary/20 rounded-lg p-4 max-w-sm shadow-card-hover animate-fade-in-left">
+        <div className="fixed bottom-24 right-6 z-40 bg-card border border-primary/30 rounded-lg p-4 max-w-sm shadow-card-hover animate-fade-in-left">
           <div className="flex items-start justify-between mb-2">
             <h4 className="font-semibold text-primary">Customization Mode</h4>
             <Button

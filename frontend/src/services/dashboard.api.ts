@@ -26,9 +26,12 @@ export const dashboardApi = {
   getGoals: (): Promise<Goal[]> =>
     api.get<Goal[]>('/dashboard/goals') as unknown as Promise<Goal[]>,
 
-  getCashFlow: (period?: 'week' | 'month' | 'year'): Promise<CashFlowData[]> =>
+  getCashFlow: (
+    period?: 'week' | 'month' | 'year',
+    range?: { startDate?: string; endDate?: string },
+  ): Promise<CashFlowData[]> =>
     api.get<CashFlowData[]>('/dashboard/cash-flow', {
-      params: { period: period || 'month' },
+      params: { period: period || 'month', ...range },
     }) as unknown as Promise<CashFlowData[]>,
 
   getSummary: (): Promise<DashboardSummary> =>

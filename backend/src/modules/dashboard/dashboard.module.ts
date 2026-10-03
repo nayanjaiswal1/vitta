@@ -5,10 +5,10 @@ import { DashboardService } from './dashboard.service';
 import { Transaction } from '@database/entities/transaction.entity';
 import { Category } from '@database/entities/category.entity';
 import { Reminder } from '@database/entities/reminder.entity';
-import { Budget } from '@database/entities/budget.entity';
+import { BudgetsModule } from '../budgets/budgets.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Transaction, Category, Reminder, Budget])],
+  imports: [TypeOrmModule.forFeature([Transaction, Category, Reminder]), BudgetsModule],
   controllers: [DashboardController],
   providers: [DashboardService],
   exports: [DashboardService],

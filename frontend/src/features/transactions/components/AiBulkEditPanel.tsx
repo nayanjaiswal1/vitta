@@ -44,6 +44,8 @@ interface AiBulkEditPanelProps {
   searchFirst?: boolean;
   /** Prompt box → Run → diff only: no intro text, copy-prompt button or raw reply box. */
   compact?: boolean;
+  /** The instruction comes from a chat message: no prompt box, just progress → diff. */
+  chat?: boolean;
 }
 
 /** The "Edit transactions" mode of the AI sync & edit page. */
@@ -54,8 +56,10 @@ export function AiBulkEditPanel({
   initialInstruction = '',
   autoRun = false,
   searchFirst = false,
-  compact = false,
+  compact: compactProp = false,
+  chat = false,
 }: AiBulkEditPanelProps) {
+  const compact = compactProp || chat;
   const queryClient = useQueryClient();
   const [instruction, setInstruction] = useState(initialInstruction);
   const [reply, setReplyText] = useState('');
@@ -221,7 +225,8 @@ export function AiBulkEditPanel({
   const promptReady = !!accountsData && !!groupsData && !!kit;
   const autoRan = useRef(false);
   useEffect(() => {
-    if (!autoRun || !promptReady || autoRan.current || sources.length === 0) return;
+    if (!autoRun || !promptReady || autoRan.current || (!searchFirst && sources.length === 0))
+      return;
     autoRan.current = true;
     runMutation.mutate(false);
   }, [autoRun, promptReady, sources.length, runMutation]);
@@ -327,7 +332,13 @@ export function AiBulkEditPanel({
           below.
         </p>
       )}
-      <section className="space-y-2">
+      {chat && runMutation.isPending && (
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          {searchFirst && !found ? 'Finding the transactions…' : 'AI is working…'}
+        </p>
+      )}
+      <section className={chat ? 'hidden' : 'space-y-2'}>
         <label htmlFor="ai-bulk-instruction" className="text-sm font-medium text-foreground">
           {compact
             ? 'What should the AI change in these transactions?'

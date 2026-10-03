@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
-import { ArrowLeftRight, BarChart3, Briefcase, ShoppingCart, Wallet } from 'lucide-react';
+import { ArrowLeftRight, BarChart3, Briefcase, ShoppingCart } from 'lucide-react';
 import type { SalaryFlowData } from '@shared/types/salary-flow';
 import { Card } from '@/components/ui/card';
 import { useMoney } from '../useSalaryFlow';
@@ -43,13 +43,6 @@ export function SalaryStatCards({ data }: { data: SalaryFlowData }) {
       label: 'Invested',
       value: money(data.invested.amount),
       sub: ofSalary(data.invested.pct),
-    },
-    {
-      icon: Wallet,
-      iconWrap: 'bg-emerald-500/10 text-emerald-600',
-      label: 'Remaining',
-      value: money(data.remaining.amount),
-      sub: ofSalary(data.remaining.pct),
     },
   ];
 

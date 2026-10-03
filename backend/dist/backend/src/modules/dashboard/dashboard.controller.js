@@ -37,10 +37,10 @@ let DashboardController = class DashboardController {
         const userId = req.user?.id || req.user?.userId;
         return this.dashboardService.getGoals(userId);
     }
-    async getCashFlow(req, period) {
+    async getCashFlow(req, period, startDate, endDate) {
         const user = req.user;
         const userId = user?.id || user?.userId;
-        return this.dashboardService.getCashFlow(userId, period || 'month');
+        return this.dashboardService.getCashFlow(userId, period || 'month', startDate, endDate);
     }
     async getDashboardSummary(req) {
         const userId = req.user?.id || req.user?.userId;
@@ -75,8 +75,10 @@ __decorate([
     (0, common_1.Get)('cash-flow'),
     __param(0, (0, common_1.Request)()),
     __param(1, (0, common_1.Query)('period')),
+    __param(2, (0, common_1.Query)('startDate')),
+    __param(3, (0, common_1.Query)('endDate')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, String]),
+    __metadata("design:paramtypes", [Object, String, String, String]),
     __metadata("design:returntype", Promise)
 ], DashboardController.prototype, "getCashFlow", null);
 __decorate([

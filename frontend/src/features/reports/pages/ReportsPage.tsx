@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useReports, useGeneratedReports } from '../hooks/useReports';
-import { Report, ReportFormat, CreateReportDto, UpdateReportDto } from '../types';
+import { Report, GeneratedReport, ReportFormat, CreateReportDto, UpdateReportDto } from '../types';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/design-system';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/design-system';
@@ -25,6 +25,9 @@ import { toast } from 'react-hot-toast';
 import { format } from 'date-fns';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { reportsApi } from '@services/api';
+
+const fileNameOf = (r: GeneratedReport) =>
+  r.filePath?.split(/[\/]/).pop() || `report.${r.format === 'excel' ? 'xlsx' : r.format}`;
 
 export default function ReportsPage() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -64,7 +67,7 @@ export default function ReportsPage() {
       reportsApi.generateReport(reportId, { format }),
     onSuccess: () => {
       toast.success('Report generation started');
-      queryClient.invalidateQueries({ queryKey: ['generated-reports'] });
+      queryClient.invalidateQueries({ queryKey: ['generatedReports'] });
       setShowGenerateDialog(false);
       setShowGeneratedReports(true);
     },
@@ -135,6 +138,11 @@ export default function ReportsPage() {
     toggleFavorite(report.id);
   };
 
+  const handlePreview = (report: Report) => {
+    setSelectedReport(report);
+    setShowPreview(true);
+  };
+
   const handleViewGenerated = (report: Report) => {
     setSelectedReport(report);
     setShowGeneratedReports(true);
@@ -179,6 +187,7 @@ export default function ReportsPage() {
         onDelete={handleDelete}
         onToggleFavorite={handleToggleFavorite}
         onViewGenerated={handleViewGenerated}
+        onPreview={handlePreview}
       />
 
       {/* Report Builder Dialog */}
@@ -233,6 +242,15 @@ export default function ReportsPage() {
             <Button variant="outline" onClick={() => setShowGenerateDialog(false)}>
               Cancel
             </Button>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setShowGenerateDialog(false);
+                setShowPreview(true);
+              }}
+            >
+              Preview
+            </Button>
             <Button onClick={confirmGenerate} disabled={generateMutation.isPending}>
               {generateMutation.isPending ? 'Generating...' : 'Generate'}
             </Button>
@@ -279,7 +297,7 @@ export default function ReportsPage() {
               >
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
-                    <p className="font-medium">{genReport.fileName}</p>
+                    <p className="font-medium">{fileNameOf(genReport)}</p>
                     <Badge
                       variant={
                         genReport.status === 'completed'
@@ -294,7 +312,9 @@ export default function ReportsPage() {
                   </div>
                   <p className="text-sm text-muted-foreground mt-1">
                     Generated {format(new Date(genReport.createdAt), 'PPp')}
-                    {genReport.fileSize && <> · {(genReport.fileSize / 1024).toFixed(2)} KB</>}
+                    {genReport.fileSizeBytes && (
+                      <> · {(Number(genReport.fileSizeBytes) / 1024).toFixed(2)} KB</>
+                    )}
                   </p>
                 </div>
                 <div className="flex gap-2">
@@ -302,7 +322,7 @@ export default function ReportsPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => downloadReport(genReport.id, genReport.fileName || 'report')}
+                      onClick={() => downloadReport(genReport.id, fileNameOf(genReport))}
                     >
                       <Download className="h-4 w-4" />
                     </Button>

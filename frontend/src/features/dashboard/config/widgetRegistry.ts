@@ -13,13 +13,15 @@ import { BudgetProgressWidget } from '../components/BudgetProgressWidget';
 import { InvestmentsWidget } from '../components/InvestmentsWidget';
 import {
   SalaryAttentionWidget,
-  SalaryDiagramWidget,
+  SalaryCreditWidget,
   SalaryExpensesWidget,
   SalaryFlowHeaderWidget,
   SalaryInvestmentsWidget,
   SalaryRecentWidget,
+  SalarySentWidget,
   SalaryStatsWidget,
   SalaryTransfersWidget,
+  SalaryUsedForWidget,
 } from '../../salary-flow/widgets/SalaryFlowWidgets';
 
 export type WidgetSize = 'small' | 'medium' | 'large' | 'full-width';
@@ -43,6 +45,8 @@ export interface WidgetDefinition {
   selfContained?: boolean;
   /** Draws its own panel, so the wrapper adds no card around it. */
   bare?: boolean;
+  /** Parts the user can show or hide, saved as `config.sections` (all shown when unset). */
+  sections?: ReadonlyArray<{ id: string; label: string }>;
 }
 
 const salaryWidget = (
@@ -52,6 +56,7 @@ const salaryWidget = (
   component: React.ComponentType,
   defaultSize: WidgetSize,
   allowedSizes: WidgetSize[],
+  sections?: WidgetDefinition['sections'],
 ): WidgetDefinition => ({
   id: type,
   type,
@@ -64,6 +69,7 @@ const salaryWidget = (
   icon: 'Wallet',
   selfContained: true,
   bare: true,
+  sections,
 });
 
 const FULL: WidgetSize[] = ['full-width'];
@@ -88,26 +94,42 @@ const salaryFlowWidgets = Object.fromEntries(
       FULL,
     ),
     salaryWidget(
-      'salary-diagram',
-      'Salary Flow: Diagram',
-      'Salary to accounts, categories and what is left',
-      SalaryDiagramWidget,
-      'full-width',
-      FULL,
+      'salary-credit',
+      'Salary Flow: Salary Credit',
+      'The salary received and what is left of it',
+      SalaryCreditWidget,
+      'medium',
+      FLEX,
+    ),
+    salaryWidget(
+      'salary-sent',
+      'Salary Flow: Transferred to Accounts',
+      'Accounts your salary account moved money to',
+      SalarySentWidget,
+      'medium',
+      FLEX,
+    ),
+    salaryWidget(
+      'salary-used',
+      'Salary Flow: Used For',
+      'Spending versus investing out of the salary',
+      SalaryUsedForWidget,
+      'medium',
+      FLEX,
+    ),
+    salaryWidget(
+      'salary-expenses',
+      'Salary Flow: Expense Breakdown',
+      'Spending by category or account',
+      SalaryExpensesWidget,
+      'large',
+      FLEX,
     ),
     salaryWidget(
       'salary-transfers',
       'Salary Flow: Transfers',
       'Where your salary account moved money to',
       SalaryTransfersWidget,
-      'medium',
-      FLEX,
-    ),
-    salaryWidget(
-      'salary-expenses',
-      'Salary Flow: Expenses',
-      'Spending by category or account',
-      SalaryExpensesWidget,
       'medium',
       FLEX,
     ),

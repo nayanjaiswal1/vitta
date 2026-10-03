@@ -44,6 +44,8 @@ import { CashFlowWidget } from '../components/widgets/CashFlowWidget';
 import { NetWorthTrackerWidget } from '../components/widgets/NetWorthTrackerWidget';
 import { RecentTransactionsWidget } from '../components/RecentTransactionsWidget';
 import { BudgetProgressWidget } from '../components/BudgetProgressWidget';
+import { toDate } from '../../salary-flow/month';
+import { SalaryFlowPicker, useDashboardMonth } from '../../salary-flow/widgets/SalaryFlowWidgets';
 
 // Types with no renderer below (they drew empty cards) or already shown by Salary Flow above.
 const HIDDEN_WIDGET_TYPES = new Set([
@@ -54,6 +56,11 @@ const HIDDEN_WIDGET_TYPES = new Set([
   'investments-summary',
   'recent-transactions',
   'savings-rate',
+  'top-spending',
+  // The diagram already shows these: totals, per-account transfers and the invested amount.
+  'salary-stats',
+  'salary-transfers',
+  'salary-investments',
 ]);
 
 interface ModalState {
@@ -73,7 +80,14 @@ export default function DashboardPage() {
   const layout = useDashboardLayout();
   const { isDragging, handleDragStart, handleDragEnd, handleDragCancel } = layout;
   const visibleWidgets = useMemo(
-    () => layout.visibleWidgets.filter((w) => !HIDDEN_WIDGET_TYPES.has(w.type)),
+    () =>
+      layout.visibleWidgets.filter(
+        (w, i, all) =>
+          getWidgetDefinition(w.type) &&
+          !HIDDEN_WIDGET_TYPES.has(w.type) &&
+          // Saved layouts that already hold a type twice show it once.
+          all.findIndex((x) => x.type === w.type) === i,
+      ),
     [layout.visibleWidgets],
   );
 
@@ -109,36 +123,47 @@ export default function DashboardPage() {
     [visibleWidgets, toggleWidgetVisibility],
   );
 
+  // Fetch only what a visible widget reads; an unused widget costs no request.
+  const shown = useMemo(() => new Set(visibleWidgets.map((w) => w.type)), [visibleWidgets]);
+  const needs = (...types: string[]) => types.some((t) => shown.has(t));
+
   // Data queries
   const { data: accounts } = useQuery({
     queryKey: queryKeys.accounts.list(),
     queryFn: () => accountsApi.getAll(),
+    enabled: needs('account-balances'),
   });
 
-  const startDate = format(startOfMonth(new Date()), 'yyyy-MM-dd');
-  const endDate = format(endOfMonth(new Date()), 'yyyy-MM-dd');
+  // The sticky month filter drives every month-based widget below it.
+  const month = useDashboardMonth();
+  const startDate = format(startOfMonth(toDate(month)), 'yyyy-MM-dd');
+  const endDate = format(endOfMonth(toDate(month)), 'yyyy-MM-dd');
 
   const { data: stats } = useQuery({
     queryKey: queryKeys.transactions.stats(startDate, endDate),
     queryFn: () => transactionsApi.getStats(startDate, endDate),
+    enabled: needs('savings-rate', 'financial-health'),
   });
 
   const { data: recentTransactions } = useQuery({
-    queryKey: queryKeys.dashboard.recentTransactions(5),
-    queryFn: () => transactionsApi.getAll({ limit: 5 }),
+    queryKey: [...queryKeys.dashboard.recentTransactions(5), startDate, endDate],
+    queryFn: () => transactionsApi.getAll({ limit: 5, startDate, endDate }),
+    enabled: needs('recent-transactions'),
   });
 
   const { data: budgets } = useQuery({
     queryKey: queryKeys.budgets.list(),
     queryFn: () => budgetsApi.getAll(),
+    enabled: needs('budget-overview'),
   });
 
   const { data: portfolio } = useQuery({
     queryKey: queryKeys.dashboard.portfolio(),
     queryFn: investmentsApi.getPortfolio,
+    enabled: needs('investment-performance'),
   });
 
-  const { data: netWorth } = useNetWorth();
+  const { data: netWorth } = useNetWorth({ enabled: needs('net-worth') });
 
   const _handleExport = async (exportFormat: ExportFormat) => {
     try {
@@ -172,19 +197,27 @@ export default function DashboardPage() {
   };
 
   // Fetch dashboard widget data
-  const { data: categoryStats } = useCategoryStats({ startDate, endDate });
+  const { data: categoryStats } = useCategoryStats(
+    { startDate, endDate },
+    { enabled: needs('top-spending') },
+  );
 
   const { data: bills } = useQuery({
     queryKey: queryKeys.dashboard.bills(),
     queryFn: () => dashboardApi.getBills(),
+    enabled: needs('upcoming-bills'),
   });
 
   const { data: goals } = useQuery({
     queryKey: queryKeys.dashboard.goals(),
     queryFn: () => dashboardApi.getGoals(),
+    enabled: needs('goal-progress'),
   });
 
-  const { data: cashFlow } = useCashFlow({ period: 'month' });
+  const { data: cashFlow } = useCashFlow(
+    { period: 'month', startDate, endDate },
+    { enabled: needs('cash-flow') },
+  );
 
   // Prepare widget data (memoized to prevent unnecessary recalculations)
   const widgetData = useMemo(
@@ -274,7 +307,7 @@ export default function DashboardPage() {
           />
         );
       default:
-        return definition.selfContained ? <definition.component /> : null;
+        return definition.selfContained ? <definition.component config={widget.config} /> : null;
     }
   };
 
@@ -292,10 +325,10 @@ export default function DashboardPage() {
               {greeting}, {user?.firstName ?? 'there'}
             </h1>
             <p className="text-muted-foreground text-sm max-w-2xl">
-              Here's your financial overview for {format(new Date(), 'MMMM yyyy')}.
+              Here's your financial overview for {format(toDate(month), 'MMMM yyyy')}.
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <DashboardCustomizer
               isCustomizing={modal.isCustomizing}
               onToggleCustomizing={() =>
@@ -304,6 +337,14 @@ export default function DashboardPage() {
             />
           </div>
         </div>
+      </div>
+
+      {/* Sticky filter: everything below follows this month. */}
+      <div className="sticky top-0 z-20 -mx-1 flex flex-wrap items-center justify-between gap-2 rounded-card border border-border bg-card/95 px-3 py-2 shadow-card backdrop-blur">
+        <SalaryFlowPicker />
+        <span className="text-xs text-muted-foreground">
+          Showing {format(toDate(month), 'MMMM yyyy')}
+        </span>
       </div>
 
       {/* Customizable Widget Grid */}
