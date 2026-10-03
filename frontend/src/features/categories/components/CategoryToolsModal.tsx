@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { GitMerge, Sparkles } from 'lucide-react';
 import Modal from '@/components/ui/Modal';
-import { Button } from '@/components/ui/button';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Button, Tabs, TabsList, TabsTrigger, TabsContent } from '@/design-system';
 import MergeIconsPanel from './MergeIconsPanel';
 import AiSuggestionsPanel from './AiSuggestionsPanel';
 

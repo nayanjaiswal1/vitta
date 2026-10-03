@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import {
+  Button,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -7,7 +8,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/design-system';
-import { Button } from '@/components/ui/button';
 import { useCreateHousehold } from '../hooks/useHouseholds';
 import type { CreateHouseholdDto } from '../types';
 import { ConfigurableForm } from '@/components/form/ConfigurableForm';

@@ -3,7 +3,8 @@ import { Settings, Plus, RotateCcw, Save, X, GripVertical, Eye } from 'lucide-re
 import { toast } from 'react-hot-toast';
 import { useWidgetPreferences } from '../hooks/useWidgetPreferences';
 import { WidgetGallery } from './WidgetGallery';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 
 interface Props {
   isCustomizing: boolean;
@@ -92,53 +93,16 @@ export function DashboardCustomizer({ isCustomizing, onToggleCustomizing }: Prop
       <WidgetGallery isOpen={showGallery} onClose={() => setShowGallery(false)} />
 
       {/* Reset Confirmation Modal */}
-      {showResetConfirm && (
-        <div className="fixed inset-0 z-50 overflow-y-auto">
-          <div className="flex min-h-screen items-center justify-center p-4">
-            <div
-              className="fixed inset-0 bg-black bg-opacity-50"
-              onClick={() => setShowResetConfirm(false)}
-            />
-
-            <div className="relative bg-card rounded-lg shadow-xl max-w-md w-full p-6">
-              <div className="flex items-start gap-4">
-                <div className="flex-shrink-0 w-12 h-12 bg-warning/10 rounded-full flex items-center justify-center">
-                  <RotateCcw className="h-6 w-6 text-warning" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-lg font-semibold text-foreground mb-2">
-                    Reset Dashboard Layout?
-                  </h3>
-                  <p className="text-sm text-muted-foreground mb-4">
-                    This will reset your dashboard to the default layout and remove all
-                    customizations. This action cannot be undone.
-                  </p>
-                  <div className="flex gap-3">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setShowResetConfirm(false)}
-                      className="flex-1 px-4 py-2"
-                      disabled={isResetting}
-                    >
-                      Cancel
-                    </Button>
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      onClick={handleReset}
-                      disabled={isResetting}
-                      className="flex-1 px-4 py-2"
-                    >
-                      {isResetting ? 'Resetting...' : 'Reset'}
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        isOpen={showResetConfirm}
+        onClose={() => setShowResetConfirm(false)}
+        onConfirm={handleReset}
+        title="Reset Dashboard Layout?"
+        message="This will reset your dashboard to the default layout and remove all customizations. This action cannot be undone."
+        confirmLabel="Reset"
+        variant="danger"
+        isLoading={isResetting}
+      />
 
       {/* Help Tooltip */}
       {isCustomizing && showHelpTooltip && (

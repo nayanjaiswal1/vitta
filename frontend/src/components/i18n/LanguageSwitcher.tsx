@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Globe, Check } from 'lucide-react';
 import { SupportedLanguage } from '@/i18n/config';
 import { useLocale } from '@/hooks/useLocale';
-import { selectClassName } from '@/components/ui/select';
+import { selectClassName } from '@/design-system';
 
 interface LanguageSwitcherProps {
   variant?: 'select' | 'inline';

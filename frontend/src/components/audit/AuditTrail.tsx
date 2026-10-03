@@ -1,10 +1,10 @@
+import { LoadingSpinner, Button } from '@/design-system';
 import { cn } from '@/lib/utils';
 import React, { useEffect, useState, useCallback } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { auditApi } from '@services/api';
 import { FieldDiff } from './FieldDiff';
 import { Download, ChevronDown, ChevronUp, AlertCircle } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { AuditLog, AuditTrailProps } from '@/types/admin.types';
 
 export const AuditTrail: React.FC<AuditTrailProps> = ({
@@ -115,7 +115,7 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
   if (loading) {
     return (
       <div className="flex justify-center items-center py-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary/20"></div>
+        <LoadingSpinner size="md" />
       </div>
     );
   }

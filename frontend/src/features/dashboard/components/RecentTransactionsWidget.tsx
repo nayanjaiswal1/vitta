@@ -2,7 +2,7 @@ import { ArrowRight, Clock } from 'lucide-react';
 import { format } from 'date-fns';
 import { useCurrency } from '@/hooks/useCurrency';
 import type { Transaction } from '@/types/entities';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 import { TransactionIcon } from '@/features/transactions/components/TransactionIcon';
 
 interface Props {

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useEmailConnectionsManagement } from '../hooks/useEmailConnections';
 import { Plus, Mail, RefreshCw, Trash2, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import EmailModal from '../components/EmailModal';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 import { QueryBoundary } from '@/design-system';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';

@@ -7,7 +7,7 @@ import ThemeToggleButton from '@/components/theme/ThemeToggleButton';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { authApi } from '@services/api';
 import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 interface HeaderProps {
   onMenuClick?: () => void;

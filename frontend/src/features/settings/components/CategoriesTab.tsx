@@ -14,7 +14,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { toast } from 'react-hot-toast';
 import { useAuthStore } from '@stores/authStore';
 import { useEntityModal } from '@/hooks/useEntityModal';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 import { QueryBoundary } from '@/design-system';
 import { useQueryArray } from '@/hooks/useQueryArray';
 
@@ -143,10 +143,9 @@ export default function CategoriesTab() {
         </div>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           {isAdmin && categories?.length === 0 && (
-            <button
+            <Button
               onClick={() => seedCategoriesMutation.mutate()}
               disabled={seedCategoriesMutation.isPending}
-              className="h-9 inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-button bg-primary px-4 text-sm font-medium text-primary-foreground shadow-button transition-colors hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-50"
             >
               <Sparkles className="h-4 w-4" />
               <span className="hidden sm:inline">
@@ -155,7 +154,7 @@ export default function CategoriesTab() {
               <span className="sm:hidden">
                 {seedCategoriesMutation.isPending ? 'Creating...' : 'Seed Defaults'}
               </span>
-            </button>
+            </Button>
           )}
           <Button onClick={() => categoryModal.openCreate()} variant="default">
             <Plus className="h-4 w-4" />

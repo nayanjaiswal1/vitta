@@ -8,7 +8,7 @@ import {
   resendVerificationConfig,
   ResendVerificationFormData,
 } from '@/form-config/resendVerification.config';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 export function ResendVerificationPage() {
   const navigate = useNavigate();

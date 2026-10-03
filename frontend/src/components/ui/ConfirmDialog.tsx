@@ -1,6 +1,7 @@
 import { AlertTriangle, Info, CheckCircle, XCircle } from 'lucide-react';
 import { Button } from './button';
 import { cn } from '@/lib/utils';
+import Modal from './Modal';
 
 interface ConfirmDialogProps {
   isOpen: boolean;
@@ -12,6 +13,7 @@ interface ConfirmDialogProps {
   cancelLabel?: string;
   variant?: 'danger' | 'warning' | 'info' | 'success';
   isLoading?: boolean;
+  loadingLabel?: string;
 }
 
 const variantConfig = {
@@ -51,9 +53,8 @@ export function ConfirmDialog({
   cancelLabel = 'Cancel',
   variant = 'warning',
   isLoading = false,
+  loadingLabel = 'Processing...',
 }: ConfirmDialogProps) {
-  if (!isOpen) return null;
-
   const config = variantConfig[variant];
   const Icon = config.icon;
 
@@ -65,38 +66,28 @@ export function ConfirmDialog({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-background/80 backdrop-blur-sm transition-opacity"
-        onClick={onClose}
-      />
-
-      {/* Dialog */}
-      <div className="relative z-10 w-full max-w-md transform rounded-modal bg-modal shadow-modal border border-border transition-all p-6">
-        <div className="flex items-start gap-4">
-          {/* Icon */}
-          <div className={cn('flex-shrink-0 rounded-full p-3', config.iconBg)}>
-            <Icon className={cn('h-6 w-6', config.iconColor)} />
-          </div>
-
-          {/* Content */}
-          <div className="flex-1">
-            <h3 className="text-lg font-semibold text-foreground">{title}</h3>
-            <p className="mt-2 text-sm text-muted-foreground">{message}</p>
-          </div>
-        </div>
-
-        {/* Actions */}
-        <div className="mt-6 flex justify-end gap-3">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={title}
+      size="md"
+      footer={
+        <>
           <Button variant="outline" onClick={onClose} disabled={isLoading}>
             {cancelLabel}
           </Button>
           <Button variant={config.buttonVariant} onClick={handleConfirm} disabled={isLoading}>
-            {isLoading ? 'Processing...' : confirmLabel}
+            {isLoading ? loadingLabel : confirmLabel}
           </Button>
+        </>
+      }
+    >
+      <div className="flex items-start gap-4 pt-4">
+        <div className={cn('flex-shrink-0 rounded-full p-3', config.iconBg)}>
+          <Icon className={cn('h-6 w-6', config.iconColor)} />
         </div>
+        <p className="flex-1 text-sm text-muted-foreground">{message}</p>
       </div>
-    </div>
+    </Modal>
   );
 }

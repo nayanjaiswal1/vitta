@@ -5,15 +5,6 @@ import { queryKeys } from '@/lib/queryKeys';
 import type { Session } from '@/types/auth.types';
 export type { Session } from '@/types/auth.types';
 
-export function useSessions() {
-  return useQuery<Session[]>({
-    queryKey: queryKeys.sessions.list(),
-    queryFn: () => sessionsApi.getAll(),
-    staleTime: 30 * 1000,
-    refetchInterval: 30000,
-  });
-}
-
 export function useSessionsManagement() {
   const queryClient = useQueryClient();
 
@@ -21,7 +12,6 @@ export function useSessionsManagement() {
     queryKey: queryKeys.sessions.list(),
     queryFn: () => sessionsApi.getAll(),
     staleTime: 30 * 1000,
-    refetchInterval: 30000,
   });
 
   const revokeMutation = useMutation({

@@ -1,10 +1,9 @@
 import { useSearchParams } from 'react-router-dom';
 import { format } from 'date-fns';
 import type { SalaryFlow, SalaryFlowData } from '@shared/types/salary-flow';
-import { EmptyState, LoadingState } from '@/components/ui/EmptyState';
+import { EmptyState, LoadingState, Card } from '@/design-system';
 import { SalaryFlowHeader } from '../components/SalaryFlowHeader';
 import { SalaryStatCards } from '../components/SalaryStatCards';
-import { Card } from '@/components/ui/card';
 import { SalaryCreditCard } from '../components/flow/SalaryCreditCard';
 import { TransfersColumn } from '../components/flow/TransfersColumn';
 import { UsedForColumn } from '../components/flow/UsedForColumn';

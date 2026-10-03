@@ -29,7 +29,8 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+  Button,
+} from '@/design-system';
 import TransactionModal from '../components/TransactionModal';
 import type { TransactionFormData } from '@/types/transaction.types';
 import TransactionHistoryModal from '../components/TransactionHistoryModal';
@@ -83,7 +84,6 @@ import { StatusBar, StatusBarItem } from '@/components/ui/StatusBar';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useTransactionNavigation } from '../hooks/useTransactionNavigation';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { Button } from '@/components/ui/button';
 import { extractArrayData } from '@/utils/response';
 import { hasNoDataYet } from '@/lib/utils';
 import type { Account, Category, Transaction } from '@/types/entities';

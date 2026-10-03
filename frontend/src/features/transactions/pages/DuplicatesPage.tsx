@@ -5,7 +5,7 @@ import { aiApi, transactionsApi } from '@services/api';
 import { AlertTriangle, RefreshCw, CheckCircle } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import MergeConfirmModal from '../components/MergeConfirmModal';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 import { QueryBoundary } from '@/design-system';
 import type { DuplicateGroup, DuplicatesResponse } from '@/types/transaction.types';
 
@@ -355,9 +355,9 @@ export default function DuplicatesPage() {
             setMergeData(null);
           }}
           onConfirm={confirmMerge}
-          primaryTransaction={mergeData.group.transactions.find(
-            (t) => t.id === mergeData.primaryId,
-          )!}
+          primaryTransaction={
+            mergeData.group.transactions.find((t) => t.id === mergeData.primaryId)!
+          }
           duplicateTransactions={mergeData.group.transactions.filter(
             (t) => t.id !== mergeData.primaryId,
           )}

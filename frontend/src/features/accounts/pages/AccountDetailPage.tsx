@@ -17,8 +17,7 @@ import {
 } from 'lucide-react';
 import { StatementsTab } from '../components/StatementsTab';
 import { TransactionsTab } from '../components/TransactionsTab';
-import { QueryBoundary } from '@/design-system';
-import { Button } from '@/components/ui/button';
+import { Button, Input, QueryBoundary } from '@/design-system';
 import { Tabs } from '@components/tabs';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { ConfigDrivenMenu, MenuActionItem } from '@/components/shared/ConfigDrivenMenu';
@@ -248,12 +247,13 @@ export default function AccountDetailPage() {
                 </p>
                 {isEditingBalance ? (
                   <div className="flex items-center gap-2 bg-primary-foreground/10 p-1 rounded-lg backdrop-blur-sm">
-                    <input
+                    <Input
                       type="number"
                       step="0.01"
                       value={editedBalance}
                       onChange={(e) => setEditedBalance(e.target.value)}
-                      className="w-32 px-2 py-1 bg-primary-foreground/10 text-primary-foreground border border-primary-foreground/30 rounded focus:outline-none focus:border-primary-foreground/50 text-xl font-bold font-mono"
+                      inputSize="sm"
+                      className="w-32 bg-primary-foreground/10 text-primary-foreground border-primary-foreground/30 text-xl font-bold font-mono"
                       autoFocus
                     />
                     <Button

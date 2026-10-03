@@ -1,3 +1,4 @@
+import { LoadingSpinner } from '@/design-system';
 import { cn } from '@/lib/utils';
 import { ReactNode, useCallback } from 'react';
 import { useVirtualScroll } from '@/hooks/useVirtualScroll';
@@ -140,7 +141,7 @@ export function VirtualCardList<T = any>({
       <div className={`rounded-lg bg-muted/10 ${className}`} style={{ height }}>
         <div className="flex items-center justify-center h-full">
           <div className={cn('flex items-center gap-2')}>
-            <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary/20 border-t-transparent"></div>
+            <LoadingSpinner size="sm" />
             <span className="text-sm text-muted-foreground">Loading...</span>
           </div>
         </div>
@@ -292,7 +293,7 @@ export function VirtualCardGrid<T = any>({
       <div className={`rounded-lg bg-muted/10 ${className}`} style={{ height }}>
         <div className="flex items-center justify-center h-full">
           <div className={cn('flex items-center gap-2')}>
-            <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary/20 border-t-transparent"></div>
+            <LoadingSpinner size="sm" />
             <span className="text-sm text-muted-foreground">Loading...</span>
           </div>
         </div>

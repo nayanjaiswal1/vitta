@@ -21,14 +21,6 @@ export interface PrefetchLinkProps extends Omit<
   onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
-// ==================== Quick Add Modal Types ====================
-
-export interface QuickAddPersonModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  mode: 'lend' | 'borrow' | 'group-expense';
-}
-
 // ==================== Statement Upload Types ====================
 
 export type ProcessingMethod = 'auto' | 'regex' | 'ai';
@@ -86,7 +78,13 @@ export interface AsyncState<T> extends LoadingState {
 // ==================== Common Button Variants ====================
 
 export type ButtonVariant =
-  'default' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'success' | 'info';
+  | 'default'
+  | 'secondary'
+  | 'outline'
+  | 'ghost'
+  | 'danger'
+  | 'success'
+  | 'info';
 
 export type ButtonSize = 'sm' | 'md' | 'lg';
 

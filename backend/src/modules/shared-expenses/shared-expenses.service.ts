@@ -5,7 +5,7 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource } from 'typeorm';
+import { In, Repository, DataSource } from 'typeorm';
 import { LedgerGroup, LedgerGroupMember, LedgerEntry, LedgerMemberRole } from '@database/entities';
 // TODO: SharedExpenseParticipant/SharedExpenseTransaction/SharedExpenseType/DebtDirection/ParticipantRole/SharedExpenseSplitType removed
 // Using LedgerGroupMember/LedgerEntry with any casts
@@ -327,7 +327,14 @@ export class SharedExpensesService {
 
   // Get consolidated debts (for 1-to-1)
   async getConsolidatedDebts(userId: string): Promise<any[]> {
+    const memberships = await this.participantRepository.find({
+      where: { userId } as any,
+      select: ['groupId'] as any,
+    });
+    if (memberships.length === 0) return [];
+
     const groups = await this.groupRepository.find({
+      where: { id: In(memberships.map((m: any) => m.groupId)) },
       relations: ['members'],
     });
 

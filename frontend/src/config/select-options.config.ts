@@ -131,14 +131,6 @@ export const EMAIL_AUTH_METHOD_OPTIONS: SelectOption[] = [
 ];
 
 /**
- * Lend/Borrow Types: type of money transfer
- */
-export const LEND_BORROW_TYPE_OPTIONS: SelectOption[] = [
-  { value: 'lend', label: 'I Lent Money' },
-  { value: 'borrow', label: 'I Borrowed Money' },
-];
-
-/**
  * Split Types: how to split expenses in groups
  */
 export const SPLIT_TYPE_OPTIONS: SelectOption[] = [
@@ -172,7 +164,6 @@ export function getSelectOptionsByCategory(category: string): SelectOption[] {
     'investment-type': INVESTMENT_TYPE_OPTIONS,
     'email-provider': EMAIL_PROVIDER_OPTIONS,
     'email-auth': EMAIL_AUTH_METHOD_OPTIONS,
-    'lend-borrow-type': LEND_BORROW_TYPE_OPTIONS,
     'split-type': SPLIT_TYPE_OPTIONS,
     'filter-type': FILTER_TYPE_OPTIONS,
   };
@@ -195,7 +186,6 @@ export const SELECT_OPTIONS = {
   investmentType: INVESTMENT_TYPE_OPTIONS,
   emailProvider: EMAIL_PROVIDER_OPTIONS,
   emailAuthMethod: EMAIL_AUTH_METHOD_OPTIONS,
-  lendBorrowType: LEND_BORROW_TYPE_OPTIONS,
   splitType: SPLIT_TYPE_OPTIONS,
   filterType: FILTER_TYPE_OPTIONS,
 };

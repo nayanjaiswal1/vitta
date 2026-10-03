@@ -1,6 +1,6 @@
 import { Sun, Moon, Monitor } from 'lucide-react';
 import { useTheme } from '@/contexts/ThemeContext';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 export default function ThemeToggleButton() {
   const { theme, setTheme } = useTheme();

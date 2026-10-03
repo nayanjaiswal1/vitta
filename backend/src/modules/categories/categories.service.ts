@@ -107,8 +107,6 @@ export class CategoriesService {
       });
     }
 
-    const defaultCategories = await defaultCategoriesQuery.getMany();
-
     // Get user's custom categories
     let customCategoriesQuery = this.categoryRepository
       .createQueryBuilder('category')
@@ -122,12 +120,12 @@ export class CategoriesService {
       });
     }
 
-    const customCategories = await customCategoriesQuery.getMany();
-
-    // Get user's hidden categories
-    const hiddenPreferences = await this.userCategoryPreferenceRepository.find({
-      where: { userId, isHidden: true },
-    });
+    // Defaults, custom and hidden preferences are independent: fetch together
+    const [defaultCategories, customCategories, hiddenPreferences] = await Promise.all([
+      defaultCategoriesQuery.getMany(),
+      customCategoriesQuery.getMany(),
+      this.userCategoryPreferenceRepository.find({ where: { userId, isHidden: true } }),
+    ]);
     const hiddenCategoryIds = new Set(hiddenPreferences.map((p) => p.categoryId));
 
     // Filter out hidden default categories

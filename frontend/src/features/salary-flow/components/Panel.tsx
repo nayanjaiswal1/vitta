@@ -1,5 +1,5 @@
+import { Button, Card } from '@/design-system';
 import type { CSSProperties, ReactNode } from 'react';
-import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
 /** A titled card; `min-w-0` lets it shrink inside the page grids instead of overflowing them. */
@@ -27,13 +27,9 @@ export function Panel({
 
 export function ViewAll({ label = 'View All', onClick }: { label?: string; onClick: () => void }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="text-[12px] font-medium text-primary hover:underline"
-    >
+    <Button type="button" variant="link" onClick={onClick} className="h-auto p-0 text-[12px]">
       {label}
-    </button>
+    </Button>
   );
 }
 

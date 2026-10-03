@@ -4,7 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useAuthStore } from '@stores/authStore';
 import { authApi } from '@services/api';
 import { Loader2, Play, AlertCircle, CheckCircle2, Users, TrendingUp, Shield } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 export default function DemoPage() {
   const navigate = useNavigate();

@@ -2,7 +2,7 @@ import { ReactNode, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Check, Upload, Wand2 } from 'lucide-react';
 import { categoriesApi, transactionsApi } from '@services/api';
-import { Card } from '@/components/ui/card';
+import { Card } from '@/design-system';
 import { cn } from '@/lib/utils';
 import { Tabs } from '@components/tabs';
 import { AiBulkEditPanel } from '@/features/transactions/components/AiBulkEditPanel';

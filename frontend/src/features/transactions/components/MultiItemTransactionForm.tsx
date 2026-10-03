@@ -1,9 +1,15 @@
 import React from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import {
+  Button,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/design-system';
 import { Input } from '@/design-system';
-import { Label } from '@/design-system';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/design-system';
 import { useCurrency } from '@/hooks/useCurrency';
 
 interface LineItem {

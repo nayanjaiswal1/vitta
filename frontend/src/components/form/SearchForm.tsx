@@ -5,7 +5,7 @@ import { SearchConfig, FormSection } from '@/types/form.types';
 import { FormField } from './FormField';
 import { Loader2, Search, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 interface SearchFormProps<T extends Record<string, any> = any> {
   config: SearchConfig<T>;

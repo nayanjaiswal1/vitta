@@ -1,6 +1,6 @@
 import { useCurrency } from '@/hooks/useCurrency';
 import type { Account } from '@/types/entities';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 interface AccountsWidgetProps {
   accounts: Account[] | undefined;

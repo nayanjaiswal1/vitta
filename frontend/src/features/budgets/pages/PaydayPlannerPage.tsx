@@ -3,7 +3,7 @@ import { useUserSettings } from '@/hooks/useUserSettings';
 import { settingsApi } from '@services/api';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 import { FormInput } from '@/components/ui/form-input';
 import { PageTitle } from '@/components/ui/PageTitle';
 import { ArrowLeft, ArrowRight, Plus, Trash2, PartyPopper, AlertTriangle } from 'lucide-react';

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 import { QueryBoundary } from '@/design-system';
 import { toast } from 'react-hot-toast';
 import api from '@/services/api';

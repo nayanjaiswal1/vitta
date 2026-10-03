@@ -378,31 +378,32 @@ export class ReportGeneratorService {
     dateRange: { start: Date; end: Date },
   ): Promise<ReportData> {
     const periods = config.comparison?.periods || 6;
-    const monthlyData = [];
+    // Periods are independent: query them concurrently (Promise.all keeps order)
+    const monthlyData = await Promise.all(
+      Array.from({ length: periods }, async (_, i) => {
+        const monthStart = startOfMonth(subMonths(dateRange.end, i));
+        const monthEnd = endOfMonth(monthStart);
+        const transactions = await this.getTransactions(userId, config, {
+          start: monthStart,
+          end: monthEnd,
+        });
 
-    for (let i = 0; i < periods; i++) {
-      const monthStart = startOfMonth(subMonths(dateRange.end, i));
-      const monthEnd = endOfMonth(monthStart);
-      const transactions = await this.getTransactions(userId, config, {
-        start: monthStart,
-        end: monthEnd,
-      });
+        const income = transactions
+          .filter((t) => t.type === 'income')
+          .reduce((sum, t) => sum + Number(t.amount), 0);
+        const expenses = transactions
+          .filter((t) => t.type === 'expense')
+          .reduce((sum, t) => sum + Number(t.amount), 0);
 
-      const income = transactions
-        .filter((t) => t.type === 'income')
-        .reduce((sum, t) => sum + Number(t.amount), 0);
-      const expenses = transactions
-        .filter((t) => t.type === 'expense')
-        .reduce((sum, t) => sum + Number(t.amount), 0);
-
-      monthlyData.push({
-        // Local month, not toISOString(): midnight on the 1st is the previous day in UTC east of GMT.
-        month: format(monthStart, 'yyyy-MM'),
-        income,
-        expenses,
-        netSavings: income - expenses,
-      });
-    }
+        return {
+          // Local month, not toISOString(): midnight on the 1st is the previous day in UTC east of GMT.
+          month: format(monthStart, 'yyyy-MM'),
+          income,
+          expenses,
+          netSavings: income - expenses,
+        };
+      }),
+    );
 
     return {
       summary: {
@@ -434,30 +435,31 @@ export class ReportGeneratorService {
     dateRange: { start: Date; end: Date },
   ): Promise<ReportData> {
     const periods = config.comparison?.periods || 4;
-    const quarterlyData = [];
+    // Periods are independent: query them concurrently (Promise.all keeps order)
+    const quarterlyData = await Promise.all(
+      Array.from({ length: periods }, async (_, i) => {
+        const quarterStart = startOfQuarter(subQuarters(dateRange.end, i));
+        const quarterEnd = endOfQuarter(quarterStart);
+        const transactions = await this.getTransactions(userId, config, {
+          start: quarterStart,
+          end: quarterEnd,
+        });
 
-    for (let i = 0; i < periods; i++) {
-      const quarterStart = startOfQuarter(subQuarters(dateRange.end, i));
-      const quarterEnd = endOfQuarter(quarterStart);
-      const transactions = await this.getTransactions(userId, config, {
-        start: quarterStart,
-        end: quarterEnd,
-      });
+        const income = transactions
+          .filter((t) => t.type === 'income')
+          .reduce((sum, t) => sum + Number(t.amount), 0);
+        const expenses = transactions
+          .filter((t) => t.type === 'expense')
+          .reduce((sum, t) => sum + Number(t.amount), 0);
 
-      const income = transactions
-        .filter((t) => t.type === 'income')
-        .reduce((sum, t) => sum + Number(t.amount), 0);
-      const expenses = transactions
-        .filter((t) => t.type === 'expense')
-        .reduce((sum, t) => sum + Number(t.amount), 0);
-
-      quarterlyData.push({
-        quarter: `Q${Math.floor(quarterStart.getMonth() / 3 + 1)} ${quarterStart.getFullYear()}`,
-        income,
-        expenses,
-        netSavings: income - expenses,
-      });
-    }
+        return {
+          quarter: `Q${Math.floor(quarterStart.getMonth() / 3 + 1)} ${quarterStart.getFullYear()}`,
+          income,
+          expenses,
+          netSavings: income - expenses,
+        };
+      }),
+    );
 
     return {
       summary: {

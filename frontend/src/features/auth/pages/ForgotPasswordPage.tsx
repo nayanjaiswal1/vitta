@@ -5,7 +5,7 @@ import { authApi } from '@services/api';
 import { ConfigurableForm } from '@components/form/ConfigurableForm';
 import { forgotPasswordFormConfig, ForgotPasswordFormData } from '../config/authFormConfigs';
 import { AlertCircle, CheckCircle, ArrowLeft } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 export default function ForgotPasswordPage() {
   const [isSubmitted, setIsSubmitted] = useState(false);

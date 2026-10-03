@@ -1,12 +1,12 @@
 import { ChevronDown, Check } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import {
+  Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@/design-system';
 import { FILTER_TYPE_OPTIONS } from '@/config/select-options.config';
 import {
   TRANSACTION_DATE_PRESETS,

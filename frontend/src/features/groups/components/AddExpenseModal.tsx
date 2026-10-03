@@ -4,12 +4,14 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { groupsApi } from '@services/api';
-import { DollarSign, Users, Check, Percent, Hash, Equal, Calculator, Calendar } from 'lucide-react';
+import { DollarSign, Users, Check, Percent, Hash, Equal, Calculator } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import Modal from '@components/ui/Modal';
 import { toast } from 'react-hot-toast';
-import { FormInput, ActionButtons } from '@/components/shared';
-import { Button } from '@/components/ui/button';
+import { ActionButtons } from '@/components/shared';
+import { FormInput } from '@/components/ui/form-input';
+import { Button } from '@/design-system';
+import { DatePicker } from '@/components/ui/date-picker';
 import type {
   SplitType,
   ParticipantSplit,
@@ -63,6 +65,7 @@ export function AddExpenseModal({
 
   const amount = watch('amount');
   const paidBy = watch('paidBy');
+  const date = watch('date');
   const splitType = watch('splitType');
 
   const [participantSplits, setParticipantSplits] = useState<ParticipantSplit[]>([]);
@@ -215,7 +218,7 @@ export function AddExpenseModal({
           {...register('description')}
           placeholder="e.g., Dinner, Groceries, Rent..."
           autoFocus
-          error={errors.description?.message}
+          errorMessage={errors.description?.message}
         />
 
         <div>
@@ -227,9 +230,9 @@ export function AddExpenseModal({
             {...register('amount')}
             placeholder="0.00"
             leftIcon={DollarSign}
-            size="lg"
+            inputSize="lg"
             className="text-xl font-semibold"
-            error={errors.amount?.message}
+            errorMessage={errors.amount?.message}
           />
           <div className="mt-2 flex flex-wrap gap-2">
             {presets.map((preset) => (
@@ -247,13 +250,20 @@ export function AddExpenseModal({
           </div>
         </div>
 
-        <FormInput
-          label="Date"
-          type="date"
-          {...register('date')}
-          leftIcon={Calendar}
-          error={errors.date?.message}
-        />
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-foreground">Date</label>
+          <DatePicker
+            value={date}
+            onChange={(value) =>
+              setValue('date', value, { shouldDirty: true, shouldValidate: true })
+            }
+            className="w-full"
+            aria-label="Date"
+          />
+          {errors.date?.message && (
+            <p className="mt-1 text-xs text-destructive">{errors.date.message}</p>
+          )}
+        </div>
 
         <div>
           <input type="hidden" {...register('paidBy')} />

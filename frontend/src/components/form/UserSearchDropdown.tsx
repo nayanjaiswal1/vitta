@@ -3,7 +3,7 @@ import { Search, User, Mail, Check, AlertCircle, UserPlus, Loader2 } from 'lucid
 import { userSearchService, UserSearchResult } from '@services/userSearch.service';
 import { useDebounce } from '@hooks/useDebounce';
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 interface UserSearchDropdownProps {
   value?: UserSearchResult | null;

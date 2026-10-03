@@ -145,13 +145,12 @@ export class AccountsService {
         'COALESCE(SUM(account.balance), 0) AS "totalBalance"',
         `${INVESTED_BALANCE_SQL} AS "investedBalance"`,
       ]);
-    const summaryRaw = await summaryQb.getRawOne();
 
     // Paginated results
     const offset = (page - 1) * limit;
     qb.orderBy(`account.${safeSort}`, sortOrder).skip(offset).take(limit);
 
-    const accounts = await qb.getMany();
+    const [summaryRaw, accounts] = await Promise.all([summaryQb.getRawOne(), qb.getMany()]);
 
     const decrypted = accounts.map((account) => this.decryptAccountPassword(account));
 

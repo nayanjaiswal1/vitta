@@ -1,10 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Badge, Button, Card, Skeleton } from '@/design-system';
 import type { SortDirection } from '@/types/common.types';
 
 export interface MainColumn<T = any> {

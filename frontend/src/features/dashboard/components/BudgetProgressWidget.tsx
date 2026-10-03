@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 interface Budget {
   id: string;

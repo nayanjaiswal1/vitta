@@ -45,8 +45,6 @@ export class DashboardService {
   constructor(
     @InjectRepository(Transaction)
     private transactionRepository: Repository<Transaction>,
-    @InjectRepository(Category)
-    private categoryRepository: Repository<Category>,
     @InjectRepository(Reminder)
     private reminderRepository: Repository<Reminder>,
     private readonly budgetsService: BudgetsService,

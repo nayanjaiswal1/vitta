@@ -3,9 +3,8 @@ import { FieldValues, Path, UseFormReturn } from 'react-hook-form';
 import { FieldConfig } from '@/types/form.types';
 import { FieldWrapper } from './FieldWrapper';
 import { Calendar as CalendarIcon } from 'lucide-react';
-import { Calendar } from '@/components/ui/calendar';
+import { Calendar, Popover, PopoverContent, PopoverTrigger } from '@/design-system';
 import { CalendarDateBadge } from '@/components/ui/CalendarDateBadge';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { format, parseISO, isValid } from 'date-fns';
 import { cn } from '@/lib/utils';
 

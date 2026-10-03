@@ -11,11 +11,11 @@ import {
   Loader2,
   ArrowRightLeft,
 } from 'lucide-react';
-import { categoriesApi, groupsApi, lendBorrowApi } from '@services/api';
+import { categoriesApi, groupsApi } from '@services/api';
 import { toast } from 'react-hot-toast';
 import { useUpdateTransaction } from '../hooks/useTransactionMutations';
 import { useGroups } from '@/features/groups/hooks/useGroups';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 interface QuickMarkDropdownProps {
   transaction: {
@@ -75,29 +75,6 @@ export function QuickMarkDropdown({
     },
   });
 
-  // Create lend/borrow record mutation
-  const createLendBorrowMutation = useMutation({
-    mutationFn: async ({ type }: { type: 'lend' | 'borrow' }) => {
-      return lendBorrowApi.create({
-        type,
-        amount: Math.abs(transaction.amount),
-        description: transaction.description,
-        date: new Date().toISOString().split('T')[0],
-        linkedTransactionId: transaction.id,
-      });
-    },
-    onSuccess: (_, { type }) => {
-      invalidateTransactionData(queryClient);
-      queryClient.invalidateQueries({ queryKey: ['lend-borrow'] });
-      toast.success(`Marked as ${type}`);
-      setIsOpen(false);
-      onSuccess?.();
-    },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Failed to create record');
-    },
-  });
-
   // Close dropdown on outside click
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -111,10 +88,7 @@ export function QuickMarkDropdown({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const isLoading =
-    addToGroupMutation.isPending ||
-    createLendBorrowMutation.isPending ||
-    updateTransaction.isPending;
+  const isLoading = addToGroupMutation.isPending || updateTransaction.isPending;
 
   const isAlreadyLinked = transaction.sourceType && transaction.sourceType !== 'manual';
 
@@ -194,49 +168,6 @@ export function QuickMarkDropdown({
                         </Button>
                       ))
                     )}
-                  </div>
-                )}
-              </div>
-
-              {/* Lend/Borrow */}
-              <div className="border-b border-border">
-                <Button
-                  onClick={() => setActiveSection(activeSection === 'lend' ? null : 'lend')}
-                  variant="ghost"
-                  className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm hover:bg-muted"
-                >
-                  <span className="flex items-center gap-2">
-                    <ArrowRightLeft className="h-4 w-4 text-warning" />
-                    Mark as Lend/Borrow
-                  </span>
-                  <ChevronDown
-                    className={`h-4 w-4 transition-transform ${activeSection === 'lend' ? 'rotate-180' : ''}`}
-                  />
-                </Button>
-                {activeSection === 'lend' && (
-                  <div className="border-t border-border bg-muted py-1">
-                    <Button
-                      onClick={() => createLendBorrowMutation.mutate({ type: 'lend' })}
-                      disabled={createLendBorrowMutation.isPending}
-                      variant="ghost"
-                      className="flex w-full items-center gap-2 px-6 py-2 text-left text-sm hover:bg-muted/10"
-                    >
-                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-success/10">
-                        <UserPlus className="h-3 w-3 text-success" />
-                      </div>
-                      <span>I lent money</span>
-                    </Button>
-                    <Button
-                      onClick={() => createLendBorrowMutation.mutate({ type: 'borrow' })}
-                      disabled={createLendBorrowMutation.isPending}
-                      variant="ghost"
-                      className="flex w-full items-center gap-2 px-6 py-2 text-left text-sm hover:bg-muted/10"
-                    >
-                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-destructive/10">
-                        <UserPlus className="h-3 w-3 text-destructive" />
-                      </div>
-                      <span>I borrowed money</span>
-                    </Button>
                   </div>
                 )}
               </div>

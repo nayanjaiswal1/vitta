@@ -1,5 +1,5 @@
 import { Search, Filter, Plus, Loader2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button, Input } from '@/design-system';
 
 interface AccountsHeaderProps {
   searchQuery: string;
@@ -23,12 +23,12 @@ export function AccountsHeader({
       <div className="flex flex-1 items-center gap-3">
         <div className="relative w-full max-w-xl">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <input
+          <Input
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search accounts by name, bank, or type..."
-            className="w-full pl-9 pr-4 py-2 bg-black/20 border border-border rounded-lg text-sm text-muted-foreground focus:outline-none focus:ring-2 focus:ring-border transition-shadow"
+            className="pl-9"
           />
         </div>
         {isFetching && <Loader2 className="w-4 h-4 text-muted-foreground animate-spin" />}

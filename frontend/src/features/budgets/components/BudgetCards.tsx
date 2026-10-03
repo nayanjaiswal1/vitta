@@ -2,7 +2,7 @@ import { format, parseISO } from 'date-fns';
 import { AlertTriangle, Calendar, TrendingUp } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import { BudgetActionsDropdown } from './BudgetActionsDropdown';
-import { EmptyState } from '@/components/ui/EmptyState';
+import { EmptyState } from '@/design-system';
 
 interface Budget {
   id: string;

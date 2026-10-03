@@ -19,12 +19,7 @@ import {
 } from 'lucide-react';
 import { accountsApi, aiApi } from '@services/api';
 import { extractArrayData } from '@/utils/response';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
+import { Badge, Button, Card, Checkbox, Input, Textarea } from '@/design-system';
 import { cn } from '@/lib/utils';
 import { downloadFile } from '@/utils/download.utils';
 import { errorMessage, statementSyncApi } from '../api';

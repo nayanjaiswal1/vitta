@@ -14,8 +14,7 @@ import {
 import { api, categoriesApi } from '@services/api';
 import { toast } from 'react-hot-toast';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { Button, Card } from '@/design-system';
 import { StatTile } from '@/components/ui/StatTile';
 import { Tabs } from '@components/tabs';
 import { queryKeys } from '@/lib/queryKeys';

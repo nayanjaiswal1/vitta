@@ -13,7 +13,7 @@ import {
 } from 'recharts';
 import { format, parse } from 'date-fns';
 import { analyticsApi } from '@services/api';
-import { EmptyState } from '@/components/ui/EmptyState';
+import { EmptyState } from '@/design-system';
 import { QueryBoundary } from '@/design-system';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useCategoryStats } from '../hooks/useCategoryStats';

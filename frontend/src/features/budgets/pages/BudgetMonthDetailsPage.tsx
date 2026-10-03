@@ -24,7 +24,15 @@ import { DynamicIcon } from '@/components/ui/DynamicIcon';
 import { useSetPageTitle } from '@/contexts/PageTitleContext';
 import { PageTitle } from '@/components/ui/PageTitle';
 import { Tabs } from '@components/tabs';
-import { QueryBoundary } from '@/design-system';
+import {
+  Table as DataTable,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  QueryBoundary,
+} from '@/design-system';
 import { useDeleteBudget } from '../hooks/useBudgetMutations';
 import { useEntityModal } from '@/hooks/useEntityModal';
 import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
@@ -366,24 +374,24 @@ export default function BudgetMonthDetailsPage() {
                 className="bg-card rounded-xl border border-border shadow-card overflow-hidden animate-in fade-in slide-in-from-bottom-1 duration-300"
               >
                 <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead className="bg-muted border-b border-border">
-                      <tr>
-                        <th className="px-4 py-3 text-left text-xs font-semibold text-foreground uppercase tracking-wider">
+                  <DataTable compact className="w-full">
+                    <TableHeader className="bg-muted border-b border-border">
+                      <TableRow>
+                        <TableHead className="px-4 py-3 text-left text-xs font-semibold text-foreground uppercase tracking-wider">
                           Category
-                        </th>
-                        <th className="px-4 py-3 text-left text-xs font-semibold text-foreground uppercase tracking-wider">
+                        </TableHead>
+                        <TableHead className="px-4 py-3 text-left text-xs font-semibold text-foreground uppercase tracking-wider">
                           Amount
-                        </th>
-                        <th className="px-4 py-3 text-center text-xs font-semibold text-foreground uppercase tracking-wider">
+                        </TableHead>
+                        <TableHead className="px-4 py-3 text-center text-xs font-semibold text-foreground uppercase tracking-wider">
                           Progress
-                        </th>
-                        <th className="w-[1%] whitespace-nowrap pl-4 pr-2 py-3 text-right text-xs font-semibold text-foreground uppercase tracking-wider">
+                        </TableHead>
+                        <TableHead className="w-[1%] whitespace-nowrap pl-4 pr-2 py-3 text-right text-xs font-semibold text-foreground uppercase tracking-wider">
                           Actions
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border">
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody className="divide-y divide-border">
                       {list.map((budget: any) => {
                         const amount = Number(budget.amount) || 0;
                         const spent = Number(budget.spent) || 0;
@@ -425,8 +433,8 @@ export default function BudgetMonthDetailsPage() {
                         }
 
                         return (
-                          <tr key={budget.id} className="hover:bg-muted transition-colors">
-                            <td className="px-4 py-4">
+                          <TableRow key={budget.id} className="hover:bg-muted transition-colors">
+                            <TableCell className="px-4 py-4">
                               <button
                                 type="button"
                                 onClick={() => handleCategoryClick(budget.categoryId)}
@@ -456,8 +464,8 @@ export default function BudgetMonthDetailsPage() {
                                   </div>
                                 </div>
                               </button>
-                            </td>
-                            <td className="px-4 py-4">
+                            </TableCell>
+                            <TableCell className="px-4 py-4">
                               <div className="text-sm font-semibold text-foreground">
                                 {symbol()}
                                 {spent.toLocaleString()} / {symbol()}
@@ -470,8 +478,8 @@ export default function BudgetMonthDetailsPage() {
                                 {symbol()}
                                 {Math.abs(remaining).toLocaleString()}
                               </div>
-                            </td>
-                            <td className="px-4 py-4">
+                            </TableCell>
+                            <TableCell className="px-4 py-4">
                               <div className="flex flex-col items-center gap-2">
                                 <div className="w-full max-w-[120px] h-2 bg-muted rounded-full overflow-hidden">
                                   <div
@@ -497,8 +505,8 @@ export default function BudgetMonthDetailsPage() {
                                   )}
                                 </div>
                               </div>
-                            </td>
-                            <td className="pl-4 pr-2 py-4 whitespace-nowrap">
+                            </TableCell>
+                            <TableCell className="pl-4 pr-2 py-4 whitespace-nowrap">
                               <div className="flex items-center justify-end">
                                 <BudgetActionsDropdown
                                   budget={budget}
@@ -506,12 +514,12 @@ export default function BudgetMonthDetailsPage() {
                                   onDelete={handleDelete}
                                 />
                               </div>
-                            </td>
-                          </tr>
+                            </TableCell>
+                          </TableRow>
                         );
                       })}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </DataTable>
                 </div>
               </div>
             )

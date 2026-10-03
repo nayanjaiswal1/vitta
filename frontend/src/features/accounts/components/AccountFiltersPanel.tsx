@@ -5,8 +5,7 @@
 import { memo } from 'react';
 import { X } from 'lucide-react';
 import { AccountFilters } from '../types';
-import { Button } from '@/components/ui/button';
-import { selectClassName } from '@/components/ui/select';
+import { Button, Checkbox, Input, selectClassName } from '@/design-system';
 
 interface AccountFiltersPanelProps {
   filters: AccountFilters;
@@ -42,11 +41,12 @@ export const AccountFiltersPanel = memo<AccountFiltersPanelProps>(
           </h3>
           <div className="flex items-center gap-4">
             <label className="flex items-center gap-2 text-[13px] text-muted-foreground cursor-pointer select-none">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={!!filters.includeArchived}
-                onChange={(e) => onFiltersChange({ ...filters, includeArchived: e.target.checked })}
-                className="h-4 w-4 rounded border-border accent-primary"
+                onCheckedChange={(checked) =>
+                  onFiltersChange({ ...filters, includeArchived: checked })
+                }
+                className="accent-primary"
               />
               Show archived accounts
             </label>
@@ -110,7 +110,7 @@ export const AccountFiltersPanel = memo<AccountFiltersPanelProps>(
             <label className="block text-[11px] leading-[16px] font-semibold text-foreground uppercase tracking-wide mb-2">
               Min Balance
             </label>
-            <input
+            <Input
               type="number"
               value={filters.minBalance ?? ''}
               onChange={(e) =>
@@ -121,7 +121,6 @@ export const AccountFiltersPanel = memo<AccountFiltersPanelProps>(
               }
               placeholder="0.00"
               step="0.01"
-              className="w-full h-10 px-3 text-[14px] leading-[20px] border border-border rounded-input bg-card text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
             />
           </div>
 
@@ -130,7 +129,7 @@ export const AccountFiltersPanel = memo<AccountFiltersPanelProps>(
             <label className="block text-[11px] leading-[16px] font-semibold text-foreground uppercase tracking-wide mb-2">
               Max Balance
             </label>
-            <input
+            <Input
               type="number"
               value={filters.maxBalance ?? ''}
               onChange={(e) =>
@@ -141,7 +140,6 @@ export const AccountFiltersPanel = memo<AccountFiltersPanelProps>(
               }
               placeholder="10000.00"
               step="0.01"
-              className="w-full h-10 px-3 text-[14px] leading-[20px] border border-border rounded-input bg-card text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
             />
           </div>
         </div>

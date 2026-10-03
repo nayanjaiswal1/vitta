@@ -1,11 +1,11 @@
+import { LoadingSpinner, Button, selectClassName } from '@/design-system';
 import React, { useState } from 'react';
 import { useAuditLogs, useAuditStatistics, useRefreshAuditLogs } from '../hooks/useAudit';
 import { FieldDiff, diffText } from '@components/audit/FieldDiff';
 import { Activity, Search, Download, AlertCircle, RefreshCw } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Tabs } from '@components/tabs';
 import { useUrlTab } from '@hooks/useUrlTab';
-import { selectClassName } from '@/components/ui/select';
 import { formatDistanceToNow } from 'date-fns';
 
 interface AuditLog {
@@ -190,7 +190,7 @@ export const ActivityLogPage: React.FC = () => {
     if (statsLoading) {
       return (
         <div className="flex items-center justify-center py-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-2 border-muted border-t-foreground"></div>
+          <LoadingSpinner size="md" />
         </div>
       );
     }
@@ -377,28 +377,28 @@ export const ActivityLogPage: React.FC = () => {
                     <label className="block text-xs font-medium text-foreground mb-1">
                       Start Date
                     </label>
-                    <input
-                      type="date"
+                    <DatePicker
                       value={startDate}
-                      onChange={(e) => {
-                        setStartDate(e.target.value);
+                      onChange={(value) => {
+                        setStartDate(value);
                         setPage(1);
                       }}
-                      className={selectClassName({ size: 'sm', className: 'w-full' })}
+                      className="w-full"
+                      aria-label="Start Date"
                     />
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-foreground mb-1">
                       End Date
                     </label>
-                    <input
-                      type="date"
+                    <DatePicker
                       value={endDate}
-                      onChange={(e) => {
-                        setEndDate(e.target.value);
+                      onChange={(value) => {
+                        setEndDate(value);
                         setPage(1);
                       }}
-                      className={selectClassName({ size: 'sm', className: 'w-full' })}
+                      className="w-full"
+                      aria-label="End Date"
                     />
                   </div>
                   <div className="col-span-4">
@@ -427,7 +427,7 @@ export const ActivityLogPage: React.FC = () => {
             <div className="flex-1 overflow-auto">
               {logsLoading ? (
                 <div className="flex items-center justify-center py-12">
-                  <div className="animate-spin rounded-full h-8 w-8 border-2 border-border border-t-gray-900"></div>
+                  <LoadingSpinner size="md" />
                 </div>
               ) : logsError ? (
                 <div className="text-center py-12">

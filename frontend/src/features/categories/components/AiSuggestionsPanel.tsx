@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import * as LucideIcons from 'lucide-react';
 import { Sparkles, GitMerge, Network, Palette, Loader2, CheckCircle2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 import { useCategoryRecalibration } from '../hooks/useCategoryRecalibration';
 import type {
   CategoryRecalibrationSuggestions,
@@ -18,7 +18,8 @@ interface AiSuggestionsPanelProps {
 function CategoryIcon({ name, className }: { name?: string | null; className?: string }) {
   if (!name) return <span className={className}>—</span>;
   const Icon = (LucideIcons as any)[name] as
-    React.ComponentType<{ className?: string }> | undefined;
+    | React.ComponentType<{ className?: string }>
+    | undefined;
   return Icon ? <Icon className={className} /> : <span className={className}>{name}</span>;
 }
 

@@ -7,7 +7,7 @@ import { SavingsOpportunities } from '../components/SavingsOpportunities';
 import { TrendCharts } from '../components/TrendCharts';
 import { Predictions } from '../components/Predictions';
 import type { InsightsResponse } from '../types/insights.types';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 import { QueryBoundary } from '@/design-system';
 
 export default function InsightsDashboardPage() {

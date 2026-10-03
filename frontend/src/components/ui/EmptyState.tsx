@@ -5,6 +5,7 @@
 
 import { LucideIcon, Inbox, FileQuestion, SearchX, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { cn } from '@/lib/utils';
 
 interface EmptyStateProps {
@@ -241,11 +242,9 @@ export function LoadingState({
       <div className={cn('flex flex-col items-center gap-4')}>
         <div className="relative">
           <div className="absolute inset-0 bg-primary/20 blur-2xl rounded-full animate-pulse" />
-          <div
-            className={cn(
-              'relative animate-spin rounded-full border-4 border-primary border-t-transparent',
-              size === 'sm' ? 'h-8 w-8' : size === 'lg' ? 'h-16 w-16' : 'h-12 w-12',
-            )}
+          <LoadingSpinner
+            className="relative"
+            size={size === 'sm' ? 'md' : size === 'lg' ? 'xl' : 'lg'}
           />
         </div>
         <p className={cn('text-muted-foreground', config.description)}>{message}</p>

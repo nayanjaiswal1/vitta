@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Plus, UserPlus } from 'lucide-react';
 import { toast } from 'react-hot-toast';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 interface AddParticipantFormProps {
   onAdd: (participant: { name: string; email?: string; phone?: string }) => void;

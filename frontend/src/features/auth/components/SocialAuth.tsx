@@ -1,6 +1,6 @@
+import { LoadingSpinner, Button, Alert, AlertDescription } from '@/design-system';
 import { API_CONFIG } from '@config/api.config';
 import { useState } from 'react';
-import { Button, Alert, AlertDescription } from '@/design-system';
 
 interface SocialAuthProps {
   mode: 'signin' | 'signup';
@@ -80,7 +80,7 @@ export function SocialAuth({ mode }: SocialAuthProps) {
       >
         {isLoading ? (
           <div className="flex items-center gap-2">
-            <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+            <LoadingSpinner size="sm" />
             <span>Redirecting...</span>
           </div>
         ) : (

@@ -1,6 +1,6 @@
 import type { AdminUser } from '@/types/auth.types';
-import { Dialog } from './Dialog';
-import { selectClassName } from '@/components/ui/select';
+import Modal from '@/components/ui/Modal';
+import { Button, selectClassName } from '@/design-system';
 
 interface EditUserDialogProps {
   isOpen: boolean;
@@ -22,12 +22,20 @@ export const EditUserDialog = ({
   saving,
 }: EditUserDialogProps) => {
   return (
-    <Dialog
+    <Modal
       isOpen={isOpen}
       onClose={onClose}
       title="Edit User Role"
-      onSave={onSave}
-      saveLoading={saving}
+      footer={
+        <>
+          <Button variant="outline" onClick={onClose} disabled={saving}>
+            Cancel
+          </Button>
+          <Button onClick={onSave} disabled={saving}>
+            {saving ? 'Saving...' : 'Save'}
+          </Button>
+        </>
+      }
     >
       {user && (
         <>
@@ -48,6 +56,6 @@ export const EditUserDialog = ({
           </div>
         </>
       )}
-    </Dialog>
+    </Modal>
   );
 };

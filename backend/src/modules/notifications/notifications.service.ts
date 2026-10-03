@@ -1,8 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { Notification, NotificationKind, NotificationStatus } from '@database/entities';
 import { CreateNotificationDto, UpdateNotificationDto } from './dto/notification.dto';
+
+const MAX_NOTIFICATIONS = 200;
 
 @Injectable()
 export class NotificationsService {
@@ -52,6 +54,7 @@ export class NotificationsService {
     return this.notificationRepository.find({
       where,
       order: { createdAt: 'DESC' },
+      take: MAX_NOTIFICATIONS,
     });
   }
 
@@ -91,7 +94,7 @@ export class NotificationsService {
     }
 
     const notifications = await this.notificationRepository.find({
-      where: notificationIds.map((id) => ({ id, userId })),
+      where: { id: In(notificationIds), userId },
     });
 
     notifications.forEach((notification) => {

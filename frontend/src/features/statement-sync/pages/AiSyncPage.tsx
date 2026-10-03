@@ -1,6 +1,6 @@
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ShieldCheck, Sparkles } from 'lucide-react';
-import { Card } from '@/components/ui/card';
+import { Card } from '@/design-system';
 import { useBreadcrumbLabel } from '@/context/BreadcrumbContext';
 import { ChangeHistoryList } from '@/features/change-history/ChangeHistoryList';
 import { AiSyncMode, AiSyncWorkspace } from '../components/AiSyncWorkspace';

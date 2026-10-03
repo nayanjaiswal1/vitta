@@ -6,7 +6,7 @@ import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useDeleteTag } from '@/features/tags/hooks/useTagMutations';
 import { useEntityModal } from '@/hooks/useEntityModal';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 import { QueryBoundary } from '@/design-system';
 import { useQueryArray } from '@/hooks/useQueryArray';
 

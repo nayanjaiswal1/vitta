@@ -1,12 +1,11 @@
+import { LoadingSpinner, Button, Popover, PopoverContent, PopoverTrigger } from '@/design-system';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Bell, Check, Trash2, CheckCheck } from 'lucide-react';
 import { notificationsApi } from '@/services/api';
 import { queryKeys } from '@/lib/queryKeys';
-import { Popover, PopoverContent, PopoverTrigger } from '@/design-system';
 import { formatDistanceToNow } from 'date-fns';
 import { Notification } from '@/types/entities';
-import { Button } from '@/components/ui/button';
 
 export function NotificationBell() {
   const [isOpen, setIsOpen] = useState(false);
@@ -16,7 +15,7 @@ export function NotificationBell() {
   const { data: notificationsData, isLoading } = useQuery({
     queryKey: queryKeys.notifications.list({ limit: 10 }),
     queryFn: () => notificationsApi.getAll({ limit: 10 }),
-    refetchInterval: 30000, // Refetch every 30 seconds
+    enabled: isOpen, // list is only shown in the popover; the badge polls the count
   });
 
   // Extract notifications array from response (already unwrapped by interceptor)
@@ -134,7 +133,7 @@ export function NotificationBell() {
         <div className="flex-1 overflow-y-auto">
           {isLoading ? (
             <div className="p-8 text-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+              <LoadingSpinner size="md" />
               <p className="mt-2 text-sm text-muted-foreground">Loading...</p>
             </div>
           ) : notifications.length === 0 ? (

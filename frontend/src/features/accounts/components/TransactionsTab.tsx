@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { transactionsApi, accountsApi, categoriesApi } from '@services/api';
 import { Search, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 import { TransactionTable } from '@/features/transactions/components/TransactionTable';
 import { extractArrayData } from '@/utils/response';
 import type { Account } from '@/types/entities';

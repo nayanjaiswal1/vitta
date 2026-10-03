@@ -1,6 +1,7 @@
 import { Check, Ban } from 'lucide-react';
 import { SubscriptionTier, FeatureFlag } from '@/types/settings.types';
 import { FEATURE_ACCESS } from '@/config/subscription-config';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/design-system';
 
 export const FeaturesTab = () => {
   return (
@@ -10,27 +11,29 @@ export const FeaturesTab = () => {
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-border">
-              <th className="text-left py-2 px-3 font-medium text-foreground">Feature</th>
+        <Table compact className="w-full text-sm">
+          <TableHeader>
+            <TableRow className="border-b border-border">
+              <TableHead className="text-left py-2 px-3 font-medium text-foreground">
+                Feature
+              </TableHead>
               {Object.values(SubscriptionTier).map((tier) => (
-                <th key={tier} className="text-center py-2 px-3 font-medium text-foreground">
+                <TableHead key={tier} className="text-center py-2 px-3 font-medium text-foreground">
                   {tier}
-                </th>
+                </TableHead>
               ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
+            </TableRow>
+          </TableHeader>
+          <TableBody className="divide-y divide-border">
             {Object.values(FeatureFlag).map((flag) => {
               const tiers = FEATURE_ACCESS[flag] || [];
               return (
-                <tr key={flag} className="hover:bg-muted">
-                  <td className="py-3 px-3 font-medium text-foreground">
+                <TableRow key={flag} className="hover:bg-muted">
+                  <TableCell className="py-3 px-3 font-medium text-foreground">
                     {flag.replace(/_/g, ' ')}
-                  </td>
+                  </TableCell>
                   {Object.values(SubscriptionTier).map((tier) => (
-                    <td key={tier} className="py-3 px-3 text-center">
+                    <TableCell key={tier} className="py-3 px-3 text-center">
                       {tiers.includes(tier) ? (
                         <div className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-success/10">
                           <Check className="w-3.5 h-3.5 text-success" />
@@ -40,13 +43,13 @@ export const FeaturesTab = () => {
                           <Ban className="w-3.5 h-3.5 text-muted-foreground" />
                         </div>
                       )}
-                    </td>
+                    </TableCell>
                   ))}
-                </tr>
+                </TableRow>
               );
             })}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
-import { Card } from '@/components/ui/card';
+import { Card } from '@/design-system';
 
 interface NetWorthData {
   netWorth: number;

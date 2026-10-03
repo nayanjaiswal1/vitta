@@ -1,7 +1,7 @@
 import { PiggyBank, ArrowRight } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 interface Props {
   income?: number;

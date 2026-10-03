@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { FormConfig } from '@/types/form.types';
 import { FormField } from './FormField';
 import { Loader2, ChevronDown, ChevronUp } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 import { cn } from '../../lib/utils';
 

@@ -1,3 +1,4 @@
+import { LoadingSpinner } from '@/design-system';
 import { Suspense, useEffect } from 'react';
 import { Routes, Route, Navigate, RouteObject } from 'react-router-dom';
 import { useAuthStore } from '@stores/authStore';
@@ -22,7 +23,7 @@ import { ResendVerificationPage } from '@features/auth/pages/ResendVerificationP
 const PageLoader = () => (
   <div className="flex items-center justify-center min-h-screen">
     <div className="text-center">
-      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
+      <LoadingSpinner size="lg" />
       <p className="mt-4 text-muted-foreground">Loading...</p>
     </div>
   </div>

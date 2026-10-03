@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Check, Plus } from 'lucide-react';
-import { Input, Label, Modal, Skeleton } from '@/design-system';
-import { Button } from '@/components/ui/button';
+import { Button, Input, Label, Modal, Skeleton } from '@/design-system';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useReports, useReportTemplates } from '../hooks/useReports';
 import { KIND_META } from '../config/reportMeta';

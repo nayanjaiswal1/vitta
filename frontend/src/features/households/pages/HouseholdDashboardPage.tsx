@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { Card, CardContent, CardHeader, CardTitle, QueryBoundary } from '@/design-system';
-import { Button } from '@/components/ui/button';
+import { Button, Card, CardContent, CardHeader, CardTitle, QueryBoundary } from '@/design-system';
 import { useAuthStore } from '@stores/authStore';
 import { useHousehold, useHouseholdSummary, useMembers } from '../hooks/useHouseholds';
 import { HouseholdRole } from '@/types/group.types';

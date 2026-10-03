@@ -12,9 +12,8 @@ import { useCurrency } from '@/hooks/useCurrency';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { useInvestments } from '../hooks/useInvestments';
 import { queryKeys } from '@/lib/queryKeys';
-import { Button } from '@/components/ui/button';
+import { Button, selectClassName } from '@/design-system';
 import { FormInput } from '@/components/ui/form-input';
-import { selectClassName } from '@/components/ui/select';
 import { hasNoDataYet } from '@/lib/utils';
 
 export default function InvestmentsPage() {

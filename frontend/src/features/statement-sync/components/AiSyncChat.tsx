@@ -16,10 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { categoriesApi } from '@services/api';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
+import { Badge, Button, Input, Textarea } from '@/design-system';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/stores/authStore';
 import { extractArrayData } from '@/utils/response';

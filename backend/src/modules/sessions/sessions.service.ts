@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, LessThan, IsNull } from 'typeorm';
+import { Repository, LessThan, IsNull, MoreThan, Not } from 'typeorm';
 import { Session, SessionDeviceInfo } from '@database/entities';
 import { SessionResponseDto } from './dto/session-response.dto';
 import { UAParser } from 'ua-parser-js';
@@ -48,7 +48,9 @@ export class SessionsService {
   }
 
   async getSessionById(sessionId: string): Promise<Session | null> {
-    return this.sessionRepository.findOne({ where: { id: sessionId } });
+    return this.sessionRepository.findOne({
+      where: { id: sessionId, revokedAt: IsNull(), expiresAt: MoreThan(new Date()) },
+    });
   }
 
   async getSessionByRefreshToken(refreshToken: string): Promise<Session | null> {
@@ -69,16 +71,12 @@ export class SessionsService {
   }
 
   async revokeAllSessions(userId: string, exceptSessionId?: string): Promise<number> {
-    const sessions = await this.sessionRepository.find({
-      where: { userId, revokedAt: IsNull() },
-    });
+    const result = await this.sessionRepository.update(
+      { userId, revokedAt: IsNull(), ...(exceptSessionId && { id: Not(exceptSessionId) }) },
+      { revokedAt: new Date() },
+    );
 
-    const toRevoke = sessions.filter((s) => s.id !== exceptSessionId);
-    const now = new Date();
-    for (const s of toRevoke) s.revokedAt = now;
-    await this.sessionRepository.save(toRevoke);
-
-    return toRevoke.length;
+    return result.affected ?? 0;
   }
 
   async updateSessionActivity(sessionId: string): Promise<void> {
@@ -104,15 +102,12 @@ export class SessionsService {
     const cutoffDate = new Date();
     cutoffDate.setDate(cutoffDate.getDate() - daysInactive);
 
-    const expiredSessions = await this.sessionRepository.find({
-      where: { lastActiveAt: LessThan(cutoffDate), revokedAt: IsNull() },
-    });
+    const result = await this.sessionRepository.update(
+      { lastActiveAt: LessThan(cutoffDate), revokedAt: IsNull() },
+      { revokedAt: new Date() },
+    );
 
-    const now = new Date();
-    for (const s of expiredSessions) s.revokedAt = now;
-    await this.sessionRepository.save(expiredSessions);
-
-    return expiredSessions.length;
+    return result.affected ?? 0;
   }
 
   async getUsersWithExpiredSessions(inactiveMinutes: number = 120): Promise<string[]> {

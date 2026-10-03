@@ -510,18 +510,17 @@ export class BudgetsService {
       order: { startDate: 'DESC' },
     });
 
-    const budgetsWithSpent = await Promise.all(
-      budgets.map(async (budget) => {
-        const spent = await this.calculateBudgetSpent(budget);
-        return {
-          ...budget,
-          spent,
-          percentage: (spent / Number(budget.amount)) * 100,
-          remaining: Number(budget.amount) - spent,
-          isOverBudget: spent > Number(budget.amount),
-        };
-      }),
-    );
+    const spentMap = await this.calculateBudgetsSpentBatch(budgets);
+    const budgetsWithSpent = budgets.map((budget) => {
+      const spent = spentMap.get(budget.id) || 0;
+      return {
+        ...budget,
+        spent,
+        percentage: (spent / Number(budget.amount)) * 100,
+        remaining: Number(budget.amount) - spent,
+        isOverBudget: spent > Number(budget.amount),
+      };
+    });
 
     return budgetsWithSpent;
   }
@@ -649,8 +648,15 @@ export class BudgetsService {
 
     // Process overall budgets in parallel
     const overallPromises = overallBudgets.map(async (budget) => {
-      const spent = await this.calculateBudgetSpent(budget);
-      return { budgetId: budget.id, spent };
+      const result = await this.transactionRepository
+        .createQueryBuilder('t')
+        .select('COALESCE(SUM(t.amount), 0)', 'total')
+        .where('t.userId = :userId', { userId })
+        .andWhere('t.type = :type', { type: TransactionType.EXPENSE })
+        .andWhere('t.date >= :startDate', { startDate: budget.startDate })
+        .andWhere('t.date <= :endDate', { endDate: budget.endDate })
+        .getRawOne();
+      return { budgetId: budget.id, spent: Number(result?.total) || 0 };
     });
 
     // Wait for all queries to complete in parallel
@@ -664,58 +670,7 @@ export class BudgetsService {
     return spentMap;
   }
 
-  /** Amount of `transaction` attributable to `categoryId` — sums matching line items when
-   * present (a split transaction's per-item portion), otherwise the whole amount if the
-   * transaction's own categoryId matches. */
-  private categoryAmountForTransaction(transaction: Transaction, categoryId: string): number {
-    if (transaction.lineItems?.length) {
-      return transaction.lineItems
-        .filter((item) => item.categoryId === categoryId)
-        .reduce((sum, item) => sum + Number(item.amount), 0);
-    }
-    return transaction.categoryId === categoryId ? Number(transaction.amount) : 0;
-  }
-
   private async calculateBudgetSpent(budget: Budget): Promise<number> {
-    const baseWhere = {
-      userId: budget.userId,
-      type: TransactionType.EXPENSE,
-      date: Between(budget.startDate, budget.endDate),
-    };
-
-    let transactions: Transaction[] = [];
-
-    if (budget.scope === 'category' && budget.categoryId) {
-      // Category-based budget — fetch every expense in range (not filtered by categoryId, since
-      // a matching line item's parent transaction may carry a different or no categoryId) and
-      // attribute per-transaction via categoryAmountForTransaction below.
-      transactions = await this.transactionRepository.find({
-        where: baseWhere,
-        relations: ['lineItems'],
-      });
-      return transactions.reduce(
-        (sum, t) => sum + this.categoryAmountForTransaction(t, budget.categoryId as string),
-        0,
-      );
-    } else if (budget.scope === 'tag' && budget.tagId) {
-      // Tag-based budget - need to join with tags
-      transactions = await this.transactionRepository
-        .createQueryBuilder('transaction')
-        .innerJoin('transaction.tagLinks', 'tagLink')
-        .where('transaction.userId = :userId', { userId: budget.userId })
-        .andWhere('tagLink.tagId = :tagId', { tagId: budget.tagId })
-        .andWhere('transaction.type = :type', { type: TransactionType.EXPENSE })
-        .andWhere('transaction.date BETWEEN :startDate AND :endDate', {
-          startDate: budget.startDate,
-          endDate: budget.endDate,
-        })
-        .andWhere('transaction.deletedAt IS NULL')
-        .getMany();
-    } else {
-      // Overall budget - all expenses
-      transactions = await this.transactionRepository.find({ where: baseWhere });
-    }
-
-    return transactions.reduce((sum, t) => sum + Number(t.amount), 0);
+    return (await this.calculateBudgetsSpentBatch([budget])).get(budget.id) ?? 0;
   }
 }

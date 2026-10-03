@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuthStore } from '@stores/authStore';
 import Logo from './Logo';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 import {
   LayoutDashboard,
   ArrowLeftRight,
@@ -12,7 +12,6 @@ import {
   TrendingUp,
   BarChart3,
   Lightbulb,
-  HandCoins,
   Sparkles,
   Upload,
   Mail,
@@ -32,7 +31,6 @@ const navigation = [
   { name: 'Budgets', href: '/budgets', icon: Target },
   { name: 'Groups', href: '/groups', icon: Users },
   { name: 'Investments', href: '/investments', icon: TrendingUp },
-  { name: 'Lend/Borrow', href: '/lend-borrow', icon: HandCoins },
   { name: 'Analytics', href: '/analytics', icon: BarChart3 },
   { name: 'Insights', href: '/insights', icon: Lightbulb },
   { name: 'AI Assistant', href: '/ai', icon: Sparkles },

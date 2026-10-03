@@ -3,7 +3,7 @@ import { FieldValues, UseFormReturn } from 'react-hook-form';
 import { FieldConfig } from '@/types/form.types';
 import { FieldWrapper } from './FieldWrapper';
 import { ChevronDown } from 'lucide-react';
-import { selectClassName } from '@/components/ui/select';
+import { selectClassName } from '@/design-system';
 import { cn } from '@/lib/utils';
 
 interface SelectFieldProps<TFieldValues extends FieldValues> {

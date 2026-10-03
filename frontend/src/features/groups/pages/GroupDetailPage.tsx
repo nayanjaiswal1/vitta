@@ -14,7 +14,7 @@ import {
   Calendar,
 } from 'lucide-react';
 import { StatusBar } from '@/components/ui/StatusBar';
-import { Badge } from '@/components/ui/badge';
+import { Badge, Button } from '@/design-system';
 import { LoadingSpinner } from '@/design-system';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useConfirm } from '@/hooks/useConfirm';
@@ -24,7 +24,6 @@ import { AddExpenseModal } from '../components/AddExpenseModal';
 import { AddMemberModal } from '../components/AddMemberModal';
 import { useAuthStore } from '@stores/authStore';
 import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
-import { Button } from '@/components/ui/button';
 import { Tabs } from '@components/tabs';
 import { useUrlTab } from '@hooks/useUrlTab';
 

@@ -5,7 +5,7 @@ import { accountLabel, isInflow, netAmount, transactionKind } from '../utils/tra
 import { VirtualCardList } from '@/components/virtual';
 import { useCurrency } from '@/hooks/useCurrency';
 import { TransactionIcon } from './TransactionIcon';
-import { EmptyState } from '@/components/ui/EmptyState';
+import { EmptyState } from '@/design-system';
 import { cn } from '@/lib/utils';
 import type { Transaction } from '@/types/entities';
 

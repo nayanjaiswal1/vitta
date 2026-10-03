@@ -6,7 +6,7 @@
 
 import { cn } from '@/lib/utils';
 import { LucideIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 export interface SelectableCardProps {
   isSelected: boolean;

@@ -1,3 +1,4 @@
+import { LoadingSpinner } from '@/design-system';
 import { cn } from '@/lib/utils';
 import { useState, useEffect } from 'react';
 import { useMutation } from '@tanstack/react-query';
@@ -104,7 +105,7 @@ export default function Enable2FAModal({ isOpen, onClose, onSuccess }: Enable2FA
         <div className="space-y-6">
           {enableMutation.isPending ? (
             <div className="flex justify-center py-8">
-              <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+              <LoadingSpinner size="md" />
             </div>
           ) : enableMutation.error ? (
             <div className="rounded-md bg-error p-4">

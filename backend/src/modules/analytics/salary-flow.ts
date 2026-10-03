@@ -158,11 +158,23 @@ export function buildSalaryFlow({
     .map(([id, c]) => ({ categoryId: id === 'uncategorized' ? null : id, ...c }))
     .filter((c) => c.amount > 0)
     .sort((a, b) => b.amount - a.amount);
-  const others = ranked.slice(TOP_CATEGORIES).reduce((sum, c) => sum + c.amount, 0);
+  const rest = ranked.slice(TOP_CATEGORIES);
+  const others = rest.reduce((sum, c) => sum + c.amount, 0);
   const categories = [
     ...ranked.slice(0, TOP_CATEGORIES),
     ...(others > 0
-      ? [{ categoryId: null, name: 'Others', icon: null, color: null, amount: others, count: 0 }]
+      ? [
+          {
+            categoryId: null,
+            // Uncategorised spending in the tail has no id; the rest are opened together.
+            categoryIds: rest.flatMap((c) => (c.categoryId ? [c.categoryId] : [])),
+            name: 'Others',
+            icon: null,
+            color: null,
+            amount: others,
+            count: 0,
+          },
+        ]
       : []),
   ].map(({ count: _count, ...c }) => ({
     ...c,

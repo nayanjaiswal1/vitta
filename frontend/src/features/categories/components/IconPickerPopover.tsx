@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import * as LucideIcons from 'lucide-react';
 import { Tag } from 'lucide-react';
-import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
+import { Popover, PopoverTrigger, PopoverContent } from '@/design-system';
 import { CATEGORY_ICON_VOCABULARY } from '../constants/categoryIconVocabulary';
 
 function ResolvedIcon({ name, className }: { name?: string | null; className?: string }) {

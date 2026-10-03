@@ -4,7 +4,7 @@ import { Check, ChevronRight, Search, Users } from 'lucide-react';
 import { groupsApi } from '@services/api';
 import { useAuthStore } from '@/stores/authStore';
 import { useCurrency } from '@/hooks/useCurrency';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 import { AddParticipantForm } from './AddParticipantForm';
 import { memberDisplayName, splitEqually } from '../utils/splitMath';
 

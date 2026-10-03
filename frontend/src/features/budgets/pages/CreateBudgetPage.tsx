@@ -7,7 +7,7 @@ import { useCurrency } from '@/hooks/useCurrency';
 import { useSetPageTitle } from '@/contexts/PageTitleContext';
 
 import { Sparkles } from 'lucide-react';
-import { EmptyState } from '@/components/ui/EmptyState';
+import { EmptyState } from '@/design-system';
 import { BudgetHeader } from '../components/BudgetHeader';
 import { CategorySearch } from '../components/CategorySearch';
 import { CategoryRow } from '../components/CategoryRow';
@@ -67,11 +67,10 @@ export default function CreateBudgetPage() {
       const [year, month] = budgetMonth.split('-').map(Number);
       const startDate = new Date(year, month - 1, 1);
       const endDate = new Date(year, month, 0);
-      const monthLabel = startDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 
       const promises = categoryBudgets.map((cb) =>
         createBudget.mutateAsync({
-          name: `${cb.categoryName} - ${monthLabel}`,
+          name: cb.categoryName,
           amount: cb.amount,
           period: 'monthly',
           type: 'category',

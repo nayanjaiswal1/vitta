@@ -4,7 +4,7 @@
 
 import { memo } from 'react';
 import { Wallet, Plus } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 interface AccountsEmptyStateProps {
   onAddAccount: () => void;

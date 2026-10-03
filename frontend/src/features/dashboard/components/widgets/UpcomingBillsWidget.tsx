@@ -3,7 +3,7 @@ import { differenceInDays } from 'date-fns';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useNavigate } from 'react-router-dom';
 import type { Bill as ApiBill } from '@/types/api.types';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 interface Bill extends ApiBill {
   category?: string;

@@ -36,8 +36,7 @@ import {
   transactionKind,
 } from '../utils/transactionKind';
 import { useCurrency } from '@/hooks/useCurrency';
-import { Button } from '@/components/ui/button';
-import { selectClassName } from '@/components/ui/select';
+import { Button, selectClassName } from '@/design-system';
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { ConfigDrivenActionMenu } from '@/components/transaction/ConfigDrivenActionMenu';
 import {
@@ -147,7 +146,7 @@ export default function TransactionDetailDrawer({
     const routes: Record<string, string> = {
       investment: `/investments/${linkedId}`,
       shared_expense: `/groups/${linkedId}`,
-      lend_borrow: `/lend-borrow/${linkedId}`,
+      lend_borrow: `/groups/${linkedId}`,
       group: `/groups/${linkedId}`,
       recurring: `/transactions/${linkedId}`,
     };
@@ -227,15 +226,16 @@ export default function TransactionDetailDrawer({
                           </p>
                         )}
                         {transaction.refundOf && (
-                          <button
+                          <Button
                             type="button"
-                            className="text-xs text-primary hover:underline"
+                            variant="link"
+                            className="h-auto p-0 text-xs"
                             onClick={() =>
                               navigate(`/transactions?transactionId=${transaction.refundOf.id}`)
                             }
                           >
                             on {transaction.refundOf.description}
-                          </button>
+                          </Button>
                         )}
                       </div>
                     </div>

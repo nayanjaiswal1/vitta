@@ -1,6 +1,6 @@
 import { AlertTriangle, CheckCircle } from 'lucide-react';
 import Modal from '../../../components/ui/Modal';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 import type { TransactionDisplay } from '@/types/transaction.types';
 
 interface MergeConfirmModalProps {

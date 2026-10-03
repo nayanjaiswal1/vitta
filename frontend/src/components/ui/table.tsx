@@ -1,7 +1,17 @@
 import React from 'react';
 
-export const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(
-  ({ className = '', ...props }, ref) => (
+/** `compact` strips every built-in style and the overflow wrapper; callers style via className. */
+const CompactContext = React.createContext(false);
+
+export const Table = React.forwardRef<
+  HTMLTableElement,
+  React.HTMLAttributes<HTMLTableElement> & { compact?: boolean }
+>(({ className = '', compact = false, ...props }, ref) =>
+  compact ? (
+    <CompactContext.Provider value>
+      <table ref={ref} className={className} {...props} />
+    </CompactContext.Provider>
+  ) : (
     <div className="relative w-full overflow-auto">
       <table ref={ref} className={`w-full caption-bottom text-sm ${className}`} {...props} />
     </div>
@@ -13,7 +23,11 @@ export const TableHeader = React.forwardRef<
   HTMLTableSectionElement,
   React.HTMLAttributes<HTMLTableSectionElement>
 >(({ className = '', ...props }, ref) => (
-  <thead ref={ref} className={`[&_tr]:border-b ${className}`} {...props} />
+  <thead
+    ref={ref}
+    className={`${React.useContext(CompactContext) ? '' : '[&_tr]:border-b'} ${className}`}
+    {...props}
+  />
 ));
 TableHeader.displayName = 'TableHeader';
 
@@ -21,7 +35,11 @@ export const TableBody = React.forwardRef<
   HTMLTableSectionElement,
   React.HTMLAttributes<HTMLTableSectionElement>
 >(({ className = '', ...props }, ref) => (
-  <tbody ref={ref} className={`[&_tr:last-child]:border-0 ${className}`} {...props} />
+  <tbody
+    ref={ref}
+    className={`${React.useContext(CompactContext) ? '' : '[&_tr:last-child]:border-0'} ${className}`}
+    {...props}
+  />
 ));
 TableBody.displayName = 'TableBody';
 
@@ -43,7 +61,7 @@ export const TableRow = React.forwardRef<
 >(({ className = '', ...props }, ref) => (
   <tr
     ref={ref}
-    className={`border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted ${className}`}
+    className={`${React.useContext(CompactContext) ? '' : 'border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted'} ${className}`}
     {...props}
   />
 ));
@@ -55,7 +73,7 @@ export const TableHead = React.forwardRef<
 >(({ className = '', ...props }, ref) => (
   <th
     ref={ref}
-    className={`h-11 px-4 text-left align-middle text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground [&:has([role=checkbox])]:pr-0 ${className}`}
+    className={`${React.useContext(CompactContext) ? '' : 'h-11 px-4 text-left align-middle text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground [&:has([role=checkbox])]:pr-0'} ${className}`}
     {...props}
   />
 ));
@@ -67,7 +85,7 @@ export const TableCell = React.forwardRef<
 >(({ className = '', ...props }, ref) => (
   <td
     ref={ref}
-    className={`p-4 align-middle [&:has([role=checkbox])]:pr-0 ${className}`}
+    className={`${React.useContext(CompactContext) ? '' : 'p-4 align-middle [&:has([role=checkbox])]:pr-0'} ${className}`}
     {...props}
   />
 ));

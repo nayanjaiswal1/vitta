@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { X, Plus, Trash2, Check, AlertCircle } from 'lucide-react';
+import { Plus, Trash2, Check, AlertCircle } from 'lucide-react';
 import { Button } from '@/design-system';
+import Modal from '@/components/ui/Modal';
 import { categoriesApi } from '@services/api';
 import { useCurrency } from '@/hooks/useCurrency';
 import { toast } from 'react-hot-toast';
@@ -121,8 +122,6 @@ export function CreateTransactionsFromDiffModal({
     }
   };
 
-  if (!isOpen) return null;
-
   const formattedDate = new Date(date + 'T00:00:00').toLocaleDateString('default', {
     weekday: 'short',
     year: 'numeric',
@@ -131,22 +130,14 @@ export function CreateTransactionsFromDiffModal({
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div className="fixed inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative bg-card border border-border rounded-xl shadow-xl w-full max-w-xl mx-4 max-h-[90vh] flex flex-col">
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-border">
-          <div>
-            <h2 className="text-lg font-semibold text-foreground">Create Transactions</h2>
-            <p className="text-sm text-muted-foreground mt-0.5">
-              Split the balance difference into transactions
-            </p>
-          </div>
-          <Button variant="ghost" size="icon" onClick={onClose}>
-            <X className="h-4 w-4" />
-          </Button>
-        </div>
-
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Create Transactions"
+      description="Split the balance difference into transactions"
+      size="xl"
+    >
+      <div className="-mx-5">
         {/* Info bar */}
         <div className="px-6 py-3 bg-muted/50 border-b border-border text-sm space-y-1">
           <div className="flex justify-between">
@@ -181,7 +172,7 @@ export function CreateTransactionsFromDiffModal({
         </div>
 
         {/* Transaction rows */}
-        <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3">
+        <div className="px-6 py-4 space-y-3">
           {rows.map((row, _index) => (
             <div
               key={row.id}
@@ -310,6 +301,6 @@ export function CreateTransactionsFromDiffModal({
           </div>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react';
 import { Combobox, Transition } from '@headlessui/react';
 import { Check, X, Plus, Search } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 import type { CreatableMultiSelectProps } from '@/types/common.types';
 
 // Re-export for backwards compatibility

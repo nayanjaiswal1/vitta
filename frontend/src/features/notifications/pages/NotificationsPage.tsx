@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { notificationsApi } from '@services/api';
 import { useState } from 'react';
+import { queryKeys } from '@/lib/queryKeys';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -19,20 +20,18 @@ export default function NotificationsPage() {
   const { data: notifications, isLoading } = useQuery({
     queryKey: ['notifications', filter],
     queryFn: () => notificationsApi.getAll(filter === 'unread' ? { isRead: false } : undefined),
-    refetchInterval: 30000, // Refetch every 30 seconds
   });
 
   const { data: unreadCount } = useQuery({
-    queryKey: ['notifications-unread-count'],
+    // Same key as the header bell, which already polls this count
+    queryKey: queryKeys.notifications.unreadCount(),
     queryFn: notificationsApi.getUnreadCount,
-    refetchInterval: 30000,
   });
 
   const markReadMutation = useMutation({
     mutationFn: notificationsApi.markAsRead,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
-      queryClient.invalidateQueries({ queryKey: ['notifications-unread-count'] });
     },
   });
 
@@ -40,7 +39,6 @@ export default function NotificationsPage() {
     mutationFn: notificationsApi.markAllAsRead,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
-      queryClient.invalidateQueries({ queryKey: ['notifications-unread-count'] });
     },
   });
 
@@ -48,7 +46,6 @@ export default function NotificationsPage() {
     mutationFn: notificationsApi.delete,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
-      queryClient.invalidateQueries({ queryKey: ['notifications-unread-count'] });
     },
   });
 

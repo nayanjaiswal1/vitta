@@ -1,6 +1,5 @@
 import { Download, Loader2, Trash2 } from 'lucide-react';
-import { Badge, Skeleton } from '@/design-system';
-import { Button } from '@/components/ui/button';
+import { Button, Badge, Skeleton } from '@/design-system';
 import { useGeneratedReports } from '../hooks/useReports';
 import { FORMAT_LABEL } from '../config/reportMeta';
 import type { GeneratedReport, Report } from '../types';

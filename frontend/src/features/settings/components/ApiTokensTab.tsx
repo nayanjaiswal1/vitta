@@ -1,16 +1,17 @@
 import { useState } from 'react';
 import { Bot, Plus, Copy, Trash2, CheckCircle, XCircle, Key, AlertCircle } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
 import {
+  Button,
+  Input,
+  Label,
+  Switch,
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogFooter,
-} from '@/components/ui/dialog';
+  QueryBoundary,
+} from '@/design-system';
 import {
   useApiTokens,
   useTokenStats,
@@ -19,7 +20,6 @@ import {
   useRevokeToken,
 } from '../hooks/useApiTokens';
 import { useToast } from '@/hooks/use-toast';
-import { QueryBoundary } from '@/design-system';
 
 export default function ApiTokensTab() {
   const { toast } = useToast();

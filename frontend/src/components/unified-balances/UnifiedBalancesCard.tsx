@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
-import { groupsApi, lendBorrowApi } from '@services/api';
+import { groupsApi } from '@services/api';
 import { Users, TrendingUp, TrendingDown, DollarSign } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 export function UnifiedBalancesCard() {
   const navigate = useNavigate();
@@ -14,21 +14,13 @@ export function UnifiedBalancesCard() {
     queryFn: groupsApi.getUnifiedBalances,
   });
 
-  const { data: lendBorrowSummary } = useQuery({
-    queryKey: ['lend-borrow-summary'],
-    queryFn: lendBorrowApi.getSummary,
-  });
-
   const groupsData = (unifiedBalances as any)?.summary || {
     totalOwed: 0,
     totalOwing: 0,
     netPosition: 0,
   };
-  const lendBorrowData = lendBorrowSummary || { totalOwed: 0, totalOwing: 0 };
-
-  // Combined totals
-  const totalOwed = Number(groupsData.totalOwed || 0) + Number(lendBorrowData.totalOwed || 0);
-  const totalOwing = Number(groupsData.totalOwing || 0) + Number(lendBorrowData.totalOwing || 0);
+  const totalOwed = Number(groupsData.totalOwed || 0);
+  const totalOwing = Number(groupsData.totalOwing || 0);
   const netPosition = totalOwed - totalOwing;
 
   return (
@@ -96,36 +88,10 @@ export function UnifiedBalancesCard() {
             </p>
           </div>
         </div>
-
-        <div
-          className="flex items-center justify-between rounded-lg border border-border p-3 hover:bg-muted/10 cursor-pointer transition-colors"
-          onClick={() => navigate('/lend-borrow')}
-        >
-          <div>
-            <p className="text-sm font-medium text-muted-foreground">Lend & Borrow</p>
-            <p className="text-xs text-muted-foreground">Individual debt tracking</p>
-          </div>
-          <div className="text-right">
-            <p className="text-sm font-semibold text-success">
-              +{formatLocale(lendBorrowData.totalOwed || 0)}
-            </p>
-            <p className="text-sm font-semibold text-destructive">
-              -{formatLocale(lendBorrowData.totalOwing || 0)}
-            </p>
-          </div>
-        </div>
       </div>
 
       {/* Quick Actions */}
       <div className="mt-4 flex gap-2">
-        <Button
-          onClick={() => navigate('/lend-borrow/new')}
-          variant="outline"
-          size="sm"
-          className="flex-1"
-        >
-          Add Lend/Borrow
-        </Button>
         <Button
           onClick={() => navigate('/groups/new')}
           variant="default"

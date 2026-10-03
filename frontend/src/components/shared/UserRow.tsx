@@ -6,7 +6,7 @@
 
 import { Check, User, Users, Mail, UserPlus, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 // Avatar component for user display
 export interface UserAvatarProps {
@@ -96,7 +96,10 @@ function SelectionIndicator({ isSelected, size = 'md' }: SelectionIndicatorProps
 
 // Status badge for user search results
 export type UserStatus =
-  'EXISTING_FRIEND' | 'USER_EXISTS_NOT_FRIEND' | 'USER_INACTIVE' | 'USER_NOT_FOUND_INVITED';
+  | 'EXISTING_FRIEND'
+  | 'USER_EXISTS_NOT_FRIEND'
+  | 'USER_INACTIVE'
+  | 'USER_NOT_FOUND_INVITED';
 
 interface StatusBadgeProps {
   status: UserStatus;

@@ -1,10 +1,11 @@
 ﻿import { useState, useEffect } from 'react';
 import { invalidateTransactionData } from '@config/queryClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { X, FileText, Loader2, Eye, Check, RefreshCw } from 'lucide-react';
+import { FileText, Loader2, Eye, Check, RefreshCw } from 'lucide-react';
 import { transactionsApi } from '@services/api';
 import { toast } from 'react-hot-toast';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
+import Modal from '@/components/ui/Modal';
 
 interface DocumentHistoryModalProps {
   isOpen: boolean;
@@ -96,21 +97,13 @@ export default function DocumentHistoryModal({ isOpen, onClose }: DocumentHistor
     confirmMutation.mutate({ accountId, extractedData });
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="rounded-lg bg-card p-6 shadow-xl w-full max-w-3xl max-h-[80vh] overflow-hidden flex flex-col">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-foreground">Document Processing History</h3>
-          <div className="flex items-center gap-2">
-            <Button onClick={() => refetch()} variant="ghost" size="icon" title="Refresh">
-              <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
-            </Button>
-            <Button onClick={onClose} variant="ghost" size="icon">
-              <X className="h-5 w-5" />
-            </Button>
-          </div>
+    <>
+      <Modal isOpen={isOpen} onClose={onClose} title="Document Processing History" size="3xl">
+        <div className="flex justify-end py-2">
+          <Button onClick={() => refetch()} variant="ghost" size="icon" title="Refresh">
+            <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
+          </Button>
         </div>
 
         {isLoading ? (
@@ -197,93 +190,90 @@ export default function DocumentHistoryModal({ isOpen, onClose }: DocumentHistor
             </table>
           </div>
         )}
+      </Modal>
 
-        {/* Detail Modal */}
-        {selectedRequest && (
-          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50">
-            <div className="rounded-lg bg-card p-6 shadow-xl w-full max-w-md mx-4">
-              <div className="flex items-center justify-between mb-4">
-                <h4 className="font-semibold">Extracted Data</h4>
-                <Button onClick={() => setSelectedRequest(null)} variant="ghost" size="icon">
-                  <X className="h-5 w-5" />
-                </Button>
-              </div>
-
-              <div className="space-y-3">
-                {selectedRequest.responses?.[0]?.extractedData && (
-                  <>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Merchant</p>
-                      <p className="font-medium">
-                        {selectedRequest.responses[0].extractedData.merchantName || 'Not specified'}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Amount</p>
-                      <p className="font-medium">
-                        ${selectedRequest.responses[0].extractedData.amount?.toFixed(2)}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Date</p>
-                      <p className="font-medium">
-                        {selectedRequest.responses[0].extractedData.date
-                          ? new Date(
-                              selectedRequest.responses[0].extractedData.date,
-                            ).toLocaleDateString()
-                          : 'Not specified'}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Category</p>
-                      <p className="font-medium">
-                        {selectedRequest.responses[0].extractedData.category}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Description</p>
-                      <p className="font-medium">
-                        {selectedRequest.responses[0].extractedData.description}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Confidence</p>
-                      <span
-                        className={`inline-block px-2 py-1 rounded text-xs font-medium ${
-                          (selectedRequest.responses[0].confidence || 0) > 70
-                            ? 'bg-success/10 text-success'
-                            : 'bg-warning/10 text-warning'
-                        }`}
-                      >
-                        {selectedRequest.responses[0].confidence}%
-                      </span>
-                    </div>
-                  </>
+      <Modal
+        isOpen={!!selectedRequest}
+        onClose={() => setSelectedRequest(null)}
+        title="Extracted Data"
+        footer={
+          selectedRequest && (
+            <>
+              <Button
+                onClick={() => handleConfirm(selectedRequest)}
+                disabled={confirmMutation.isPending}
+                variant="default"
+                className="flex-1 flex items-center justify-center gap-2"
+              >
+                {confirmMutation.isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Check className="h-4 w-4" />
                 )}
-              </div>
-
-              <div className="mt-4 flex gap-2">
-                <Button
-                  onClick={() => handleConfirm(selectedRequest)}
-                  disabled={confirmMutation.isPending}
-                  variant="default"
-                  className="flex-1 flex items-center justify-center gap-2"
-                >
-                  {confirmMutation.isPending ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Check className="h-4 w-4" />
-                  )}
-                  Approve & Create Transaction
-                </Button>
-                <Button onClick={() => setSelectedRequest(null)} variant="outline">
-                  Close
-                </Button>
-              </div>
-            </div>
+                Approve & Create Transaction
+              </Button>
+              <Button onClick={() => setSelectedRequest(null)} variant="outline">
+                Close
+              </Button>
+            </>
+          )
+        }
+      >
+        {selectedRequest && (
+          <div className="space-y-3 pt-4">
+            {selectedRequest.responses?.[0]?.extractedData && (
+              <>
+                <div>
+                  <p className="text-xs text-muted-foreground">Merchant</p>
+                  <p className="font-medium">
+                    {selectedRequest.responses[0].extractedData.merchantName || 'Not specified'}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Amount</p>
+                  <p className="font-medium">
+                    ${selectedRequest.responses[0].extractedData.amount?.toFixed(2)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Date</p>
+                  <p className="font-medium">
+                    {selectedRequest.responses[0].extractedData.date
+                      ? new Date(
+                          selectedRequest.responses[0].extractedData.date,
+                        ).toLocaleDateString()
+                      : 'Not specified'}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Category</p>
+                  <p className="font-medium">
+                    {selectedRequest.responses[0].extractedData.category}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Description</p>
+                  <p className="font-medium">
+                    {selectedRequest.responses[0].extractedData.description}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Confidence</p>
+                  <span
+                    className={`inline-block px-2 py-1 rounded text-xs font-medium ${
+                      (selectedRequest.responses[0].confidence || 0) > 70
+                        ? 'bg-success/10 text-success'
+                        : 'bg-warning/10 text-warning'
+                    }`}
+                  >
+                    {selectedRequest.responses[0].confidence}%
+                  </span>
+                </div>
+              </>
+            )}
           </div>
         )}
-      </div>
-    </div>
+      </Modal>
+    </>
   );
 }

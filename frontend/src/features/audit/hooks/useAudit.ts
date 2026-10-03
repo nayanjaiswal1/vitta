@@ -10,7 +10,6 @@ export const useAuditLogs = (filters: AuditFilters = {}) => {
     queryKey: ['audit-logs', filters],
     queryFn: () => auditApi.getAll(filters),
     staleTime: 60 * 1000, // 1 minute
-    refetchOnWindowFocus: true,
   });
 };
 
@@ -21,8 +20,7 @@ export const useAuditStatistics = () => {
   return useQuery({
     queryKey: ['audit-statistics'],
     queryFn: () => auditApi.getStatistics(),
-    refetchInterval: 30 * 1000, // Auto-refresh every 30 seconds
-    staleTime: 15 * 1000, // 15 seconds
+    staleTime: 60 * 1000, // 1 minute
     retry: 1, // Only retry once
     enabled: true, // Always enabled
   });

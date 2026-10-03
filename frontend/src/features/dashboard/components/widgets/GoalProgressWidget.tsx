@@ -2,7 +2,7 @@ import { Target } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useCurrency } from '@/hooks/useCurrency';
 import type { Goal as ApiGoal } from '@/types/api.types';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 interface Goal extends ApiGoal {
   category?: string;

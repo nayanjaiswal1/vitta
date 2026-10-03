@@ -4,8 +4,7 @@ import { splitwiseApi } from '@services/api';
 import { RefreshCw, Trash2, CheckCircle, XCircle, KeyRound } from 'lucide-react';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Button, Badge } from '@/design-system';
 import { useToast } from '@/hooks/use-toast';
 
 /**

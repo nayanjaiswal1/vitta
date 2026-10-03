@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Search, Sparkles } from 'lucide-react';
 import type { Category } from '@/types/entities';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 interface CategorySearchProps {
   categories: Category[];

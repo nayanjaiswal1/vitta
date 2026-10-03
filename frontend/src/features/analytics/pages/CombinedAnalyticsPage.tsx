@@ -5,13 +5,14 @@ import { useUrlParams } from '@hooks/useUrlParams';
 import { useUrlTab } from '@hooks/useUrlTab';
 import { exportApi } from '@services/api';
 import { toast } from 'react-hot-toast';
-import { Button } from '@/components/ui/button';
 import {
+  Button,
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
-} from '@/components/ui/dropdown-menu';
+} from '@/design-system';
+import { DatePicker } from '@/components/ui/date-picker';
 import type { ExportFormat } from '@/types/common.types';
 import AnalyticsPage from './AnalyticsPage';
 import InsightsDashboardPage from '@features/insights/pages/InsightsDashboardPage';
@@ -92,21 +93,17 @@ export default function CombinedAnalyticsPage() {
                 </option>
               ))}
             </select>
-            <input
-              type="date"
+            <DatePicker
               value={startDate}
               max={endDate}
-              onChange={(e) => setParams({ range: 'custom', startDate: e.target.value })}
-              className={dateInput}
+              onChange={(value) => setParams({ range: 'custom', startDate: value })}
               aria-label="From"
             />
             <span className="text-sm text-muted-foreground">–</span>
-            <input
-              type="date"
+            <DatePicker
               value={endDate}
               min={startDate}
-              onChange={(e) => setParams({ range: 'custom', endDate: e.target.value })}
-              className={dateInput}
+              onChange={(value) => setParams({ range: 'custom', endDate: value })}
               aria-label="To"
             />
             <DropdownMenu>

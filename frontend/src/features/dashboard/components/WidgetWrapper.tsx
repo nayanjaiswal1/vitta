@@ -4,7 +4,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { GripVertical, X, Settings, Eye, EyeOff } from 'lucide-react';
 import { WidgetConfig } from '../api/dashboard-preferences.api';
 import { getWidgetDefinition } from '../config/widgetRegistry';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 interface Props {
   widget: WidgetConfig;

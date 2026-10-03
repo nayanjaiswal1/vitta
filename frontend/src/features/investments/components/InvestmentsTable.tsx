@@ -1,8 +1,17 @@
 import { Edit, Trash2, TrendingUp } from 'lucide-react';
 import { format } from 'date-fns';
 import { useCurrency } from '@/hooks/useCurrency';
-import { EmptyState, LoadingState } from '@/components/ui/EmptyState';
-import { Button } from '@/components/ui/button';
+import {
+  EmptyState,
+  LoadingState,
+  Button,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/design-system';
 import type { Investment } from '@/types';
 
 interface InvestmentsTableProps {
@@ -42,61 +51,61 @@ export function InvestmentsTable({
 
   return (
     <div className="overflow-hidden rounded-lg bg-card shadow">
-      <table className="min-w-full divide-y divide-border">
-        <thead className="bg-muted/50">
-          <tr>
-            <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+      <Table compact className="min-w-full divide-y divide-border">
+        <TableHeader className="bg-muted/50">
+          <TableRow>
+            <TableHead className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
               Investment
-            </th>
-            <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            </TableHead>
+            <TableHead className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
               Type
-            </th>
-            <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            </TableHead>
+            <TableHead className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
               Invested
-            </th>
-            <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            </TableHead>
+            <TableHead className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
               Current Value
-            </th>
-            <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            </TableHead>
+            <TableHead className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
               Return
-            </th>
-            <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            </TableHead>
+            <TableHead className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
               ROI %
-            </th>
-            <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            </TableHead>
+            <TableHead className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
               Purchase Date
-            </th>
-            <th className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            </TableHead>
+            <TableHead className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-muted-foreground">
               Actions
-            </th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border bg-card">
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody className="divide-y divide-border bg-card">
           {Array.isArray(investments) &&
             investments.map((investment) => {
               const roi = investment.currentValue - investment.investedAmount;
               const roiPercentage = (roi / investment.investedAmount) * 100;
 
               return (
-                <tr key={investment.id} className="hover:bg-muted/50">
-                  <td className="whitespace-nowrap px-6 py-4">
+                <TableRow key={investment.id} className="hover:bg-muted/50">
+                  <TableCell className="whitespace-nowrap px-6 py-4">
                     <div className="text-sm font-medium text-foreground">{investment.name}</div>
                     {investment.symbol && (
                       <div className="text-sm text-muted-foreground">{investment.symbol}</div>
                     )}
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4 text-sm capitalize text-muted-foreground">
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap px-6 py-4 text-sm capitalize text-muted-foreground">
                     {investment.type}
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4 text-sm text-foreground">
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap px-6 py-4 text-sm text-foreground">
                     {symbol()}
                     {Number(investment.investedAmount).toFixed(2)}
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4 text-sm text-foreground">
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap px-6 py-4 text-sm text-foreground">
                     {symbol()}
                     {Number(investment.currentValue).toFixed(2)}
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4">
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap px-6 py-4">
                     <span
                       className={`text-sm font-semibold ${
                         roi >= 0 ? 'text-success' : 'text-destructive'
@@ -106,8 +115,8 @@ export function InvestmentsTable({
                       {symbol()}
                       {roi.toFixed(2)}
                     </span>
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4">
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap px-6 py-4">
                     <span
                       className={`text-sm font-semibold ${
                         roiPercentage >= 0 ? 'text-success' : 'text-destructive'
@@ -116,14 +125,14 @@ export function InvestmentsTable({
                       {roiPercentage >= 0 ? '+' : ''}
                       {roiPercentage.toFixed(2)}%
                     </span>
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4 text-sm text-muted-foreground">
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap px-6 py-4 text-sm text-muted-foreground">
                     {format(
                       new Date(investment.purchaseDate ?? investment.investmentDate),
                       'MMM dd, yyyy',
                     )}
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
                     <Button
                       variant="ghost"
                       size="icon"
@@ -140,12 +149,12 @@ export function InvestmentsTable({
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               );
             })}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }

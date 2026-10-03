@@ -84,17 +84,6 @@ export const queryKeys = {
     detail: (id: string) => [...queryKeys.tags.all, 'detail', id] as const,
   },
 
-  // Lend/Borrow
-  lendBorrow: {
-    all: ['lend-borrow'] as const,
-    lists: () => [...queryKeys.lendBorrow.all, 'list'] as const,
-    list: (filters: unknown, search?: string) =>
-      [...queryKeys.lendBorrow.lists(), filters, search] as const,
-    summary: () => [...queryKeys.lendBorrow.all, 'summary'] as const,
-    details: () => [...queryKeys.lendBorrow.all, 'detail'] as const,
-    detail: (id: string) => [...queryKeys.lendBorrow.details(), id] as const,
-  },
-
   // Groups
   groups: {
     all: ['groups'] as const,

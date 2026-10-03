@@ -18,7 +18,7 @@ export { settingsApi } from './settings.api';
 
 // Groups & Sharing
 export { groupsApi } from './groups.api';
-export { lendBorrowApi, sharedExpensesApi } from './lendBorrow.api';
+export { sharedExpensesApi } from './sharedExpenses.api';
 export { splitwiseApi } from './splitwise.api';
 export type { SplitwiseStatus } from './splitwise.api';
 

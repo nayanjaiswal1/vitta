@@ -1,11 +1,11 @@
+import { LoadingSpinner, Button, EmptyState } from '@/design-system';
 import { useSessionsManagement } from '../hooks/useSessions';
 import type { DeviceInfo } from '@/types/auth.types';
 import { Monitor, Smartphone, Tablet, MapPin, Clock, AlertTriangle, LogOut } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { getAxiosErrorMessage } from '@/utils/response';
 import { useEntityModal } from '@/hooks/useEntityModal';
-import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/ui/EmptyState';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 
 export default function SessionsTab() {
   const revokeAllModal = useEntityModal<void>();
@@ -88,7 +88,7 @@ export default function SessionsTab() {
       {/* Loading State */}
       {isLoading && (
         <div className="flex items-center justify-center py-12">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+          <LoadingSpinner size="md" />
         </div>
       )}
 
@@ -213,56 +213,30 @@ export default function SessionsTab() {
       )}
 
       {/* Revoke Session Confirmation Modal */}
-      {revokeSessionModal.open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-lg bg-card border border-border p-4 md:p-6 shadow-xl">
-            <h3 className="text-lg font-semibold text-foreground">Revoke Session</h3>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Are you sure you want to revoke this session? The device will be logged out
-              immediately.
-            </p>
-
-            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
-              <Button
-                onClick={() => revokeSessionModal.close()}
-                disabled={isRevoking}
-                variant="outline"
-              >
-                Cancel
-              </Button>
-              <Button onClick={confirmRevokeSession} disabled={isRevoking} variant="destructive">
-                {isRevoking ? 'Revoking...' : 'Revoke Session'}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        isOpen={revokeSessionModal.open}
+        onClose={revokeSessionModal.close}
+        onConfirm={confirmRevokeSession}
+        title="Revoke Session"
+        message="Are you sure you want to revoke this session? The device will be logged out immediately."
+        confirmLabel="Revoke Session"
+        loadingLabel="Revoking..."
+        variant="danger"
+        isLoading={isRevoking}
+      />
 
       {/* Revoke All Sessions Confirmation Modal */}
-      {revokeAllModal.open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-lg bg-card border border-border p-4 md:p-6 shadow-xl">
-            <h3 className="text-lg font-semibold text-foreground">Logout All Other Devices</h3>
-            <p className="mt-2 text-sm text-muted-foreground">
-              This will log you out from all other devices. You will remain logged in on this
-              device. Are you sure you want to continue?
-            </p>
-
-            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
-              <Button
-                onClick={() => revokeAllModal.close()}
-                disabled={isRevokingAll}
-                variant="outline"
-              >
-                Cancel
-              </Button>
-              <Button onClick={handleRevokeAll} disabled={isRevokingAll} variant="destructive">
-                {isRevokingAll ? 'Logging out...' : 'Logout All Devices'}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        isOpen={revokeAllModal.open}
+        onClose={revokeAllModal.close}
+        onConfirm={handleRevokeAll}
+        title="Logout All Other Devices"
+        message="This will log you out from all other devices. You will remain logged in on this device. Are you sure you want to continue?"
+        confirmLabel="Logout All Devices"
+        loadingLabel="Logging out..."
+        variant="danger"
+        isLoading={isRevokingAll}
+      />
     </div>
   );
 }

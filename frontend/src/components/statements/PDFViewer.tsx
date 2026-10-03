@@ -1,7 +1,6 @@
 import { cn } from '@/lib/utils';
 import React, { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system';
-import { Button } from '@/components/ui/button';
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system';
 import { Alert, AlertDescription } from '@/design-system';
 import { FileText, Download, ZoomIn, ZoomOut, AlertTriangle } from 'lucide-react';
 

@@ -4,7 +4,7 @@ import { useAuthStore } from '@stores/authStore';
 import { Shield, CheckCircle, XCircle, Info } from 'lucide-react';
 import Enable2FAModal from '@components/2fa/Enable2FAModal';
 import Disable2FAModal from '@components/2fa/Disable2FAModal';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 export default function SecurityTab() {
   const queryClient = useQueryClient();

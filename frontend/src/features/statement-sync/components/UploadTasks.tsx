@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, CheckCircle2, KeyRound, Loader2, RefreshCw } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Button, Input } from '@/design-system';
 import { DocumentUpload, errorMessage, statementSyncApi } from '../api';
 
 export const ACCEPT = '.pdf,.png,.jpg,.jpeg,.webp,.json,.xlsx,.xls,.csv';
@@ -52,11 +51,13 @@ export function useUploadTasks(passwords: string[], onDone?: (upload: DocumentUp
   };
 
   const addFiles = async (list: FileList | File[] | null) => {
-    const added = [...(list ?? [])].map((file): Task => ({
-      key: crypto.randomUUID(),
-      file,
-      status: 'queued',
-    }));
+    const added = [...(list ?? [])].map(
+      (file): Task => ({
+        key: crypto.randomUUID(),
+        file,
+        status: 'queued',
+      }),
+    );
     if (!added.length) return;
     setTasks((prev) => [...added, ...prev]);
     const queue = [...added];

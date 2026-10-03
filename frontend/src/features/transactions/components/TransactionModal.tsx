@@ -6,7 +6,6 @@ import { accountsApi, categoriesApi, transactionsApi } from '@services/api';
 import { SUPPORTED_CURRENCIES } from '@/stores/preferencesStore';
 import { useTags } from '@/features/tags/hooks/useTags';
 import { useInvestments } from '@/features/investments/hooks/useInvestments';
-import { useLendBorrow } from '@/features/lend-borrow/hooks/useLendBorrow';
 import { useGroups } from '@/features/groups/hooks/useGroups';
 import { useSharedExpenses } from '@/features/shared-expenses/hooks/useSharedExpenses';
 import Modal from '@components/ui/Modal';
@@ -36,7 +35,8 @@ import { getCategoryIcon } from '../utils/transactionIcons';
 import { kindToApi, TRANSACTION_KIND_LABELS, TransactionKind } from '../utils/transactionKind';
 import { useCreateCategory } from '../../categories/hooks/useCategoryMutations';
 import { useCreateTag } from '../../tags/hooks/useTagMutations';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
+import { DatePicker } from '@/components/ui/date-picker';
 
 interface TransactionModalProps {
   transaction?: any;
@@ -290,11 +290,13 @@ function TransactionQuickFields({
           title={dateValue ? format(new Date(dateValue), 'MMM d, yyyy') : undefined}
         >
           <CalendarDateIcon date={dateValue} />
-          <input
-            {...register('date')}
-            type="date"
+          <DatePicker
+            value={dateValue}
+            onChange={(value) =>
+              setValue('date', value, { shouldDirty: true, shouldValidate: true })
+            }
             aria-label="Date"
-            className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0"
+            className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
           />
         </div>
       </div>
@@ -398,8 +400,6 @@ export default function TransactionModal({
 
   // Fetch source data for linking
   const { data: investments } = useInvestments();
-
-  const { data: lendBorrowRecords } = useLendBorrow();
 
   const { data: groups } = useGroups();
 
@@ -688,7 +688,6 @@ export default function TransactionModal({
                 return (
                   <SourceLinkSelector
                     investments={investments || []}
-                    lendBorrowRecords={lendBorrowRecords || []}
                     groups={groups || []}
                     sharedExpenses={sharedExpenses || []}
                   />

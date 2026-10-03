@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Between } from 'typeorm';
+import { Repository, Between, In } from 'typeorm';
 import { AccountBalanceSnapshot } from '@database/entities/account-balance-snapshot.entity';
 import { Account } from '@database/entities';
 import { Transaction, TransactionType } from '@database/entities';
@@ -30,17 +30,20 @@ export class BalanceSnapshotsService {
 
     // Get user's active accounts
     const accounts = await this.accountRepo.find({
+      where: { userId },
       order: { name: 'ASC' },
     });
 
-    // Get all snapshots for the month
-    // TODO: AccountBalanceSnapshot has no userId; filter by accountId via join instead
-    const snapshots = await this.snapshotRepo.find({
-      where: {
-        snapshotDate: Between(new Date(startStr), new Date(endStr)),
-      } as any,
-      order: { snapshotDate: 'ASC' },
-    });
+    // Snapshots have no userId; scope them through the user's accounts
+    const snapshots = accounts.length
+      ? await this.snapshotRepo.find({
+          where: {
+            accountId: In(accounts.map((a) => a.id)),
+            snapshotDate: Between(new Date(startStr), new Date(endStr)),
+          } as any,
+          order: { snapshotDate: 'ASC' },
+        })
+      : [];
 
     // Build a map: accountId -> date -> snapshot
     const snapshotMap: Record<string, Record<string, AccountBalanceSnapshot>> = {};
@@ -89,8 +92,7 @@ export class BalanceSnapshotsService {
     // Find the most recent snapshot BEFORE the given date
     const prevBefore = await this.snapshotRepo
       .createQueryBuilder('s')
-      .where('s.userId = :userId', { userId })
-      .andWhere('s.accountId = :accountId', { accountId: dto.accountId })
+      .where('s.accountId = :accountId', { accountId: dto.accountId })
       .andWhere('s.snapshotDate < :date', { date: dto.date })
       .orderBy('s.snapshotDate', 'DESC')
       .getOne();
@@ -210,17 +212,29 @@ export class BalanceSnapshotsService {
         runningBalance = runningBalance - dayNet;
       }
 
-      // Save calculated snapshots (don't overwrite manual entries)
-      for (const day of dayBalances) {
-        const existing = await this.snapshotRepo.findOne({
-          where: {
-            accountId: account.id,
-            snapshotDate: new Date(day.date),
-          },
-        });
+      // Save calculated snapshots (don't overwrite manual entries): one read, one batched insert
+      const existingRows = await this.snapshotRepo.find({
+        where: {
+          accountId: account.id,
+          snapshotDate: Between(
+            new Date(dayBalances[0].date),
+            new Date(dayBalances[dayBalances.length - 1].date),
+          ),
+        } as any,
+      });
+      const existingByDate = new Map(
+        existingRows.map((row) => [
+          typeof row.snapshotDate === 'string'
+            ? row.snapshotDate
+            : new Date(row.snapshotDate).toISOString().split('T')[0],
+          row,
+        ]),
+      );
 
-        if (!existing) {
-          await this.snapshotRepo.save(
+      const missing = dayBalances.filter((day) => !existingByDate.has(day.date));
+      if (missing.length) {
+        await this.snapshotRepo.save(
+          missing.map((day) =>
             this.snapshotRepo.create({
               recordedByUserId: userId, // TODO: no userId on snapshot
               accountId: account.id,
@@ -228,9 +242,12 @@ export class BalanceSnapshotsService {
               balance: day.balance,
               isManualEntry: false,
             } as any),
-          );
-        }
+          ) as unknown as AccountBalanceSnapshot[],
+        );
+      }
 
+      for (const day of dayBalances) {
+        const existing = existingByDate.get(day.date);
         results.push({
           accountId: account.id,
           date: day.date,

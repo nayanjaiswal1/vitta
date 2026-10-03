@@ -1,8 +1,8 @@
+import { LoadingSpinner, Button } from '@/design-system';
 import { useState, useEffect, useRef } from 'react';
 import { transactionsApi } from '@services/api';
 import { Lightbulb, TrendingUp, Clock, X } from 'lucide-react';
 import { useDebounce } from '@/hooks/useDebounce';
-import { Button } from '@/components/ui/button';
 import type { TransactionSuggestion } from '@/types/transaction.types';
 
 interface TransactionSuggestionsProps {
@@ -123,7 +123,7 @@ export function TransactionSuggestions({
     >
       {isLoading && (
         <div className="p-4 text-center text-sm text-muted-foreground">
-          <div className="inline-block animate-spin rounded-full h-4 w-4 border-b-2 border-border"></div>
+          <LoadingSpinner size="sm" />
           <span className="ml-2">Finding suggestions...</span>
         </div>
       )}

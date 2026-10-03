@@ -1,7 +1,7 @@
 import { useFormContext, Controller } from 'react-hook-form';
 import { Equal, Hash, Percent, Calculator, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 import type { SplitType, SplitTypeConfig } from '@/types/transaction.types';
 
 interface SplitTypeSelectorProps {

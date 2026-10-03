@@ -20,7 +20,6 @@ const GroupsPage = lazy(() => import('@features/groups/pages/GroupsPage'));
 const GroupDetailPage = lazy(() => import('@features/groups/pages/GroupDetailPage'));
 const SharedExpensesPage = lazy(() => import('@features/shared-expenses'));
 const InvestmentsPage = lazy(() => import('@features/investments/pages/InvestmentsPage'));
-const LendBorrowPage = lazy(() => import('@features/lend-borrow/pages/LendBorrowPage'));
 const SharedFinancePage = lazy(() => import('@features/shared-finance/pages/SharedFinancePage'));
 const CombinedAnalyticsPage = lazy(() => import('@features/analytics/pages/CombinedAnalyticsPage'));
 const AIPage = lazy(() => import('@features/ai/pages/AIPage'));
@@ -167,30 +166,6 @@ export const protectedRoutes: RouteObject[] = [
     ),
   },
   {
-    path: '/shared-finance/lend-borrow',
-    element: (
-      <FeatureGate feature={FeatureFlag.LEND_BORROW}>
-        <SharedFinancePage />
-      </FeatureGate>
-    ),
-  },
-  {
-    path: '/shared-finance/lend-borrow/new',
-    element: (
-      <FeatureGate feature={FeatureFlag.LEND_BORROW}>
-        <LendBorrowPage />
-      </FeatureGate>
-    ),
-  },
-  {
-    path: '/shared-finance/lend-borrow/edit/:id',
-    element: (
-      <FeatureGate feature={FeatureFlag.LEND_BORROW}>
-        <LendBorrowPage />
-      </FeatureGate>
-    ),
-  },
-  {
     path: '/shared-expenses',
     element: <SharedExpensesPage />,
   },
@@ -236,16 +211,12 @@ export const protectedRoutes: RouteObject[] = [
     element: <RedirectWithParams to="/shared-finance/groups/:id" />,
   },
   {
-    path: '/lend-borrow',
-    element: <Navigate to="/shared-finance/lend-borrow" replace />,
+    path: '/lend-borrow/*',
+    element: <Navigate to="/shared-finance/groups" replace />,
   },
   {
-    path: '/lend-borrow/new',
-    element: <Navigate to="/shared-finance/lend-borrow/new" replace />,
-  },
-  {
-    path: '/lend-borrow/edit/:id',
-    element: <RedirectWithParams to="/shared-finance/lend-borrow/edit/:id" />,
+    path: '/shared-finance/lend-borrow/*',
+    element: <Navigate to="/shared-finance/groups" replace />,
   },
   {
     path: '/balance-tracker',

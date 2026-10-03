@@ -2,7 +2,7 @@ import { TrendingDown, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useCurrency } from '@/hooks/useCurrency';
 import type { CategoryStat } from '@/types/api.types';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 interface CategorySpending extends CategoryStat {
   category: string;

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts';
 import type { SalaryFlowData } from '@shared/types/salary-flow';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsList, TabsTrigger } from '@/design-system';
 import { useMoney } from '../useSalaryFlow';
 import { monthTransactionsUrl } from '../month';
 import { AmountRow, Panel } from './Panel';
@@ -44,9 +44,11 @@ export function ExpenseBreakdown({
         type: 'expense',
         ...('accountId' in s
           ? { accountId: s.accountId }
-          : s.categoryId
-            ? { categoryId: s.categoryId }
-            : { uncategorized: 'true' }),
+          : 'categoryIds' in s && s.categoryIds?.length
+            ? { categoryId: s.categoryIds.join(',') }
+            : s.categoryId
+              ? { categoryId: s.categoryId }
+              : { uncategorized: 'true' }),
       }),
     );
 

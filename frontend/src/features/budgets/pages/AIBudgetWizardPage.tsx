@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useUserSettings } from '@/hooks/useUserSettings';
 import { useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { Button, Label, Input, Textarea } from '@/design-system';
+import { MonthInput } from '@/components/ui/month-input';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { aiApi, settingsApi } from '@services/api';
 import {
@@ -128,7 +129,7 @@ export default function AIBudgetWizardPage() {
 
       const promises = budgets.map((budget) =>
         createBudget.mutateAsync({
-          name: `${budget.categoryName} - ${startDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}`,
+          name: budget.categoryName,
           amount: budget.amount,
           period: 'monthly',
           type: 'category',
@@ -290,20 +291,19 @@ export default function AIBudgetWizardPage() {
 
           <div className="space-y-3.5">
             {/* Budget Month */}
-            <FormInput
-              id="budget-month"
-              label="Budget Month"
-              type="month"
-              value={financialInfo.budgetMonth}
-              onChange={(e) =>
-                setFinancialInfo({
-                  ...financialInfo,
-                  budgetMonth: e.target.value,
-                })
-              }
-              required
-              helperText="Select the month for which you want to create budgets"
-            />
+            <div className="space-y-2">
+              <Label htmlFor="budget-month" required>
+                Budget Month
+              </Label>
+              <MonthInput
+                value={financialInfo.budgetMonth}
+                onChange={(budgetMonth) => setFinancialInfo({ ...financialInfo, budgetMonth })}
+                aria-label="Budget Month"
+              />
+              <p className="text-xs text-muted-foreground">
+                Select the month for which you want to create budgets
+              </p>
+            </div>
 
             {/* Monthly Income */}
             <FormInput
@@ -357,12 +357,12 @@ export default function AIBudgetWizardPage() {
                 Regular Monthly Expenses (Optional)
               </label>
               <div className="flex gap-2">
-                <input
+                <Input
                   type="text"
                   value={newExpense}
                   onChange={(e) => setNewExpense(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && handleAddExpense()}
-                  className="flex-1 px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                  className="flex-1"
                   placeholder="e.g., Rent: $1200"
                 />
                 <Button variant="default" size="sm" onClick={handleAddExpense}>
@@ -396,7 +396,7 @@ export default function AIBudgetWizardPage() {
               <label className="block text-sm font-medium text-foreground mb-2">
                 Additional Context (Optional)
               </label>
-              <textarea
+              <Textarea
                 value={financialInfo.additionalContext}
                 onChange={(e) =>
                   setFinancialInfo({
@@ -405,7 +405,6 @@ export default function AIBudgetWizardPage() {
                   })
                 }
                 rows={3}
-                className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
                 placeholder="e.g., I have a family of 4 and want to save for a vacation"
               />
             </div>
@@ -578,13 +577,14 @@ export default function AIBudgetWizardPage() {
                     </div>
                     <div className="flex items-center gap-2 sm:flex-shrink-0">
                       <DollarSign className="h-4 w-4 text-muted-foreground" />
-                      <input
+                      <Input
                         type="number"
                         value={budget.amount}
                         onChange={(e) =>
                           handleUpdateBudgetAmount(index, parseFloat(e.target.value) || 0)
                         }
-                        className="w-28 px-2.5 py-1.5 text-sm border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                        inputSize="sm"
+                        className="w-28"
                       />
                     </div>
                   </div>

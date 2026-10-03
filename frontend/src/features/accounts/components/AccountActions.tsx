@@ -6,7 +6,7 @@
 import { memo } from 'react';
 import { Edit2, Archive, ArchiveRestore } from 'lucide-react';
 import { AccountWithStatus, AccountActions as AccountActionsType } from '@/types/account.types';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 import { ConfigDrivenMenu, MenuActionItem } from '@/components/shared/ConfigDrivenMenu';
 
 interface AccountActionsProps {

@@ -217,7 +217,6 @@ const TRANSACTION_DERIVED_ROOTS: ReadonlySet<unknown> = new Set([
   'reportPreview',
   'generatedReports',
   'investments',
-  'lend-borrow-summary',
   'group-balances',
   'groups',
 ]);

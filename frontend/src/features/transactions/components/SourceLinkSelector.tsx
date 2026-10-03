@@ -2,11 +2,10 @@ import React from 'react';
 import { useWatch, useFormContext } from 'react-hook-form';
 import { Label } from '@components/ui/label';
 import { Tabs, TabsList, TabsTrigger } from '@components/ui/tabs';
-import { selectClassName } from '@/components/ui/select';
+import { selectClassName } from '@/design-system';
 
 interface SourceLinkSelectorProps {
   investments: any[];
-  lendBorrowRecords: any[];
   groups: any[];
   sharedExpenses: any[];
 }
@@ -37,7 +36,6 @@ function toCategory(sourceType?: string): SourceCategory {
 
 export function SourceLinkSelector({
   investments,
-  lendBorrowRecords,
   groups,
   sharedExpenses,
 }: SourceLinkSelectorProps) {
@@ -49,10 +47,7 @@ export function SourceLinkSelector({
   const handleCategoryChange = (next: SourceCategory) => {
     setValue('sourceId', null);
     if (next === 'person_group') {
-      // Keep whichever of the two it already was; default to lend_borrow
-      setValue('sourceType', sourceType === 'group' ? 'group' : 'lend_borrow', {
-        shouldDirty: true,
-      });
+      setValue('sourceType', 'group', { shouldDirty: true });
     } else {
       setValue('sourceType', next, { shouldDirty: true });
     }
@@ -79,32 +74,24 @@ export function SourceLinkSelector({
     return [];
   })();
 
-  // Merged person + group list, prefixed so we can tell them apart on selection
-  const personGroupOptions = [
-    ...(Array.isArray(lendBorrowRecords)
-      ? lendBorrowRecords.map((record: any) => ({
-          value: `lend:${record.id}`,
-          label: `${record.personName} - ${record.type === 'lend' ? 'Lending' : 'Borrowing'} $${record.amount}`,
-        }))
-      : []),
-    ...(Array.isArray(groups)
-      ? groups.map((group: any) => ({ value: `group:${group.id}`, label: `${group.name} (Group)` }))
-      : []),
-  ];
+  // People are one-to-one groups, so one list covers both
+  const personGroupOptions = Array.isArray(groups)
+    ? groups.map((group: any) => ({
+        value: group.id,
+        label: group.type === 'one_to_one' ? group.name : `${group.name} (Group)`,
+      }))
+    : [];
 
-  const handlePersonGroupChange = (value: string) => {
-    if (!value) {
+  const handlePersonGroupChange = (id: string) => {
+    if (!id) {
       setValue('sourceId', null);
       return;
     }
-    const [kind, id] = value.split(':');
-    setValue('sourceType', kind === 'group' ? 'group' : 'lend_borrow', { shouldDirty: true });
+    setValue('sourceType', 'group', { shouldDirty: true });
     setValue('sourceId', id, { shouldDirty: true });
   };
 
-  const currentPersonGroupValue = sourceId
-    ? `${sourceType === 'group' ? 'group' : 'lend'}:${sourceId}`
-    : '';
+  const currentPersonGroupValue = sourceId ?? '';
 
   return (
     <div className="space-y-3">

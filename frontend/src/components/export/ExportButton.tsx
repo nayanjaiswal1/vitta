@@ -11,7 +11,7 @@ import {
 import { FileDownload, Description, TableChart, PictureAsPdf } from '@mui/icons-material';
 import { toast } from 'react-hot-toast';
 import { getErrorMessage } from '@/utils/response';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 import { HStack } from '@/components/ui/Stack';
 import type { ExportFormat, ExportEntity } from '@/types/common.types';
 

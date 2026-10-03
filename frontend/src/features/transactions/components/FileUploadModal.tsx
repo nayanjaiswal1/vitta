@@ -1,4 +1,5 @@
 ﻿import { useState, useCallback, useEffect, useRef } from 'react';
+import { LoadingSpinner, Button } from '@/design-system';
 import { invalidateTransactionData } from '@config/queryClient';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -7,7 +8,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   Upload,
   FileText,
-  X,
   Calendar,
   DollarSign,
   Store,
@@ -17,7 +17,8 @@ import {
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { transactionsApi } from '@services/api';
-import { Button } from '@/components/ui/button';
+import Modal from '@/components/ui/Modal';
+import { DatePicker } from '@/components/ui/date-picker';
 
 interface FileUploadModalProps {
   isOpen: boolean;
@@ -259,23 +260,22 @@ export default function FileUploadModal({
     return colors[confidenceStr as keyof typeof colors] || colors.medium;
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="rounded-lg bg-card p-6 shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-foreground">
-            {stage === 'upload' && 'Upload Receipt/Invoice'}
-            {stage === 'parsing' && 'Analyzing Document...'}
-            {stage === 'review' && 'Review Extracted Data'}
-            {stage === 'confirming' && 'Saving Transaction...'}
-          </h3>
-          <Button onClick={resetAndClose} variant="ghost" size="icon">
-            <X className="h-5 w-5" />
-          </Button>
-        </div>
-
+    <Modal
+      isOpen={isOpen}
+      onClose={resetAndClose}
+      size="lg"
+      title={
+        stage === 'upload'
+          ? 'Upload Receipt/Invoice'
+          : stage === 'parsing'
+            ? 'Analyzing Document...'
+            : stage === 'review'
+              ? 'Review Extracted Data'
+              : 'Saving Transaction...'
+      }
+    >
+      <div className="pt-4">
         {stage === 'upload' && (
           <div className="space-y-4">
             <div
@@ -355,7 +355,7 @@ export default function FileUploadModal({
 
         {stage === 'parsing' && (
           <div className="flex flex-col items-center justify-center py-12">
-            <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary/20 border-t-transparent" />
+            <LoadingSpinner size="lg" />
             <p className="mt-4 text-sm text-muted-foreground">AI is analyzing your document...</p>
             <p className="mt-2 text-xs text-muted-foreground flex items-center gap-1">
               <Clock className="h-3 w-3" />
@@ -414,10 +414,11 @@ export default function FileUploadModal({
                 <Calendar className="mt-0.5 h-4 w-4 text-muted-foreground" />
                 <div className="flex-1">
                   <p className="text-xs text-muted-foreground">Date</p>
-                  <input
-                    type="date"
-                    {...register('date')}
-                    className="w-full rounded border border-border px-2 py-1 text-sm"
+                  <DatePicker
+                    value={watch('date') || ''}
+                    onChange={(value) => setValue('date', value, { shouldDirty: true })}
+                    className="h-8 w-full text-sm"
+                    aria-label="Date"
                   />
                 </div>
               </div>
@@ -482,7 +483,7 @@ export default function FileUploadModal({
               >
                 {confirmMutation.isPending ? (
                   <>
-                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                    <LoadingSpinner size="sm" tone="current" />
                     Saving...
                   </>
                 ) : (
@@ -506,11 +507,11 @@ export default function FileUploadModal({
 
         {stage === 'confirming' && (
           <div className="flex flex-col items-center justify-center py-12">
-            <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary/20 border-t-transparent" />
+            <LoadingSpinner size="lg" />
             <p className="mt-4 text-sm text-muted-foreground">Saving transaction...</p>
           </div>
         )}
       </div>
-    </div>
+    </Modal>
   );
 }

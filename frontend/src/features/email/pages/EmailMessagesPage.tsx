@@ -1,10 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Card } from '@/design-system';
-import { Button } from '@/components/ui/button';
-import { selectClassName } from '@/components/ui/select';
+import { Button, selectClassName, Card, QueryBoundary } from '@/design-system';
 import { Badge } from '@/design-system';
-import { QueryBoundary } from '@/design-system';
 import { toast } from 'react-hot-toast';
 import api from '@/services/api';
 import { Link } from 'react-router-dom';

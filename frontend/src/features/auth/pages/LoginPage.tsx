@@ -4,6 +4,7 @@ import { ConfigurableForm } from '@components/form/ConfigurableForm';
 import { loginFormConfig, LoginFormData } from '../config/authFormConfigs';
 import { AlertCircle, Loader2, CheckCircle2, ShieldCheck } from 'lucide-react';
 import TwoFactorInput from '@components/2fa/TwoFactorInput';
+import { Button } from '@/design-system';
 import { AuthLayout } from '../components/AuthLayout';
 import { SocialAuth } from '../components/SocialAuth';
 import { useAuth2FA } from '../hooks/useAuth2FA';
@@ -112,16 +113,12 @@ export default function LoginPage() {
           </div>
         )}
 
-        <button
-          type="submit"
-          disabled={loginMutation.isPending}
-          className="inline-flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-button bg-primary px-6 text-base font-medium text-primary-foreground shadow-button transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50"
-        >
+        <Button type="submit" disabled={loginMutation.isPending} size="lg" className="w-full">
           <span className="flex items-center gap-2">
             {loginMutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
             {loginMutation.isPending ? 'Signing in...' : 'Sign in'}
           </span>
-        </button>
+        </Button>
       </ConfigurableForm>
 
       <SocialAuth mode="signin" />

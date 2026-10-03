@@ -10,13 +10,13 @@ import {
   RadioGroup,
   FormControlLabel,
   Radio,
-  TextField,
   Box,
   Typography,
   Chip,
   CircularProgress,
   Alert,
 } from '@mui/material';
+import { DatePicker } from '@/components/ui/date-picker';
 import { FileDownload, Close } from '@mui/icons-material';
 import { format } from 'date-fns';
 import { toast } from 'react-hot-toast';
@@ -178,23 +178,19 @@ const ExportMenu: React.FC<ExportMenuProps> = ({
             Date Range (Optional)
           </Typography>
           <Box display="flex" gap={2}>
-            <TextField
-              label="Start Date"
-              type="date"
+            <DatePicker
               value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-              fullWidth
-              InputLabelProps={{ shrink: true }}
-              size="small"
+              onChange={setStartDate}
+              placeholder="Start Date"
+              className="w-full"
+              aria-label="Start Date"
             />
-            <TextField
-              label="End Date"
-              type="date"
+            <DatePicker
               value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
-              fullWidth
-              InputLabelProps={{ shrink: true }}
-              size="small"
+              onChange={setEndDate}
+              placeholder="End Date"
+              className="w-full"
+              aria-label="End Date"
             />
           </Box>
         </Box>

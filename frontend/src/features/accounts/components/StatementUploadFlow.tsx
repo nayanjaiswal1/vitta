@@ -1,6 +1,6 @@
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 import { StatementUpload } from '@/components/statements/StatementUpload';
 
 export interface StatementUploadFlowHandle {

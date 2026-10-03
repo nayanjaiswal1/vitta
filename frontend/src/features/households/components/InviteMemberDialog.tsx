@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  Button,
   AlertDialog,
   AlertDialogCancel,
   AlertDialogContent,
@@ -8,7 +9,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/design-system';
-import { Button } from '@/components/ui/button';
 import { toast } from 'react-hot-toast';
 import { createInvitation } from '@/features/households/api/households.api';
 import { HouseholdRole } from '@/types/group.types';

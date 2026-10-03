@@ -298,30 +298,20 @@ export class AuditService {
     startOfWeek.setHours(0, 0, 0, 0);
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
-    // Get total count
-    const total = await this.auditLogRepository.count({ where: { userId } });
-
-    // Get counts for time periods
-    const today = await this.auditLogRepository.count({
-      where: {
-        userId,
-        createdAt: Between(startOfToday, now),
-      },
-    });
-
-    const thisWeek = await this.auditLogRepository.count({
-      where: {
-        userId,
-        createdAt: Between(startOfWeek, now),
-      },
-    });
-
-    const thisMonth = await this.auditLogRepository.count({
-      where: {
-        userId,
-        createdAt: Between(startOfMonth, now),
-      },
-    });
+    // One scan for all four counters (all bounded above by `now`, as before)
+    const counts = await this.auditLogRepository
+      .createQueryBuilder('audit')
+      .select('COUNT(*)', 'total')
+      .addSelect('COUNT(*) FILTER (WHERE audit.createdAt BETWEEN :startOfToday AND :now)', 'today')
+      .addSelect('COUNT(*) FILTER (WHERE audit.createdAt BETWEEN :startOfWeek AND :now)', 'week')
+      .addSelect('COUNT(*) FILTER (WHERE audit.createdAt BETWEEN :startOfMonth AND :now)', 'month')
+      .where('audit.userId = :userId', { userId })
+      .setParameters({ startOfToday, startOfWeek, startOfMonth, now })
+      .getRawOne();
+    const total = parseInt(counts.total, 10);
+    const today = parseInt(counts.today, 10);
+    const thisWeek = parseInt(counts.week, 10);
+    const thisMonth = parseInt(counts.month, 10);
 
     // Get counts by action
     const byActionQuery = await this.auditLogRepository

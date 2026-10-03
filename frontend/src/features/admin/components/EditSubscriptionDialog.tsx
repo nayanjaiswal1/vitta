@@ -1,5 +1,5 @@
-import { Button } from '@/components/ui/button';
-import { selectClassName } from '@/components/ui/select';
+import Modal from '@/components/ui/Modal';
+import { Button, selectClassName } from '@/design-system';
 import { SubscriptionTier, FeatureFlag } from '@/types/settings.types';
 import type { AdminUser as User } from '@/types/auth.types';
 
@@ -29,9 +29,23 @@ export const EditSubscriptionDialog = ({
   if (!isOpen || !user) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-card rounded-lg shadow-xl max-w-2xl w-full p-5 max-h-[90vh] overflow-y-auto">
-        <h2 className="text-lg font-semibold text-foreground mb-3">Edit Subscription</h2>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Edit Subscription"
+      size="2xl"
+      footer={
+        <>
+          <Button variant="outline" onClick={onClose} disabled={saving}>
+            Cancel
+          </Button>
+          <Button onClick={onSave} disabled={saving}>
+            {saving ? 'Saving...' : 'Save Changes'}
+          </Button>
+        </>
+      }
+    >
+      <div className="pt-4">
         <p className="text-sm text-muted-foreground mb-4">
           {user.firstName} {user.lastName} ({user.email})
         </p>
@@ -80,21 +94,7 @@ export const EditSubscriptionDialog = ({
               ))}
           </div>
         </div>
-
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={onClose} disabled={saving} className="flex-1">
-            Cancel
-          </Button>
-          <Button
-            variant="default"
-            onClick={onSave}
-            disabled={saving}
-            className="flex-1 bg-primary/10 hover:bg-primary"
-          >
-            {saving ? 'Saving...' : 'Save Changes'}
-          </Button>
-        </div>
       </div>
-    </div>
+    </Modal>
   );
 };

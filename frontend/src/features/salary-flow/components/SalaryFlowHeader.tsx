@@ -1,9 +1,8 @@
 import { addMonths, format } from 'date-fns';
 import { ChevronLeft, ChevronRight, Landmark } from 'lucide-react';
 import type { SalaryFlow } from '@shared/types/salary-flow';
-import { Button } from '@/components/ui/button';
+import { Button, selectClassName } from '@/design-system';
 import { MonthInput } from '@/components/ui/month-input';
-import { selectClassName } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { toDate } from '../month';
 

@@ -1,12 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Card } from '@/design-system';
-import { Button } from '@/components/ui/button';
+import { Button, selectClassName, Card, QueryBoundary } from '@/design-system';
+import { DatePicker } from '@/components/ui/date-picker';
 import { FormInput } from '@/components/ui/form-input';
-import { selectClassName } from '@/components/ui/select';
 import { Badge } from '@/design-system';
-import { QueryBoundary } from '@/design-system';
 import { toast } from 'react-hot-toast';
 import api from '@/services/api';
 import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
@@ -307,11 +305,11 @@ const EmailDetailPage: React.FC = () => {
 
                     <div>
                       <label className="block text-sm font-medium mb-1">Date</label>
-                      <input
-                        type="date"
+                      <DatePicker
                         value={tx.date?.split('T')[0] || ''}
-                        onChange={(e) => handleUpdateTransaction(idx, 'date', e.target.value)}
-                        className="w-full p-2 border rounded"
+                        onChange={(value) => handleUpdateTransaction(idx, 'date', value)}
+                        className="w-full"
+                        aria-label="Date"
                       />
                     </div>
 

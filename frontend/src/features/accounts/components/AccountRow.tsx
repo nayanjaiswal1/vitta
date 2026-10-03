@@ -3,7 +3,7 @@ import { AccountActions } from './AccountActions';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import type { CurrencyCode } from '@/utils/currency';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/design-system';
 import { isCashAccount, getAccountSubtitle } from '../config/account-type-config';
 import { AccountIcon } from './AccountIcon';
 

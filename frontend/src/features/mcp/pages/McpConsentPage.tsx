@@ -1,3 +1,4 @@
+import { Button } from '@/design-system';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Loader2, ShieldCheck, XCircle, Bot } from 'lucide-react';
@@ -101,23 +102,24 @@ export default function McpConsentPage() {
             </p>
 
             <div className="mt-6 flex gap-3">
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 onClick={handleDeny}
                 disabled={status === 'working'}
-                className="flex-1 rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted disabled:opacity-50"
+                className="flex-1"
               >
                 Deny
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 onClick={handleApprove}
                 disabled={status === 'working'}
-                className="flex flex-1 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                className="flex-1"
               >
                 {status === 'working' && <Loader2 className="h-4 w-4 animate-spin" />}
                 Approve
-              </button>
+              </Button>
             </div>
           </>
         )}

@@ -37,7 +37,6 @@ import { TagsModule } from '@modules/tags/tags.module';
 import { BudgetsModule } from '@modules/budgets/budgets.module';
 import { GroupsModule } from '@modules/groups/groups.module';
 import { InvestmentsModule } from '@modules/investments/investments.module';
-import { LendBorrowModule } from '@modules/lend-borrow/lend-borrow.module';
 import { UserSearchModule } from '@modules/user-search/user-search.module';
 import { InvitationsModule } from '@modules/invitations/invitations.module';
 import { SharedExpensesModule } from '@modules/shared-expenses/shared-expenses.module';
@@ -153,7 +152,6 @@ import { SplitwiseModule } from '@modules/splitwise/splitwise.module';
     GroupsModule,
     SharedExpensesModule,
     InvestmentsModule,
-    LendBorrowModule,
     UserSearchModule,
     InvitationsModule,
     NotificationsModule.forRoot(),

@@ -21,6 +21,8 @@ export interface SalaryFlowAmount {
 
 export interface SalaryFlowCategory {
   categoryId: string | null;
+  /** On the "Others" slice: the categories it sums. */
+  categoryIds?: string[];
   name: string;
   /** lucide icon name */
   icon: string | null;

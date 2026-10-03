@@ -1,1 +1,0 @@
-export { QuickAddPersonModal } from './QuickAddPersonModal';

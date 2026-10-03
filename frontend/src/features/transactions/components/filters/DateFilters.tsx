@@ -3,8 +3,8 @@ import {
   getTransactionDateRange,
   type TransactionDatePreset,
 } from '@/config/datePresets.config';
-import { Button } from '@/components/ui/button';
-import { FormInput } from '@/components/ui/form-input';
+import { Button, Label } from '@/design-system';
+import { DatePicker } from '@/components/ui/date-picker';
 
 interface DateFiltersProps {
   startDate?: string;
@@ -38,21 +38,25 @@ export function DateFilters({ startDate, endDate, onDateChange }: DateFiltersPro
       </div>
 
       <div className="grid grid-cols-2 gap-4">
-        <FormInput
-          id="startDate"
-          label="From"
-          type="date"
-          value={startDate || ''}
-          onChange={(e) => onDateChange(e.target.value, endDate)}
-        />
+        <div className="space-y-2">
+          <Label>From</Label>
+          <DatePicker
+            value={startDate || ''}
+            onChange={(value) => onDateChange(value, endDate)}
+            className="w-full"
+            aria-label="From"
+          />
+        </div>
 
-        <FormInput
-          id="endDate"
-          label="To"
-          type="date"
-          value={endDate || ''}
-          onChange={(e) => onDateChange(startDate, e.target.value)}
-        />
+        <div className="space-y-2">
+          <Label>To</Label>
+          <DatePicker
+            value={endDate || ''}
+            onChange={(value) => onDateChange(startDate, value)}
+            className="w-full"
+            aria-label="To"
+          />
+        </div>
       </div>
     </div>
   );

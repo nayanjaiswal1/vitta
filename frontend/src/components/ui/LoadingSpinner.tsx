@@ -28,6 +28,11 @@ interface LoadingSpinnerProps {
   fullPage?: boolean;
 
   /**
+   * Spinner colour: 'primary' (default) or 'current' to inherit text colour (e.g. inside buttons)
+   */
+  tone?: 'primary' | 'current';
+
+  /**
    * Custom className for container
    */
   className?: string;
@@ -70,11 +75,14 @@ export function LoadingSpinner({
   message,
   centered = false,
   fullPage = false,
+  tone = 'primary',
   className,
 }: LoadingSpinnerProps) {
   const spinner = (
     <div className="flex flex-col items-center gap-3">
-      <Loader2 className={cn('animate-spin text-primary', sizeClasses[size])} />
+      <Loader2
+        className={cn('animate-spin', tone === 'primary' && 'text-primary', sizeClasses[size])}
+      />
       {message && (
         <p
           className={cn(

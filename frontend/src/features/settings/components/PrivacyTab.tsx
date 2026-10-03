@@ -3,7 +3,7 @@ import { Download, Trash2, AlertTriangle, Clock } from 'lucide-react';
 import { gdprApi } from '@/services/api';
 import toast from 'react-hot-toast';
 import DeleteAccountModal from './DeleteAccountModal';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 export default function PrivacyTab() {
   const [isExporting, setIsExporting] = useState(false);

@@ -836,8 +836,10 @@ export class TransactionsService {
         ...transactionPatch,
         amount: newAmount,
         transferToAccountId: newTransferToAccountId,
-        // A loaded relation would win over the changed FK column on save.
+        // A loaded relation would win over the changed FK column on save — without clearing
+        // `category`, a category change returned success but was never written.
         account: newAccount,
+        category: undefined,
         ...(sourceType !== undefined && { sourceKind: sourceType }),
         ...(sourceId !== undefined && { sourceRef: sourceId }),
         updatedByUserId: userId,
@@ -1793,7 +1795,8 @@ export class TransactionsService {
 
     if (metadataPatch.collaboration !== undefined || current?.collaboration) {
       const scope = (dto.scope || current?.scope || this.mapTypeToScope(transactionType)) as
-        TransactionScope | undefined;
+        | TransactionScope
+        | undefined;
 
       delete nextMetadata.collaboration;
 

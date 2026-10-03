@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { chatApi } from '@services/api';
 import { Send, Bot, User, Sparkles, FileText, CheckCircle } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button, Input } from '@/design-system';
 
 export default function AIPage() {
   const [message, setMessage] = useState('');
@@ -130,13 +130,13 @@ export default function AIPage() {
         {/* Input */}
         <div className="border-t p-4">
           <div className="flex gap-3">
-            <input
+            <Input
               type="text"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               onKeyPress={(e) => e.key === 'Enter' && handleSend()}
               placeholder="Type a message... (e.g., 'I spent $50 on groceries today')"
-              className="flex-1 rounded-lg border border-border px-4 py-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              className="flex-1"
             />
             <Button
               variant="default"

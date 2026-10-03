@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, GitMerge } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 import IconPickerPopover from './IconPickerPopover';
 import { useMergeCategories, useUpdateCategory } from '../hooks/useCategoryMutations';
 

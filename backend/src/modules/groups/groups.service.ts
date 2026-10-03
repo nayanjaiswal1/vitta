@@ -494,20 +494,17 @@ export class GroupsService {
     });
     const aggregate = await this.buildGroupLedger(groupId, members);
 
-    return members.map((member) => ({
-      userId: member.userId,
-      memberId: member.id,
-      name: member.displayLabel,
-      balance: this.getOutstandingBalance(aggregate, member.id),
-      owes:
-        this.getOutstandingBalance(aggregate, member.id) < 0
-          ? Math.abs(this.getOutstandingBalance(aggregate, member.id))
-          : 0,
-      isOwed:
-        this.getOutstandingBalance(aggregate, member.id) > 0
-          ? this.getOutstandingBalance(aggregate, member.id)
-          : 0,
-    }));
+    return members.map((member) => {
+      const balance = this.getOutstandingBalance(aggregate, member.id);
+      return {
+        userId: member.userId,
+        memberId: member.id,
+        name: member.displayLabel,
+        balance,
+        owes: balance < 0 ? Math.abs(balance) : 0,
+        isOwed: balance > 0 ? balance : 0,
+      };
+    });
   }
 
   async getSettlementSuggestions(groupId: string, userId: string) {
@@ -953,20 +950,21 @@ export class GroupsService {
       relations: ['group', 'group.members'],
     });
 
+    // Membership already proves access and carries the group's members, so skip the
+    // per-group access check + member refetch that getBalances() would repeat.
     const groupBalances = await Promise.all(
       memberships.map(async (membership) => {
-        const balances = await this.getBalances(membership.groupId, userId);
-        const userBalance = balances.find((b) => b.userId === userId);
+        const members = membership.group.members as unknown as LedgerGroupMember[];
+        const aggregate = await this.buildGroupLedger(membership.groupId, members);
+        const balance = this.getOutstandingBalance(aggregate, membership.id);
 
         return {
           groupId: membership.group.id,
           groupName: membership.group.name,
-          balance: userBalance?.balance || 0,
-          owes: userBalance?.owes || 0,
-          isOwed: userBalance?.isOwed || 0,
-          memberCount: (membership.group.members as unknown as LedgerGroupMember[]).filter(
-            (m) => m.isActive,
-          ).length,
+          balance,
+          owes: balance < 0 ? Math.abs(balance) : 0,
+          isOwed: balance > 0 ? balance : 0,
+          memberCount: members.filter((m) => m.isActive).length,
         };
       }),
     );

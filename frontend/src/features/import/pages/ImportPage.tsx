@@ -1,3 +1,4 @@
+import { LoadingSpinner, Button } from '@/design-system';
 import { useState, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -15,7 +16,6 @@ import { useImportSession, FileSession } from '../hooks/useImportSession';
 import { importApi } from '@services/api';
 import AccountModal from '@features/accounts/components/AccountModal';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { Button } from '@/components/ui/button';
 import { QueryBoundary } from '@/design-system';
 
 export default function ImportPage() {
@@ -254,7 +254,7 @@ function FileSessionCard({
 
             {isUploading && (
               <div className="mt-2 flex items-center gap-2 text-sm text-primary">
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                <LoadingSpinner size="sm" />
                 Processing... {session.progress}%
               </div>
             )}

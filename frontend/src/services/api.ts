@@ -16,7 +16,7 @@ export { groupsApi } from './api/groups.api';
 export { splitwiseApi } from './api/splitwise.api';
 export type { SplitwiseStatus } from './api/splitwise.api';
 export { investmentsApi } from './api/investments.api';
-export { lendBorrowApi, sharedExpensesApi } from './api/lendBorrow.api';
+export { sharedExpensesApi } from './api/sharedExpenses.api';
 export { notificationsApi, remindersApi } from './api/notifications.api';
 export { analyticsApi } from './api/analytics.api';
 export { insightsApi } from './api/insights.api';

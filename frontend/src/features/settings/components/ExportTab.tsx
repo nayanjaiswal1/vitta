@@ -4,7 +4,7 @@ import { Mail, Download, FileText, FileSpreadsheet, CheckCircle2 } from 'lucide-
 import toast from 'react-hot-toast';
 import { exportApi } from '@services/api';
 import { useAuthStore } from '@stores/authStore';
-import { Button } from '@/components/ui/button';
+import { Button, LoadingSpinner } from '@/design-system';
 import { FormInput } from '@/components/ui/form-input';
 import type { ExportFormat, ExportEntity } from '@/types/common.types';
 
@@ -214,7 +214,7 @@ export default function ExportTab() {
         >
           {exportMutation.isPending ? (
             <>
-              <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
+              <LoadingSpinner size="sm" tone="current" />
               Processing...
             </>
           ) : (

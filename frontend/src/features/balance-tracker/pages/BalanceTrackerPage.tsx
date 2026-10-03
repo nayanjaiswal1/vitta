@@ -8,7 +8,18 @@ import {
   ArrowUpRight,
   Plus,
 } from 'lucide-react';
-import { Button, Card, QueryBoundary } from '@/design-system';
+import {
+  Input,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Button,
+  Card,
+  QueryBoundary,
+} from '@/design-system';
 import { useSetPageTitle } from '@/contexts/PageTitleContext';
 import { useCurrency } from '@/hooks/useCurrency';
 import { PageTitle } from '@/components/ui/PageTitle';
@@ -219,14 +230,14 @@ export default function BalanceTrackerPage() {
           }}
         >
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border bg-muted/50">
-                  <th className="text-left py-3 px-4 font-medium text-muted-foreground sticky left-0 bg-muted/50 z-10 min-w-[80px]">
+            <Table compact className="w-full text-sm">
+              <TableHeader>
+                <TableRow className="border-b border-border bg-muted/50">
+                  <TableHead className="text-left py-3 px-4 font-medium text-muted-foreground sticky left-0 bg-muted/50 z-10 min-w-[80px]">
                     Date
-                  </th>
+                  </TableHead>
                   {matrix.accounts.map((account: any) => (
-                    <th
+                    <TableHead
                       key={account.id}
                       className="text-right py-3 px-4 font-medium text-muted-foreground min-w-[140px]"
                     >
@@ -234,24 +245,24 @@ export default function BalanceTrackerPage() {
                         {account.icon && <span>{account.icon}</span>}
                         <span>{account.name}</span>
                       </div>
-                    </th>
+                    </TableHead>
                   ))}
-                  <th className="text-right py-3 px-4 font-medium text-muted-foreground min-w-[140px]">
+                  <TableHead className="text-right py-3 px-4 font-medium text-muted-foreground min-w-[140px]">
                     Total
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {matrix.dates.map((date: string) => {
                   const dayTotal = getDayTotal(date);
                   return (
-                    <tr
+                    <TableRow
                       key={date}
                       className={`border-b border-border/50 hover:bg-muted/30 transition-colors ${
                         isToday(date) ? 'bg-primary/5' : ''
                       }`}
                     >
-                      <td className="py-2 px-4 sticky left-0 bg-card z-10">
+                      <TableCell className="py-2 px-4 sticky left-0 bg-card z-10">
                         <div className="flex items-center gap-2">
                           <span className="font-mono font-medium">
                             {String(formatDay(date)).padStart(2, '0')}
@@ -265,7 +276,7 @@ export default function BalanceTrackerPage() {
                             </span>
                           )}
                         </div>
-                      </td>
+                      </TableCell>
                       {matrix.accounts.map((account: any) => {
                         const balance = getSnapshotBalance(account.id, date);
                         const isEditing =
@@ -274,9 +285,9 @@ export default function BalanceTrackerPage() {
                         const diff = diffs[diffKey];
 
                         return (
-                          <td key={account.id} className="py-2 px-4 text-right">
+                          <TableCell key={account.id} className="py-2 px-4 text-right">
                             {isEditing ? (
-                              <input
+                              <Input
                                 ref={inputRef}
                                 type="number"
                                 step="0.01"
@@ -284,7 +295,8 @@ export default function BalanceTrackerPage() {
                                 onChange={(e) => setEditValue(e.target.value)}
                                 onBlur={saveCell}
                                 onKeyDown={handleKeyDown}
-                                className="w-full text-right font-mono text-sm bg-background border border-primary rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                                inputSize="sm"
+                                className="text-right font-mono border-primary"
                               />
                             ) : (
                               <div className="space-y-1">
@@ -324,19 +336,19 @@ export default function BalanceTrackerPage() {
                                 )}
                               </div>
                             )}
-                          </td>
+                          </TableCell>
                         );
                       })}
-                      <td className="py-2 px-4 text-right">
+                      <TableCell className="py-2 px-4 text-right">
                         <span className="font-mono text-sm font-medium">
                           {dayTotal !== null ? formatCurrency(dayTotal) : '—'}
                         </span>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   );
                 })}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </QueryBoundary>
       </Card>

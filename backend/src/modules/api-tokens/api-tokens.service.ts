@@ -123,7 +123,7 @@ export class ApiTokensService {
     }
 
     token.lastUsedAt = new Date();
-    await this.apiTokenRepository.save(token);
+    await this.apiTokenRepository.update(token.id, { lastUsedAt: token.lastUsedAt });
 
     return token;
   }

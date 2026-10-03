@@ -1,9 +1,8 @@
 import React from 'react';
 import { History } from 'lucide-react';
-import { Modal } from '@/design-system';
+import { Button, Modal } from '@/design-system';
 import { AuditTrail } from '@components/audit/AuditTrail';
 import { useCurrency } from '@/hooks/useCurrency';
-import { Button } from '@/components/ui/button';
 import type { Transaction } from '@/types/entities';
 
 interface TransactionHistoryModalProps {

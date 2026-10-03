@@ -3,6 +3,7 @@
  */
 
 import { memo } from 'react';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/design-system';
 
 /**
  * Modern skeleton loading state
@@ -12,30 +13,30 @@ export const AccountsLoadingState = memo(() => {
   return (
     <div className="bg-card rounded-xl shadow-card border border-border overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-border">
-          <thead>
-            <tr className="bg-muted/50">
-              <th className="px-6 py-4 text-left text-xs font-bold text-foreground uppercase tracking-wider">
+        <Table compact className="min-w-full divide-y divide-border">
+          <TableHeader>
+            <TableRow className="bg-muted/50">
+              <TableHead className="px-6 py-4 text-left text-xs font-bold text-foreground uppercase tracking-wider">
                 Account
-              </th>
-              <th className="px-6 py-4 text-left text-xs font-bold text-foreground uppercase tracking-wider">
+              </TableHead>
+              <TableHead className="px-6 py-4 text-left text-xs font-bold text-foreground uppercase tracking-wider">
                 Type
-              </th>
-              <th className="px-6 py-4 text-left text-xs font-bold text-foreground uppercase tracking-wider">
+              </TableHead>
+              <TableHead className="px-6 py-4 text-left text-xs font-bold text-foreground uppercase tracking-wider">
                 Balance
-              </th>
-              <th className="px-6 py-4 text-left text-xs font-bold text-foreground uppercase tracking-wider">
+              </TableHead>
+              <TableHead className="px-6 py-4 text-left text-xs font-bold text-foreground uppercase tracking-wider">
                 Status
-              </th>
-              <th className="px-6 py-4 text-right text-xs font-bold text-foreground uppercase tracking-wider">
+              </TableHead>
+              <TableHead className="px-6 py-4 text-right text-xs font-bold text-foreground uppercase tracking-wider">
                 Actions
-              </th>
-            </tr>
-          </thead>
-          <tbody className="bg-card divide-y divide-border">
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody className="bg-card divide-y divide-border">
             {[1, 2, 3, 4, 5].map((i) => (
-              <tr key={i} className="animate-pulse">
-                <td className="px-6 py-4">
+              <TableRow key={i} className="animate-pulse">
+                <TableCell className="px-6 py-4">
                   <div className="flex items-center gap-4">
                     <div className="h-10 w-10 bg-muted/10 rounded-xl" />
                     <div className="space-y-2 flex-1">
@@ -43,25 +44,25 @@ export const AccountsLoadingState = memo(() => {
                       <div className="h-3 bg-muted/10 rounded w-24" />
                     </div>
                   </div>
-                </td>
-                <td className="px-6 py-4">
+                </TableCell>
+                <TableCell className="px-6 py-4">
                   <div className="h-6 bg-muted/10 rounded-md w-20" />
-                </td>
-                <td className="px-6 py-4">
+                </TableCell>
+                <TableCell className="px-6 py-4">
                   <div className="h-5 bg-muted/10 rounded w-24" />
-                </td>
-                <td className="px-6 py-4">
+                </TableCell>
+                <TableCell className="px-6 py-4">
                   <div className="h-6 bg-muted/10 rounded-md w-28" />
-                </td>
-                <td className="px-6 py-4 text-right">
+                </TableCell>
+                <TableCell className="px-6 py-4 text-right">
                   <div className="flex justify-end">
                     <div className="h-10 w-10 bg-muted/10 rounded-lg" />
                   </div>
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import { CategoryTrend } from '../types/insights.types';
 import { useCurrency } from '@/hooks/useCurrency';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/design-system';
 
 const TOP_CATEGORIES = 8;
 
@@ -14,26 +15,34 @@ export function TrendCharts({ trends }: { trends: CategoryTrend[] }) {
     <section className="rounded-xl border border-border bg-card p-4">
       <h2 className="text-sm font-semibold text-foreground">Category trends</h2>
       <div className="mt-2 overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="text-xs text-muted-foreground">
-            <tr className="border-b border-border">
-              <th className="py-1.5 text-left font-normal">Category</th>
-              <th className="py-1.5 text-right font-normal">This month</th>
-              <th className="py-1.5 text-right font-normal">Last month</th>
-              <th className="hidden py-1.5 text-right font-normal sm:table-cell">3-mo avg</th>
-              <th className="py-1.5 text-right font-normal">Change</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border tabular-nums">
+        <Table compact className="w-full text-sm">
+          <TableHeader className="text-xs text-muted-foreground">
+            <TableRow className="border-b border-border">
+              <TableHead className="py-1.5 text-left font-normal">Category</TableHead>
+              <TableHead className="py-1.5 text-right font-normal">This month</TableHead>
+              <TableHead className="py-1.5 text-right font-normal">Last month</TableHead>
+              <TableHead className="hidden py-1.5 text-right font-normal sm:table-cell">
+                3-mo avg
+              </TableHead>
+              <TableHead className="py-1.5 text-right font-normal">Change</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody className="divide-y divide-border tabular-nums">
             {top.map((t) => (
-              <tr key={t.category}>
-                <td className="max-w-[10rem] truncate py-1.5 text-foreground">{t.category}</td>
-                <td className="py-1.5 text-right text-foreground">{format(t.currentMonth)}</td>
-                <td className="py-1.5 text-right text-muted-foreground">{format(t.lastMonth)}</td>
-                <td className="hidden py-1.5 text-right text-muted-foreground sm:table-cell">
+              <TableRow key={t.category}>
+                <TableCell className="max-w-[10rem] truncate py-1.5 text-foreground">
+                  {t.category}
+                </TableCell>
+                <TableCell className="py-1.5 text-right text-foreground">
+                  {format(t.currentMonth)}
+                </TableCell>
+                <TableCell className="py-1.5 text-right text-muted-foreground">
+                  {format(t.lastMonth)}
+                </TableCell>
+                <TableCell className="hidden py-1.5 text-right text-muted-foreground sm:table-cell">
                   {format(t.threeMonthAvg)}
-                </td>
-                <td
+                </TableCell>
+                <TableCell
                   className={`py-1.5 text-right text-xs ${
                     t.trend === 'increasing'
                       ? 'text-destructive'
@@ -45,11 +54,11 @@ export function TrendCharts({ trends }: { trends: CategoryTrend[] }) {
                   {t.trend === 'stable'
                     ? '—'
                     : `${t.changePercentage > 0 ? '+' : ''}${t.changePercentage.toFixed(0)}%`}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
     </section>
   );

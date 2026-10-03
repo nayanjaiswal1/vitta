@@ -12,8 +12,7 @@ import {
   UnfoldVertical,
   UnfoldHorizontal,
 } from 'lucide-react';
-import { Badge } from '@/design-system';
-import { Button } from '@/components/ui/button';
+import { Button, Input, Badge } from '@/design-system';
 import { cn } from '@/lib/utils';
 import { useCurrency } from '@/hooks/useCurrency';
 
@@ -422,12 +421,13 @@ export default function CategoryList({
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative flex items-center">
           <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-muted-foreground" />
-          <input
+          <Input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter categories..."
-            className="w-44 rounded-lg border border-border bg-muted/50 py-1.5 pl-7 pr-2.5 text-xs text-foreground transition-colors focus:border-primary/40 focus:bg-card focus:outline-none sm:w-56"
+            inputSize="sm"
+            className="w-44 pl-7 text-xs sm:w-56"
           />
         </div>
         <button

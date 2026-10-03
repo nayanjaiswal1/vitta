@@ -3,10 +3,9 @@ import { Plus, Users, DollarSign, TrendingUp, ArrowRight } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import GroupModal from '../components/GroupModal';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { Badge } from '@/components/ui/badge';
+import { Badge, QueryBoundary } from '@/design-system';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useGroups } from '../hooks/useGroups';
-import { QueryBoundary } from '@/design-system';
 import { hasNoDataYet } from '@/lib/utils';
 
 const createGroupPath = (pathname: string) =>
@@ -99,6 +98,7 @@ export default function GroupsPage() {
                       <div className="flex items-center gap-2">
                         <h3 className="text-lg font-semibold text-foreground">{group.name}</h3>
                         {group.splitwiseId && <Badge variant="info">Splitwise</Badge>}
+                        {group.type === 'one_to_one' && <Badge variant="info">Person</Badge>}
                       </div>
                       {group.description && (
                         <p className="mt-1 text-sm text-muted-foreground">{group.description}</p>

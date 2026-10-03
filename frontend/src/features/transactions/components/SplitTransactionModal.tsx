@@ -7,8 +7,16 @@ import { groupsApi, transactionsApi } from '@services/api';
 import { useAuthStore } from '@/stores/authStore';
 import { useCurrency } from '@/hooks/useCurrency';
 import Modal from '@/components/ui/Modal';
-import { Button } from '@/components/ui/button';
-import { selectClassName } from '@/components/ui/select';
+import {
+  Button,
+  selectClassName,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/design-system';
 import { AddParticipantForm } from './AddParticipantForm';
 import { memberDisplayName, round2, splitEqually } from '../utils/splitMath';
 
@@ -347,31 +355,33 @@ export function SplitTransactionModal({
             ) : (
               <div className="space-y-3">
                 <div className="overflow-x-auto rounded-lg border border-border">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="border-b border-border bg-muted/5">
-                        <th className="p-2 text-left font-medium text-muted-foreground">Item</th>
+                  <Table compact className="w-full text-sm">
+                    <TableHeader>
+                      <TableRow className="border-b border-border bg-muted/5">
+                        <TableHead className="p-2 text-left font-medium text-muted-foreground">
+                          Item
+                        </TableHead>
                         {participants.map((p) => (
-                          <th
+                          <TableHead
                             key={p.key}
                             className="p-2 text-center font-medium text-muted-foreground"
                           >
                             {p.name}
-                          </th>
+                          </TableHead>
                         ))}
-                      </tr>
-                    </thead>
-                    <tbody>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {lineItems.map((item) => (
-                        <tr key={item.id} className="border-b border-border last:border-0">
-                          <td className="p-2">
+                        <TableRow key={item.id} className="border-b border-border last:border-0">
+                          <TableCell className="p-2">
                             <p className="font-medium text-foreground">{item.description}</p>
                             <p className="text-xs text-muted-foreground">
                               {currencySymbol} {Number(item.amount).toFixed(2)}
                             </p>
-                          </td>
+                          </TableCell>
                           {participants.map((p) => (
-                            <td key={p.key} className="p-2 text-center">
+                            <TableCell key={p.key} className="p-2 text-center">
                               <button
                                 type="button"
                                 onClick={() => toggleAllocation(item.id, p.key)}
@@ -385,12 +395,12 @@ export function SplitTransactionModal({
                                   <Check className="mx-auto h-3.5 w-3.5" />
                                 )}
                               </button>
-                            </td>
+                            </TableCell>
                           ))}
-                        </tr>
+                        </TableRow>
                       ))}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </div>
 
                 {unallocatedItems.length > 0 && (

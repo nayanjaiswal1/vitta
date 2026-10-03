@@ -1,17 +1,18 @@
 import { AlertTriangle, ArrowLeftRight, CheckCircle2, Undo2, Unlink } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Select, selectClassName } from '@/components/ui/select';
 import {
+  Badge,
+  Button,
+  Checkbox,
+  Input,
+  Select,
+  selectClassName,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
+} from '@/design-system';
 import { formatCurrency } from '@/lib/utils';
 import { NEW_ACCOUNT_TYPES, NewAccountType } from '../api';
 import type { AppTx, PreviewStatement, StatementItem, SyncPreview } from '../api';
@@ -387,15 +388,16 @@ export function StatementReviewCard({
                     ) : item.kind === 'new' && !item.transfer ? (
                       <>
                         {item.elsewhere && (
-                          <button
+                          <Button
                             type="button"
+                            variant="link"
                             disabled={isBusy}
                             onClick={() => setMove(item.tx.row, true)}
-                            className="mb-1 text-xs text-primary underline"
+                            className="mb-1 h-auto p-0 text-xs underline"
                           >
                             Move “{item.elsewhere.description}” from {item.elsewhere.accountName}{' '}
                             instead
-                          </button>
+                          </Button>
                         )}
                         <NewTxFields
                           tx={item.tx}

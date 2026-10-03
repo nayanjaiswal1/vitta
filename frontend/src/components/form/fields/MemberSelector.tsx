@@ -1,6 +1,6 @@
 import { useFormContext, Controller } from 'react-hook-form';
 import { Users, Check } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 import type { Member } from '@/types/group.types';
 
 interface MemberSelectorProps {

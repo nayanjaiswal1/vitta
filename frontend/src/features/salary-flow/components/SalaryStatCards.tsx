@@ -1,8 +1,8 @@
+import { Button, Card } from '@/design-system';
 import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import { ArrowLeftRight, BarChart3, Briefcase, ShoppingCart } from 'lucide-react';
 import type { SalaryFlowData } from '@shared/types/salary-flow';
-import { Card } from '@/components/ui/card';
 import { useMoney } from '../useSalaryFlow';
 
 const ofSalary = (pct: number) => `${pct}% of salary`;
@@ -61,13 +61,14 @@ export function SalaryStatCards({ data }: { data: SalaryFlowData }) {
             </p>
             <p className="text-[11px] text-muted-foreground">{c.sub}</p>
             {c.onView && (
-              <button
+              <Button
                 type="button"
+                variant="link"
                 onClick={c.onView}
-                className="mt-0.5 text-[12px] font-medium text-primary hover:underline"
+                className="mt-0.5 h-auto p-0 text-[12px]"
               >
                 View Transaction
-              </button>
+              </Button>
             )}
           </div>
         </Card>

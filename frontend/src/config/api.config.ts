@@ -35,7 +35,6 @@ export const API_CONFIG = {
     budgets: '/budgets',
     groups: '/groups',
     investments: '/investments',
-    lendBorrow: '/lend-borrow',
     notifications: '/notifications',
     reminders: '/reminders',
     analytics: '/analytics',

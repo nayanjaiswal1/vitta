@@ -710,9 +710,6 @@ export class AnalyticsService {
   /**
    * Get net worth over time (assets - liabilities)
    */
-  /**
-   * Get net worth over time (assets - liabilities)
-   */
   async getNetWorth(userId: string, months: number = 12) {
     const endDate = new Date();
     const startDate = new Date();
@@ -771,6 +768,7 @@ export class AnalyticsService {
             userId,
             date: Between(startDate, endDate),
           },
+          select: ['id', 'date', 'type', 'amount', 'accountId', 'transferToAccountId'], // only what balanceEffects reads
           order: { date: 'DESC' }, // Reverse order for backtracking
         })
       : [];

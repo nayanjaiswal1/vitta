@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Button, Input } from '@/design-system';
 import { settingsApi } from '@services/api';
 import { useCurrency } from '@/hooks/useCurrency';
 import { USER_SETTINGS_KEY } from '@/hooks/useUserSettings';

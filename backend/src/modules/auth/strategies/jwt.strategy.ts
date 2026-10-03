@@ -21,6 +21,8 @@ const ACTIVE_SUBSCRIPTION_STATUSES = [
   SubscriptionStatus.PAST_DUE,
 ];
 
+const SESSION_ACTIVITY_INTERVAL_MS = 60_000;
+
 export interface JwtPayload {
   sub: string;
   email: string;
@@ -55,43 +57,45 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: JwtPayload) {
-    const user = await this.userRepository.findOne({
-      where: { id: payload.sub, isActive: true },
-    });
+    // Independent lookups run in parallel: one round-trip instead of three.
+    const [user, session, subscription] = await Promise.all([
+      this.userRepository.findOne({ where: { id: payload.sub, isActive: true } }),
+      payload.sessionId ? this.sessionsService.getSessionById(payload.sessionId) : null,
+      this.subscriptionRepository.findOne({
+        where: { userId: payload.sub, status: In(ACTIVE_SUBSCRIPTION_STATUSES) },
+      }),
+    ]);
 
     if (!user) {
       throw new UnauthorizedException('User not found or inactive');
     }
 
-    // Validate session if sessionId is present
     if (payload.sessionId) {
-      const session = await this.sessionsService.getSessionById(payload.sessionId);
-
       if (!session) {
         throw new UnauthorizedException('Session not found or expired');
       }
 
-      // Update session activity asynchronously (don't await to avoid blocking)
-      this.sessionsService.updateSessionActivity(payload.sessionId).catch((error) => {
-        this.logger.warn(
-          `Failed to update session activity for session ${payload.sessionId}`,
-          error,
-        );
-      });
+      // Touch lastActiveAt at most once per interval instead of a write on every request
+      const stale =
+        !session.lastActiveAt ||
+        Date.now() - new Date(session.lastActiveAt).getTime() > SESSION_ACTIVITY_INTERVAL_MS;
+      if (stale) {
+        this.sessionsService.updateSessionActivity(payload.sessionId).catch((error) => {
+          this.logger.warn(
+            `Failed to update session activity for session ${payload.sessionId}`,
+            error,
+          );
+        });
+      }
     }
 
-    // Get allowed features based on subscription tier
     // Admin users get all features
     let allowedFeatures: FeatureFlag[];
     let subscriptionTier: SubscriptionTier = SubscriptionTier.FREE;
     if (user.role === UserRole.ADMIN) {
-      // Admin gets all features
       allowedFeatures = Object.values(FeatureFlag);
       subscriptionTier = SubscriptionTier.ENTERPRISE;
     } else {
-      const subscription = await this.subscriptionRepository.findOne({
-        where: { userId: user.id, status: In(ACTIVE_SUBSCRIPTION_STATUSES) },
-      });
       subscriptionTier = subscription?.tier ?? SubscriptionTier.FREE;
       allowedFeatures = getTierFeatures(subscriptionTier);
     }

@@ -1,6 +1,6 @@
 import { Activity, CheckCircle, AlertTriangle, XCircle, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 interface HealthMetrics {
   score: number;

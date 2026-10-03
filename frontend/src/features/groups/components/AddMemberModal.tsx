@@ -6,8 +6,9 @@ import { Search, Loader2, X, AlertCircle, UserPlus } from 'lucide-react';
 import Modal from '@components/ui/Modal';
 import { toast } from 'react-hot-toast';
 import { useDebounce } from '@hooks/useDebounce';
-import { UserRow, FormInput, ActionButtons } from '@/components/shared';
-import { Button } from '@/components/ui/button';
+import { UserRow, ActionButtons } from '@/components/shared';
+import { FormInput } from '@/components/ui/form-input';
+import { Button } from '@/design-system';
 
 interface AddMemberModalProps {
   isOpen: boolean;

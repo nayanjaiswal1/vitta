@@ -5,7 +5,7 @@ import { Chrome, CheckCircle, ExternalLink, Info } from 'lucide-react';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { oauthApi } from '@services/oauth.api';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 export default function OAuthTab() {
   const queryClient = useQueryClient();

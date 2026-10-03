@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 interface NotificationFiltersProps {
   filter: 'all' | 'unread';

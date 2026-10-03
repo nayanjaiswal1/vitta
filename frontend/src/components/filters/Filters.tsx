@@ -1,6 +1,6 @@
-import { Button } from '@/components/ui/button';
+import { Button, selectClassName } from '@/design-system';
+import { DatePicker } from '@/components/ui/date-picker';
 import { FormInput } from '@/components/ui/form-input';
-import { selectClassName } from '@/components/ui/select';
 import type { FilterConfig, FiltersProps } from '@/types/common.types';
 
 // Re-export for backwards compatibility
@@ -46,11 +46,11 @@ export function Filters({ filters, values, onChange, onClear, className = '' }: 
 
       case 'date':
         return (
-          <FormInput
-            id={filter.key}
-            type="date"
+          <DatePicker
             value={(value as string) || ''}
-            onChange={(e) => onChange(filter.key, e.target.value || undefined)}
+            onChange={(v) => onChange(filter.key, v || undefined)}
+            className="w-full"
+            aria-label={filter.label}
           />
         );
 
@@ -71,23 +71,19 @@ export function Filters({ filters, values, onChange, onClear, className = '' }: 
       case 'dateRange':
         return (
           <div className="grid grid-cols-2 gap-2">
-            <FormInput
-              id={`${filter.key}-start`}
-              type="date"
+            <DatePicker
               value={(value as any)?.start || ''}
-              onChange={(e) =>
-                onChange(filter.key, { ...(value as any), start: e.target.value || undefined })
+              onChange={(start) =>
+                onChange(filter.key, { ...(value as any), start: start || undefined })
               }
-              containerClassName="space-y-1"
+              className="w-full"
+              aria-label={`${filter.label} start`}
             />
-            <FormInput
-              id={`${filter.key}-end`}
-              type="date"
+            <DatePicker
               value={(value as any)?.end || ''}
-              onChange={(e) =>
-                onChange(filter.key, { ...(value as any), end: e.target.value || undefined })
-              }
-              containerClassName="space-y-1"
+              onChange={(end) => onChange(filter.key, { ...(value as any), end: end || undefined })}
+              className="w-full"
+              aria-label={`${filter.label} end`}
             />
           </div>
         );

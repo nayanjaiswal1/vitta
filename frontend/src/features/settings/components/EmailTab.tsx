@@ -7,7 +7,7 @@ import EmailModal from '../../email/components/EmailModal';
 import SplitwiseCard from './SplitwiseCard';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 import { useQueryArray } from '@/hooks/useQueryArray';
 
 export default function EmailTab() {

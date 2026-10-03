@@ -14,8 +14,7 @@ import type {
 } from '@/components/notion-table/notion-table.js';
 import { transactionsApi } from '@services/api';
 import { getMerchantLogo } from '@/lib/brand-logos';
-import { Button } from '@/components/ui/button';
-import { LoadingState } from '@/components/ui/EmptyState';
+import { Button, LoadingState } from '@/design-system';
 import type { Transaction, Category, Account } from '@/types/entities';
 
 const COLUMNS: Column[] = [

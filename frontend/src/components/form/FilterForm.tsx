@@ -5,7 +5,7 @@ import { FilterConfig, FieldConfig, FormSection } from '@/types/form.types';
 import { FormField } from './FormField';
 import { Loader2, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 interface FilterFormProps<T extends Record<string, any> = any> {
   config: FilterConfig<T>;

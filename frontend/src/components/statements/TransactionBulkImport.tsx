@@ -2,14 +2,26 @@ import { cn } from '@/lib/utils';
 import React, { useState, useEffect, useMemo } from 'react';
 import type { ParsedTransaction } from '@/types';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/design-system';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/design-system';
-import { Checkbox } from '@/design-system';
-import { Input } from '@/design-system';
-import { Label } from '@/design-system';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/design-system';
-import { Modal } from '@/design-system';
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Badge,
+  Checkbox,
+  Input,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Modal,
+  ElegantTable,
+} from '@/design-system';
+import { DatePicker } from '@/components/ui/date-picker';
 import {
   AlertCircle,
   CheckCircle2,
@@ -22,7 +34,6 @@ import {
 } from 'lucide-react';
 import { apiClient } from '@/services/api';
 import { useToast } from '@/hooks/use-toast';
-import { ElegantTable } from '@/design-system';
 import { ColumnDef } from '@tanstack/react-table';
 import type { EditableTransaction } from '@/types/transaction.types';
 
@@ -69,12 +80,6 @@ export function TransactionBulkImport({
   const { data: groups = [] } = useQuery({
     queryKey: ['groups'],
     queryFn: () => apiClient.get('/groups'),
-  });
-
-  // Fetch lend/borrow records
-  const { data: lendBorrowRecords = [] } = useQuery({
-    queryKey: ['lend-borrow'],
-    queryFn: () => apiClient.get('/lend-borrow'),
   });
 
   // Initialize transactions with AI suggestions
@@ -287,11 +292,11 @@ export function TransactionBulkImport({
           const index = (tx as any).originalIndex;
           return (
             <div className="h-full flex items-center px-1">
-              <input
-                type="date"
+              <DatePicker
                 value={tx.editedDate || tx.date}
-                onChange={(e) => updateTransaction(index, { editedDate: e.target.value })}
-                className="w-full bg-transparent border-none focus:ring-0 p-0 text-sm h-8"
+                onChange={(editedDate) => updateTransaction(index, { editedDate })}
+                className="h-8 w-full border-none bg-transparent p-0 text-sm"
+                aria-label="Date"
               />
             </div>
           );
@@ -357,8 +362,6 @@ export function TransactionBulkImport({
                   <SelectItem value="income">Income</SelectItem>
                   <SelectItem value="expense">Expense</SelectItem>
                   <SelectItem value="transfer">Transfer</SelectItem>
-                  <SelectItem value="lend">Lend</SelectItem>
-                  <SelectItem value="borrow">Borrow</SelectItem>
                   <SelectItem value="group">Group</SelectItem>
                 </SelectContent>
               </Select>
@@ -462,7 +465,7 @@ export function TransactionBulkImport({
                   onValueChange={(value) => updateTransaction(index, { groupTransactionId: value })}
                 >
                   <SelectTrigger className="w-full h-8 border-none bg-transparent focus:ring-0 px-2 shadow-none">
-                    <SelectValue placeholder="Select group..." />
+                    <SelectValue placeholder="Select person / group..." />
                   </SelectTrigger>
                   <SelectContent>
                     {Array.isArray(groups) &&
@@ -471,40 +474,6 @@ export function TransactionBulkImport({
                           {group.name}
                         </SelectItem>
                       ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            );
-          }
-
-          if (tx.transactionType === 'lend' || tx.transactionType === 'borrow') {
-            return (
-              <div className="h-full flex items-center px-1">
-                <Select
-                  value={tx.lendBorrowId || ''}
-                  onValueChange={(value) => updateTransaction(index, { lendBorrowId: value })}
-                >
-                  <SelectTrigger className="w-full h-8 border-none bg-transparent focus:ring-0 px-2 shadow-none">
-                    <SelectValue
-                      placeholder={`Select ${tx.transactionType === 'lend' ? 'lent to' : 'borrowed from'}...`}
-                    />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Array.isArray(lendBorrowRecords) &&
-                      lendBorrowRecords
-                        .filter((record: any) => record.type === tx.transactionType)
-                        .map((record: any) => (
-                          <SelectItem key={record.id} value={record.id}>
-                            {record.personName} - ₹{record.amount} ({record.status})
-                          </SelectItem>
-                        ))}
-                    {(!Array.isArray(lendBorrowRecords) ||
-                      lendBorrowRecords.filter((r: any) => r.type === tx.transactionType).length ===
-                        0) && (
-                      <SelectItem value="" disabled>
-                        No {tx.transactionType} records found
-                      </SelectItem>
-                    )}
                   </SelectContent>
                 </Select>
               </div>
@@ -535,7 +504,7 @@ export function TransactionBulkImport({
         size: 150,
       },
     ],
-    [transactions, categories, accounts, groups, lendBorrowRecords, accountId],
+    [transactions, categories, accounts, groups, accountId],
   );
 
   return (

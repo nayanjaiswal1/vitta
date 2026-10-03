@@ -3,7 +3,7 @@ import { SubscriptionTier } from '@/types/settings.types';
 import { useNavigate } from 'react-router-dom';
 import { Crown, TrendingUp, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/design-system';
 
 interface SubscriptionStatusProps {
   variant?: 'compact' | 'detailed';

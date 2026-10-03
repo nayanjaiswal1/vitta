@@ -1,7 +1,16 @@
 import { useState } from 'react';
 import { Search, RefreshCw, Edit, DollarSign, Ban, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Button } from '@/components/ui/button';
+import {
+  Button,
+  Input,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/design-system';
 import type { AdminUser as User } from '@/types/auth.types';
 import type { UsersTabProps } from '@/types/admin.types';
 import { TIER_CONFIG } from '../config/constants';
@@ -34,12 +43,12 @@ export const UsersTab = ({
       <div className="flex gap-3">
         <div className="flex-1 relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <input
+          <Input
             type="text"
             placeholder="Search users..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-sm border border-border rounded-input focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+            className="pl-9"
           />
         </div>
         <Button
@@ -52,61 +61,61 @@ export const UsersTab = ({
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-border">
+        <Table compact className="w-full text-sm">
+          <TableHeader>
+            <TableRow className="border-b border-border">
               {['User', 'Email', 'Role', 'Tier', 'Joined', 'Actions'].map((header) => (
-                <th
+                <TableHead
                   key={header}
                   className={`text-left py-2 px-3 font-medium text-foreground ${header === 'Actions' ? 'text-right' : ''}`}
                 >
                   {header}
-                </th>
+                </TableHead>
               ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
+            </TableRow>
+          </TableHeader>
+          <TableBody className="divide-y divide-border">
             {loading ? (
-              <tr>
-                <td colSpan={6} className="py-8 text-center text-muted-foreground">
+              <TableRow>
+                <TableCell colSpan={6} className="py-8 text-center text-muted-foreground">
                   Loading...
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ) : filteredUsers.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="py-8 text-center text-muted-foreground">
+              <TableRow>
+                <TableCell colSpan={6} className="py-8 text-center text-muted-foreground">
                   No users found
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ) : (
               filteredUsers.map((user: User) => {
                 const tierConfig = TIER_CONFIG[user.subscriptionTier];
                 const TierIcon = tierConfig.icon;
                 return (
-                  <tr key={user.id} className="hover:bg-muted/50">
-                    <td className="py-3 px-3">
+                  <TableRow key={user.id} className="hover:bg-muted/50">
+                    <TableCell className="py-3 px-3">
                       <p className="font-medium text-foreground">
                         {user.firstName} {user.lastName}
                       </p>
-                    </td>
-                    <td className="py-3 px-3 text-muted-foreground">{user.email}</td>
-                    <td className="py-3 px-3">
+                    </TableCell>
+                    <TableCell className="py-3 px-3 text-muted-foreground">{user.email}</TableCell>
+                    <TableCell className="py-3 px-3">
                       <span className="inline-flex px-2 py-0.5 text-xs font-medium rounded border bg-muted text-muted-foreground border-border">
                         {user.role}
                       </span>
-                    </td>
-                    <td className="py-3 px-3">
+                    </TableCell>
+                    <TableCell className="py-3 px-3">
                       <span
                         className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded border ${tierConfig.color}`}
                       >
                         <TierIcon className="w-3 h-3" />
                         {user.subscriptionTier}
                       </span>
-                    </td>
-                    <td className="py-3 px-3 text-muted-foreground">
+                    </TableCell>
+                    <TableCell className="py-3 px-3 text-muted-foreground">
                       {new Date(user.createdAt).toLocaleDateString()}
-                    </td>
-                    <td className="py-3 px-3">
+                    </TableCell>
+                    <TableCell className="py-3 px-3">
                       <div className="flex justify-end gap-1">
                         <ActionButton
                           onClick={() => onEditUser(user)}
@@ -127,13 +136,13 @@ export const UsersTab = ({
                           title="Suspend"
                         />
                       </div>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
               })
             )}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
 
       {totalPages > 1 && (
