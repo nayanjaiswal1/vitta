@@ -128,15 +128,7 @@ export const Predictions: React.FC<PredictionsProps> = ({ predictions }) => {
             <CartesianGrid strokeDasharray="3 3" className="stroke-border" opacity={0.3} />
             <XAxis dataKey="category" style={{ fontSize: '12px' }} />
             <YAxis style={{ fontSize: '12px' }} />
-            <Tooltip
-              contentStyle={{
-                backgroundColor: 'hsl(var(--card))',
-                border: '1px solid hsl(var(--border))',
-                borderRadius: '8px',
-                color: 'hsl(var(--foreground))',
-              }}
-              formatter={(value: number) => `${symbol()}${value.toFixed(2)}`}
-            />
+            <Tooltip formatter={(value: number) => `${symbol()}${value.toFixed(2)}`} />
             <Legend />
             <Bar
               dataKey="predicted"
@@ -146,7 +138,7 @@ export const Predictions: React.FC<PredictionsProps> = ({ predictions }) => {
             />
             <Bar
               dataKey="historical"
-              fill="hsl(var(--secondary))"
+              fill="hsl(var(--muted-foreground))"
               name="Historical Avg"
               radius={[8, 8, 0, 0]}
             />

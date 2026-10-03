@@ -64,15 +64,7 @@ export const TrendCharts: React.FC<TrendChartsProps> = ({ trends }) => {
               style={{ fontSize: '12px' }}
             />
             <YAxis stroke="hsl(var(--muted-foreground))" style={{ fontSize: '12px' }} />
-            <Tooltip
-              contentStyle={{
-                backgroundColor: 'hsl(var(--popover))',
-                border: '1px solid hsl(var(--border))',
-                borderRadius: '8px',
-                color: 'hsl(var(--popover-foreground))',
-              }}
-              formatter={(value: number) => `${symbol()}${value.toFixed(2)}`}
-            />
+            <Tooltip formatter={(value: number) => `${symbol()}${value.toFixed(2)}`} />
             <Legend />
             <Bar
               dataKey="currentMonth"
@@ -82,7 +74,7 @@ export const TrendCharts: React.FC<TrendChartsProps> = ({ trends }) => {
             />
             <Bar
               dataKey="lastMonth"
-              fill="hsl(var(--accent))"
+              fill="hsl(var(--muted-foreground))"
               name="Last Month"
               radius={[8, 8, 0, 0]}
             />
