@@ -397,24 +397,6 @@
   .dark video {
     filter: brightness(0.92) contrast(1.02);
   }
-
-  /* Recharts hardcodes a white tooltip and a #ccc hover cursor; theme them once
-     for every chart (the tooltip's background is an inline style). */
-  .recharts-default-tooltip {
-    background-color: hsl(var(--popover)) !important;
-    border: 1px solid hsl(var(--border)) !important;
-    border-radius: 8px;
-    color: hsl(var(--popover-foreground));
-  }
-
-  .recharts-tooltip-cursor {
-    fill: hsl(var(--muted-foreground) / 0.12);
-    stroke: hsl(var(--muted-foreground));
-  }
-
-  .recharts-cartesian-axis-tick-value {
-    fill: hsl(var(--muted-foreground));
-  }
 }
 
 @layer utilities {
@@ -438,4 +420,27 @@
   .group:focus-within .group-reveal {
     opacity: 1;
   }
+}
+
+/* Recharts hardcodes a white tooltip and a #ccc hover cursor; theme them once for
+   every chart (the tooltip's background is an inline style). Kept outside @layer:
+   Tailwind drops layered rules whose classes never appear in src/. */
+.recharts-default-tooltip {
+  background-color: hsl(var(--popover)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  border-radius: 8px;
+  color: hsl(var(--popover-foreground));
+}
+
+.recharts-tooltip-cursor {
+  fill: hsl(var(--muted-foreground) / 0.12);
+  stroke: hsl(var(--muted-foreground));
+}
+
+.recharts-rectangle.recharts-tooltip-cursor {
+  stroke: none;
+}
+
+.recharts-cartesian-axis-tick-value {
+  fill: hsl(var(--muted-foreground));
 }
