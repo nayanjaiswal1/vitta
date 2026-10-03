@@ -3,7 +3,8 @@ import { api, ApiResponse } from './core';
 export interface UserSettings {
   locale: string;
   timezone: string;
-  currency: string;
+  /** null until chosen (detected on first load). */
+  currency: string | null;
   theme: string;
   analyticsEnabled: boolean;
   preferences: Record<string, any>;

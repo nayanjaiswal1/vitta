@@ -43,7 +43,11 @@ let InsightsService = InsightsService_1 = class InsightsService {
         }
     }
     async generateInsights(userId, options = {}) {
-        const cacheKey = `${CACHE_PREFIX}${userId}:${JSON.stringify(options)}`;
+        const settings = await this.userSettingsRepository.findOne({
+            where: { userId },
+            select: ['currency'],
+        });
+        const cacheKey = `${CACHE_PREFIX}${userId}:${settings?.currency}:${JSON.stringify(options)}`;
         const cached = await this.cacheManager.get(cacheKey);
         if (cached) {
             return cached;

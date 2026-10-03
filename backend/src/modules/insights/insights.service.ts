@@ -58,7 +58,12 @@ export class InsightsService {
     options: InsightsOptionsDto = {},
   ): Promise<InsightsResponseDto> {
     // Check cache first
-    const cacheKey = `${CACHE_PREFIX}${userId}:${JSON.stringify(options)}`;
+    // Insight text has amounts formatted in the user's currency, so a currency change needs new text.
+    const settings = await this.userSettingsRepository.findOne({
+      where: { userId },
+      select: ['currency'],
+    });
+    const cacheKey = `${CACHE_PREFIX}${userId}:${settings?.currency}:${JSON.stringify(options)}`;
     const cached = await this.cacheManager.get<InsightsResponseDto>(cacheKey);
     if (cached) {
       return cached;

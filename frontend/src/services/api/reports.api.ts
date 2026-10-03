@@ -1,24 +1,27 @@
 import { api, ApiResponse } from './core';
-import type { Report, GeneratedReport, ReportTemplate, ReportsResponse, ReportData } from '@/types';
+import type {
+  Report,
+  GeneratedReport,
+  GenerateReportDto,
+  ReportTemplate,
+  ReportsResponse,
+  ReportData,
+  UpdateReportDto,
+} from '@/types';
 
 export const reportsApi = {
-  // Report CRUD operations
-  getReports: (query?: any): ApiResponse<ReportsResponse> => api.get('/reports', { params: query }),
-  getReport: (id: string): ApiResponse<Report> => api.get(`/reports/${id}`),
-  createReport: (data: any): ApiResponse<Report> => api.post('/reports', data),
-  updateReport: (id: string, data: any): ApiResponse<Report> => api.put(`/reports/${id}`, data),
+  getReports: (): ApiResponse<ReportsResponse> => api.get('/reports'),
+  updateReport: (id: string, data: UpdateReportDto): ApiResponse<Report> =>
+    api.put(`/reports/${id}`, data),
   deleteReport: (id: string): ApiResponse<void> => api.delete(`/reports/${id}`),
   duplicateReport: (id: string): ApiResponse<Report> => api.post(`/reports/${id}/duplicate`),
-  toggleFavorite: (id: string): ApiResponse<Report> => api.post(`/reports/${id}/favorite`),
 
-  // Report generation
-  generateReport: (id: string, data: any): ApiResponse<any> =>
+  generateReport: (id: string, data: GenerateReportDto): ApiResponse<GeneratedReport> =>
     api.post(`/reports/${id}/generate`, data),
-  /** `month` (YYYY-MM) applies to monthly summaries; omitted = current month. */
+  /** `month` (YYYY-MM) applies to monthly reports; omitted = current month. */
   previewReport: (id: string, month?: string): ApiResponse<ReportData> =>
     api.get(`/reports/${id}/preview`, { params: month ? { month } : undefined }),
 
-  // Generated reports
   getGeneratedReports: (reportId: string): ApiResponse<GeneratedReport[]> =>
     api.get(`/reports/${reportId}/generated`),
   getGeneratedReport: (id: string): ApiResponse<GeneratedReport> =>
@@ -27,11 +30,9 @@ export const reportsApi = {
     api.get(`/reports/generated/${id}/download`, { responseType: 'blob' }),
   deleteGeneratedReport: (id: string): ApiResponse<void> => api.delete(`/reports/generated/${id}`),
 
-  // Templates
   getTemplates: (): ApiResponse<ReportTemplate[]> => api.get('/reports/templates'),
-  getTemplate: (type: string): ApiResponse<ReportTemplate> => api.get(`/reports/templates/${type}`),
-  createFromTemplate: (type: string, name?: string): ApiResponse<Report> =>
-    api.post(`/reports/templates/${type}`, { name }),
+  createFromTemplate: (kind: string, name?: string): ApiResponse<Report> =>
+    api.post(`/reports/templates/${kind}`, { name }),
 
   // Bank Statement Processing
   processStatement: (formData: FormData): ApiResponse<any> =>

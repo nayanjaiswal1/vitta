@@ -259,7 +259,7 @@ export type { ParsedTransaction, BulkImportResponse } from './transaction.types'
 // and re-exported from types/index.ts to avoid duplication
 
 export interface ReportsResponse {
-  reports: any[]; // Temporarily use any[] to avoid circular dependency - will be typed via Report from reports/types
+  reports: import('../features/reports/types').Report[];
   total: number;
 }
 

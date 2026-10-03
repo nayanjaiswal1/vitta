@@ -10,10 +10,28 @@ import { useWebSocket } from '@/hooks/useWebSocket';
 import { API_CONFIG } from '@/config/api.config';
 import AiSyncChat from '@features/statement-sync/components/AiSyncChat';
 import { BreadcrumbProvider } from '@/context/BreadcrumbContext';
+import { useUserSettings, useUpdateUserSettings } from '@/hooks/useUserSettings';
+import { detectCurrency } from '@/utils/detectCurrency';
+import { usePreferencesStore } from '@/stores/preferencesStore';
 
 export default function Layout() {
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const queryClient = useQueryClient();
+
+  // The saved currency (also used by the server for insight/AI text) is the one the app shows.
+  // A new user has none yet: detect it from the browser once and save it (changeable in Settings).
+  // Only a fresh fetch counts: the saved query cache can lag behind a change made just before a reload.
+  const { data: fetched, isFetchedAfterMount } = useUserSettings({ refetchOnMount: 'always' });
+  const settings = isFetchedAfterMount ? fetched : undefined;
+  const updateSettings = useUpdateUserSettings();
+  const setCurrency = usePreferencesStore((s) => s.setCurrency);
+  useEffect(() => {
+    if (!settings) return;
+    if (settings.currency) {
+      if (settings.currency !== usePreferencesStore.getState().preferences.currency)
+        setCurrency(settings.currency);
+    } else if (updateSettings.isIdle) updateSettings.mutate({ currency: detectCurrency() });
+  }, [settings, setCurrency, updateSettings]);
 
   // Initialize WebSocket connection only if enabled
   const { on } = useWebSocket({

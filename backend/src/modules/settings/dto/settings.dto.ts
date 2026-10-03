@@ -5,6 +5,7 @@ import {
   IsArray,
   IsNumber,
   IsString,
+  Matches,
   Min,
   Max,
   IsObject,
@@ -24,7 +25,7 @@ export class UpdateSettingsDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsString()
+  @Matches(/^[A-Z]{3}$/, { message: 'currency must be an ISO 4217 code like INR' })
   currency?: string;
 
   @ApiPropertyOptional()

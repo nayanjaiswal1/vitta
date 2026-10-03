@@ -24,6 +24,11 @@ const report_scheduler_service_1 = require("./services/report-scheduler.service"
 const report_templates_1 = require("./templates/report-templates");
 const bull_1 = require("@nestjs/bull");
 exports.DEFAULT_MONTHLY_REVIEW_NAME = 'Monthly Review';
+const PREVIEW_ROW_LIMIT = 200;
+function withMonth(config, month) {
+    const base = config ?? {};
+    return month && base.period !== 'year' && !base.filters?.dateRange ? { ...base, month } : base;
+}
 let ReportsService = ReportsService_1 = class ReportsService {
     constructor(reportRepository, generatedReportRepository, reportQueue, reportGeneratorService, reportExportService, reportSchedulerService) {
         this.reportRepository = reportRepository;
@@ -136,7 +141,9 @@ let ReportsService = ReportsService_1 = class ReportsService {
             reportId: report.id,
             userId,
             format: generateReportDto.format,
-            overrideConfig: generateReportDto.overrideConfig,
+            overrideConfig: generateReportDto.month
+                ? { ...generateReportDto.overrideConfig, month: generateReportDto.month }
+                : generateReportDto.overrideConfig,
         }, {
             attempts: 3,
             backoff: { type: 'exponential', delay: 2000 },
@@ -157,7 +164,8 @@ let ReportsService = ReportsService_1 = class ReportsService {
                 throw new Error(`Report not found: ${reportId}`);
             }
             if (overrideConfig) {
-                report.config = { ...report.config, ...overrideConfig };
+                const { month, ...rest } = overrideConfig;
+                report.config = withMonth({ ...report.config, ...rest }, month);
             }
             const reportData = await this.reportGeneratorService.generateReportData(report, userId);
             const exportResult = await this.reportExportService.exportReport(report, reportData, format);
@@ -212,13 +220,11 @@ let ReportsService = ReportsService_1 = class ReportsService {
     }
     async previewReport(id, userId, month) {
         const report = await this.findOne(id, userId);
-        const isMonthly = report.kind === entities_1.ReportKind.MONTHLY_SUMMARY;
-        const previewConfig = { ...report.config, limit: 10, ...(isMonthly && month ? { month } : {}) };
-        const previewReport = { ...report, config: previewConfig };
+        const previewReport = { ...report, config: withMonth(report.config, month) };
         const reportData = await this.reportGeneratorService.generateReportData(previewReport, userId);
         return {
             summary: reportData.summary,
-            details: isMonthly ? reportData.details : reportData.details.slice(0, 10),
+            details: reportData.details.slice(0, PREVIEW_ROW_LIMIT),
             review: reportData.review,
             expenses: reportData.expenses,
             charts: reportData.charts,
@@ -240,7 +246,7 @@ let ReportsService = ReportsService_1 = class ReportsService {
         const report = this.reportRepository.create({
             name: customName || template.name,
             kind: template.kind || template.type,
-            format: template.format,
+            format: entities_1.ReportFormat.PDF,
             config: template.defaultConfig,
             userId,
         });

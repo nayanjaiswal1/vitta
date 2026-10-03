@@ -2,10 +2,13 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { insightsApi } from '@services/api';
 import { toast } from 'react-hot-toast';
 import type { InsightsOptions } from '@/types/budget.types';
+import { usePreferencesStore } from '@/stores/preferencesStore';
 
 export const useInsights = (options?: InsightsOptions) => {
+  // Insight text has amounts formatted in the user's currency, so a currency change refetches it.
+  const currency = usePreferencesStore((s) => s.preferences.currency);
   return useQuery({
-    queryKey: ['insights', options],
+    queryKey: ['insights', options, currency],
     queryFn: () => insightsApi.getAll(options),
     staleTime: 1000 * 60 * 60, // 1 hour
   });

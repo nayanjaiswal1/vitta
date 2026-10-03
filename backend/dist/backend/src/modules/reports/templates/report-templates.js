@@ -8,8 +8,8 @@ const entities_1 = require("../../../database/entities");
 exports.REPORT_TEMPLATES = [
     {
         kind: entities_1.ReportKind.MONTHLY_SUMMARY,
-        name: 'Monthly Financial Summary',
-        description: 'Comprehensive overview of income, expenses, and savings for the current month',
+        name: 'Monthly Review',
+        description: 'Income, spending and savings for a month, with a health score and tips',
         category: 'financial',
         defaultConfig: {
             period: 'month',
@@ -21,7 +21,7 @@ exports.REPORT_TEMPLATES = [
     {
         kind: entities_1.ReportKind.TAX_REPORT,
         name: 'Tax Report',
-        description: 'Income and deductible expenses by category for tax preparation',
+        description: 'This year’s income by category and the tax you paid, for filing your return',
         category: 'financial',
         defaultConfig: {
             period: 'year',
@@ -33,7 +33,7 @@ exports.REPORT_TEMPLATES = [
     {
         kind: entities_1.ReportKind.YEAR_OVER_YEAR,
         name: 'Year-over-Year Comparison',
-        description: 'Compare financial performance with the previous year',
+        description: 'This year’s income, spending and savings against last year',
         category: 'comparison',
         defaultConfig: {
             period: 'year',
@@ -45,7 +45,7 @@ exports.REPORT_TEMPLATES = [
     {
         kind: entities_1.ReportKind.MONTH_OVER_MONTH,
         name: 'Month-over-Month Comparison',
-        description: 'Track monthly trends in income and expenses',
+        description: 'Income and spending for each of the last 6 months',
         category: 'comparison',
         defaultConfig: {
             period: 'month',
@@ -57,7 +57,7 @@ exports.REPORT_TEMPLATES = [
     {
         kind: entities_1.ReportKind.QUARTER_OVER_QUARTER,
         name: 'Quarter-over-Quarter Comparison',
-        description: 'Quarterly financial performance analysis',
+        description: 'Income and spending for each of the last 4 quarters',
         category: 'comparison',
         defaultConfig: {
             period: 'year',
@@ -68,8 +68,8 @@ exports.REPORT_TEMPLATES = [
     },
     {
         kind: entities_1.ReportKind.BUDGET_VS_ACTUAL,
-        name: 'Budget vs Actual Report',
-        description: 'Compare actual spending against budgeted amounts by category',
+        name: 'Budget vs Actual',
+        description: 'How much of each budget you have used this month',
         category: 'analysis',
         defaultConfig: {
             period: 'month',
@@ -81,8 +81,8 @@ exports.REPORT_TEMPLATES = [
     },
     {
         kind: entities_1.ReportKind.CATEGORY_SPENDING,
-        name: 'Category Spending Analysis',
-        description: 'Detailed breakdown of expenses by category',
+        name: 'Spending by Category',
+        description: 'Where your money went this month, largest category first',
         category: 'analysis',
         defaultConfig: {
             period: 'month',
@@ -98,8 +98,8 @@ exports.REPORT_TEMPLATES = [
     },
     {
         kind: entities_1.ReportKind.INVESTMENT_PERFORMANCE,
-        name: 'Investment Performance Report',
-        description: 'Track returns and performance of all investments',
+        name: 'Investment Performance',
+        description: 'Invested amount, current value and gain for every holding',
         category: 'investment',
         defaultConfig: {
             period: 'year',
@@ -109,8 +109,8 @@ exports.REPORT_TEMPLATES = [
     },
     {
         kind: entities_1.ReportKind.LEDGER_SETTLEMENT,
-        name: 'Ledger Settlement Report',
-        description: 'Summary of shared expenses and settlement status',
+        name: 'Shared Expenses',
+        description: 'Expenses you added to shared groups this month',
         category: 'group',
         defaultConfig: {
             period: 'month',
@@ -120,8 +120,8 @@ exports.REPORT_TEMPLATES = [
     },
     {
         kind: entities_1.ReportKind.CASH_FLOW,
-        name: 'Cash Flow Report',
-        description: 'Track cash inflows and outflows over time',
+        name: 'Cash Flow',
+        description: 'Every transaction this month with money in vs money out',
         category: 'financial',
         defaultConfig: {
             period: 'month',
@@ -133,7 +133,7 @@ exports.REPORT_TEMPLATES = [
     {
         kind: entities_1.ReportKind.NET_WORTH,
         name: 'Net Worth Statement',
-        description: 'Comprehensive view of assets, liabilities, and net worth',
+        description: 'What you own and owe today, account by account',
         category: 'financial',
         defaultConfig: {
             period: 'month',
@@ -144,7 +144,7 @@ exports.REPORT_TEMPLATES = [
     {
         kind: entities_1.ReportKind.PROFIT_LOSS,
         name: 'Profit & Loss Statement',
-        description: 'Income statement showing revenue, expenses, and net profit',
+        description: 'Income and expenses by category with what is left over',
         category: 'financial',
         defaultConfig: {
             period: 'month',

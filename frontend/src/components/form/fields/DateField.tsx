@@ -102,8 +102,9 @@ function DateFieldComponent<TFieldValues extends FieldValues>({
           <Calendar
             mode="single"
             selected={selectedDate}
+            defaultMonth={selectedDate}
             onSelect={(date) => {
-              if (date instanceof Date) {
+              if (date) {
                 setValue(field.name as Path<TFieldValues>, format(date, 'yyyy-MM-dd') as any, {
                   shouldDirty: true,
                   shouldValidate: true,

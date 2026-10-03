@@ -1,185 +1,70 @@
-export enum ReportType {
-  CUSTOM = 'custom',
-  MONTHLY_SUMMARY = 'monthly_summary',
-  TAX_REPORT = 'tax_report',
-  YEAR_OVER_YEAR = 'year_over_year',
-  MONTH_OVER_MONTH = 'month_over_month',
-  QUARTER_OVER_QUARTER = 'quarter_over_quarter',
-  BUDGET_VS_ACTUAL = 'budget_vs_actual',
-  CATEGORY_SPENDING = 'category_spending',
-  INVESTMENT_PERFORMANCE = 'investment_performance',
-  GROUP_EXPENSE_SETTLEMENT = 'group_expense_settlement',
-  CASH_FLOW = 'cash_flow',
-  NET_WORTH = 'net_worth',
-  PROFIT_LOSS = 'profit_loss',
-}
+export type ReportKind =
+  | 'custom'
+  | 'monthly_summary'
+  | 'tax_report'
+  | 'year_over_year'
+  | 'month_over_month'
+  | 'quarter_over_quarter'
+  | 'budget_vs_actual'
+  | 'category_spending'
+  | 'investment_performance'
+  | 'ledger_settlement'
+  | 'cash_flow'
+  | 'net_worth'
+  | 'profit_loss';
 
-export enum ReportScheduleFrequency {
-  NONE = 'none',
-  DAILY = 'daily',
-  WEEKLY = 'weekly',
-  MONTHLY = 'monthly',
-  QUARTERLY = 'quarterly',
-  YEARLY = 'yearly',
-}
+export type ReportFormat = 'pdf' | 'excel' | 'csv' | 'json';
 
-export enum ReportDataSource {
-  TRANSACTIONS = 'transactions',
-  BUDGETS = 'budgets',
-  INVESTMENTS = 'investments',
-  ACCOUNTS = 'accounts',
-  GROUPS = 'groups',
-  LEND_BORROW = 'lend_borrow',
-}
-
-export enum ReportMetric {
-  SUM = 'sum',
-  AVERAGE = 'average',
-  COUNT = 'count',
-  MIN = 'min',
-  MAX = 'max',
-  TREND = 'trend',
-}
-
-export enum ReportGroupBy {
-  CATEGORY = 'category',
-  ACCOUNT = 'account',
-  MONTH = 'month',
-  YEAR = 'year',
-  QUARTER = 'quarter',
-  TAG = 'tag',
-  TYPE = 'type',
-}
-
-export enum ReportFormat {
-  PDF = 'pdf',
-  EXCEL = 'excel',
-  CSV = 'csv',
-  JSON = 'json',
-}
-
-export enum GeneratedReportStatus {
-  PENDING = 'pending',
-  GENERATING = 'generating',
-  COMPLETED = 'completed',
-  FAILED = 'failed',
-}
+export type ReportPeriod = 'month' | 'year';
 
 export interface ReportConfig {
-  dataSources: ReportDataSource[];
-  metrics: ReportMetric[];
-  filters: {
-    dateRange?: {
-      start: string;
-      end: string;
-    };
-    categories?: string[];
-    accounts?: string[];
-    tags?: string[];
-    transactionTypes?: string[];
-    amountRange?: {
-      min: number;
-      max: number;
-    };
-  };
-  groupBy?: ReportGroupBy[];
-  sortBy?: string;
-  sortOrder?: 'asc' | 'desc';
-  limit?: number;
-  comparison?: {
-    type: 'year_over_year' | 'month_over_month' | 'quarter_over_quarter' | 'budget_vs_actual';
-    periods?: number;
-  };
-  includeCharts?: boolean;
-  chartTypes?: string[];
-  customFields?: Record<string, any>;
-}
-
-export interface ReportSchedule {
-  enabled: boolean;
-  frequency: ReportScheduleFrequency;
-  dayOfWeek?: number;
-  dayOfMonth?: number;
-  time?: string;
-  emailRecipients?: string[];
-  lastRun?: Date;
-  nextRun?: Date;
+  /** Relative to the day the report runs; ignored when `filters.dateRange` is set. */
+  period?: ReportPeriod;
+  filters?: { dateRange?: { start: string; end: string } } & Record<string, unknown>;
+  [key: string]: unknown;
 }
 
 export interface Report {
   id: string;
   name: string;
-  description?: string;
-  kind: ReportType;
-  config: ReportConfig;
-  schedule?: ReportSchedule;
-  isFavorite: boolean;
-  isShared: boolean;
-  sharedWithGroupIds?: string[];
-  lastRunAt?: Date;
-  userId: string;
-  createdAt: Date;
-  updatedAt: Date;
+  kind: ReportKind;
+  format: ReportFormat;
+  config: ReportConfig | null;
+  isScheduled: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface GeneratedReport {
   id: string;
   reportId: string;
   format: ReportFormat;
-  status: GeneratedReportStatus;
-  fileUrl?: string;
+  status: 'pending' | 'generating' | 'completed' | 'failed';
   filePath?: string | null;
   fileSizeBytes?: string | null;
-  metadata?: Record<string, any>;
   errorMessage?: string | null;
-  expiresAt?: Date;
-  createdAt: Date;
-  generatedBy?: string;
+  createdAt: string;
+  completedAt?: string | null;
+  expiresAt?: string | null;
 }
 
 export interface ReportTemplate {
-  kind: ReportType;
+  kind: ReportKind;
   name: string;
   description: string;
   defaultConfig: ReportConfig;
   category: 'financial' | 'comparison' | 'analysis' | 'investment' | 'group';
 }
 
-export interface CreateReportDto {
-  name: string;
-  description?: string;
-  kind: ReportType;
-  config: ReportConfig;
-  schedule?: ReportSchedule;
-  isFavorite?: boolean;
-  isShared?: boolean;
-  sharedWithGroupIds?: string[];
-}
-
 export interface UpdateReportDto {
   name?: string;
-  description?: string;
-  kind?: ReportType;
   config?: ReportConfig;
-  schedule?: ReportSchedule;
-  isFavorite?: boolean;
-  isShared?: boolean;
-  sharedWithGroupIds?: string[];
 }
 
 export interface GenerateReportDto {
   format: ReportFormat;
-  emailTo?: string;
-  overrideConfig?: Record<string, any>;
-}
-
-export interface QueryReportsDto {
-  kind?: ReportType;
-  isFavorite?: boolean;
-  isShared?: boolean;
-  search?: string;
-  page?: number;
-  limit?: number;
+  /** YYYY-MM: run a monthly report for that month. */
+  month?: string;
 }
 
 /** Monthly summary: rule-based health score and advice for the month. */
@@ -191,9 +76,10 @@ export interface MonthlyReview {
 }
 
 export interface ReportData {
-  summary: Record<string, any>;
-  details: any[];
-  charts?: any[];
+  /** Flat figures (nested ones are flattened by the server). */
+  summary: Record<string, unknown>;
+  /** Rows; sectioned reports carry a `section` column. Capped in previews. */
+  details: Record<string, unknown>[];
   review?: MonthlyReview;
   /** Monthly summary: every expense of the month, newest first. */
   expenses?: Array<{
@@ -204,8 +90,8 @@ export interface ReportData {
     amount: number;
   }>;
   metadata: {
-    generatedAt: Date;
-    dataRange: { start: Date; end: Date };
+    generatedAt: string;
+    dataRange: { start: string; end: string };
     recordCount: number;
   };
 }

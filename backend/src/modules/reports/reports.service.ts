@@ -28,6 +28,15 @@ import { Queue } from 'bull';
 /** Name of the report every user gets by default. */
 export const DEFAULT_MONTHLY_REVIEW_NAME = 'Monthly Review';
 
+/** Rows returned by a preview; totals still cover the whole period. */
+const PREVIEW_ROW_LIMIT = 200;
+
+/** `month` (YYYY-MM) re-targets a monthly report; yearly and fixed-date reports keep their range. */
+function withMonth(config: Record<string, any> | null, month?: string): Record<string, any> {
+  const base = config ?? {};
+  return month && base.period !== 'year' && !base.filters?.dateRange ? { ...base, month } : base;
+}
+
 @Injectable()
 export class ReportsService {
   private readonly logger = new Logger(ReportsService.name);
@@ -196,7 +205,9 @@ export class ReportsService {
         reportId: report.id,
         userId,
         format: generateReportDto.format,
-        overrideConfig: generateReportDto.overrideConfig,
+        overrideConfig: generateReportDto.month
+          ? { ...generateReportDto.overrideConfig, month: generateReportDto.month }
+          : generateReportDto.overrideConfig,
       },
       {
         attempts: 3,
@@ -226,7 +237,8 @@ export class ReportsService {
       }
 
       if (overrideConfig) {
-        report.config = { ...report.config, ...overrideConfig };
+        const { month, ...rest } = overrideConfig;
+        report.config = withMonth({ ...report.config, ...rest }, month);
       }
 
       const reportData = await this.reportGeneratorService.generateReportData(report, userId);
@@ -295,20 +307,17 @@ export class ReportsService {
     await this.generatedReportRepository.remove(generatedReport);
   }
 
-  /** `month` (YYYY-MM) previews a monthly summary for that month instead of the current one. */
+  /** `month` (YYYY-MM) previews a monthly report for that month instead of the current one. */
   async previewReport(id: string, userId: string, month?: string): Promise<any> {
     const report = await this.findOne(id, userId);
-    const isMonthly = report.kind === ReportKind.MONTHLY_SUMMARY;
+    const previewReport = { ...report, config: withMonth(report.config, month) };
 
-    const previewConfig = { ...report.config, limit: 10, ...(isMonthly && month ? { month } : {}) };
-    const previewReport = { ...report, config: previewConfig };
-
+    // Totals cover the whole period; only the row list is capped.
     const reportData = await this.reportGeneratorService.generateReportData(previewReport, userId);
 
     return {
       summary: reportData.summary,
-      // The monthly review shows every category and expense; other reports a sample.
-      details: isMonthly ? reportData.details : reportData.details.slice(0, 10),
+      details: reportData.details.slice(0, PREVIEW_ROW_LIMIT),
       review: reportData.review,
       expenses: reportData.expenses,
       charts: reportData.charts,
@@ -334,7 +343,7 @@ export class ReportsService {
     const report = this.reportRepository.create({
       name: customName || template.name,
       kind: template.kind || template.type,
-      format: template.format,
+      format: ReportFormat.PDF,
       config: template.defaultConfig,
       userId,
     });

@@ -9,6 +9,7 @@ import {
   LedgerEntry,
   Report,
   RecurrencePeriod,
+  AccountType,
 } from '@database/entities';
 import { reviewMonth, CategoryMonth, MonthlyReview } from './monthly-review';
 
@@ -27,9 +28,39 @@ import {
   format,
 } from 'date-fns';
 
+/** `{ currentYear: { income } }` → `{ currentYearIncome }`, so every consumer gets flat figures. */
+export function flattenSummary(summary: Record<string, any>, prefix = ''): Record<string, any> {
+  return Object.entries(summary).reduce<Record<string, any>>((out, [key, value]) => {
+    const name = prefix ? prefix + key.charAt(0).toUpperCase() + key.slice(1) : key;
+    if (value && typeof value === 'object' && !Array.isArray(value) && !(value instanceof Date)) {
+      Object.assign(out, flattenSummary(value, name));
+    } else {
+      out[name] = value;
+    }
+    return out;
+  }, {});
+}
+
+/** % change from `before` to `now`; null when there is nothing to compare against. */
+const changePercent = (now: number, before: number): number | null =>
+  before !== 0 ? ((now - before) / Math.abs(before)) * 100 : null;
+
+/** Sectioned details (`{ income: [...], expenses: [...] }`) become one row list with a `section` column. */
+export function detailRows(details: unknown): Record<string, any>[] {
+  if (Array.isArray(details)) return details;
+  if (!details || typeof details !== 'object') return [];
+  return Object.entries(details).flatMap(([section, rows]) =>
+    (Array.isArray(rows) ? rows : []).map((row) => ({
+      section: section.charAt(0).toUpperCase() + section.slice(1),
+      ...row,
+    })),
+  );
+}
+
 export interface ReportData {
   summary: Record<string, any>;
-  details: any; // Can be array or object depending on report type
+  /** Generators may return sections; `generateReportData` always hands out a flat row list. */
+  details: any;
   charts?: any[];
   /** Monthly summary only: health score + suggestions, and every expense of the month. */
   review?: MonthlyReview;
@@ -110,7 +141,11 @@ export class ReportGeneratorService {
         throw new Error(`Unknown report type: ${report.kind}`);
     }
 
-    return reportData;
+    return {
+      ...reportData,
+      summary: flattenSummary(reportData.summary),
+      details: detailRows(reportData.details),
+    };
   }
 
   /**
@@ -221,7 +256,7 @@ export class ReportGeneratorService {
         .sort((a, b) => String(b.date).localeCompare(String(a.date)))
         .map((t) => ({
           date: t.date,
-          description: t.description,
+          description: t.name || t.description,
           category: t.category?.name || 'Uncategorized',
           account: t.account?.name ?? '',
           amount: Number(t.amount),
@@ -257,24 +292,24 @@ export class ReportGeneratorService {
     const transactions = await this.getTransactions(userId, config, dateRange);
 
     const income = transactions.filter((t) => t.type === 'income');
-    const deductibleExpenses = transactions.filter(
+    const taxPaid = transactions.filter(
       (t) => t.type === 'expense' && t.category?.name?.toLowerCase().includes('tax'),
     );
 
     const incomeByCategory = this.groupByCategory(income);
-    const deductionsByCategory = this.groupByCategory(deductibleExpenses);
+    const totalIncome = income.reduce((sum, t) => sum + Number(t.amount), 0);
+    const totalTax = taxPaid.reduce((sum, t) => sum + Number(t.amount), 0);
 
     return {
       summary: {
-        totalIncome: income.reduce((sum, t) => sum + Number(t.amount), 0),
-        totalDeductions: deductibleExpenses.reduce((sum, t) => sum + Number(t.amount), 0),
-        taxableIncome:
-          income.reduce((sum, t) => sum + Number(t.amount), 0) -
-          deductibleExpenses.reduce((sum, t) => sum + Number(t.amount), 0),
+        totalIncome,
+        taxPaid: totalTax,
+        incomeAfterTax: totalIncome - totalTax,
+        effectiveTaxRate: totalIncome > 0 ? (totalTax / totalIncome) * 100 : 0,
       },
       details: {
         income: incomeByCategory,
-        deductions: deductionsByCategory,
+        taxPaid: this.groupByCategory(taxPaid),
       },
       metadata: {
         generatedAt: new Date(),
@@ -313,26 +348,22 @@ export class ReportGeneratorService {
 
     return {
       summary: {
-        currentYear: {
-          income: currentIncome,
-          expenses: currentExpenses,
-          netSavings: currentIncome - currentExpenses,
-        },
-        previousYear: {
-          income: previousIncome,
-          expenses: previousExpenses,
-          netSavings: previousIncome - previousExpenses,
-        },
-        changes: {
-          incomeChange:
-            previousIncome > 0 ? ((currentIncome - previousIncome) / previousIncome) * 100 : 0,
-          expensesChange:
-            previousExpenses > 0
-              ? ((currentExpenses - previousExpenses) / previousExpenses) * 100
-              : 0,
-        },
+        thisYearIncome: currentIncome,
+        thisYearExpenses: currentExpenses,
+        thisYearSavings: currentIncome - currentExpenses,
+        incomeChange: changePercent(currentIncome, previousIncome),
+        expensesChange: changePercent(currentExpenses, previousExpenses),
       },
-      details: [],
+      details: [
+        ['Income', currentIncome, previousIncome],
+        ['Expenses', currentExpenses, previousExpenses],
+        ['Savings', currentIncome - currentExpenses, previousIncome - previousExpenses],
+      ].map(([item, thisYear, lastYear]: [string, number, number]) => ({
+        item,
+        thisYear,
+        lastYear,
+        changePercent: changePercent(thisYear, lastYear),
+      })),
       metadata: {
         generatedAt: new Date(),
         dataRange: dateRange,
@@ -365,7 +396,8 @@ export class ReportGeneratorService {
         .reduce((sum, t) => sum + Number(t.amount), 0);
 
       monthlyData.push({
-        month: monthStart.toISOString().slice(0, 7),
+        // Local month, not toISOString(): midnight on the 1st is the previous day in UTC east of GMT.
+        month: format(monthStart, 'yyyy-MM'),
         income,
         expenses,
         netSavings: income - expenses,
@@ -387,7 +419,10 @@ export class ReportGeneratorService {
       ],
       metadata: {
         generatedAt: new Date(),
-        dataRange: dateRange,
+        dataRange: {
+          start: startOfMonth(subMonths(dateRange.end, periods - 1)),
+          end: dateRange.end,
+        },
         recordCount: monthlyData.length,
       },
     };
@@ -432,7 +467,10 @@ export class ReportGeneratorService {
       details: quarterlyData.reverse(),
       metadata: {
         generatedAt: new Date(),
-        dataRange: dateRange,
+        dataRange: {
+          start: startOfQuarter(subQuarters(dateRange.end, periods - 1)),
+          end: endOfQuarter(dateRange.end),
+        },
         recordCount: quarterlyData.length,
       },
     };
@@ -444,36 +482,47 @@ export class ReportGeneratorService {
     dateRange: { start: Date; end: Date },
   ): Promise<ReportData> {
     const budgets = await this.budgetRepository.find({
-      where: { userId },
+      where: { userId, isActive: true },
+      relations: ['category'],
     });
 
     const transactions = await this.getTransactions(userId, config, dateRange);
 
-    const budgetComparison = budgets.map((budget) => {
-      const actual = transactions
-        .filter((t) => t.categoryId === budget.categoryId && t.type === 'expense')
-        .reduce((sum, t) => sum + Number(t.amount), 0);
+    const periodStart = format(dateRange.start, 'yyyy-MM-dd');
+    const periodEnd = format(dateRange.end, 'yyyy-MM-dd');
+    const budgetComparison = budgets
+      .filter(
+        (b) => String(b.startDate) <= periodEnd && (!b.endDate || String(b.endDate) >= periodStart),
+      )
+      .map((budget) => {
+        // A budget without a category caps all spending.
+        const actual = transactions
+          .filter(
+            (t) =>
+              t.type === 'expense' && (!budget.categoryId || t.categoryId === budget.categoryId),
+          )
+          .reduce((sum, t) => sum + Number(t.amount), 0);
 
-      const budgetAmount = Number(budget.amount);
-      const variance = budgetAmount - actual;
-      const variancePercent = budgetAmount > 0 ? (variance / budgetAmount) * 100 : 0;
+        const budgetAmount = Number(budget.amount);
+        const variance = budgetAmount - actual;
 
-      return {
-        category: budget.name || budget.categoryId || 'Uncategorized',
-        budget: budgetAmount,
-        actual,
-        variance,
-        variancePercent,
-        status: variance >= 0 ? 'under_budget' : 'over_budget',
-      };
-    });
+        return {
+          budget: budget.name || budget.category?.name || 'All spending',
+          category: budget.category?.name || 'All',
+          limit: budgetAmount,
+          spent: actual,
+          left: variance,
+          usedPercent: budgetAmount > 0 ? (actual / budgetAmount) * 100 : 0,
+          status: variance >= 0 ? 'On track' : 'Over budget',
+        };
+      });
 
     return {
       summary: {
-        totalBudget: budgetComparison.reduce((sum, b) => sum + b.budget, 0),
-        totalActual: budgetComparison.reduce((sum, b) => sum + b.actual, 0),
-        totalVariance: budgetComparison.reduce((sum, b) => sum + b.variance, 0),
-        categoriesOverBudget: budgetComparison.filter((b) => b.status === 'over_budget').length,
+        totalBudget: budgetComparison.reduce((sum, b) => sum + b.limit, 0),
+        totalSpent: budgetComparison.reduce((sum, b) => sum + b.spent, 0),
+        totalLeft: budgetComparison.reduce((sum, b) => sum + b.left, 0),
+        budgetsOver: budgetComparison.filter((b) => b.left < 0).length,
       },
       details: budgetComparison,
       charts: [
@@ -534,11 +583,12 @@ export class ReportGeneratorService {
     config: ReportConfig,
     dateRange: { start: Date; end: Date },
   ): Promise<ReportData> {
-    const investments = await this.investmentRepository.find({
-      where: { userId },
-    });
+    const [investments, investmentAccounts] = await Promise.all([
+      this.investmentRepository.find({ where: { userId } }),
+      this.accountRepository.find({ where: { userId, type: AccountType.INVESTMENT } }),
+    ]);
 
-    const performanceData = investments.map((inv) => {
+    const lotRows = investments.map((inv) => {
       const currentValue = Number(inv.currentValue);
       const investedAmount = Number(inv.investedAmount);
       const gain = currentValue - investedAmount;
@@ -554,6 +604,21 @@ export class ReportGeneratorService {
       };
     });
 
+    // Investment accounts without lots (Groww, PPF, an FD…): their balance is what was put in;
+    // the current value is unknown until lots are tracked, so it is shown at cost.
+    const withLots = new Set(investments.map((i) => i.accountId));
+    const accountRows = investmentAccounts
+      .filter((a) => !withLots.has(a.id))
+      .map((a) => ({
+        name: a.name,
+        instrument: 'Account',
+        investedAmount: Number(a.balance),
+        currentValue: Number(a.balance),
+        gain: 0,
+        gainPercent: 0,
+      }));
+    const performanceData = [...lotRows, ...accountRows];
+
     const totalInvested = performanceData.reduce((sum, i) => sum + i.investedAmount, 0);
     const totalCurrent = performanceData.reduce((sum, i) => sum + i.currentValue, 0);
     const totalGain = totalCurrent - totalInvested;
@@ -564,20 +629,20 @@ export class ReportGeneratorService {
         totalCurrentValue: totalCurrent,
         totalGain,
         totalGainPercent: totalInvested > 0 ? (totalGain / totalInvested) * 100 : 0,
-        investmentCount: investments.length,
+        holdings: performanceData.length,
       },
       details: performanceData,
       charts: [
         {
           type: 'bar',
-          title: 'InvestmentLot Performance',
+          title: 'Investment Performance',
           data: performanceData,
         },
       ],
       metadata: {
         generatedAt: new Date(),
         dataRange: dateRange,
-        recordCount: investments.length,
+        recordCount: performanceData.length,
       },
     };
   }
@@ -588,25 +653,24 @@ export class ReportGeneratorService {
     dateRange: { start: Date; end: Date },
   ): Promise<ReportData> {
     const entries = await this.groupTransactionRepository.find({
-      where: {
-        createdAt: Between(dateRange.start, dateRange.end),
-      },
-      relations: ['group', 'splits'],
+      where: { createdByUserId: userId, date: Between(dateRange.start, dateRange.end) },
+      relations: ['group', 'paidByMember'],
+      order: { date: 'DESC' },
     });
 
-    const userEntries = entries.filter((e) => e.createdByUserId === userId);
-
-    const settlementData = userEntries.map((e) => ({
+    const settlementData = entries.map((e) => ({
+      date: e.date,
       group: (e.group as any)?.name || 'Unknown',
       description: e.description,
+      paidBy: e.paidByMember?.displayName || '',
       amount: Number(e.amount),
-      date: e.date,
     }));
 
     return {
       summary: {
-        totalEntries: userEntries.length,
-        totalAmount: settlementData.reduce((sum, s) => sum + s.amount, 0),
+        entries: entries.length,
+        totalShared: settlementData.reduce((sum, s) => sum + s.amount, 0),
+        groups: new Set(settlementData.map((s) => s.group)).size,
       },
       details: settlementData,
       metadata: {
@@ -641,10 +705,10 @@ export class ReportGeneratorService {
       },
       details: transactions.map((t) => ({
         date: t.date,
-        description: t.description,
+        description: t.name || t.description,
         type: t.type,
-        amount: Number(t.amount),
         category: t.category?.name || 'Uncategorized',
+        amount: Number(t.amount),
       })),
       metadata: {
         generatedAt: new Date(),

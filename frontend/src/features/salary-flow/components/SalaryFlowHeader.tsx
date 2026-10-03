@@ -2,9 +2,10 @@ import { addMonths, format } from 'date-fns';
 import { ChevronLeft, ChevronRight, Landmark } from 'lucide-react';
 import type { SalaryFlow } from '@shared/types/salary-flow';
 import { Button } from '@/components/ui/button';
+import { MonthInput } from '@/components/ui/month-input';
 import { selectClassName } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import { MONTH, toDate } from '../month';
+import { toDate } from '../month';
 
 function MonthPicker({ month, onMonth }: { month: string; onMonth: (month: string) => void }) {
   const shift = (by: number) => onMonth(format(addMonths(toDate(month), by), 'yyyy-MM'));
@@ -16,13 +17,7 @@ function MonthPicker({ month, onMonth }: { month: string; onMonth: (month: strin
       <label className="sr-only" htmlFor="salary-flow-month">
         Month
       </label>
-      <input
-        id="salary-flow-month"
-        type="month"
-        value={month}
-        onChange={(e) => MONTH.test(e.target.value) && onMonth(e.target.value)}
-        className={cn(selectClassName(), 'min-w-0 flex-1')}
-      />
+      <MonthInput value={month} onChange={onMonth} className="min-w-0 flex-1" />
       <Button variant="outline" size="icon" aria-label="Next month" onClick={() => shift(1)}>
         <ChevronRight className="h-4 w-4" />
       </Button>

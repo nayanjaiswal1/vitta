@@ -32,6 +32,7 @@ exports.ReportsModule = ReportsModule = __decorate([
                 entities_1.InvestmentLot,
                 entities_1.Account,
                 entities_1.LedgerEntry,
+                entities_1.UserSetting,
             ]),
             bull_1.BullModule.registerQueue({ name: 'reports' }),
             mail_module_1.MailModule,

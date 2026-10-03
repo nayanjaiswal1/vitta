@@ -15,6 +15,7 @@ import {
   InvestmentLot,
   Account,
   LedgerEntry,
+  UserSetting,
 } from '@database/entities';
 import { MailModule } from '../mail/mail.module';
 
@@ -28,6 +29,7 @@ import { MailModule } from '../mail/mail.module';
       InvestmentLot,
       Account,
       LedgerEntry,
+      UserSetting,
     ]),
     BullModule.registerQueue({ name: 'reports' }),
     MailModule,

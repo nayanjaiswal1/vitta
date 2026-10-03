@@ -1,116 +1,48 @@
-import React from 'react';
-import { accentInteractive } from '@/lib/utils';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { DayPicker, type DayPickerProps } from 'react-day-picker';
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
-export interface CalendarProps {
-  mode?: 'single' | 'range';
-  selected?: Date | { from?: Date; to?: Date };
-  onSelect?: (date: Date | { from?: Date; to?: Date } | undefined) => void;
-  disabled?: (date: Date) => boolean;
-  className?: string;
-}
+export type CalendarProps = DayPickerProps;
 
-export const Calendar: React.FC<CalendarProps> = ({
-  mode: _mode = 'single',
-  selected,
-  onSelect,
-  disabled,
-  className = '',
-}) => {
-  const [currentMonth, setCurrentMonth] = React.useState(new Date());
+const navButton = cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'h-8 w-8');
 
-  const getDaysInMonth = (date: Date) => {
-    const year = date.getFullYear();
-    const month = date.getMonth();
-    const firstDay = new Date(year, month, 1);
-    const lastDay = new Date(year, month + 1, 0);
-    const daysInMonth = lastDay.getDate();
-    const startingDayOfWeek = firstDay.getDay();
-
-    return { daysInMonth, startingDayOfWeek };
-  };
-
-  const { daysInMonth, startingDayOfWeek } = getDaysInMonth(currentMonth);
-
-  const handleDayClick = (day: number) => {
-    const newDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day);
-    if (disabled && disabled(newDate)) return;
-    onSelect?.(newDate);
-  };
-
-  const previousMonth = () => {
-    setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1));
-  };
-
-  const nextMonth = () => {
-    setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1));
-  };
-
-  const isSelected = (day: number) => {
-    if (!selected) return false;
-    const currentDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day);
-    if (selected instanceof Date) {
-      return (
-        currentDate.getDate() === selected.getDate() &&
-        currentDate.getMonth() === selected.getMonth() &&
-        currentDate.getFullYear() === selected.getFullYear()
-      );
-    }
-    return false;
-  };
-
+export function Calendar({ className, classNames, ...props }: CalendarProps) {
   return (
-    <div className={`p-3 ${className}`}>
-      <div className="flex justify-between items-center mb-4">
-        <button
-          onClick={previousMonth}
-          className="px-3 py-1 hover:bg-accent rounded-md"
-          type="button"
-        >
-          ←
-        </button>
-        <div className="font-semibold">
-          {currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
-        </div>
-        <button onClick={nextMonth} className="px-3 py-1 hover:bg-accent rounded-md" type="button">
-          →
-        </button>
-      </div>
-
-      <div className="grid grid-cols-7 gap-1 text-center">
-        {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((day) => (
-          <div key={day} className="text-xs font-medium text-muted-foreground py-2">
-            {day}
-          </div>
-        ))}
-
-        {Array.from({ length: startingDayOfWeek }).map((_, index) => (
-          <div key={`empty-${index}`} />
-        ))}
-
-        {Array.from({ length: daysInMonth }).map((_, index) => {
-          const day = index + 1;
-          const currentDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day);
-          const isDisabled = disabled && disabled(currentDate);
-          const selected = isSelected(day);
-
-          return (
-            <button
-              key={day}
-              onClick={() => handleDayClick(day)}
-              disabled={isDisabled}
-              type="button"
-              className={`
-                h-9 w-9 p-0 font-normal rounded-md
-                ${accentInteractive}
-                ${selected ? 'bg-primary text-primary-foreground' : ''}
-                ${isDisabled ? 'opacity-50 cursor-not-allowed' : ''}
-              `}
-            >
-              {day}
-            </button>
-          );
-        })}
-      </div>
-    </div>
+    <DayPicker
+      showOutsideDays
+      className={cn('p-3', className)}
+      classNames={{
+        months: 'relative flex flex-col gap-4',
+        month_caption: 'flex h-8 items-center justify-center',
+        caption_label: 'text-sm font-semibold text-foreground',
+        nav: 'absolute inset-x-0 top-0 flex items-center justify-between',
+        button_previous: navButton,
+        button_next: navButton,
+        month_grid: 'w-full border-collapse',
+        weekday: 'h-8 w-9 text-xs font-medium text-muted-foreground',
+        day: 'p-0 text-center',
+        day_button: cn(
+          buttonVariants({ variant: 'ghost', size: 'icon' }),
+          'h-9 w-9 rounded-md font-normal',
+        ),
+        selected:
+          '[&>button]:bg-primary [&>button]:text-primary-foreground [&>button:hover]:bg-primary',
+        today: '[&>button]:border [&>button]:border-primary/50',
+        outside: 'opacity-40',
+        disabled: 'opacity-30',
+        range_middle: '[&>button]:bg-accent [&>button]:text-accent-foreground',
+        ...classNames,
+      }}
+      components={{
+        Chevron: ({ orientation }) =>
+          orientation === 'left' ? (
+            <ChevronLeft className="h-4 w-4" />
+          ) : (
+            <ChevronRight className="h-4 w-4" />
+          ),
+      }}
+      {...props}
+    />
   );
-};
+}

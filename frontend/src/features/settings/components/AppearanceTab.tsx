@@ -1,6 +1,9 @@
 import ThemeToggle from '@/components/theme/ThemeToggle';
 import { useTheme } from '@/contexts/ThemeContext';
-import { Sun, Moon, Monitor, Globe, Languages } from 'lucide-react';
+import { Sun, Moon, Monitor, Globe, Languages, Coins } from 'lucide-react';
+import { toast } from 'react-hot-toast';
+import { SUPPORTED_CURRENCIES, usePreferencesStore } from '@/stores/preferencesStore';
+import { useUpdateUserSettings } from '@/hooks/useUserSettings';
 import { LanguageSwitcher } from '@/components/i18n/LanguageSwitcher';
 import { useLocale } from '@/hooks/useLocale';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +12,18 @@ export default function AppearanceTab() {
   const { theme, actualTheme } = useTheme();
   const { isRTL } = useLocale();
   const { t } = useTranslation('settings');
+  const currency = usePreferencesStore((s) => s.preferences.currency);
+  const setCurrency = usePreferencesStore((s) => s.setCurrency);
+  const saveSettings = useUpdateUserSettings();
+
+  const changeCurrency = (code: string) =>
+    saveSettings.mutate(
+      { currency: code },
+      {
+        onSuccess: () => setCurrency(code),
+        onError: () => toast.error('Could not save your currency'),
+      },
+    );
 
   const themeDescriptions = {
     light: 'Always use light theme regardless of system settings',
@@ -23,7 +38,7 @@ export default function AppearanceTab() {
           {t('appearance.title', 'Appearance Settings')}
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Choose how the application looks to you. Select a theme and language preference.
+          Choose how the application looks to you. Select your currency, language and theme.
         </p>
       </div>
 
@@ -35,6 +50,32 @@ export default function AppearanceTab() {
             {t('appearance.language', 'Language')}
           </label>
           <LanguageSwitcher variant="inline" showIcon showLabel />
+        </div>
+
+        <div>
+          <label
+            htmlFor="currency"
+            className="mb-3 flex items-center gap-2 text-sm font-medium text-foreground"
+          >
+            <Coins className="h-4 w-4" />
+            Currency
+          </label>
+          <select
+            id="currency"
+            value={currency}
+            disabled={saveSettings.isPending}
+            onChange={(e) => changeCurrency(e.target.value)}
+            className="h-9 w-full max-w-xs rounded-md border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/20"
+          >
+            {Object.values(SUPPORTED_CURRENCIES).map((c) => (
+              <option key={c.code} value={c.code}>
+                {c.symbol} {c.code} — {c.name}
+              </option>
+            ))}
+          </select>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Used for totals, reports and AI insights. Accounts can still have their own currency.
+          </p>
         </div>
 
         {isRTL && (

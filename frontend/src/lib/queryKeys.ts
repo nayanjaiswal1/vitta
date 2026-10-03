@@ -415,15 +415,6 @@ export const queryKeys = {
   },
 
   // ============================================
-  // Data Quality
-  // ============================================
-
-  dataQuality: {
-    all: ['data-quality'] as const,
-    metrics: () => [...queryKeys.dataQuality.all, 'metrics'] as const,
-  },
-
-  // ============================================
   // Settings & Config
   // ============================================
 

@@ -1,362 +1,216 @@
 import { useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useReports, useGeneratedReports } from '../hooks/useReports';
-import { Report, GeneratedReport, ReportFormat, CreateReportDto, UpdateReportDto } from '../types';
+import { Check, Plus } from 'lucide-react';
+import { Input, Label, Modal, Skeleton } from '@/design-system';
 import { Button } from '@/components/ui/button';
-import { Modal } from '@/design-system';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/design-system';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/design-system';
-import { Badge } from '@/design-system';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { useReports, useReportTemplates } from '../hooks/useReports';
+import { KIND_META } from '../config/reportMeta';
 import ReportList from '../components/ReportList';
-import ReportBuilder from '../components/ReportBuilder';
-import ReportTemplates from '../components/ReportTemplates';
 import ReportPreview from '../components/ReportPreview';
-import { Plus, Star, FileText, Download, Trash2 } from 'lucide-react';
-import { toast } from 'react-hot-toast';
-import { format } from 'date-fns';
-import { PageHeader } from '@/components/ui/PageHeader';
-import { reportsApi } from '@services/api';
+import DownloadHistory from '../components/DownloadHistory';
+import type { Report, ReportPeriod } from '../types';
 
-const fileNameOf = (r: GeneratedReport) =>
-  r.filePath?.split(/[\/]/).pop() || `report.${r.format === 'excel' ? 'xlsx' : r.format}`;
+type Dialog = { type: 'open' | 'edit' | 'history' | 'delete'; report: Report } | null;
+
+function EditReportForm({
+  report,
+  saving,
+  onSave,
+  onCancel,
+}: {
+  report: Report;
+  saving: boolean;
+  onSave: (name: string, period: ReportPeriod) => void;
+  onCancel: () => void;
+}) {
+  const [name, setName] = useState(report.name);
+  const [period, setPeriod] = useState<ReportPeriod>(report.config?.period ?? 'month');
+  const fixedRange = !!report.config?.filters?.dateRange;
+  const showPeriod = !KIND_META[report.kind]?.snapshot && !fixedRange;
+
+  return (
+    <form
+      className="space-y-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (name.trim()) onSave(name.trim(), period);
+      }}
+    >
+      <div className="space-y-1.5">
+        <Label htmlFor="report-name">Name</Label>
+        <Input
+          id="report-name"
+          value={name}
+          maxLength={255}
+          autoFocus
+          onChange={(e) => setName(e.target.value)}
+        />
+      </div>
+      {showPeriod && (
+        <fieldset className="space-y-1.5">
+          <legend className="text-sm font-medium">Covers</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {(
+              [
+                ['month', 'One month', 'Pick any month when you open it'],
+                ['year', 'This year', 'January to December'],
+              ] as const
+            ).map(([value, label, hint]) => (
+              <label
+                key={value}
+                className={`cursor-pointer rounded-lg border p-3 text-sm ${
+                  period === value ? 'border-primary bg-primary/5' : 'hover:bg-muted/40'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="period"
+                  value={value}
+                  checked={period === value}
+                  onChange={() => setPeriod(value)}
+                  className="sr-only"
+                />
+                <span className="block font-medium">{label}</span>
+                <span className="block text-xs text-muted-foreground">{hint}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
+      <div className="flex justify-end gap-2">
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button type="submit" disabled={saving || !name.trim()}>
+          {saving ? 'Saving…' : 'Save'}
+        </Button>
+      </div>
+    </form>
+  );
+}
 
 export default function ReportsPage() {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filterType, setFilterType] = useState<'all' | 'favorites'>('all');
-  const [showBuilder, setShowBuilder] = useState(false);
-  const [showTemplates, setShowTemplates] = useState(false);
-  const [showPreview, setShowPreview] = useState(false);
-  const [showGeneratedReports, setShowGeneratedReports] = useState(false);
-  const [showGenerateDialog, setShowGenerateDialog] = useState(false);
-  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-  const [selectedReport, setSelectedReport] = useState<Report | null>(null);
-  const [selectedFormat, setSelectedFormat] = useState<ReportFormat>(ReportFormat.PDF);
+  const { reports, isLoading, addFromTemplate, update, remove, duplicate } = useReports();
+  const templates = useReportTemplates();
+  const [dialog, setDialog] = useState<Dialog>(null);
+  const close = () => setDialog(null);
 
-  const queryClient = useQueryClient();
-
-  const {
-    reports,
-    isLoading,
-    createReport,
-    updateReport,
-    deleteReport,
-    duplicateReport,
-    toggleFavorite,
-    isCreating,
-    isUpdating,
-  } = useReports({
-    search: searchQuery,
-    isFavorite: filterType === 'favorites' ? true : undefined,
-  });
-
-  const { generatedReports, downloadReport, deleteGeneratedReport } = useGeneratedReports(
-    selectedReport?.id || '',
-  );
-
-  const generateMutation = useMutation({
-    mutationFn: ({ reportId, format }: { reportId: string; format: ReportFormat }) =>
-      reportsApi.generateReport(reportId, { format }),
-    onSuccess: () => {
-      toast.success('Report generation started');
-      queryClient.invalidateQueries({ queryKey: ['generatedReports'] });
-      setShowGenerateDialog(false);
-      setShowGeneratedReports(true);
-    },
-    onError: (error: any) => {
-      const errorMessage =
-        error.response?.data?.message || error.message || 'Failed to generate report';
-      toast.error(errorMessage);
-    },
-  });
-
-  const handleCreateReport = (data: CreateReportDto) => {
-    createReport(data, {
-      onSuccess: () => {
-        setShowBuilder(false);
-        setSelectedReport(null);
-      },
-    });
-  };
-
-  const handleUpdateReport = (data: UpdateReportDto) => {
-    if (selectedReport) {
-      updateReport(
-        { id: selectedReport.id, data },
-        {
-          onSuccess: () => {
-            setShowBuilder(false);
-            setSelectedReport(null);
-          },
-        },
-      );
-    }
-  };
-
-  const handleGenerate = (report: Report) => {
-    setSelectedReport(report);
-    setShowGenerateDialog(true);
-  };
-
-  const confirmGenerate = () => {
-    if (selectedReport) {
-      generateMutation.mutate({ reportId: selectedReport.id, format: selectedFormat });
-    }
-  };
-
-  const handleEdit = (report: Report) => {
-    setSelectedReport(report);
-    setShowBuilder(true);
-  };
-
-  const handleDuplicate = (report: Report) => {
-    duplicateReport(report.id);
-  };
-
-  const handleDelete = (report: Report) => {
-    setSelectedReport(report);
-    setShowDeleteDialog(true);
-  };
-
-  const confirmDelete = () => {
-    if (selectedReport) {
-      deleteReport(selectedReport.id);
-      setShowDeleteDialog(false);
-      setSelectedReport(null);
-    }
-  };
-
-  const handleToggleFavorite = (report: Report) => {
-    toggleFavorite(report.id);
-  };
-
-  const handlePreview = (report: Report) => {
-    setSelectedReport(report);
-    setShowPreview(true);
-  };
-
-  const handleViewGenerated = (report: Report) => {
-    setSelectedReport(report);
-    setShowGeneratedReports(true);
-  };
+  const owned = new Set(reports.map((r) => r.kind));
+  const open = (type: NonNullable<Dialog>['type']) => (report: Report) =>
+    setDialog({ type, report });
 
   return (
     <div className="space-y-6">
-      {/* Page Header with Search and Buttons */}
-      <PageHeader
-        showSearch={true}
-        searchValue={searchQuery}
-        onSearchChange={setSearchQuery}
-        searchPlaceholder="Search reports..."
-        buttons={[
-          {
-            label: filterType === 'all' ? 'All Reports' : 'Favorites',
-            icon: filterType === 'favorites' ? Star : FileText,
-            onClick: () => setFilterType(filterType === 'all' ? 'favorites' : 'all'),
-            variant: 'outline' as const,
-          },
-          {
-            label: 'Templates',
-            icon: FileText,
-            onClick: () => setShowTemplates(true),
-            variant: 'outline' as const,
-          },
-          {
-            label: 'Create Report',
-            icon: Plus,
-            onClick: () => setShowBuilder(true),
-            variant: 'primary' as const,
-          },
-        ]}
-      />
+      <section className="space-y-2">
+        <h2 className="text-sm font-medium text-muted-foreground">Your reports</h2>
+        {isLoading ? (
+          <Skeleton className="h-40 w-full" />
+        ) : reports.length === 0 ? (
+          <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+            No reports yet. Add one below.
+          </p>
+        ) : (
+          <ReportList
+            reports={reports}
+            onOpen={open('open')}
+            onEdit={open('edit')}
+            onHistory={open('history')}
+            onDelete={open('delete')}
+            onDuplicate={(r) => duplicate.mutate(r.id)}
+          />
+        )}
+      </section>
 
-      <ReportList
-        reports={reports}
-        isLoading={isLoading}
-        onGenerate={handleGenerate}
-        onEdit={handleEdit}
-        onDuplicate={handleDuplicate}
-        onDelete={handleDelete}
-        onToggleFavorite={handleToggleFavorite}
-        onViewGenerated={handleViewGenerated}
-        onPreview={handlePreview}
-      />
-
-      {/* Report Builder Dialog */}
-      <Modal
-        isOpen={showBuilder}
-        onClose={() => setShowBuilder(false)}
-        title={selectedReport ? 'Edit Report' : 'Create New Report'}
-        description="Configure your report settings and filters"
-        size="4xl"
-      >
-        <ReportBuilder
-          report={selectedReport || undefined}
-          onSave={selectedReport ? handleUpdateReport : handleCreateReport}
-          onCancel={() => {
-            setShowBuilder(false);
-            setSelectedReport(null);
-          }}
-          isLoading={isCreating || isUpdating}
-        />
-      </Modal>
-
-      {/* Templates Dialog */}
-      <Modal
-        isOpen={showTemplates}
-        onClose={() => setShowTemplates(false)}
-        title="Report Templates"
-        description="Choose from pre-built report templates to get started quickly"
-        size="6xl"
-      >
-        <ReportTemplates onClose={() => setShowTemplates(false)} />
-      </Modal>
-
-      {/* Preview Dialog */}
-      <Modal
-        isOpen={showPreview}
-        onClose={() => setShowPreview(false)}
-        title="Report Preview"
-        description={selectedReport?.name}
-        size="6xl"
-      >
-        {selectedReport && <ReportPreview reportId={selectedReport.id} />}
-      </Modal>
-
-      {/* Generate Report Dialog */}
-      <Modal
-        isOpen={showGenerateDialog}
-        onClose={() => setShowGenerateDialog(false)}
-        title="Generate Report"
-        description={`Choose the export format for ${selectedReport?.name}`}
-        footer={
-          <div className="flex justify-end gap-2 w-full">
-            <Button variant="outline" onClick={() => setShowGenerateDialog(false)}>
-              Cancel
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setShowGenerateDialog(false);
-                setShowPreview(true);
-              }}
-            >
-              Preview
-            </Button>
-            <Button onClick={confirmGenerate} disabled={generateMutation.isPending}>
-              {generateMutation.isPending ? 'Generating...' : 'Generate'}
-            </Button>
+      {templates.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="text-sm font-medium text-muted-foreground">Add a report</h2>
+          <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+            {templates.map((t) => {
+              const Icon = (KIND_META[t.kind] ?? KIND_META.custom).icon;
+              const adding =
+                addFromTemplate.isPending && addFromTemplate.variables?.kind === t.kind;
+              return (
+                <button
+                  key={t.kind}
+                  type="button"
+                  disabled={addFromTemplate.isPending}
+                  onClick={() => addFromTemplate.mutate({ kind: t.kind })}
+                  className="group flex items-start gap-3 rounded-lg border bg-card p-3 text-left transition-colors hover:border-primary/50 hover:bg-primary/5 disabled:opacity-60"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary">
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-1.5 text-sm font-medium">
+                      {t.name}
+                      {owned.has(t.kind) && (
+                        <Check className="h-3.5 w-3.5 text-success" aria-label="Already added" />
+                      )}
+                    </span>
+                    <span className="block text-xs text-muted-foreground">{t.description}</span>
+                  </span>
+                  <Plus
+                    className={`mt-1 h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary ${
+                      adding ? 'animate-spin' : ''
+                    }`}
+                  />
+                </button>
+              );
+            })}
           </div>
-        }
-      >
-        <div className="space-y-4 py-4">
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Export Format</label>
-            <Select
-              value={selectedFormat}
-              onValueChange={(value) => setSelectedFormat(value as ReportFormat)}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ReportFormat.PDF}>PDF</SelectItem>
-                <SelectItem value={ReportFormat.EXCEL}>Excel</SelectItem>
-                <SelectItem value={ReportFormat.CSV}>CSV</SelectItem>
-                <SelectItem value={ReportFormat.JSON}>JSON</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-      </Modal>
+        </section>
+      )}
 
-      {/* Generated Reports Dialog */}
       <Modal
-        isOpen={showGeneratedReports}
-        onClose={() => setShowGeneratedReports(false)}
-        title="Generated Reports"
-        description={`View and download previously generated reports for ${selectedReport?.name}`}
-        size="4xl"
+        isOpen={dialog?.type === 'open'}
+        onClose={close}
+        title={dialog?.report.name ?? ''}
+        size="5xl"
       >
-        <div className="space-y-4 overflow-y-auto max-h-[60vh]">
-          {generatedReports.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">No generated reports yet</div>
-          ) : (
-            generatedReports.map((genReport) => (
-              <div
-                key={genReport.id}
-                className="flex items-center justify-between p-4 border rounded-lg"
-              >
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <p className="font-medium">{fileNameOf(genReport)}</p>
-                    <Badge
-                      variant={
-                        genReport.status === 'completed'
-                          ? 'default'
-                          : genReport.status === 'failed'
-                            ? 'destructive'
-                            : 'secondary'
-                      }
-                    >
-                      {genReport.status}
-                    </Badge>
-                  </div>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    Generated {format(new Date(genReport.createdAt), 'PPp')}
-                    {genReport.fileSizeBytes && (
-                      <> · {(Number(genReport.fileSizeBytes) / 1024).toFixed(2)} KB</>
-                    )}
-                  </p>
-                </div>
-                <div className="flex gap-2">
-                  {genReport.status === 'completed' && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => downloadReport(genReport.id, fileNameOf(genReport))}
-                    >
-                      <Download className="h-4 w-4" />
-                    </Button>
-                  )}
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => deleteGeneratedReport(genReport.id)}
-                  >
-                    <Trash2 className="h-4 w-4 text-destructive" />
-                  </Button>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
+        {dialog?.type === 'open' && <ReportPreview report={dialog.report} />}
       </Modal>
 
-      {/* Delete Confirmation Dialog */}
-      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete Report</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to delete "{selectedReport?.name}"? This action cannot be undone
-              and will also delete all generated reports.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete}>Delete</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <Modal isOpen={dialog?.type === 'edit'} onClose={close} title="Edit report" size="md">
+        {dialog?.type === 'edit' && (
+          <EditReportForm
+            report={dialog.report}
+            saving={update.isPending}
+            onCancel={close}
+            onSave={(name, period) =>
+              update.mutate(
+                {
+                  id: dialog.report.id,
+                  data: { name, config: { ...dialog.report.config, period } },
+                },
+                { onSuccess: close },
+              )
+            }
+          />
+        )}
+      </Modal>
+
+      <Modal
+        isOpen={dialog?.type === 'history'}
+        onClose={close}
+        title="Download history"
+        description={dialog?.report.name}
+        size="lg"
+      >
+        {dialog?.type === 'history' && <DownloadHistory report={dialog.report} />}
+      </Modal>
+
+      <ConfirmDialog
+        isOpen={dialog?.type === 'delete'}
+        onClose={close}
+        onConfirm={() => {
+          if (dialog) remove.mutate(dialog.report.id, { onSuccess: close });
+        }}
+        title="Delete report"
+        message={`Delete “${dialog?.report.name}” and its downloaded files? This can't be undone.`}
+        confirmLabel="Delete"
+        variant="danger"
+        isLoading={remove.isPending}
+      />
     </div>
   );
 }

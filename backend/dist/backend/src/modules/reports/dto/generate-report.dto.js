@@ -21,6 +21,11 @@ __decorate([
 ], GenerateReportDto.prototype, "format", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.Matches)(/^\d{4}-(0[1-9]|1[0-2])$/, { message: 'month must be YYYY-MM' }),
+    __metadata("design:type", String)
+], GenerateReportDto.prototype, "month", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], GenerateReportDto.prototype, "emailTo", void 0);

@@ -41,6 +41,9 @@ var __importStar = (this && this.__importStar) || (function () {
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
@@ -48,13 +51,44 @@ var ReportExportService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ReportExportService = void 0;
 const common_1 = require("@nestjs/common");
+const typeorm_1 = require("@nestjs/typeorm");
+const typeorm_2 = require("typeorm");
 const pdfkit_1 = __importDefault(require("pdfkit"));
 const exceljs_1 = __importDefault(require("exceljs"));
 const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
 const entities_1 = require("../../../database/entities");
+const format_1 = require("../../../../../shared/reports/format");
+const report_pdf_1 = require("./report-pdf");
+const report_templates_1 = require("../templates/report-templates");
+const DEFAULT_CURRENCY = 'INR';
+const HEADER_FILL = 'FF0D9488';
+const SOFT_FILL = 'FFF1F5F9';
+const EXTENSION = {
+    [entities_1.ReportFormat.PDF]: 'pdf',
+    [entities_1.ReportFormat.EXCEL]: 'xlsx',
+    [entities_1.ReportFormat.CSV]: 'csv',
+    [entities_1.ReportFormat.JSON]: 'json',
+};
+function moneyFormat(currency) {
+    const locale = currency === 'INR' ? 'en-IN' : 'en-US';
+    const intl = new Intl.NumberFormat(locale, {
+        style: 'currency',
+        currency,
+        currencyDisplay: 'narrowSymbol',
+        maximumFractionDigits: 2,
+    });
+    const pdfSafe = (n) => intl
+        .formatToParts(n)
+        .map((p) => p.type === 'currency' && /[^\u0000-ÿ€]/.test(p.value) ? `${currency} ` : p.value)
+        .join('')
+        .trim();
+    const symbol = intl.formatToParts(0).find((p) => p.type === 'currency')?.value ?? currency;
+    return { locale, pdfSafe, excelNumFmt: `"${symbol}"#,##0.00;[Red]-"${symbol}"#,##0.00` };
+}
 let ReportExportService = ReportExportService_1 = class ReportExportService {
-    constructor() {
+    constructor(userSettingRepository) {
+        this.userSettingRepository = userSettingRepository;
         this.logger = new common_1.Logger(ReportExportService_1.name);
         this.uploadDir = path.join(process.cwd(), 'uploads', 'reports');
         if (!fs.existsSync(this.uploadDir)) {
@@ -63,225 +97,138 @@ let ReportExportService = ReportExportService_1 = class ReportExportService {
     }
     async exportReport(report, reportData, format) {
         this.logger.log(`Exporting report ${report.id} in format: ${format}`);
-        let filePath;
-        let fileName;
+        const fileName = `${report.name.replace(/[^\w-]+/g, '_')}_${Date.now()}.${EXTENSION[format]}`;
+        const filePath = path.join(this.uploadDir, fileName);
+        const settings = await this.userSettingRepository.findOne({ where: { userId: report.userId } });
+        const money = moneyFormat(settings?.currency || DEFAULT_CURRENCY);
         switch (format) {
             case entities_1.ReportFormat.PDF:
-                const pdfResult = await this.exportToPDF(report, reportData);
-                filePath = pdfResult.filePath;
-                fileName = pdfResult.fileName;
+                await this.exportToPDF(report, reportData, filePath, money);
                 break;
             case entities_1.ReportFormat.EXCEL:
-                const excelResult = await this.exportToExcel(report, reportData);
-                filePath = excelResult.filePath;
-                fileName = excelResult.fileName;
+                await this.exportToExcel(report, reportData, filePath, money);
                 break;
             case entities_1.ReportFormat.CSV:
-                const csvResult = await this.exportToCSV(report, reportData);
-                filePath = csvResult.filePath;
-                fileName = csvResult.fileName;
+                fs.writeFileSync(filePath, this.objectToCSV(reportData.details.length ? reportData.details : [reportData.summary]));
                 break;
             case entities_1.ReportFormat.JSON:
-                const jsonResult = await this.exportToJSON(report, reportData);
-                filePath = jsonResult.filePath;
-                fileName = jsonResult.fileName;
+                fs.writeFileSync(filePath, JSON.stringify({ report: { name: report.name, kind: report.kind }, data: reportData }, null, 2));
                 break;
             default:
                 throw new Error(`Unsupported format: ${format}`);
         }
-        const stats = fs.statSync(filePath);
-        const fileSize = stats.size;
-        return { filePath, fileName, fileSize };
+        return { filePath, fileName, fileSize: fs.statSync(filePath).size };
     }
-    async exportToPDF(report, reportData) {
-        const fileName = `${report.name.replace(/\s+/g, '_')}_${Date.now()}.pdf`;
-        const filePath = path.join(this.uploadDir, fileName);
+    subtitle(report, reportData, locale) {
+        const kind = (0, report_templates_1.getTemplateByType)(report.kind)?.name ?? (0, format_1.humanizeKey)(report.kind);
+        const fmt = (d) => new Date(d).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
+        const { start, end } = reportData.metadata.dataRange;
+        const period = `${fmt(start)} – ${fmt(end)}`;
+        return kind === report.name ? period : `${kind}  ·  ${period}`;
+    }
+    exportToPDF(report, reportData, filePath, money) {
         return new Promise((resolve, reject) => {
+            const doc = new pdfkit_1.default({ size: 'A4', margin: 40, bufferPages: true });
+            const stream = fs.createWriteStream(filePath);
+            stream.on('finish', resolve);
+            stream.on('error', reject);
+            doc.pipe(stream);
             try {
-                const doc = new pdfkit_1.default({ margin: 50 });
-                const stream = fs.createWriteStream(filePath);
-                doc.pipe(stream);
-                doc.fontSize(20).text(report.name, { align: 'center' });
-                doc.moveDown();
-                doc.fontSize(12).text(`Generated: ${reportData.metadata.generatedAt.toLocaleString()}`, {
-                    align: 'center',
-                });
-                doc.text(`Period: ${reportData.metadata.dataRange.start.toLocaleDateString()} - ${reportData.metadata.dataRange.end.toLocaleDateString()}`, { align: 'center' });
-                doc.moveDown(2);
-                doc.fontSize(16).text('Summary', { underline: true });
-                doc.moveDown();
-                doc.fontSize(12);
-                Object.entries(reportData.summary).forEach(([key, value]) => {
-                    const formattedKey = key
-                        .replace(/([A-Z])/g, ' $1')
-                        .replace(/^./, (str) => str.toUpperCase());
-                    const formattedValue = typeof value === 'number' ? this.formatNumber(value) : value;
-                    doc.text(`${formattedKey}: ${formattedValue}`);
-                });
-                doc.moveDown(2);
-                if (reportData.review) {
-                    const { score, rating, highlights, suggestions } = reportData.review;
-                    doc.fontSize(16).text('Financial Health', { underline: true });
-                    doc.moveDown();
-                    doc.fontSize(12).text(`Score: ${score}/100 (${rating})`);
-                    highlights.forEach((line) => doc.text(`• ${line}`));
-                    doc.moveDown();
-                    doc.fontSize(14).text('Suggestions');
-                    doc.fontSize(12);
-                    suggestions.forEach((line) => doc.text(`• ${line}`));
-                    doc.moveDown(2);
-                }
-                if (reportData.details && reportData.details.length > 0) {
-                    doc.fontSize(16).text('Details', { underline: true });
-                    doc.moveDown();
-                    doc.fontSize(10);
-                    const details = Array.isArray(reportData.details)
-                        ? reportData.details
-                        : [reportData.details];
-                    details.slice(0, 20).forEach((item, index) => {
-                        if (index > 0 && index % 5 === 0) {
-                            doc.addPage();
-                            doc.fontSize(10);
-                        }
-                        if (typeof item === 'object' && !Array.isArray(item)) {
-                            Object.entries(item).forEach(([key, value]) => {
-                                const formattedKey = key
-                                    .replace(/([A-Z])/g, ' $1')
-                                    .replace(/^./, (str) => str.toUpperCase());
-                                const formattedValue = typeof value === 'number' ? this.formatNumber(value) : value;
-                                doc.text(`  ${formattedKey}: ${formattedValue}`);
-                            });
-                            doc.moveDown(0.5);
-                        }
-                    });
-                    if (details.length > 20) {
-                        doc.moveDown();
-                        doc.text(`... and ${details.length - 20} more items`);
-                    }
-                }
-                doc
-                    .fontSize(8)
-                    .text(`Report generated by Finance Management System`, 50, doc.page.height - 50, {
-                    align: 'center',
+                (0, report_pdf_1.renderReportPdf)(doc, {
+                    title: report.name,
+                    subtitle: this.subtitle(report, reportData, money.locale),
+                    data: reportData,
+                    formatMoney: money.pdfSafe,
+                    locale: money.locale,
                 });
                 doc.end();
-                stream.on('finish', () => {
-                    resolve({ filePath, fileName });
-                });
-                stream.on('error', (error) => {
-                    reject(error);
-                });
             }
             catch (error) {
+                doc.end();
                 reject(error);
             }
         });
     }
-    async exportToExcel(report, reportData) {
-        const fileName = `${report.name.replace(/\s+/g, '_')}_${Date.now()}.xlsx`;
-        const filePath = path.join(this.uploadDir, fileName);
+    async exportToExcel(report, reportData, filePath, money) {
+        const moneyNumFmt = money.excelNumFmt;
         const workbook = new exceljs_1.default.Workbook();
-        workbook.creator = 'Finance Management System';
+        workbook.creator = 'FMS';
         workbook.created = new Date();
-        const summarySheet = workbook.addWorksheet('Summary');
-        summarySheet.mergeCells('A1:B1');
-        const titleCell = summarySheet.getCell('A1');
-        titleCell.value = report.name;
-        titleCell.font = { size: 16, bold: true };
-        titleCell.alignment = { horizontal: 'center' };
-        summarySheet.getCell('A2').value = 'Generated:';
-        summarySheet.getCell('B2').value = reportData.metadata.generatedAt.toLocaleString();
-        summarySheet.getCell('A3').value = 'Period:';
-        summarySheet.getCell('B3').value =
-            `${reportData.metadata.dataRange.start.toLocaleDateString()} - ${reportData.metadata.dataRange.end.toLocaleDateString()}`;
-        summarySheet.getCell('A4').value = 'Records:';
-        summarySheet.getCell('B4').value = reportData.metadata.recordCount;
-        let row = 6;
-        summarySheet.getCell(`A${row}`).value = 'Summary';
-        summarySheet.getCell(`A${row}`).font = { bold: true, size: 14 };
-        row += 2;
-        Object.entries(reportData.summary).forEach(([key, value]) => {
-            const formattedKey = key.replace(/([A-Z])/g, ' $1').replace(/^./, (str) => str.toUpperCase());
-            summarySheet.getCell(`A${row}`).value = formattedKey;
-            summarySheet.getCell(`B${row}`).value = value;
-            if (typeof value === 'number') {
-                summarySheet.getCell(`B${row}`).numFmt = '#,##0.00';
-            }
-            row++;
-        });
-        summarySheet.columns = [{ width: 30 }, { width: 20 }];
-        if (reportData.details && reportData.details.length > 0) {
-            const detailsSheet = workbook.addWorksheet('Details');
-            const details = Array.isArray(reportData.details) ? reportData.details : [reportData.details];
-            if (details.length > 0 && typeof details[0] === 'object') {
-                const headers = Object.keys(details[0]);
-                const headerRow = detailsSheet.addRow(headers.map((h) => h.replace(/([A-Z])/g, ' $1').replace(/^./, (str) => str.toUpperCase())));
-                headerRow.font = { bold: true };
-                headerRow.fill = {
-                    type: 'pattern',
-                    pattern: 'solid',
-                    fgColor: { argb: 'FFE0E0E0' },
-                };
-                details.forEach((item) => {
-                    const rowData = headers.map((header) => {
-                        const value = item[header];
-                        return value instanceof Date ? value.toLocaleDateString() : value;
-                    });
-                    detailsSheet.addRow(rowData);
-                });
-                detailsSheet.columns = headers.map(() => ({ width: 15 }));
-            }
+        const summary = workbook.addWorksheet('Summary', { views: [{ showGridLines: false }] });
+        summary.columns = [{ width: 34 }, { width: 22 }];
+        summary.addRow([report.name]).font = { size: 16, bold: true };
+        summary.addRow([this.subtitle(report, reportData, money.locale)]).font = {
+            color: { argb: 'FF64748B' },
+        };
+        summary.addRow([]);
+        for (const [key, value] of Object.entries(reportData.summary)) {
+            if (value === null || value === undefined)
+                continue;
+            const row = summary.addRow([(0, format_1.humanizeKey)(key), value]);
+            row.getCell(1).font = { color: { argb: 'FF64748B' } };
+            row.getCell(2).font = { bold: true };
+            this.applyNumFmt(row.getCell(2), key, value, moneyNumFmt);
+        }
+        if (reportData.review) {
+            const { score, rating, highlights, suggestions } = reportData.review;
+            summary.addRow([]);
+            summary.addRow(['Financial health', `${score}/100 · ${rating}`]).font = { bold: true };
+            highlights.forEach((line) => summary.addRow([`• ${line}`]));
+            summary.addRow([]);
+            summary.addRow(['What to do next']).font = { bold: true };
+            suggestions.forEach((line) => summary.addRow([`• ${line}`]));
+        }
+        if (reportData.details.length)
+            this.addTableSheet(workbook, 'Details', reportData.details, moneyNumFmt);
+        if (reportData.expenses?.length) {
+            this.addTableSheet(workbook, 'Expenses', reportData.expenses, moneyNumFmt);
         }
         await workbook.xlsx.writeFile(filePath);
-        return { filePath, fileName };
     }
-    async exportToCSV(report, reportData) {
-        const fileName = `${report.name.replace(/\s+/g, '_')}_${Date.now()}.csv`;
-        const filePath = path.join(this.uploadDir, fileName);
-        const details = Array.isArray(reportData.details) ? reportData.details : [reportData.details];
-        if (details.length === 0 || typeof details[0] !== 'object') {
-            const csvContent = this.objectToCSV([reportData.summary]);
-            fs.writeFileSync(filePath, csvContent);
-        }
-        else {
-            const csvContent = this.objectToCSV(details);
-            fs.writeFileSync(filePath, csvContent);
-        }
-        return { filePath, fileName };
+    addTableSheet(workbook, name, rows, moneyNumFmt) {
+        const sheet = workbook.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 1 }] });
+        const keys = Object.keys(rows[0]).filter((k) => k !== 'id');
+        const header = sheet.addRow(keys.map(format_1.humanizeKey));
+        header.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+        header.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: HEADER_FILL } };
+        rows.forEach((item, i) => {
+            const row = sheet.addRow(keys.map((k) => (0, format_1.reportValueKind)(k, item[k]) === 'date' ? new Date(item[k]) : item[k]));
+            keys.forEach((k, c) => this.applyNumFmt(row.getCell(c + 1), k, item[k], moneyNumFmt));
+            if (i % 2 === 1)
+                row.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: SOFT_FILL } };
+        });
+        sheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: keys.length } };
+        sheet.columns.forEach((column, c) => {
+            const longest = Math.max((0, format_1.humanizeKey)(keys[c]).length, ...rows.slice(0, 200).map((r) => String(r[keys[c]] ?? '').length));
+            column.width = Math.min(48, Math.max(10, longest + 2));
+        });
     }
-    async exportToJSON(report, reportData) {
-        const fileName = `${report.name.replace(/\s+/g, '_')}_${Date.now()}.json`;
-        const filePath = path.join(this.uploadDir, fileName);
-        const jsonData = {
-            report: {
-                name: report.name,
-                kind: report.kind,
-            },
-            data: reportData,
-        };
-        fs.writeFileSync(filePath, JSON.stringify(jsonData, null, 2));
-        return { filePath, fileName };
+    applyNumFmt(cell, key, value, moneyNumFmt) {
+        switch ((0, format_1.reportValueKind)(key, value)) {
+            case 'money':
+                cell.numFmt = moneyNumFmt;
+                break;
+            case 'percent':
+                cell.value = value / 100;
+                cell.numFmt = '0.0%';
+                break;
+            case 'count':
+                cell.numFmt = '#,##0';
+                break;
+            case 'date':
+                cell.numFmt = 'dd mmm yyyy';
+                break;
+        }
     }
     objectToCSV(data) {
         if (data.length === 0)
             return '';
         const headers = Object.keys(data[0]);
-        const csvRows = [headers.join(',')];
-        for (const row of data) {
-            const values = headers.map((header) => {
-                const value = row[header];
-                const escaped = ('' + value).replace(/"/g, '""');
-                return `"${escaped}"`;
-            });
-            csvRows.push(values.join(','));
-        }
-        return csvRows.join('\n');
-    }
-    formatNumber(num) {
-        return new Intl.NumberFormat('en-US', {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-        }).format(num);
+        const escape = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+        return [
+            headers.map(escape).join(','),
+            ...data.map((row) => headers.map((h) => escape(row[h])).join(',')),
+        ].join('\n');
     }
     async deleteReportFile(filePath) {
         try {
@@ -298,5 +245,6 @@ let ReportExportService = ReportExportService_1 = class ReportExportService {
 exports.ReportExportService = ReportExportService;
 exports.ReportExportService = ReportExportService = ReportExportService_1 = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [])
+    __param(0, (0, typeorm_1.InjectRepository)(entities_1.UserSetting)),
+    __metadata("design:paramtypes", [typeorm_2.Repository])
 ], ReportExportService);

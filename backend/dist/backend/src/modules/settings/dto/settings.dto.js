@@ -30,7 +30,7 @@ __decorate([
 __decorate([
     (0, swagger_1.ApiPropertyOptional)(),
     (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.Matches)(/^[A-Z]{3}$/, { message: 'currency must be an ISO 4217 code like INR' }),
     __metadata("design:type", String)
 ], UpdateSettingsDto.prototype, "currency", void 0);
 __decorate([

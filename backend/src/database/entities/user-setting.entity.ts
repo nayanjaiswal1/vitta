@@ -17,8 +17,9 @@ export class UserSetting extends BaseEntity {
   @Column({ type: 'varchar', length: 60, default: 'UTC' })
   timezone!: string;
 
-  @Column({ type: 'varchar', length: 3, default: 'USD' })
-  currency!: string;
+  /** NULL until chosen; the app detects it from the browser on first load. */
+  @Column({ type: 'varchar', length: 3, nullable: true })
+  currency!: string | null;
 
   @Column({ type: 'varchar', length: 20, default: 'system' })
   theme!: string;
