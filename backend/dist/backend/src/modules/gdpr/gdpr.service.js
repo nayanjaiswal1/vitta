@@ -52,7 +52,7 @@ const typeorm_2 = require("typeorm");
 const bcrypt = __importStar(require("bcryptjs"));
 const entities_1 = require("../../database/entities");
 let GdprService = class GdprService {
-    constructor(userRepository, accountRepository, transactionRepository, categoryRepository, tagRepository, budgetRepository, groupMemberRepository, groupRepository, groupTransactionRepository, investmentRepository, lendBorrowRepository, notificationRepository, reminderRepository, emailConnectionRepository, importLogRepository, sessionRepository, auditLogRepository, deletedUserRepository, dataSource) {
+    constructor(userRepository, accountRepository, transactionRepository, categoryRepository, tagRepository, budgetRepository, groupMemberRepository, groupRepository, groupTransactionRepository, investmentRepository, notificationRepository, reminderRepository, emailConnectionRepository, importLogRepository, sessionRepository, auditLogRepository, deletedUserRepository, dataSource) {
         this.userRepository = userRepository;
         this.accountRepository = accountRepository;
         this.transactionRepository = transactionRepository;
@@ -63,7 +63,6 @@ let GdprService = class GdprService {
         this.groupRepository = groupRepository;
         this.groupTransactionRepository = groupTransactionRepository;
         this.investmentRepository = investmentRepository;
-        this.lendBorrowRepository = lendBorrowRepository;
         this.notificationRepository = notificationRepository;
         this.reminderRepository = reminderRepository;
         this.emailConnectionRepository = emailConnectionRepository;
@@ -80,11 +79,11 @@ let GdprService = class GdprService {
         if (!user) {
             throw new common_1.NotFoundException('User not found');
         }
-        const [accounts, transactions, categories, tags, budgets, groupMemberships, investments, lendBorrowRecords, notifications, reminders, emailConnections, importLogs, sessions, auditLogs,] = await Promise.all([
+        const [accounts, transactions, categories, tags, budgets, groupMemberships, investments, notifications, reminders, emailConnections, importLogs, sessions, auditLogs,] = await Promise.all([
             this.accountRepository.find({ where: { user: { id: userId } } }),
             this.transactionRepository.find({
                 where: { user: { id: userId } },
-                relations: ['account', 'category', 'tags'],
+                relations: ['account', 'category'],
             }),
             this.categoryRepository.find({ where: { user: { id: userId } } }),
             this.tagRepository.find({ where: { user: { id: userId } } }),
@@ -97,7 +96,6 @@ let GdprService = class GdprService {
                 relations: ['group'],
             }),
             this.investmentRepository.find({ where: { user: { id: userId } } }),
-            this.lendBorrowRepository.find({ where: { paidByUserId: userId } }),
             this.notificationRepository.find({ where: { userId } }),
             this.reminderRepository.find({ where: { userId } }),
             this.emailConnectionRepository.find({ where: { userId } }),
@@ -105,6 +103,16 @@ let GdprService = class GdprService {
             this.sessionRepository.find({ where: { userId } }),
             this.auditLogRepository.find({ where: { userId } }),
         ]);
+        const transactionTags = await this.dataSource.getRepository(entities_1.TransactionTag).find({
+            where: { transaction: { userId } },
+            relations: ['tag'],
+        });
+        const tagsByTransaction = new Map();
+        for (const tt of transactionTags) {
+            const list = tagsByTransaction.get(tt.transactionId) ?? [];
+            list.push({ id: tt.tag.id, name: tt.tag.name });
+            tagsByTransaction.set(tt.transactionId, list);
+        }
         const groupIds = groupMemberships.map((gm) => gm.group.id);
         const groupTransactions = groupIds.length > 0
             ? await this.groupTransactionRepository
@@ -157,7 +165,7 @@ let GdprService = class GdprService {
                 accountId: t.account?.id,
                 categoryId: t.category?.id,
                 categoryName: t.category?.name,
-                tags: t.tags?.map((tag) => ({ id: tag.id, name: tag.name })),
+                tags: tagsByTransaction.get(t.id) ?? [],
                 source: t.sourceKind,
                 notes: t.notes,
                 location: t.location,
@@ -223,18 +231,6 @@ let GdprService = class GdprService {
                 purchaseDate: i.purchaseDate,
                 createdAt: i.createdAt,
                 updatedAt: i.updatedAt,
-            })),
-            lendBorrowRecords: lendBorrowRecords.map((lb) => ({
-                id: lb.id,
-                type: lb.type,
-                amount: lb.amount,
-                partyName: lb.partyName,
-                description: lb.description,
-                dueDate: lb.dueDate,
-                status: lb.status,
-                paidAmount: lb.paidAmount,
-                createdAt: lb.createdAt,
-                updatedAt: lb.updatedAt,
             })),
             notifications: notifications.map((n) => ({
                 id: n.id,
@@ -389,16 +385,14 @@ exports.GdprService = GdprService = __decorate([
     __param(7, (0, typeorm_1.InjectRepository)(entities_1.LedgerGroup)),
     __param(8, (0, typeorm_1.InjectRepository)(entities_1.LedgerEntry)),
     __param(9, (0, typeorm_1.InjectRepository)(entities_1.InvestmentLot)),
-    __param(10, (0, typeorm_1.InjectRepository)(entities_1.LedgerEntry)),
-    __param(11, (0, typeorm_1.InjectRepository)(entities_1.Notification)),
-    __param(12, (0, typeorm_1.InjectRepository)(entities_1.Reminder)),
-    __param(13, (0, typeorm_1.InjectRepository)(entities_1.EmailConnection)),
-    __param(14, (0, typeorm_1.InjectRepository)(entities_1.ImportLog)),
-    __param(15, (0, typeorm_1.InjectRepository)(entities_1.Session)),
-    __param(16, (0, typeorm_1.InjectRepository)(entities_1.AuditLog)),
-    __param(17, (0, typeorm_1.InjectRepository)(entities_1.DeletedUser)),
+    __param(10, (0, typeorm_1.InjectRepository)(entities_1.Notification)),
+    __param(11, (0, typeorm_1.InjectRepository)(entities_1.Reminder)),
+    __param(12, (0, typeorm_1.InjectRepository)(entities_1.EmailConnection)),
+    __param(13, (0, typeorm_1.InjectRepository)(entities_1.ImportLog)),
+    __param(14, (0, typeorm_1.InjectRepository)(entities_1.Session)),
+    __param(15, (0, typeorm_1.InjectRepository)(entities_1.AuditLog)),
+    __param(16, (0, typeorm_1.InjectRepository)(entities_1.DeletedUser)),
     __metadata("design:paramtypes", [typeorm_2.Repository,
-        typeorm_2.Repository,
         typeorm_2.Repository,
         typeorm_2.Repository,
         typeorm_2.Repository,

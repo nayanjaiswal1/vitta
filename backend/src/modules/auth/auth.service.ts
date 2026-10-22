@@ -42,6 +42,9 @@ import {
   SubscriptionTier,
   Budget,
   RecurrencePeriod,
+  BudgetScope,
+  ReminderKind,
+  UserSetting,
   InvestmentLot,
   InvestmentInstrument,
   Tag,
@@ -638,62 +641,140 @@ export class AuthService {
       },
     );
 
-    // Previous month transactions (20 more)
-    const prevMonth = today.getMonth() - 1;
-    const prevYear = prevMonth < 0 ? today.getFullYear() - 1 : today.getFullYear();
-    const prevMonthNormalized = prevMonth < 0 ? 11 : prevMonth;
+    // Five earlier months so trend and category charts have a real shape. The wobble is
+    // deterministic (no Math.random) so every demo user sees the same believable curve.
+    const MONTHS_BACK = 5;
+    for (let back = 1; back <= MONTHS_BACK; back++) {
+      const d = (day: number) => new Date(today.getFullYear(), today.getMonth() - back, day);
+      const wobble = (base: number, step: number) =>
+        -Math.round((base + ((back * step) % (base * 0.3)) - base * 0.1) * 100) / 100;
+      transactionsData.push(
+        {
+          description: 'Monthly Salary - Tech Corp',
+          amount: 6500.0,
+          type: 'income',
+          date: d(1),
+          category: getCat('Salary'),
+          account: checkingAccount,
+        },
+        {
+          description: 'Rent Payment - Oak Apartments',
+          amount: -1850.0,
+          type: 'expense',
+          date: d(1),
+          category: getCat('Rent/Mortgage'),
+          account: checkingAccount,
+        },
+        {
+          description: 'Electric Bill',
+          amount: wobble(120, 17),
+          type: 'expense',
+          date: d(5),
+          category: getCat('Utilities'),
+          account: checkingAccount,
+        },
+        {
+          description: 'Whole Foods Market',
+          amount: wobble(150, 23),
+          type: 'expense',
+          date: d(3),
+          category: getCat('Groceries'),
+          account: creditCard,
+        },
+        {
+          description: 'Trader Joes',
+          amount: wobble(90, 11),
+          type: 'expense',
+          date: d(17),
+          category: getCat('Groceries'),
+          account: creditCard,
+        },
+        {
+          description: 'The Italian Bistro',
+          amount: wobble(70, 13),
+          type: 'expense',
+          date: d(9),
+          category: getCat('Restaurants'),
+          account: creditCard,
+        },
+        {
+          description: 'Shell Gas Station',
+          amount: wobble(52, 7),
+          type: 'expense',
+          date: d(8),
+          category: getCat('Gas & Fuel'),
+          account: creditCard,
+        },
+        {
+          description: 'Netflix Subscription',
+          amount: -15.99,
+          type: 'expense',
+          date: d(1),
+          category: getCat('Subscriptions'),
+          account: creditCard,
+        },
+        {
+          description: 'Gym Membership',
+          amount: -45.0,
+          type: 'expense',
+          date: d(1),
+          category: getCat('Fitness'),
+          account: checkingAccount,
+        },
+        {
+          description: 'Movie Tickets',
+          amount: wobble(34, 5),
+          type: 'expense',
+          date: d(20),
+          category: getCat('Entertainment'),
+          account: creditCard,
+        },
+      );
+      if (back % 2 === 0) {
+        transactionsData.push({
+          description: 'Freelance Project Payment',
+          amount: 900.0 + back * 150,
+          type: 'income',
+          date: d(15),
+          category: getCat('Freelance'),
+          account: checkingAccount,
+        });
+      }
+    }
 
-    transactionsData.push(
-      {
-        description: 'Monthly Salary - Tech Corp',
-        amount: 6500.0,
-        type: 'income',
-        date: new Date(prevYear, prevMonthNormalized, 1),
-        category: getCat('Salary'),
-        account: checkingAccount,
-      },
-      {
-        description: 'Rent Payment - Oak Apartments',
-        amount: -1850.0,
-        type: 'expense',
-        date: new Date(prevYear, prevMonthNormalized, 1),
-        category: getCat('Rent/Mortgage'),
-        account: checkingAccount,
-      },
-      {
-        description: 'Whole Foods Market',
-        amount: -142.67,
-        type: 'expense',
-        date: new Date(prevYear, prevMonthNormalized, 5),
-        category: getCat('Groceries'),
-        account: creditCard,
-      },
-      {
-        description: 'Shell Gas Station',
-        amount: -48.0,
-        type: 'expense',
-        date: new Date(prevYear, prevMonthNormalized, 8),
-        category: getCat('Gas & Fuel'),
-        account: creditCard,
-      },
-      {
-        description: 'Electric Bill',
-        amount: -118.23,
-        type: 'expense',
-        date: new Date(prevYear, prevMonthNormalized, 5),
-        category: getCat('Utilities'),
-        account: checkingAccount,
-      },
-    );
+    // Move salary on each month (one row per transfer): the card is paid off, some goes to
+    // savings and some is invested. This is what puts card spending inside the salary flow.
+    for (let back = 0; back <= MONTHS_BACK; back++) {
+      const d = (day: number) => new Date(today.getFullYear(), today.getMonth() - back, day);
+      const transfers = [
+        { description: 'Credit card payment', amount: 1300 + back * 40, to: creditCard, day: 2 },
+        { description: 'Move to savings', amount: 800, to: accounts[1], day: 2 },
+        { description: 'Monthly SIP', amount: 500, to: accounts[4], day: 3 },
+      ];
+      for (const t of transfers) {
+        transactionsData.push({
+          description: t.description,
+          amount: t.amount,
+          type: 'transfer',
+          date: d(t.day),
+          category: null,
+          account: checkingAccount,
+          transferToAccountId: t.to.id,
+        });
+      }
+    }
 
     // Save all transactions
     for (const { description, ...txData } of transactionsData) {
       await this.transactionRepository.save(
         this.transactionRepository.create({
           ...txData,
+          // Expenses are stored positive; a negative expense means a refund.
+          amount: Math.abs(txData.amount),
           name: '',
           metadata: statementMeta(description),
           userId: user.id,
+          createdByUserId: user.id,
           sourceKind: 'manual' as any, // TransactionSource.MANUAL
           currency: 'USD',
         }),
@@ -740,52 +821,68 @@ export class AuthService {
       await this.budgetRepository.save(
         this.budgetRepository.create({
           ...budgetData,
+          scope: BudgetScope.CATEGORY,
           userId: user.id,
         }),
       );
     }
 
     // 5. Create investments
+    const investmentAccount = accounts[4];
+    const S = InvestmentInstrument.STOCK;
     const investmentsData = [
       {
         name: 'S&P 500 Index Fund',
-        instrument: InvestmentInstrument.STOCK,
-        costBasis: 25 * 350.0,
-        currentValue: 25 * 425.0,
-        purchasedAt: new Date(2024, 0, 15),
-        metadata: { symbol: 'VOO', quantity: 25, purchasePrice: 350.0 },
+        symbol: 'VOO',
+        kind: S,
+        qty: 25,
+        buy: 350,
+        now: 425,
+        at: [2024, 0, 15],
       },
       {
         name: 'Apple Inc.',
-        instrument: InvestmentInstrument.STOCK,
-        costBasis: 15 * 145.0,
-        currentValue: 15 * 178.5,
-        purchasedAt: new Date(2024, 3, 10),
-        metadata: { symbol: 'AAPL', quantity: 15, purchasePrice: 145.0 },
+        symbol: 'AAPL',
+        kind: S,
+        qty: 15,
+        buy: 145,
+        now: 178.5,
+        at: [2024, 3, 10],
       },
       {
         name: 'Tesla Inc.',
-        instrument: InvestmentInstrument.STOCK,
-        costBasis: 8 * 245.0,
-        currentValue: 8 * 268.3,
-        purchasedAt: new Date(2024, 6, 22),
-        metadata: { symbol: 'TSLA', quantity: 8, purchasePrice: 245.0 },
+        symbol: 'TSLA',
+        kind: S,
+        qty: 8,
+        buy: 245,
+        now: 268.3,
+        at: [2024, 6, 22],
       },
       {
         name: 'Bitcoin',
-        instrument: InvestmentInstrument.CRYPTO,
-        costBasis: 0.25 * 42000.0,
-        currentValue: 0.25 * 45200.0,
-        purchasedAt: new Date(2024, 2, 8),
-        metadata: { symbol: 'BTC', quantity: 0.25, purchasePrice: 42000.0 },
+        symbol: 'BTC',
+        kind: InvestmentInstrument.CRYPTO,
+        qty: 0.25,
+        buy: 42000,
+        now: 45200,
+        at: [2024, 2, 8],
       },
-    ];
+    ].map((x) => ({
+      name: x.name,
+      symbol: x.symbol,
+      instrument: x.kind,
+      quantity: String(x.qty),
+      investedAmount: x.qty * x.buy,
+      currentValue: x.qty * x.now,
+      purchaseDate: new Date(x.at[0], x.at[1], x.at[2]),
+    }));
 
     for (const invData of investmentsData) {
       await this.investmentRepository.save(
         this.investmentRepository.create({
           ...invData,
           userId: user.id,
+          accountId: investmentAccount.id,
           currency: 'USD',
         }),
       );
@@ -814,22 +911,24 @@ export class AuthService {
       {
         title: 'Pay Credit Card Bill',
         description: 'Credit card payment due',
+        kind: ReminderKind.BILL,
+        amount: 1245.5,
         dueDate: new Date(today.getFullYear(), today.getMonth(), 25),
-        isCompleted: false,
         category: getCat('Miscellaneous'),
       },
       {
         title: 'Review Monthly Budget',
         description: 'Review and adjust budget for next month',
+        kind: ReminderKind.CUSTOM,
         dueDate: new Date(today.getFullYear(), today.getMonth() + 1, 1),
-        isCompleted: false,
         category: getCat('Miscellaneous'),
       },
       {
         title: 'Gym Membership Renewal',
         description: 'Annual gym membership renewal',
+        kind: ReminderKind.BILL,
+        amount: 45,
         dueDate: new Date(today.getFullYear(), today.getMonth(), 15),
-        isCompleted: false,
         category: getCat('Fitness'),
       },
     ];
@@ -842,6 +941,15 @@ export class AuthService {
         }),
       );
     }
+
+    // The demo data is in USD; pin the user's currency so the dashboard doesn't show detected INR.
+    const settingsRepo = this.dataSource.getRepository(UserSetting);
+    const existing = await settingsRepo.findOne({ where: { userId: user.id } });
+    await settingsRepo.save(
+      existing
+        ? { ...existing, currency: 'USD' }
+        : settingsRepo.create({ userId: user.id, currency: 'USD' }),
+    );
 
     // 8. Create welcome notification
     await this.notificationRepository.save(
