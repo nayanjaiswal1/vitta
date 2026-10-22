@@ -15,6 +15,7 @@ import RegisterPage from '@features/auth/pages/RegisterPage';
 import ForgotPasswordPage from '@features/auth/pages/ForgotPasswordPage';
 import ResetPasswordPage from '@features/auth/pages/ResetPasswordPage';
 import GoogleCallbackPage from '@features/auth/pages/GoogleCallbackPage';
+import LandingPage from '@features/landing/LandingPage';
 import DemoPage from '@features/auth/pages/DemoPage';
 import { VerifyEmailPage } from '@features/auth/pages/VerifyEmailPage';
 import { ResendVerificationPage } from '@features/auth/pages/ResendVerificationPage';
@@ -149,6 +150,9 @@ function App() {
               <Route key={key} path={route.path} index={route.index} element={route.element} />
             );
           })}
+
+          {/* Public landing; signed-in users fall through to the dashboard at the same path */}
+          {!isAuthenticated && <Route path="/" element={<LandingPage />} />}
 
           {/* Protected routes - All lazy loaded with suspense and error boundaries */}
           <Route

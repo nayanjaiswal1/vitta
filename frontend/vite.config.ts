@@ -16,7 +16,7 @@ export default defineConfig({
         name: 'Finance Management System',
         short_name: 'FMS',
         description: 'AI-powered Finance Management System',
-        theme_color: '#667eea',
+        theme_color: '#185951',
         background_color: '#ffffff',
         display: 'standalone',
         orientation: 'portrait',
