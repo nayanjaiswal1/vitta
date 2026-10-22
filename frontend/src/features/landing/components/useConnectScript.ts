@@ -87,15 +87,9 @@ export function useConnectScript(start: boolean) {
     };
   }, [start, run, restart]);
 
-  const replay = useCallback(() => {
-    if (!prefersReduced()) {
-      restart();
-    }
-  }, [restart]);
-
   const slot = (i: number) => (el: HTMLElement | null) => {
     slots.current[i] = el;
   };
 
-  return { play, replay, slot };
+  return { play, run, slot };
 }

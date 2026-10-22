@@ -1,4 +1,5 @@
-import { Check, RotateCcw } from 'lucide-react';
+import { Check } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { CONNECT } from '../content';
 import { FLOAT, floatStyle } from './Decor';
 import {
@@ -13,12 +14,15 @@ import {
 import { Reveal, useShown } from './Reveal';
 import { AT, useConnectScript } from './useConnectScript';
 
+const MARKS = ['bg-series-1', 'bg-series-2', 'bg-series-3', 'bg-series-4'];
+
 function Window() {
   const { ref, shown } = useShown<HTMLDivElement>();
-  const { play, replay, slot } = useConnectScript(shown);
+  const { play, run, slot } = useConnectScript(shown);
+  const provider = CONNECT.providers[run % CONNECT.providers.length];
 
   return (
-    <div ref={ref} className="relative mx-auto w-full max-w-md lg:max-w-lg">
+    <div ref={ref} className="relative mx-auto w-full max-w-sm lg:max-w-md">
       <div
         aria-hidden="true"
         className="absolute -inset-4 rounded-3xl bg-gradient-to-br from-series-1 via-series-2 to-series-3 opacity-30 blur-3xl"
@@ -47,8 +51,20 @@ function Window() {
             <span className="h-3 w-3 rounded-full bg-series-3" />
             <span className="h-3 w-3 rounded-full bg-success" />
           </span>
-          <span className="flex-1 text-center text-xs font-medium text-muted-foreground">
-            {CONNECT.windowTitle}
+          <span
+            key={run}
+            className="flex flex-1 items-center justify-center gap-1.5 text-xs font-medium text-muted-foreground motion-safe:animate-fade-in"
+          >
+            <span
+              aria-hidden="true"
+              className={cn(
+                'flex h-5 w-5 items-center justify-center rounded-md text-xs font-bold text-series-foreground',
+                MARKS[run % MARKS.length],
+              )}
+            >
+              {provider.charAt(0)}
+            </span>
+            {provider}
           </span>
           <span aria-hidden="true" className="w-9" />
         </div>
@@ -82,17 +98,6 @@ function Window() {
           </Row>
         </ol>
       </div>
-      <div className="mt-3 flex justify-center">
-        <button
-          type="button"
-          onClick={replay}
-          aria-label={CONNECT.replayLabel}
-          className="inline-flex min-h-11 items-center gap-2 rounded-button px-4 text-sm font-medium text-panel-foreground hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
-          <RotateCcw aria-hidden="true" className="h-4 w-4" />
-          {CONNECT.replay}
-        </button>
-      </div>
     </div>
   );
 }
@@ -116,20 +121,20 @@ export function ConnectDemo() {
               {CONNECT.title}
             </h2>
             <p className="mt-3 text-base">{CONNECT.body}</p>
+            <ul className="mt-4 flex flex-wrap justify-center gap-1.5 lg:flex-col lg:items-start">
+              {CONNECT.facts.map((f) => (
+                <li
+                  key={f}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-panel-border px-2.5 py-1 text-xs"
+                >
+                  <Check aria-hidden="true" className="h-3 w-3 shrink-0" />
+                  {f}
+                </li>
+              ))}
+            </ul>
           </Reveal>
           <Window />
         </div>
-        <ul className="mt-6 flex flex-wrap justify-center gap-2">
-          {CONNECT.facts.map((f) => (
-            <li
-              key={f}
-              className="inline-flex items-center gap-2 rounded-full border border-panel-border px-3 py-1.5 text-sm"
-            >
-              <Check aria-hidden="true" className="h-4 w-4 shrink-0" />
-              {f}
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   );

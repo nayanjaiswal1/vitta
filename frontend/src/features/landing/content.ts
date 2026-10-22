@@ -123,7 +123,7 @@ export const CONNECT = {
   eyebrow: 'Connect',
   title: 'Use your AI chat with FMS.',
   body: 'Link FMS to any AI app that supports MCP, then add and look up transactions by chatting.',
-  windowTitle: 'Your AI chat',
+  providers: ['Claude', 'ChatGPT', 'Gemini', 'Cursor'],
   transcriptLabel: 'Sample chat with FMS connected',
   connectorKind: 'Connector',
   connected: 'FMS connected',
@@ -153,8 +153,6 @@ export const CONNECT = {
   ],
   chartLabel: 'Food spending by week: 1,900, 2,300, 1,640 and 2,400',
   sample: 'Sample data',
-  replay: 'Replay',
-  replayLabel: 'Replay the chat demo',
   facts: [
     'Works over MCP',
     'Reads and writes your ledger',
