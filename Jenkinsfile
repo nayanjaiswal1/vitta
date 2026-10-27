@@ -78,7 +78,7 @@ pipeline {
                 retry(3) {
                     sh """
                         docker build -t fms-backend:${TAG} -f backend/Dockerfile.k3s .
-                        docker build -t fms-frontend:${TAG} -f frontend/Dockerfile.prod frontend/
+                        docker build -t fms-frontend:${TAG} -f frontend/Dockerfile.prod .
                     """
                 }
             }
