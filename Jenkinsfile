@@ -74,10 +74,13 @@ pipeline {
             steps {
                 script { env.TAG = sh(returnStdout: true, script: 'git rev-parse --short=8 HEAD').trim() }
                 // root context: backend/tsconfig.json maps @shared/* to ../shared
-                sh """
-                    docker build -t fms-backend:${TAG} -f backend/Dockerfile.k3s .
-                    docker build -t fms-frontend:${TAG} -f frontend/Dockerfile.prod frontend/
-                """
+                // retry: finished layers are cached, so a network blip only repeats the failed step
+                retry(3) {
+                    sh """
+                        docker build -t fms-backend:${TAG} -f backend/Dockerfile.k3s .
+                        docker build -t fms-frontend:${TAG} -f frontend/Dockerfile.prod frontend/
+                    """
+                }
             }
         }
         stage('Load into k3s') {
