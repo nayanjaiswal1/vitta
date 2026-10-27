@@ -1,0 +1,38 @@
+{{- $url := printf "https://%s" (required "domain is required" .Values.domain) -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fms-config
+data:
+  NODE_ENV: "production"
+  PORT: "3000"
+  API_PREFIX: "api"
+  BACKEND_URL: {{ $url | quote }}
+  FRONTEND_URL: {{ $url | quote }}
+  CORS_ORIGIN: {{ $url | quote }}
+  DATABASE_HOST: postgres
+  DATABASE_PORT: "5432"
+  DATABASE_SSL: "false"
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  REDIS_DB: "0"
+  JWT_EXPIRATION: "15m"
+  JWT_REFRESH_EXPIRATION: "7d"
+  ENABLE_WEBSOCKET: "false"
+  ENABLE_SWAGGER: "false"
+  LOG_LEVEL: "info"
+  MAX_FILE_SIZE: "10485760"
+  UPLOAD_PATH: "./uploads"
+  VITE_API_URL: "/api"
+  VITE_ENABLE_WEBSOCKET: "false"
+  VITE_WS_URL: "wss://{{ .Values.domain }}"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fms-db-import
+data:
+  import.sh: |
+{{ .Files.Get "files/import.sh" | indent 4 }}
+  backup.sh: |
+{{ .Files.Get "files/backup.sh" | indent 4 }}

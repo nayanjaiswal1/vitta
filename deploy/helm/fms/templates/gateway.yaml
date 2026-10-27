@@ -1,0 +1,53 @@
+# Traefik entryPoints listen on 8000/8443 inside k3s (mapped to 80/443 by its Service); Gateway listener ports must match those.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: fms
+  annotations:
+    cert-manager.io/cluster-issuer: {{ .Values.gateway.clusterIssuer }}
+spec:
+  gatewayClassName: traefik
+  listeners:
+    - name: http
+      hostname: {{ .Values.domain }}
+      port: {{ .Values.gateway.httpPort }}
+      protocol: HTTP
+      allowedRoutes: { namespaces: { from: Same } }
+    - name: https
+      hostname: {{ .Values.domain }}
+      port: {{ .Values.gateway.httpsPort }}
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: fms-tls
+      allowedRoutes: { namespaces: { from: Same } }
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: fms-redirect
+spec:
+  parentRefs:
+    - { name: fms, sectionName: http }
+  hostnames: [{{ .Values.domain }}]
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect: { scheme: https, statusCode: 301 }
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: fms
+spec:
+  parentRefs:
+    - { name: fms, sectionName: https }
+  hostnames: [{{ .Values.domain }}]
+  rules:
+    - matches: [{ path: { type: PathPrefix, value: /api } }]
+      backendRefs: [{ name: backend, port: 3000 }]
+    - matches: [{ path: { type: PathPrefix, value: /socket.io } }]
+      backendRefs: [{ name: backend, port: 3000 }]
+    - matches: [{ path: { type: PathPrefix, value: / } }]
+      backendRefs: [{ name: frontend, port: 80 }]

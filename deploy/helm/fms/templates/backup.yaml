@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-backups
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: {{ .Values.postgres.backupStorage }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: postgres-backup
+spec:
+  schedule: {{ .Values.postgres.backupSchedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            fms/db-client: "true"
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: backup
+              image: {{ .Values.images.postgres }}
+              imagePullPolicy: IfNotPresent
+              command: ["sh", "/scripts/backup.sh"]
+              env:
+                - { name: PGHOST, value: postgres }
+                - { name: PGUSER, valueFrom: { secretKeyRef: { name: fms-secrets, key: DATABASE_USER } } }
+                - { name: PGPASSWORD, valueFrom: { secretKeyRef: { name: fms-secrets, key: DATABASE_PASSWORD } } }
+                - { name: PGDATABASE, valueFrom: { secretKeyRef: { name: fms-secrets, key: DATABASE_NAME } } }
+                - { name: KEEP, value: {{ .Values.postgres.backupKeep | quote }} }
+              volumeMounts:
+                - { name: scripts, mountPath: /scripts }
+                - { name: backup, mountPath: /backup }
+          volumes:
+            - name: scripts
+              configMap: { name: fms-db-import }
+            - name: backup
+              persistentVolumeClaim: { claimName: postgres-backups }

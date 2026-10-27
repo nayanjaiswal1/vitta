@@ -1,0 +1,27 @@
+# Everything has a working default; Jenkins only supplies domain, image tag and secrets.
+domain: ""            # required (Jenkinsfile derives fms.<hostname>.local)
+images:
+  tag: local
+  backend: fms-backend
+  frontend: fms-frontend
+  postgres: postgres:17-alpine # also the pg_dump/pg_restore client for the Neon import
+  redis: redis:7-alpine
+  busybox: busybox:1.36
+
+gateway:
+  clusterIssuer: letsencrypt-prod # cluster-wide issuer from the MindForge k3s setup
+  httpPort: 8000                  # Traefik entryPoint ports, not the external 80/443
+  httpsPort: 8443
+
+postgres:
+  storage: 10Gi
+  backupStorage: 10Gi
+  backupSchedule: "0 3 * * *"
+  backupKeep: 7
+
+# Supplied by Jenkins (--set-file). Others are generated once and kept across upgrades.
+secrets:
+  encryptionKey: ""  # must equal the key the Neon data was encrypted with (32 chars)
+  neonUrl: ""        # source for the one-time import
+  geminiApiKey: ""
+  openaiApiKey: ""
