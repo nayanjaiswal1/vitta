@@ -4,7 +4,7 @@ images:
   tag: local
   backend: fms-backend
   frontend: fms-frontend
-  postgres: postgres:17-alpine # also the pg_dump/pg_restore client for the Neon import
+  postgres: postgres:18-alpine # must be >= Neon's major version (18): pg_dump refuses newer servers; also the import client
   redis: redis:7-alpine
   busybox: busybox:1.36
 
