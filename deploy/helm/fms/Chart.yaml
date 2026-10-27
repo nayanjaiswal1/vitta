@@ -1,0 +1,6 @@
+apiVersion: v2
+name: fms
+description: FMS (backend, frontend, Postgres, Redis) for a single-node k3s box, with one-time Neon import and nightly backups
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

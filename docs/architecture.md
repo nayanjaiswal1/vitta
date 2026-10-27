@@ -240,3 +240,11 @@ Splitwise.
 ## Design system
 
 Token-first, theme-agnostic design system in `frontend/src/design-system/` (semantic color tokens, variant APIs, spacing scale); see its README.
+
+## Deployment (k3s + Jenkins)
+
+`Jenkinsfile` → build images → `ctr images import` into k3s → `helm upgrade --install deploy/helm/fms` → `helm test`. Chart: Postgres StatefulSet (PVC), Redis, backend, frontend, Gateway/HTTPRoutes, nightly `pg_dump` CronJob (7 kept), NetworkPolicy (only `fms/db-client` pods reach Postgres/Redis).
+
+- **Neon → k3s import** runs once, as the backend's `import-neon` init container (`files/import.sh`): skipped when `typeorm_migrations` already exists; one-transaction restore; per-table row counts compared with Neon (mismatch → target reset, pod retries). Neon is read-only. Then the `migrate` init container applies newer migrations.
+- **Jenkins credentials** (Secret text): `fms-neon-url`, `fms-encryption-key` (must equal the key Neon's data was encrypted with), optional `fms-gemini-key`, `fms-openai-key`. DB/Redis/JWT secrets are generated once and kept across upgrades. Agent needs docker, `sudo -n k3s` and curl.
+- The import is a snapshot: stop writes to Neon before the first deploy, or later Neon writes are not carried over.
