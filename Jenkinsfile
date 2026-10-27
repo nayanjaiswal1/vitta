@@ -20,7 +20,7 @@ def secretFile(String id, String path, boolean required) {
 }
 
 pipeline {
-    agent any
+    agent { label 'built-in' } // the k3s box itself; other nodes (e.g. laptop) have no k3s/sudo
     options {
         disableConcurrentBuilds()
         timeout(time: 60, unit: 'MINUTES')
