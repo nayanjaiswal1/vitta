@@ -5,7 +5,6 @@
 **/node_modules
 **/dist
 .git
-frontend
 mobile
 packages
 docs
