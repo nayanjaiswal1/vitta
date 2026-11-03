@@ -105,6 +105,7 @@ pipeline {
                     secretFile('fms-gemini-key', '.secrets/gemini', false)
                     secretFile('fms-openai-key', '.secrets/openai', false)
                 }
+                // no --wait: helm waits for every PVC to bind, but postgres-backups (WaitForFirstConsumer) only binds when the first backup runs, so it always timed out; rollout status below waits on what matters
                 // no --atomic: a failed first install would uninstall and regenerate the DB password while the Postgres PVC (and its old password) survives; the long timeout covers the one-time import
                 sh '''
                     set -eu
@@ -113,10 +114,11 @@ pipeline {
                     [ -f .secrets/gemini ] && set -- "$@" --set-file secrets.geminiApiKey=.secrets/gemini
                     [ -f .secrets/openai ] && set -- "$@" --set-file secrets.openaiApiKey=.secrets/openai
                     helm upgrade --install "$RELEASE" "$CHART" -n "$NAMESPACE" --create-namespace \
-                        --wait --timeout 30m \
+                        --timeout 30m \
                         --set domain="$domain" --set images.tag="$TAG" \
                         --set-file secrets.neonUrl=.secrets/neon \
                         --set-file secrets.encryptionKey=.secrets/enc "$@"
+                    kubectl -n "$NAMESPACE" rollout status sts/postgres deploy/redis deploy/backend deploy/frontend --timeout 30m
                     echo "Deployed: https://$domain"
                 '''
             }

@@ -259,4 +259,5 @@ Token-first, theme-agnostic design system in `frontend/src/design-system/` (sema
 - Image builds hit `ECONNRESET` on this network: both Dockerfiles set npm fetch retries and the pipeline wraps the builds in `retry(3)`.
 - The frontend imports `../shared`, so `frontend/Dockerfile.prod` builds from the repo root (`docker build -f frontend/Dockerfile.prod .`, also in `docker-compose.prod.yml`); root `.dockerignore` must not exclude `frontend`.
 - Neon is PostgreSQL 18 and `pg_dump` refuses a newer server: keep `images.postgres` at 18 or higher. Changing the major version on an existing volume needs the volume dropped (fine only while empty).
+- `helm --wait` waits for every PVC to bind, but `postgres-backups` (WaitForFirstConsumer) binds only at the first backup run, so it timed out after 30 min with all pods Ready: the deploy uses `kubectl rollout status` instead. New pods are rejected by the network policy for a few seconds, so `backup.sh` waits for `pg_isready` before dumping.
 - Jenkins writes a provisional `<result>SUCCESS` into `build.xml` while a Pipeline is still running; wait on `<building>false`.
