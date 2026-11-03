@@ -56,7 +56,6 @@ const gdpr_module_1 = require("./modules/gdpr/gdpr.module");
 const export_module_1 = require("./modules/export/export.module");
 const audit_module_1 = require("./modules/audit/audit.module");
 const insights_module_1 = require("./modules/insights/insights.module");
-const households_module_1 = require("./modules/households/households.module");
 const statement_sync_module_1 = require("./modules/statement-sync/statement-sync.module");
 const change_history_module_1 = require("./modules/change-history/change-history.module");
 const dashboard_preferences_module_1 = require("./modules/dashboard-preferences/dashboard-preferences.module");
@@ -85,7 +84,6 @@ exports.AppModule = AppModule = __decorate([
                 imports: [config_1.ConfigModule],
                 useFactory: (configService) => ({
                     ...configService.get('database'),
-                    autoLoadEntities: true,
                 }),
                 inject: [config_1.ConfigService],
             }),
@@ -157,7 +155,6 @@ exports.AppModule = AppModule = __decorate([
             job_monitor_module_1.JobMonitorModule,
             settings_module_1.SettingsModule,
             oauth_module_1.OAuthModule,
-            households_module_1.HouseholdsModule,
             balance_snapshots_module_1.BalanceSnapshotsModule,
             data_quality_module_1.DataQualityModule,
             mcp_module_1.McpModule,

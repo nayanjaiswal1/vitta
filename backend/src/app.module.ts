@@ -55,7 +55,6 @@ import { GdprModule } from '@modules/gdpr/gdpr.module';
 import { ExportModule } from '@modules/export/export.module';
 import { AuditModule } from '@modules/audit/audit.module';
 import { InsightsModule } from '@modules/insights/insights.module';
-import { HouseholdsModule } from '@modules/households/households.module';
 import { StatementSyncModule } from '@modules/statement-sync/statement-sync.module';
 import { ChangeHistoryModule } from '@modules/change-history/change-history.module';
 import { DashboardPreferencesModule } from '@modules/dashboard-preferences/dashboard-preferences.module';
@@ -84,9 +83,6 @@ import { SplitwiseModule } from '@modules/splitwise/splitwise.module';
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
         ...configService.get('database')!,
-        // Register entities declared via TypeOrmModule.forFeature in feature
-        // modules (e.g. households) that live outside the global entities glob.
-        autoLoadEntities: true,
       }),
       inject: [ConfigService],
     }),
@@ -178,7 +174,6 @@ import { SplitwiseModule } from '@modules/splitwise/splitwise.module';
     JobMonitorModule,
     SettingsModule,
     OAuthModule,
-    HouseholdsModule,
     BalanceSnapshotsModule,
     DataQualityModule,
     McpModule,
