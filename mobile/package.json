@@ -15,7 +15,7 @@
     "@react-navigation/native": "^7.1.31",
     "@react-navigation/stack": "^7.8.2",
     "@tanstack/react-query": "^5.90.21",
-    "axios": "^1.20.0",
+    "axios": "^1.21.1",
     "expo": "~58.0.23",
     "expo-auth-session": "~55.0.7",
     "expo-constants": "~55.0.7",
