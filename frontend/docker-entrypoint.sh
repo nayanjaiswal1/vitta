@@ -17,5 +17,8 @@ if [ -n "$VITE_WS_URL" ]; then
     find /usr/share/nginx/html -type f -name '*.js' -exec sed -i "s|VITE_WS_URL_PLACEHOLDER|$VITE_WS_URL|g" {} \;
 fi
 
+# Empty when unset, so the app shows Google sign-in as not configured instead of using the placeholder.
+find /usr/share/nginx/html -type f -name '*.js' -exec sed -i "s|VITE_GOOGLE_CLIENT_ID_PLACEHOLDER|${VITE_GOOGLE_CLIENT_ID:-}|g" {} \;
+
 # Start nginx
 exec "$@"

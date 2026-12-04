@@ -1,7 +1,7 @@
 // Build -> import into k3s -> helm upgrade (Neon import + migrations run as backend init containers) -> helm test.
 // Runs on the k3s box itself. Needs on the agent: docker, `sudo -n k3s` (or root), curl.
 // helm/kubectl are downloaded into the workspace on first run.
-// Jenkins credentials (Secret text): fms-neon-url, fms-encryption-key; optional: fms-gemini-key, fms-openai-key.
+// Jenkins credentials (Secret text): fms-neon-url, fms-encryption-key; optional: fms-gemini-key, fms-openai-key, fms-google-client-secret.
 // Re-running is safe: the import is skipped once the in-cluster DB exists.
 
 def HELM_VERSION = 'v3.16.3'
@@ -34,6 +34,8 @@ pipeline {
         CHART = 'deploy/helm/fms'
         PATH = "${WORKSPACE}/.bin:${PATH}"
         KUBECONFIG = "${WORKSPACE}/.kubeconfig"
+        PUBLIC_DOMAIN = 'fms.sadhaklab.in' // Cloudflare tunnel hostname
+        GOOGLE_CLIENT_ID = '159337187376-09bergo0q7cjvlg0jsvbc0q9bc6utiiq.apps.googleusercontent.com' // public, not a secret
         DEPLOY = "${(env.BRANCH_NAME ?: env.GIT_BRANCH ?: '') ==~ /(origin\/)?main/}"
     }
     stages {
@@ -104,6 +106,7 @@ pipeline {
                     secretFile('fms-encryption-key', '.secrets/enc', true)
                     secretFile('fms-gemini-key', '.secrets/gemini', false)
                     secretFile('fms-openai-key', '.secrets/openai', false)
+                    secretFile('fms-google-client-secret', '.secrets/google', false)
                 }
                 // no --wait: helm waits for every PVC to bind, but postgres-backups (WaitForFirstConsumer) only binds when the first backup runs, so it always timed out; rollout status below waits on what matters
                 // no --atomic: a failed first install would uninstall and regenerate the DB password while the Postgres PVC (and its old password) survives; the long timeout covers the one-time import
@@ -113,13 +116,15 @@ pipeline {
                     set --
                     [ -f .secrets/gemini ] && set -- "$@" --set-file secrets.geminiApiKey=.secrets/gemini
                     [ -f .secrets/openai ] && set -- "$@" --set-file secrets.openaiApiKey=.secrets/openai
+                    [ -f .secrets/google ] && set -- "$@" --set-file secrets.googleClientSecret=.secrets/google
                     helm upgrade --install "$RELEASE" "$CHART" -n "$NAMESPACE" --create-namespace \
                         --timeout 30m \
                         --set domain="$domain" --set images.tag="$TAG" \
+                        --set publicDomain="$PUBLIC_DOMAIN" --set google.clientId="$GOOGLE_CLIENT_ID" \
                         --set-file secrets.neonUrl=.secrets/neon \
                         --set-file secrets.encryptionKey=.secrets/enc "$@"
                     kubectl -n "$NAMESPACE" rollout status sts/postgres deploy/redis deploy/backend deploy/frontend --timeout 30m
-                    echo "Deployed: https://$domain"
+                    echo "Deployed: https://$domain and https://$PUBLIC_DOMAIN"
                 '''
             }
         }

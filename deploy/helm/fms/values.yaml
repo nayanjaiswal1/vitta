@@ -1,5 +1,10 @@
 # Everything has a working default; Jenkins only supplies domain, image tag and secrets.
 domain: ""            # required (Jenkinsfile derives fms.<hostname>.local)
+# Public hostname behind a Cloudflare tunnel (TLS ends at Cloudflare, so plain HTTP here).
+# When set, the app's own URLs (CORS, OAuth redirects) use it instead of domain.
+publicDomain: ""
+google:
+  clientId: ""        # public OAuth client ID; the secret goes in secrets.googleClientSecret
 images:
   tag: local
   backend: fms-backend
@@ -25,3 +30,4 @@ secrets:
   neonUrl: ""        # source for the one-time import
   geminiApiKey: ""
   openaiApiKey: ""
+  googleClientSecret: ""

@@ -33,6 +33,7 @@ spec:
             - { name: VITE_API_URL, valueFrom: { configMapKeyRef: { name: fms-config, key: VITE_API_URL } } }
             - { name: VITE_ENABLE_WEBSOCKET, valueFrom: { configMapKeyRef: { name: fms-config, key: VITE_ENABLE_WEBSOCKET } } }
             - { name: VITE_WS_URL, valueFrom: { configMapKeyRef: { name: fms-config, key: VITE_WS_URL } } }
+            - { name: VITE_GOOGLE_CLIENT_ID, valueFrom: { configMapKeyRef: { name: fms-config, key: GOOGLE_CLIENT_ID } } }
           readinessProbe:
             httpGet: { path: /health, port: 80 }
             periodSeconds: 10

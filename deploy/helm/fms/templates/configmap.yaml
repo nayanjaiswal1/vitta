@@ -1,4 +1,5 @@
-{{- $url := printf "https://%s" (required "domain is required" .Values.domain) -}}
+{{- $host := .Values.publicDomain | default (required "domain is required" .Values.domain) -}}
+{{- $url := printf "https://%s" $host -}}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -25,7 +26,9 @@ data:
   UPLOAD_PATH: "./uploads"
   VITE_API_URL: "/api"
   VITE_ENABLE_WEBSOCKET: "false"
-  VITE_WS_URL: "wss://{{ .Values.domain }}"
+  VITE_WS_URL: "wss://{{ $host }}"
+  GOOGLE_CLIENT_ID: {{ .Values.google.clientId | quote }}
+  GOOGLE_REDIRECT_URI: "{{ $url }}/auth/callback/google"
 ---
 apiVersion: v1
 kind: ConfigMap

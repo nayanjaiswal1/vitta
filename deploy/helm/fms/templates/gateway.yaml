@@ -22,6 +22,13 @@ spec:
         certificateRefs:
           - name: fms-tls
       allowedRoutes: { namespaces: { from: Same } }
+    {{- if .Values.publicDomain }}
+    - name: public
+      hostname: {{ .Values.publicDomain }}
+      port: {{ .Values.gateway.httpPort }}
+      protocol: HTTP
+      allowedRoutes: { namespaces: { from: Same } }
+    {{- end }}
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -43,7 +50,10 @@ metadata:
 spec:
   parentRefs:
     - { name: fms, sectionName: https }
-  hostnames: [{{ .Values.domain }}]
+    {{- if .Values.publicDomain }}
+    - { name: fms, sectionName: public }
+    {{- end }}
+  hostnames: [{{ .Values.domain }}{{ with .Values.publicDomain }}, {{ . }}{{ end }}]
   rules:
     - matches: [{ path: { type: PathPrefix, value: /api } }]
       backendRefs: [{ name: backend, port: 3000 }]
