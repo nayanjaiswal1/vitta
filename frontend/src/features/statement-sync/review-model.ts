@@ -19,6 +19,8 @@ export type ReviewItem =
       kind: 'new';
       tx: StatementTx;
       transfer?: Transfer;
+      /** One-to-one ledger of the person the money went to / came from. */
+      person?: string;
       refund?: boolean;
       /** The line's twin on another account; `move` says whether applying moves it here. */
       elsewhere?: ElsewhereSuggestion;
@@ -50,6 +52,8 @@ export interface ReviewChoices {
   /** Statement row → account it's a transfer with, or null for "not a transfer"; absent means
    * the server's suggestion. */
   transfers: Record<number, string | null>;
+  /** Statement row → one-to-one ledger of the person it was paid to / received from. */
+  people: Record<number, string>;
   /** Statement row → whether to move its twin from another account; absent means yes. */
   moves: Record<number, boolean>;
   /** Statement row → fields filled in for the transaction it adds. */
@@ -78,6 +82,7 @@ export const emptyChoices = (): ReviewChoices => ({
   links: {},
   selected: {},
   transfers: {},
+  people: {},
   moves: {},
   edits: {},
 });
@@ -88,7 +93,7 @@ function transferFor(
   choices: ReviewChoices,
 ): Transfer | undefined {
   const chosen = choices.transfers[line.tx.row];
-  if (chosen === null) return undefined;
+  if (chosen === null || choices.people[line.tx.row]) return undefined;
   if (chosen === undefined || chosen === line.transfer?.accountId) return line.transfer;
   return { accountId: chosen };
 }
@@ -140,13 +145,15 @@ export function buildItems(statement: PreviewStatement, choices: ReviewChoices):
     const app = matchOf.get(tx.row);
     if (!app) {
       const transfer = transferFor(line, choices);
-      const elsewhere = transfer ? undefined : line.elsewhere;
+      const person = choices.people[tx.row];
+      const elsewhere = transfer || person ? undefined : line.elsewhere;
       return {
         key,
         kind: 'new',
         tx,
         transfer,
-        refund: !transfer && line.refund,
+        person,
+        refund: !transfer && !person && line.refund,
         elsewhere,
         move: !!elsewhere && (choices.moves[tx.row] ?? true),
       };
@@ -249,11 +256,12 @@ export function buildApplyPayload(
       }
       if (item.kind === 'new') {
         if (account && sentBySender(item, account.id)) continue;
-        const { date, description, amount, type, referenceNumber, notes, items } = item.tx;
+        const { date, time, description, amount, type, referenceNumber, notes, items } = item.tx;
         const edit = choices.edits[item.tx.row] ?? {};
         payload.creates.push({
           ...target,
           date,
+          time,
           description: edit.description?.trim() || description,
           amount,
           type,
@@ -261,9 +269,11 @@ export function buildApplyPayload(
           notes: edit.notes?.trim() || notes,
           // A transfer moves money between accounts; it isn't spending in a category.
           ...(item.move && item.elsewhere && { moveTransactionId: item.elsewhere.transactionId }),
-          ...(!item.transfer && edit.categoryId && { categoryId: edit.categoryId }),
+          // Nor is money paid to a person; it's what they owe, tracked in their ledger.
+          ...(!item.transfer && !item.person && edit.categoryId && { categoryId: edit.categoryId }),
           // A transfer isn't a purchase, so it carries no line items.
-          ...(!item.transfer && items?.length && { items }),
+          ...(!item.transfer && !item.person && items?.length && { items }),
+          ...(item.person && { personGroupId: item.person }),
           ...(item.transfer && {
             transferAccountId: item.transfer.accountId,
             existingTransactionId: item.transfer.existingTransactionId,

@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, MoreThanOrEqual, Repository } from 'typeorm';
 import { Account, ChangeRecord, ChangeSet, Transaction } from '@database/entities';
 import { TransactionsService } from '../transactions/transactions.service';
+import { GroupsService } from '../groups/groups.service';
 
 /** Page size of `list`; the frontend treats a full page as "there may be older changes". */
 const LIST_LIMIT = 50;
@@ -24,6 +25,7 @@ export class ChangeHistoryService {
     @InjectRepository(Account) private readonly accountRepository: Repository<Account>,
     @InjectRepository(Transaction) private readonly transactionRepository: Repository<Transaction>,
     private readonly transactionsService: TransactionsService,
+    private readonly groupsService: GroupsService,
   ) {}
 
   async record(
@@ -95,7 +97,12 @@ export class ChangeHistoryService {
   private async undo(userId: string, { entity, id, action, before }: ChangeRecord) {
     if (entity === 'transaction') {
       if (action === 'create') {
-        const live = await this.transactionRepository.exist({ where: { id, userId } });
+        const live = await this.transactionRepository.findOne({
+          where: { id, userId },
+          select: ['id', 'ledgerEntryId'],
+        });
+        // A row recorded with a person takes its ledger entry with it, or their balance keeps it.
+        if (live?.ledgerEntryId) await this.groupsService.deleteSplit(userId, id);
         if (live) await this.transactionsService.remove(id, userId);
       } else if (action === 'update') {
         await this.transactionsService.update(id, userId, before as never);

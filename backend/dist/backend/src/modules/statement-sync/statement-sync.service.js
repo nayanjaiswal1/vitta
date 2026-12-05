@@ -19,6 +19,7 @@ const typeorm_2 = require("typeorm");
 const entities_1 = require("../../database/entities");
 const account_matching_service_1 = require("../accounts/account-matching.service");
 const transactions_service_1 = require("../transactions/transactions.service");
+const groups_service_1 = require("../groups/groups.service");
 const line_items_1 = require("../transactions/line-items");
 const balance_effects_1 = require("../transactions/balance-effects");
 const money_rules_1 = require("../transactions/money-rules");
@@ -36,13 +37,14 @@ const NEW_ACCOUNT_TYPE = {
     other: entities_1.AccountType.OTHER,
 };
 let StatementSyncService = class StatementSyncService {
-    constructor(accountRepository, transactionRepository, userSettingRepository, accountMatchingService, transactionsService, changeHistoryService) {
+    constructor(accountRepository, transactionRepository, userSettingRepository, accountMatchingService, transactionsService, changeHistoryService, groupsService) {
         this.accountRepository = accountRepository;
         this.transactionRepository = transactionRepository;
         this.userSettingRepository = userSettingRepository;
         this.accountMatchingService = accountMatchingService;
         this.transactionsService = transactionsService;
         this.changeHistoryService = changeHistoryService;
+        this.groupsService = groupsService;
     }
     async markVerified(userId, ids, label) {
         if (!ids.length)
@@ -87,9 +89,15 @@ let StatementSyncService = class StatementSyncService {
             accounts: accounts.map((a) => ({ id: a.id, name: a.name, type: a.type })),
         };
     }
-    async apply(userId, dto) {
+    async apply(userId, dto, onProgress) {
         const failures = [];
         const changes = [];
+        const total = dto.creates.length + dto.updates.length + dto.deletes.length + (dto.balances?.length ?? 0);
+        let done = 0;
+        const tick = async (rows = 1) => {
+            done += rows;
+            await onProgress?.(Math.min(99, Math.floor((done * 100) / Math.max(total, 1))));
+        };
         const newAccountIds = await this.createNewAccounts(userId, dto, changes, failures);
         const creates = dto.creates.flatMap((c) => {
             const accountId = c.accountId ?? (c.newAccountKey && newAccountIds.get(c.newAccountKey));
@@ -97,7 +105,7 @@ let StatementSyncService = class StatementSyncService {
         });
         const createsByAccount = new Map();
         for (const c of creates) {
-            if (c.transferAccountId || c.moveTransactionId)
+            if (c.transferAccountId || c.moveTransactionId || c.personGroupId)
                 continue;
             createsByAccount.set(c.accountId, [...(createsByAccount.get(c.accountId) ?? []), c]);
         }
@@ -113,6 +121,7 @@ let StatementSyncService = class StatementSyncService {
                 const rows = await this.transactionsService.createBatchFromIngestion(userId, group.map((c) => ({
                     accountId,
                     date: toLocalDate(c.date),
+                    time: c.time ?? null,
                     description: c.description,
                     ...(asRefund(c)
                         ? { amount: -c.amount, type: entities_1.TransactionType.EXPENSE }
@@ -130,8 +139,9 @@ let StatementSyncService = class StatementSyncService {
             catch (error) {
                 failures.push({ kind: 'create', id: accountId, message: messageOf(error) });
             }
+            await tick(group.length);
         }
-        for (const c of creates.filter((x) => x.moveTransactionId && !x.transferAccountId)) {
+        for (const c of creates.filter((x) => x.moveTransactionId && !x.transferAccountId && !x.personGroupId)) {
             try {
                 const row = await this.transactionRepository.findOne({
                     where: { id: c.moveTransactionId, userId, accountId: (0, typeorm_2.Not)(c.accountId) },
@@ -151,10 +161,13 @@ let StatementSyncService = class StatementSyncService {
             catch (error) {
                 failures.push({ kind: 'create', id: c.accountId, message: messageOf(error) });
             }
+            await tick();
         }
-        for (const c of creates.filter((x) => x.transferAccountId)) {
+        for (const c of creates.filter((x) => x.transferAccountId || x.personGroupId)) {
             try {
-                const change = await this.applyTransfer(userId, c);
+                const change = c.transferAccountId
+                    ? await this.applyTransfer(userId, c)
+                    : await this.applyPersonPayment(userId, c);
                 changes.push(change);
                 if (change.action === 'update')
                     updated++;
@@ -164,6 +177,7 @@ let StatementSyncService = class StatementSyncService {
             catch (error) {
                 failures.push({ kind: 'create', id: c.accountId, message: messageOf(error) });
             }
+            await tick();
         }
         const rowsToUpdate = new Map((dto.updates.length
             ? await this.transactionRepository.find({
@@ -201,6 +215,7 @@ let StatementSyncService = class StatementSyncService {
             catch (error) {
                 failures.push({ kind: 'update', id: u.transactionId, message: messageOf(error) });
             }
+            await tick();
         }
         let deleted = 0;
         for (const id of new Set(dto.deletes)) {
@@ -212,6 +227,7 @@ let StatementSyncService = class StatementSyncService {
             catch (error) {
                 failures.push({ kind: 'delete', id, message: messageOf(error) });
             }
+            await tick();
         }
         for (const b of dto.balances ?? []) {
             const accountId = b.accountId ?? (b.newAccountKey && newAccountIds.get(b.newAccountKey));
@@ -231,6 +247,7 @@ let StatementSyncService = class StatementSyncService {
             catch (error) {
                 failures.push({ kind: 'balance', id: accountId, message: messageOf(error) });
             }
+            await tick();
         }
         if (dto.reconciledAccountIds.length && failures.length === 0) {
             const accounts = await this.accountRepository.find({
@@ -362,6 +379,7 @@ let StatementSyncService = class StatementSyncService {
             select: [
                 'id',
                 'date',
+                'time',
                 'name',
                 'amount',
                 'type',
@@ -558,12 +576,47 @@ let StatementSyncService = class StatementSyncService {
             {
                 ...transfer,
                 date: toLocalDate(c.date),
+                time: c.time ?? null,
                 description: c.description,
                 referenceNumber: c.referenceNumber ?? null,
                 notes: c.notes,
                 source: entities_1.TransactionSource.IMPORT_FILE,
             },
         ]);
+        return { entity: 'transaction', id: row.id, action: 'create' };
+    }
+    async applyPersonPayment(userId, c) {
+        const group = await this.groupsService.findOne(c.personGroupId, userId);
+        const other = group?.members.find((m) => m.userId !== userId);
+        if (!group || group.type !== entities_1.LedgerGroupType.ONE_TO_ONE || !other) {
+            throw new common_1.BadRequestException('Pick a person you have a one-to-one ledger with');
+        }
+        const [row] = await this.transactionsService.createBatchFromIngestion(userId, [
+            {
+                accountId: c.accountId,
+                type: entities_1.TransactionType.SETTLEMENT,
+                amount: c.type === 'expense' ? c.amount : -c.amount,
+                date: toLocalDate(c.date),
+                time: c.time ?? null,
+                description: c.description,
+                referenceNumber: c.referenceNumber ?? null,
+                notes: c.notes,
+                source: entities_1.TransactionSource.IMPORT_FILE,
+            },
+        ]);
+        if (!row)
+            throw new common_1.BadRequestException('This date is locked');
+        try {
+            await this.groupsService.splitTransaction(userId, row.id, {
+                groupId: group.id,
+                withMemberId: other.id,
+                splitType: entities_1.LedgerSplitType.EXACT,
+            });
+        }
+        catch (error) {
+            await this.transactionsService.remove(row.id, userId);
+            throw error;
+        }
         return { entity: 'transaction', id: row.id, action: 'create' };
     }
     async resolveAccount(userId, statement, accounts, overrideAccountId) {
@@ -600,7 +653,8 @@ exports.StatementSyncService = StatementSyncService = __decorate([
         typeorm_2.Repository,
         account_matching_service_1.AccountMatchingService,
         transactions_service_1.TransactionsService,
-        change_history_service_1.ChangeHistoryService])
+        change_history_service_1.ChangeHistoryService,
+        groups_service_1.GroupsService])
 ], StatementSyncService);
 function isFromStatement(t) {
     return (!!t.metadata?.statementVerification ||
@@ -612,6 +666,7 @@ function toAppTx(t, accountId) {
     const base = {
         id: t.id,
         date: toIsoDay(t.date),
+        time: t.time,
         description: t.description,
         amount: Math.abs(amount),
         referenceNumber: t.referenceNumber,

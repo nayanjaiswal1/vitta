@@ -12,6 +12,7 @@ export type StatementTxType = 'income' | 'expense';
 export interface StatementTx {
   row: number;
   date: string;
+  time?: string;
   description: string;
   amount: number;
   type: StatementTxType;
@@ -46,6 +47,7 @@ export interface SourceAccount {
 export interface AppTx {
   id: string;
   date: string;
+  time?: string | null;
   description: string;
   amount: number;
   type: StatementTxType;
@@ -124,6 +126,7 @@ export interface ApplyPayload {
     accountId?: string;
     newAccountKey?: string;
     date: string;
+    time?: string;
     description: string;
     amount: number;
     type: StatementTxType;
@@ -135,6 +138,8 @@ export interface ApplyPayload {
     /** Save as a transfer with this account instead of an expense/income. */
     transferAccountId?: string;
     existingTransactionId?: string;
+    /** Money paid to / received from the person of this one-to-one ledger: a settlement. */
+    personGroupId?: string;
     /** Move this transaction here (it was recorded on another account) instead of adding. */
     moveTransactionId?: string;
   }[];
@@ -227,6 +232,32 @@ export const statementSyncApi = {
 
   removeUpload: (id: string) => api.delete(`/statement-sync/uploads/${id}`),
 
+  /** Queues the apply as a background job; poll `applyStatus` for its progress and result. */
   apply: (payload: ApplyPayload) =>
-    api.post('/statement-sync/apply', payload) as Promise<ApplyResult>,
+    api.post('/statement-sync/apply', payload) as Promise<{ jobId: string }>,
+
+  applyStatus: (jobId: string) =>
+    api.get(`/statement-sync/apply/${jobId}`) as Promise<{
+      status: string;
+      progress: number;
+      result: ApplyResult | null;
+      failedReason: string | null;
+    }>,
 };
+
+const POLL_MS = 1000;
+
+/** Queues the apply and waits for its job, reporting 0–100 progress along the way. */
+export async function applyInBackground(
+  payload: ApplyPayload,
+  onProgress: (percent: number) => void,
+): Promise<ApplyResult> {
+  const { jobId } = await statementSyncApi.apply(payload);
+  for (;;) {
+    const job = await statementSyncApi.applyStatus(jobId);
+    if (job.status === 'completed' && job.result) return job.result;
+    if (job.status === 'failed') throw new Error(job.failedReason || 'Could not apply the changes');
+    onProgress(Number(job.progress) || 0);
+    await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+  }
+}

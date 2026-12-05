@@ -139,6 +139,7 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
             amount: totalAmount,
             type: input.type,
             date: input.date,
+            time: input.time ?? null,
             accountId: input.accountId,
             currency: input.currency || account.currency || 'USD',
             categoryId: input.categoryId || null,
@@ -325,6 +326,7 @@ let TransactionsService = TransactionsService_1 = class TransactionsService {
         const sortOrder = filters?.sortOrder || 'DESC';
         queryBuilder
             .orderBy(`transaction.${sortField}`, sortOrder)
+            .addOrderBy('transaction.time', sortOrder, 'NULLS LAST')
             .addOrderBy('transaction.createdAt', sortOrder)
             .addOrderBy('transaction.id', 'ASC');
         queryBuilder

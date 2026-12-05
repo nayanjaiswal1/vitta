@@ -4,6 +4,15 @@ import { StatementSyncService } from './statement-sync.service';
 const BANK = { id: 'b0000000-0000-4000-8000-000000000001', name: 'HDFC Savings', type: 'bank' };
 const CARD = { id: 'c0000000-0000-4000-8000-000000000002', name: 'Amex Card', type: 'credit_card' };
 
+const FRIEND = {
+  id: 'g0000000-0000-4000-8000-000000000004',
+  type: 'one_to_one',
+  members: [
+    { id: 'me-member', userId: 'user' },
+    { id: 'friend-member', userId: null },
+  ],
+};
+
 const file = (statements: unknown[]) =>
   ({
     buffer: Buffer.from(JSON.stringify({ statements })),
@@ -39,12 +48,17 @@ function setup(existing: Record<string, unknown>[] = []) {
   const transactionsService = {
     createBatchFromIngestion: jest.fn(async (_u: string, inputs: unknown[]) => inputs),
     update: jest.fn(async () => ({})),
+    remove: jest.fn(async () => ({})),
   };
   const accountRepository = {
     find: jest.fn(async () => [BANK, CARD]),
     update: jest.fn(),
     create: jest.fn((a) => a),
     save: jest.fn(async (a) => ({ ...a, id: 'n0000000-0000-4000-8000-000000000009' })),
+  };
+  const groupsService = {
+    findOne: jest.fn(async () => FRIEND),
+    splitTransaction: jest.fn(async () => ({})),
   };
   const changeHistoryService = { record: jest.fn(async () => ({ id: 'set-1' })) };
   const service = new StatementSyncService(
@@ -54,8 +68,9 @@ function setup(existing: Record<string, unknown>[] = []) {
     { findBestMatchingAccount: jest.fn() } as any,
     transactionsService as any,
     changeHistoryService as any,
+    groupsService as any,
   );
-  return { service, transactionsService, accountRepository, changeHistoryService };
+  return { service, transactionsService, accountRepository, changeHistoryService, groupsService };
 }
 
 describe('StatementSyncService transfers', () => {
@@ -194,5 +209,50 @@ describe('StatementSyncService transfers', () => {
     expect(transactionsService.createBatchFromIngestion).toHaveBeenCalledWith('user', [
       expect.objectContaining({ accountId: 'n0000000-0000-4000-8000-000000000009' }),
     ]);
+  });
+
+  it('saves a line paid to a friend as a settlement in their one-to-one ledger', async () => {
+    const { service, transactionsService, groupsService } = setup();
+    transactionsService.createBatchFromIngestion.mockImplementation(async (_u, inputs: any[]) =>
+      inputs.map((i) => ({ ...i, id: 'tx-1' })),
+    );
+    const result = await service.apply('user', {
+      creates: [{ accountId: BANK.id, personGroupId: FRIEND.id, ...bankLine } as any],
+      updates: [],
+      deletes: [],
+      reconciledAccountIds: [],
+    });
+    expect(result).toMatchObject({ created: 1, failures: [] });
+    expect(transactionsService.createBatchFromIngestion).toHaveBeenCalledWith('user', [
+      expect.objectContaining({
+        type: TransactionType.SETTLEMENT,
+        accountId: BANK.id,
+        amount: 5000,
+      }),
+    ]);
+    expect(groupsService.splitTransaction).toHaveBeenCalledWith('user', 'tx-1', {
+      groupId: FRIEND.id,
+      withMemberId: 'friend-member',
+      splitType: 'exact',
+    });
+  });
+
+  it('records money received from a friend as a negative settlement, and undoes a failed link', async () => {
+    const { service, transactionsService, groupsService } = setup();
+    transactionsService.createBatchFromIngestion.mockImplementation(async (_u, inputs: any[]) =>
+      inputs.map((i) => ({ ...i, id: 'tx-2' })),
+    );
+    groupsService.splitTransaction.mockRejectedValueOnce(new Error('ledger down'));
+    const result = await service.apply('user', {
+      creates: [{ accountId: BANK.id, personGroupId: FRIEND.id, ...cardLine } as any],
+      updates: [],
+      deletes: [],
+      reconciledAccountIds: [],
+    });
+    expect(transactionsService.createBatchFromIngestion).toHaveBeenCalledWith('user', [
+      expect.objectContaining({ type: TransactionType.SETTLEMENT, amount: -5000 }),
+    ]);
+    expect(transactionsService.remove).toHaveBeenCalledWith('tx-2', 'user');
+    expect(result).toMatchObject({ created: 0, failures: [{ message: 'ledger down' }] });
   });
 });

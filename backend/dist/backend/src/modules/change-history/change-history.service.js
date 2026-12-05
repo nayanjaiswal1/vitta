@@ -18,13 +18,15 @@ const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const entities_1 = require("../../database/entities");
 const transactions_service_1 = require("../transactions/transactions.service");
+const groups_service_1 = require("../groups/groups.service");
 const LIST_LIMIT = 50;
 let ChangeHistoryService = class ChangeHistoryService {
-    constructor(changeSetRepository, accountRepository, transactionRepository, transactionsService) {
+    constructor(changeSetRepository, accountRepository, transactionRepository, transactionsService, groupsService) {
         this.changeSetRepository = changeSetRepository;
         this.accountRepository = accountRepository;
         this.transactionRepository = transactionRepository;
         this.transactionsService = transactionsService;
+        this.groupsService = groupsService;
     }
     async record(userId, source, label, changes, summary = {}) {
         if (!changes.length)
@@ -83,7 +85,12 @@ let ChangeHistoryService = class ChangeHistoryService {
     async undo(userId, { entity, id, action, before }) {
         if (entity === 'transaction') {
             if (action === 'create') {
-                const live = await this.transactionRepository.exist({ where: { id, userId } });
+                const live = await this.transactionRepository.findOne({
+                    where: { id, userId },
+                    select: ['id', 'ledgerEntryId'],
+                });
+                if (live?.ledgerEntryId)
+                    await this.groupsService.deleteSplit(userId, id);
                 if (live)
                     await this.transactionsService.remove(id, userId);
             }
@@ -124,7 +131,8 @@ exports.ChangeHistoryService = ChangeHistoryService = __decorate([
     __metadata("design:paramtypes", [typeorm_2.Repository,
         typeorm_2.Repository,
         typeorm_2.Repository,
-        transactions_service_1.TransactionsService])
+        transactions_service_1.TransactionsService,
+        groups_service_1.GroupsService])
 ], ChangeHistoryService);
 function messageOf(error) {
     const response = error?.response?.message;

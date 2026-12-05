@@ -79,6 +79,10 @@ __decorate([
     __metadata("design:type", Date)
 ], Transaction.prototype, "date", void 0);
 __decorate([
+    (0, typeorm_1.Column)({ type: 'time', nullable: true }),
+    __metadata("design:type", String)
+], Transaction.prototype, "time", void 0);
+__decorate([
     (0, typeorm_1.Column)({ type: 'char', length: 3, default: 'USD' }),
     __metadata("design:type", String)
 ], Transaction.prototype, "currency", void 0);

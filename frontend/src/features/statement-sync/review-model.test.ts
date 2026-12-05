@@ -52,6 +52,19 @@ describe('statement sync review model', () => {
     expect(payload.reconciledAccountIds).toEqual(['acc']);
   });
 
+  it('sends a line paid to a friend to their ledger, without a category, and keeps its time', () => {
+    const s = statement({ lines: [{ tx: { ...tx(3, 40), time: '20:14' }, match: null }] });
+    const choices = {
+      ...emptyChoices(),
+      people: { 3: 'friend-ledger' },
+      edits: { 3: { categoryId: 'food' } },
+    };
+    const [create] = buildApplyPayload([{ index: 0, statement: s, choices }]).creates;
+    expect(create).toMatchObject({ personGroupId: 'friend-ledger', time: '20:14' });
+    expect(create.categoryId).toBeUndefined();
+    expect(create.transferAccountId).toBeUndefined();
+  });
+
   it('lets the user link a new line to a leftover app transaction, turning it into an update', () => {
     const s = statement();
     const choices = { ...emptyChoices(), links: { 3: 'extra' } };

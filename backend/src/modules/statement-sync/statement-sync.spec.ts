@@ -5,6 +5,7 @@ import {
   parseAmount,
   parseDate,
   parseStatementFile,
+  parseTime,
   SHEET_COLUMNS,
   StatementFormatError,
   StatementTx,
@@ -208,6 +209,36 @@ describe('parseStatementFile', () => {
     expect(parseDate('2026-09-05')).toBe('2026-09-05');
     expect(parseDate('05/09/2026')).toBe('2026-09-05');
     expect(parseDate('Sep 5 2026')).toBeNull();
+  });
+
+  it('reads a time column or a time printed with the date', () => {
+    expect(parseDate('28/11/2026 14:32')).toBe('2026-11-28');
+    expect(parseTime('28/11/2026 14:32')).toBe('14:32');
+    expect(parseTime('2:05 PM')).toBe('14:05');
+    expect(parseTime('12:10 am')).toBe('00:10');
+    expect(parseTime('09:15:30')).toBe('09:15:30');
+    expect(parseTime('2026-11-28')).toBeNull();
+    expect(parseTime('25:00')).toBeNull();
+    const statements = parseStatementFile(
+      json({
+        statements: [
+          {
+            account: { name: 'HDFC' },
+            transactions: [
+              {
+                date: '2026-11-28',
+                time: '14:32',
+                description: 'UPI',
+                amount: 10,
+                type: 'expense',
+              },
+            ],
+          },
+        ],
+      }),
+      's.json',
+    );
+    expect(statements[0].transactions[0].time).toBe('14:32');
   });
 });
 

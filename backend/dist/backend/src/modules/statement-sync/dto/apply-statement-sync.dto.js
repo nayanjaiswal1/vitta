@@ -83,6 +83,7 @@ __decorate([
     (0, class_validator_1.Max)(statement_format_1.MAX_AMOUNT),
     __metadata("design:type", Number)
 ], SyncNewAccountDto.prototype, "openingBalance", void 0);
+const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/;
 class SyncCreateDto {
 }
 exports.SyncCreateDto = SyncCreateDto;
@@ -100,6 +101,11 @@ __decorate([
     (0, class_validator_1.IsDateString)({ strict: true }),
     __metadata("design:type", String)
 ], SyncCreateDto.prototype, "date", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.Matches)(TIME_PATTERN),
+    __metadata("design:type", String)
+], SyncCreateDto.prototype, "time", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.MaxLength)(500),
@@ -150,6 +156,11 @@ __decorate([
     (0, class_validator_1.IsUUID)('4'),
     __metadata("design:type", String)
 ], SyncCreateDto.prototype, "existingTransactionId", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsUUID)('4'),
+    __metadata("design:type", String)
+], SyncCreateDto.prototype, "personGroupId", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsUUID)('4'),

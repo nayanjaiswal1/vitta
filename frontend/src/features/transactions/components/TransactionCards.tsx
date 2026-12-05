@@ -77,6 +77,7 @@ export default function TransactionCards({
     const lastOfDay =
       index === transactions.length - 1 || dayKey(transactions[index + 1]) !== dayKey(transaction);
     const subtitle = [
+      transaction.time?.slice(0, 5),
       kind === 'transfer'
         ? accountLabel(transaction, getAccountName)
         : getCategoryName(transaction.categoryId || ''),

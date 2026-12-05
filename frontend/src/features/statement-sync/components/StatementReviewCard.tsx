@@ -1,4 +1,11 @@
-import { AlertTriangle, ArrowLeftRight, CheckCircle2, Undo2, Unlink } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowLeftRight,
+  CheckCircle2,
+  Undo2,
+  Unlink,
+  UserRound,
+} from 'lucide-react';
 import {
   Badge,
   Button,
@@ -31,6 +38,7 @@ import {
 export type ReviewFilter = 'all' | 'action' | 'matched';
 
 const NEW_ACCOUNT = '__new__';
+const PERSON = 'person:';
 const NEW_ACCOUNT_TYPE_LABEL: Record<NewAccountType, string> = {
   bank: 'Bank account',
   card: 'Credit card',
@@ -63,6 +71,8 @@ interface StatementReviewCardProps {
   isBusy: boolean;
   /** The user's categories, for filling in lines that will be added. */
   categories: { id: string; name: string; type?: string }[];
+  /** People the user has a one-to-one ledger with (ledger id + their name). */
+  people: { id: string; name: string }[];
 }
 
 export function StatementReviewCard({
@@ -77,6 +87,7 @@ export function StatementReviewCard({
   onApply,
   isBusy,
   categories,
+  people,
 }: StatementReviewCardProps) {
   const { account, source } = statement;
   const { newAccount } = choices;
@@ -108,8 +119,17 @@ export function StatementReviewCard({
       ...choices,
       edits: { ...choices.edits, [row]: { ...choices.edits[row], ...patch } },
     });
-  const setTransfer = (row: number, accountId: string | null) =>
-    onChoicesChange({ ...choices, transfers: { ...choices.transfers, [row]: accountId } });
+  /** `value` is an account id, `person:<ledger id>`, or '' for neither. */
+  const setTransfer = (row: number, value: string) => {
+    const { [row]: _, ...people } = choices.people;
+    const person = value.startsWith(PERSON) ? value.slice(PERSON.length) : null;
+    onChoicesChange({
+      ...choices,
+      transfers: { ...choices.transfers, [row]: person ? null : value || null },
+      people: person ? { ...people, [row]: person } : people,
+    });
+  };
+  const personName = (id: string) => people.find((p) => p.id === id)?.name ?? 'a person';
   const accountName = (id?: string) => accounts.find((a) => a.id === id)?.name ?? 'another account';
   const otherAccounts = accounts.filter((a) => a.id !== account?.id);
 
@@ -320,6 +340,16 @@ export function StatementReviewCard({
                             : 'Transfer from'}{' '}
                         {accountName(item.transfer.accountId)}
                       </Badge>
+                    ) : item.kind === 'new' && item.person ? (
+                      <Badge
+                        variant="info"
+                        className="whitespace-nowrap"
+                        title="Saved as money between you and them — counts toward what they owe, not spending or income"
+                      >
+                        <UserRound className="h-3 w-3" />
+                        {item.tx.type === 'expense' ? 'Paid to' : 'Received from'}{' '}
+                        {personName(item.person)}
+                      </Badge>
                     ) : item.kind === 'new' && item.refund ? (
                       <Badge
                         variant="success"
@@ -401,6 +431,7 @@ export function StatementReviewCard({
                         )}
                         <NewTxFields
                           tx={item.tx}
+                          noCategory={!!item.person}
                           edit={choices.edits[item.tx.row] ?? {}}
                           categories={categories}
                           disabled={isBusy}
@@ -412,20 +443,35 @@ export function StatementReviewCard({
                     )}
                   </TableCell>
                   <TableCell className="space-y-1.5 py-3 text-right">
-                    {item.kind === 'new' && otherAccounts.length > 0 && (
+                    {item.kind === 'new' && (otherAccounts.length > 0 || people.length > 0) && (
                       <select
-                        value={item.transfer?.accountId ?? ''}
+                        value={
+                          item.person ? `${PERSON}${item.person}` : (item.transfer?.accountId ?? '')
+                        }
                         disabled={isBusy}
-                        onChange={(e) => setTransfer(item.tx.row, e.target.value || null)}
-                        aria-label="Transfer with another of your accounts"
+                        onChange={(e) => setTransfer(item.tx.row, e.target.value)}
+                        aria-label="Transfer with another of your accounts or a person"
                         className={selectClassName({ size: 'sm', className: 'w-full text-xs' })}
                       >
                         <option value="">Not a transfer</option>
-                        {otherAccounts.map((a) => (
-                          <option key={a.id} value={a.id}>
-                            Transfer {item.tx.type === 'expense' ? 'to' : 'from'} {a.name}
-                          </option>
-                        ))}
+                        {otherAccounts.length > 0 && (
+                          <optgroup label="Your accounts">
+                            {otherAccounts.map((a) => (
+                              <option key={a.id} value={a.id}>
+                                Transfer {item.tx.type === 'expense' ? 'to' : 'from'} {a.name}
+                              </option>
+                            ))}
+                          </optgroup>
+                        )}
+                        {people.length > 0 && (
+                          <optgroup label="People">
+                            {people.map((p) => (
+                              <option key={p.id} value={`${PERSON}${p.id}`}>
+                                {item.tx.type === 'expense' ? 'Paid to' : 'Received from'} {p.name}
+                              </option>
+                            ))}
+                          </optgroup>
+                        )}
                       </select>
                     )}
                     {item.kind === 'new' && linkable.length > 0 && (
@@ -485,12 +531,15 @@ export function StatementReviewCard({
 /** The rest of a transaction that will be added: name, category and notes. */
 function NewTxFields({
   tx,
+  noCategory,
   edit,
   categories,
   disabled,
   onChange,
 }: {
   tx: PreviewStatement['lines'][number]['tx'];
+  /** Money paid to a person isn't spending, so it gets no category. */
+  noCategory?: boolean;
   edit: LineEdit;
   categories: StatementReviewCardProps['categories'];
   disabled: boolean;
@@ -507,20 +556,22 @@ function NewTxFields({
         aria-label="Description"
         className="h-8 text-xs"
       />
-      <select
-        value={edit.categoryId ?? ''}
-        disabled={disabled}
-        onChange={(e) => onChange({ categoryId: e.target.value || undefined })}
-        aria-label="Category"
-        className={selectClassName({ size: 'sm', className: 'w-full text-xs' })}
-      >
-        <option value="">No category</option>
-        {options.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name}
-          </option>
-        ))}
-      </select>
+      {!noCategory && (
+        <select
+          value={edit.categoryId ?? ''}
+          disabled={disabled}
+          onChange={(e) => onChange({ categoryId: e.target.value || undefined })}
+          aria-label="Category"
+          className={selectClassName({ size: 'sm', className: 'w-full text-xs' })}
+        >
+          <option value="">No category</option>
+          {options.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+      )}
       <Input
         value={edit.notes ?? tx.notes ?? ''}
         disabled={disabled}
@@ -543,6 +594,7 @@ function NoTx() {
 
 function TxSummary({
   date,
+  time,
   description,
   amount,
   type,
@@ -551,7 +603,7 @@ function TxSummary({
   muted = false,
   note,
   items,
-}: Pick<AppTx, 'date' | 'description' | 'amount' | 'type'> & {
+}: Pick<AppTx, 'date' | 'time' | 'description' | 'amount' | 'type'> & {
   currency: string;
   highlight: string[];
   muted?: boolean;
@@ -574,6 +626,7 @@ function TxSummary({
         </p>
         <p className="text-xs text-muted-foreground">
           <span className={mark('date')}>{date}</span>
+          {time && ` ${time.slice(0, 5)}`}
           {note && ` · ${note}`}
         </p>
         {items?.length ? (

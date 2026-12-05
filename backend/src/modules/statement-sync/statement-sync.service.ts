@@ -6,6 +6,8 @@ import {
   AccountReconciliationStatus,
   AccountType,
   ChangeRecord,
+  LedgerGroupType,
+  LedgerSplitType,
   Transaction,
   TransactionLineItem,
   TransactionSource,
@@ -14,6 +16,7 @@ import {
 } from '@database/entities';
 import { AccountMatchingService } from '../accounts/account-matching.service';
 import { TransactionsService } from '../transactions/transactions.service';
+import { GroupsService } from '../groups/groups.service';
 import { itemCategoryNames } from '../transactions/line-items';
 import { balanceOn, setBalanceAsOf } from '../transactions/balance-effects';
 import { MONEY_RULES_TEXT } from '../transactions/money-rules';
@@ -68,6 +71,7 @@ export class StatementSyncService {
     private readonly accountMatchingService: AccountMatchingService,
     private readonly transactionsService: TransactionsService,
     private readonly changeHistoryService: ChangeHistoryService,
+    private readonly groupsService: GroupsService,
   ) {}
 
   private async markVerified(userId: string, ids: string[], label: string) {
@@ -124,9 +128,21 @@ export class StatementSyncService {
     };
   }
 
-  async apply(userId: string, dto: ApplyStatementSyncDto) {
+  /** `onProgress` gets 0–99 as rows are done (it's run as a background job; see the processor). */
+  async apply(
+    userId: string,
+    dto: ApplyStatementSyncDto,
+    onProgress?: (percent: number) => unknown,
+  ) {
     const failures: SyncFailure[] = [];
     const changes: ChangeRecord[] = [];
+    const total =
+      dto.creates.length + dto.updates.length + dto.deletes.length + (dto.balances?.length ?? 0);
+    let done = 0;
+    const tick = async (rows = 1) => {
+      done += rows;
+      await onProgress?.(Math.min(99, Math.floor((done * 100) / Math.max(total, 1))));
+    };
 
     // Accounts the user chose to create from the file. A statement whose account can't be
     // created keeps its lines out, rather than landing them somewhere else.
@@ -140,7 +156,8 @@ export class StatementSyncService {
     // all, so a failure never leaves an account half-synced.
     const createsByAccount = new Map<string, typeof creates>();
     for (const c of creates) {
-      if (c.transferAccountId || c.moveTransactionId) continue; // applied below, one at a time
+      // Applied below, one at a time.
+      if (c.transferAccountId || c.moveTransactionId || c.personGroupId) continue;
       createsByAccount.set(c.accountId, [...(createsByAccount.get(c.accountId) ?? []), c]);
     }
     // On a credit card, money in that isn't the bill payment is a refund/cashback: a negative
@@ -164,6 +181,7 @@ export class StatementSyncService {
           group.map((c) => ({
             accountId,
             date: toLocalDate(c.date),
+            time: c.time ?? null,
             description: c.description,
             ...(asRefund(c)
               ? { amount: -c.amount, type: TransactionType.EXPENSE }
@@ -182,10 +200,13 @@ export class StatementSyncService {
       } catch (error) {
         failures.push({ kind: 'create', id: accountId, message: messageOf(error) });
       }
+      await tick(group.length);
     }
 
     // A line whose twin sits on another account: move that row here rather than add a duplicate.
-    for (const c of creates.filter((x) => x.moveTransactionId && !x.transferAccountId)) {
+    for (const c of creates.filter(
+      (x) => x.moveTransactionId && !x.transferAccountId && !x.personGroupId,
+    )) {
       try {
         const row = await this.transactionRepository.findOne({
           where: { id: c.moveTransactionId, userId, accountId: Not(c.accountId) },
@@ -203,20 +224,24 @@ export class StatementSyncService {
       } catch (error) {
         failures.push({ kind: 'create', id: c.accountId, message: messageOf(error) });
       }
+      await tick();
     }
 
     // A statement line that is one side of a transfer (e.g. a card bill paid from the bank)
     // becomes ONE transfer row — or converts the other side's existing expense/income into it —
     // so the payment counts as neither spending nor income.
-    for (const c of creates.filter((x) => x.transferAccountId)) {
+    for (const c of creates.filter((x) => x.transferAccountId || x.personGroupId)) {
       try {
-        const change = await this.applyTransfer(userId, c);
+        const change = c.transferAccountId
+          ? await this.applyTransfer(userId, c)
+          : await this.applyPersonPayment(userId, c);
         changes.push(change);
         if (change.action === 'update') updated++;
         else created++;
       } catch (error) {
         failures.push({ kind: 'create', id: c.accountId, message: messageOf(error) });
       }
+      await tick();
     }
 
     // Updates and deletes go through the regular per-transaction paths (ownership check,
@@ -261,6 +286,7 @@ export class StatementSyncService {
       } catch (error) {
         failures.push({ kind: 'update', id: u.transactionId, message: messageOf(error) });
       }
+      await tick();
     }
 
     let deleted = 0;
@@ -272,6 +298,7 @@ export class StatementSyncService {
       } catch (error) {
         failures.push({ kind: 'delete', id, message: messageOf(error) });
       }
+      await tick();
     }
 
     // The statement's balance on its date is the truth: the account's balance becomes that
@@ -298,6 +325,7 @@ export class StatementSyncService {
       } catch (error) {
         failures.push({ kind: 'balance', id: accountId, message: messageOf(error) });
       }
+      await tick();
     }
 
     // Update/delete failures aren't attributable to an account without another lookup, so any
@@ -486,6 +514,7 @@ export class StatementSyncService {
       select: [
         'id',
         'date',
+        'time',
         'name',
         'amount',
         'type',
@@ -738,12 +767,53 @@ export class StatementSyncService {
       {
         ...transfer,
         date: toLocalDate(c.date),
+        time: c.time ?? null,
         description: c.description,
         referenceNumber: c.referenceNumber ?? null,
         notes: c.notes,
         source: TransactionSource.IMPORT_FILE,
       },
     ]);
+    return { entity: 'transaction', id: row.id, action: 'create' };
+  }
+
+  /**
+   * Saves a line paid to / received from a person as a settlement in their one-to-one ledger
+   * (positive = I paid them). The row and its ledger entry land together or not at all.
+   */
+  private async applyPersonPayment(
+    userId: string,
+    c: SyncCreateDto & { accountId: string },
+  ): Promise<ChangeRecord> {
+    const group = await this.groupsService.findOne(c.personGroupId!, userId);
+    const other = group?.members.find((m) => m.userId !== userId);
+    if (!group || group.type !== LedgerGroupType.ONE_TO_ONE || !other) {
+      throw new BadRequestException('Pick a person you have a one-to-one ledger with');
+    }
+    const [row] = await this.transactionsService.createBatchFromIngestion(userId, [
+      {
+        accountId: c.accountId,
+        type: TransactionType.SETTLEMENT,
+        amount: c.type === 'expense' ? c.amount : -c.amount,
+        date: toLocalDate(c.date),
+        time: c.time ?? null,
+        description: c.description,
+        referenceNumber: c.referenceNumber ?? null,
+        notes: c.notes,
+        source: TransactionSource.IMPORT_FILE,
+      },
+    ]);
+    if (!row) throw new BadRequestException('This date is locked');
+    try {
+      await this.groupsService.splitTransaction(userId, row.id, {
+        groupId: group.id,
+        withMemberId: other.id,
+        splitType: LedgerSplitType.EXACT,
+      });
+    } catch (error) {
+      await this.transactionsService.remove(row.id, userId);
+      throw error;
+    }
     return { entity: 'transaction', id: row.id, action: 'create' };
   }
 
@@ -798,6 +868,7 @@ function toAppTx(t: Transaction, accountId: string): AppTx {
   const base = {
     id: t.id,
     date: toIsoDay(t.date),
+    time: t.time,
     description: t.description,
     amount: Math.abs(amount),
     referenceNumber: t.referenceNumber,

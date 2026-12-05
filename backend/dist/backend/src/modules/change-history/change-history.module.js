@@ -11,6 +11,7 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const entities_1 = require("../../database/entities");
 const transactions_module_1 = require("../transactions/transactions.module");
+const groups_module_1 = require("../groups/groups.module");
 const change_history_controller_1 = require("./change-history.controller");
 const change_history_service_1 = require("./change-history.service");
 let ChangeHistoryModule = class ChangeHistoryModule {
@@ -18,7 +19,11 @@ let ChangeHistoryModule = class ChangeHistoryModule {
 exports.ChangeHistoryModule = ChangeHistoryModule;
 exports.ChangeHistoryModule = ChangeHistoryModule = __decorate([
     (0, common_1.Module)({
-        imports: [typeorm_1.TypeOrmModule.forFeature([entities_1.ChangeSet, entities_1.Account, entities_1.Transaction]), transactions_module_1.TransactionsModule],
+        imports: [
+            typeorm_1.TypeOrmModule.forFeature([entities_1.ChangeSet, entities_1.Account, entities_1.Transaction]),
+            transactions_module_1.TransactionsModule,
+            groups_module_1.GroupsModule,
+        ],
         controllers: [change_history_controller_1.ChangeHistoryController],
         providers: [change_history_service_1.ChangeHistoryService],
         exports: [change_history_service_1.ChangeHistoryService],

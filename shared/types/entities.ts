@@ -9,6 +9,8 @@ export interface Transaction {
   id: string;
   version?: number;
   date: string;
+  /** "HH:MM:SS" when the source printed a time of day. */
+  time?: string | null;
   /** The title shown everywhere. */
   name: string;
   /** The bank's own text (stored in `metadata.statementText`). */

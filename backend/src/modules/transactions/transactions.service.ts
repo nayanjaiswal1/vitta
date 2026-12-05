@@ -64,6 +64,8 @@ export interface CanonicalTransactionCreateInput {
   amount: number;
   description: string;
   date: Date;
+  /** "HH:MM" or "HH:MM:SS", when the source has it. */
+  time?: string | null;
   accountId: string;
   categoryId?: string | null;
   currency?: string;
@@ -263,6 +265,7 @@ export class TransactionsService {
       amount: totalAmount,
       type: input.type as Transaction['type'],
       date: input.date,
+      time: input.time ?? null,
       accountId: input.accountId,
       currency: input.currency || account.currency || 'USD',
       categoryId: input.categoryId || null,
@@ -530,6 +533,8 @@ export class TransactionsService {
     const sortOrder = filters?.sortOrder || 'DESC';
     queryBuilder
       .orderBy(`transaction.${sortField}`, sortOrder as 'ASC' | 'DESC')
+      // Within a day, by time of day where the source gave one.
+      .addOrderBy('transaction.time', sortOrder as 'ASC' | 'DESC', 'NULLS LAST')
       // Same-day rows: newest entry first, id keeps offset paging stable.
       .addOrderBy('transaction.createdAt', sortOrder as 'ASC' | 'DESC')
       .addOrderBy('transaction.id', 'ASC');

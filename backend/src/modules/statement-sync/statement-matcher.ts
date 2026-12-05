@@ -9,6 +9,7 @@ import { StatementTx } from './statement-format';
 export interface AppTx {
   id: string;
   date: string; // YYYY-MM-DD
+  time?: string | null;
   description: string;
   amount: number;
   type: 'income' | 'expense';

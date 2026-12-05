@@ -17,6 +17,10 @@ const common_1 = require("@nestjs/common");
 const swagger_1 = require("@nestjs/swagger");
 const platform_express_1 = require("@nestjs/platform-express");
 const throttler_1 = require("@nestjs/throttler");
+const bull_1 = require("@nestjs/bull");
+const entities_1 = require("../../database/entities");
+const job_monitor_service_1 = require("../job-monitor/job-monitor.service");
+const statement_sync_processor_1 = require("./statement-sync.processor");
 const jwt_auth_guard_1 = require("../../common/guards/jwt-auth.guard");
 const block_demo_decorator_1 = require("../../common/decorators/block-demo.decorator");
 const current_user_decorator_1 = require("../../common/decorators/current-user.decorator");
@@ -27,9 +31,11 @@ const statement_format_1 = require("./statement-format");
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 let StatementSyncController = class StatementSyncController {
-    constructor(statementSyncService, statementUploadsService) {
+    constructor(statementSyncService, statementUploadsService, jobMonitorService, queue) {
         this.statementSyncService = statementSyncService;
         this.statementUploadsService = statementUploadsService;
+        this.jobMonitorService = jobMonitorService;
+        this.queue = queue;
     }
     getKit(userId) {
         return this.statementSyncService.getKit(userId);
@@ -58,8 +64,24 @@ let StatementSyncController = class StatementSyncController {
     removeUpload(userId, id) {
         return this.statementUploadsService.remove(userId, id);
     }
-    apply(userId, dto) {
-        return this.statementSyncService.apply(userId, dto);
+    async apply(userId, dto) {
+        const monitor = await this.jobMonitorService.createJob(entities_1.JobKind.TRANSACTION_IMPORT, userId, {
+            source: 'statement_sync',
+            label: dto.label,
+        });
+        const job = await this.queue.add('apply', { userId, dto }, { jobId: monitor.id });
+        return { jobId: String(job.id) };
+    }
+    async applyStatus(userId, jobId) {
+        const job = await this.queue.getJob(jobId);
+        if (!job || job.data?.userId !== userId)
+            throw new common_1.NotFoundException('Job not found');
+        return {
+            status: await job.getState(),
+            progress: job.progress(),
+            result: job.returnvalue ?? null,
+            failedReason: job.failedReason ?? null,
+        };
     }
 };
 exports.StatementSyncController = StatementSyncController;
@@ -129,20 +151,33 @@ __decorate([
     (0, common_1.Post)('apply'),
     (0, block_demo_decorator_1.BlockDemo)(),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
-    (0, swagger_1.ApiOperation)({ summary: 'Create, update and delete transactions chosen in the review' }),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Queue the creates, updates and deletes chosen in the review (a background job)',
+    }),
     __param(0, (0, current_user_decorator_1.CurrentUser)('id')),
     __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, apply_statement_sync_dto_1.ApplyStatementSyncDto]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:returntype", Promise)
 ], StatementSyncController.prototype, "apply", null);
+__decorate([
+    (0, common_1.Get)('apply/:jobId'),
+    (0, swagger_1.ApiOperation)({ summary: 'Progress, then result, of a queued statement sync' }),
+    __param(0, (0, current_user_decorator_1.CurrentUser)('id')),
+    __param(1, (0, common_1.Param)('jobId')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String]),
+    __metadata("design:returntype", Promise)
+], StatementSyncController.prototype, "applyStatus", null);
 exports.StatementSyncController = StatementSyncController = __decorate([
     (0, swagger_1.ApiTags)('Statement Sync'),
     (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     (0, common_1.Controller)('statement-sync'),
+    __param(3, (0, bull_1.InjectQueue)(statement_sync_processor_1.STATEMENT_SYNC_QUEUE)),
     __metadata("design:paramtypes", [statement_sync_service_1.StatementSyncService,
-        statement_uploads_service_1.StatementUploadsService])
+        statement_uploads_service_1.StatementUploadsService,
+        job_monitor_service_1.JobMonitorService, Object])
 ], StatementSyncController);
 function parseOverrides(raw) {
     if (!raw)

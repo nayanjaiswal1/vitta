@@ -5,6 +5,7 @@ import {
   Delete,
   Get,
   HttpCode,
+  NotFoundException,
   HttpStatus,
   Param,
   ParseUUIDPipe,
@@ -18,6 +19,11 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
 import { Response } from 'express';
+import { InjectQueue } from '@nestjs/bull';
+import { Queue } from 'bull';
+import { JobKind } from '@database/entities';
+import { JobMonitorService } from '../job-monitor/job-monitor.service';
+import { STATEMENT_SYNC_QUEUE, StatementSyncApplyJobData } from './statement-sync.processor';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { BlockDemo } from '@common/decorators/block-demo.decorator';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
@@ -37,6 +43,8 @@ export class StatementSyncController {
   constructor(
     private readonly statementSyncService: StatementSyncService,
     private readonly statementUploadsService: StatementUploadsService,
+    private readonly jobMonitorService: JobMonitorService,
+    @InjectQueue(STATEMENT_SYNC_QUEUE) private readonly queue: Queue<StatementSyncApplyJobData>,
   ) {}
 
   @Get('kit')
@@ -107,9 +115,31 @@ export class StatementSyncController {
   @Post('apply')
   @BlockDemo()
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Create, update and delete transactions chosen in the review' })
-  apply(@CurrentUser('id') userId: string, @Body() dto: ApplyStatementSyncDto) {
-    return this.statementSyncService.apply(userId, dto);
+  @ApiOperation({
+    summary: 'Queue the creates, updates and deletes chosen in the review (a background job)',
+  })
+  async apply(@CurrentUser('id') userId: string, @Body() dto: ApplyStatementSyncDto) {
+    // The monitor row's id doubles as the Bull job id, so it shows in Job Monitoring.
+    const monitor = await this.jobMonitorService.createJob(JobKind.TRANSACTION_IMPORT, userId, {
+      source: 'statement_sync',
+      label: dto.label,
+    });
+    const job = await this.queue.add('apply', { userId, dto }, { jobId: monitor.id });
+    return { jobId: String(job.id) };
+  }
+
+  @Get('apply/:jobId')
+  @ApiOperation({ summary: 'Progress, then result, of a queued statement sync' })
+  async applyStatus(@CurrentUser('id') userId: string, @Param('jobId') jobId: string) {
+    const job = await this.queue.getJob(jobId);
+    // Someone else's job answers as missing, so its existence isn't disclosed.
+    if (!job || job.data?.userId !== userId) throw new NotFoundException('Job not found');
+    return {
+      status: await job.getState(),
+      progress: job.progress(),
+      result: job.returnvalue ?? null,
+      failedReason: job.failedReason ?? null,
+    };
   }
 }
 

@@ -38,6 +38,7 @@ export interface StatementTx {
   /** 1-based position in the file, so errors and the UI can point at the source row. */
   row: number;
   date: string; // YYYY-MM-DD
+  time?: string; // HH:MM or HH:MM:SS, when printed
   description: string;
   amount: number; // always positive
   type: StatementTxType;
@@ -96,6 +97,7 @@ export const SHEET_COLUMNS = [
   'account_type',
   'currency',
   'balance',
+  'time',
 ] as const;
 
 export const JSON_TEMPLATE = {
@@ -113,6 +115,7 @@ export const JSON_TEMPLATE = {
       transactions: [
         {
           date: '2026-09-01',
+          time: '20:14',
           description: 'UPI/SWIGGY/412345678901',
           amount: 349.5,
           type: 'expense',
@@ -156,6 +159,7 @@ export function buildTemplateWorkbook(): Buffer {
     example.account.type,
     example.account.currency,
     (balance = round2(balance + (tx.type === 'income' ? tx.amount : -tx.amount))),
+    (tx as { time?: string }).time ?? '',
   ]);
   const book = xlsx.utils.book_new();
   xlsx.utils.book_append_sheet(
@@ -203,7 +207,7 @@ Invoices, bills and receipts:
 9. If the same purchase appears on both a receipt and a statement, include it once — on the statement's account, with the invoice number and items.
 
 Transactions:
-10. date: YYYY-MM-DD (the transaction date, not the posting date if both exist).
+10. date: YYYY-MM-DD (the transaction date, not the posting date if both exist). time: HH:MM (24-hour) if the line prints a time, else omit.
 11. amount: positive number only, no currency symbol or thousands separators.
 12. type: "expense" when money left the account (purchase, debit, fee, interest, EMI, withdrawal, transfer out).
     "income" when money came in (credit, salary, refund, cashback, transfer in, payment received on a credit card).
@@ -316,6 +320,7 @@ function parseJson(buffer: Buffer): ParsedStatement[] {
       }
       addRow(statement, row, {
         date: tx.date,
+        time: tx.time,
         description: tx.description,
         amount: tx.amount,
         type: tx.type,
@@ -368,6 +373,7 @@ function parseSheet(buffer: Buffer): ParsedStatement[] {
     // +2: 1-based, plus the header row — matches the row number the user sees in Excel.
     addRow(statement, i + 2, {
       date: r.date,
+      time: r.time,
       description: r.description ?? r.narration,
       amount: split ? (debit ?? credit) : r.amount,
       type: split ? (debit ? 'expense' : 'income') : r.type,
@@ -447,10 +453,13 @@ function addRow(
   statement: ParsedStatement,
   row: number,
   raw: Record<'date' | 'description' | 'amount' | 'type' | 'reference' | 'notes', unknown> & {
+    time?: unknown;
     items?: unknown;
   },
 ) {
   const date = parseDate(raw.date);
+  // A time column, else one printed with the date ("28/11/2026 14:32").
+  const time = parseTime(raw.time) ?? parseTime(raw.date);
   const signed = parseAmount(raw.amount);
   const typeText = str(raw.type)?.toLowerCase();
   // A negative amount with no type is an unambiguous debit; anything else needs a type.
@@ -480,6 +489,7 @@ function addRow(
   statement.transactions.push({
     row,
     date: date!,
+    ...(time && { time }),
     ...splitCharges(text(raw.description, 500) ?? '(no description)', text(raw.notes, 1000)),
     amount: round2(Math.abs(signed!)),
     type: type!,
@@ -566,13 +576,37 @@ export function parseDate(value: unknown): string | null {
     if (!s) return null;
     const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
     // Day-first, as printed on Indian/UK statements. US month-first dates aren't guessed.
-    const dayFirst = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);
+    const dayFirst = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})(?:[\sT,]|$)/);
     if (iso) day = formatDay(+iso[1], +iso[2], +iso[3]);
     else if (dayFirst) day = formatDay(+dayFirst[3], +dayFirst[2], +dayFirst[1]);
   }
   if (!day) return null;
   const latest = new Date(Date.now() + MAX_DAYS_AHEAD * 86_400_000).toISOString().slice(0, 10);
   return day >= `${MIN_YEAR}-01-01` && day <= latest ? day : null;
+}
+
+/** "14:32", "2:32 PM", "14:32:05", or the time part of a date-time; null when there is none. */
+export function parseTime(value: unknown): string | null {
+  if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) return null;
+    const [h, m, s] = [value.getHours(), value.getMinutes(), value.getSeconds()];
+    // An xlsx date cell without a time is local midnight: that's "no time", not 00:00.
+    return h || m || s ? formatTime(h, m, s) : null;
+  }
+  const match = str(value)?.match(/(?:^|[\sT,])(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([ap]\.?m\.?)?/i);
+  if (!match) return null;
+  let h = +match[1];
+  const meridiem = match[4]?.[0].toLowerCase();
+  if (meridiem && (h < 1 || h > 12)) return null;
+  if (meridiem === 'p' && h < 12) h += 12;
+  if (meridiem === 'a' && h === 12) h = 0;
+  return formatTime(h, +match[2], match[3] ? +match[3] : 0);
+}
+
+function formatTime(h: number, m: number, s: number): string | null {
+  if (h > 23 || m > 59 || s > 59) return null;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return s ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(h)}:${pad(m)}`;
 }
 
 function formatDay(y: number, m: number, d: number): string | null {

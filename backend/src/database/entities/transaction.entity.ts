@@ -81,6 +81,10 @@ export class Transaction extends VersionedSoftDeletableEntity {
   @Column({ type: 'date' })
   date!: Date;
 
+  /** Time of day ("HH:MM:SS") when the source printed one; null for date-only entries. */
+  @Column({ type: 'time', nullable: true })
+  time!: string | null;
+
   @Column({ type: 'char', length: 3, default: 'USD' })
   currency!: string;
 

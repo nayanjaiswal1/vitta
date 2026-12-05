@@ -40,6 +40,7 @@ exports.parseStatementFile = parseStatementFile;
 exports.extractJson = extractJson;
 exports.parseAmount = parseAmount;
 exports.parseDate = parseDate;
+exports.parseTime = parseTime;
 const xlsx = __importStar(require("xlsx"));
 const line_items_1 = require("../transactions/line-items");
 const money_rules_1 = require("../transactions/money-rules");
@@ -70,6 +71,7 @@ exports.SHEET_COLUMNS = [
     'account_type',
     'currency',
     'balance',
+    'time',
 ];
 exports.JSON_TEMPLATE = {
     statements: [
@@ -86,6 +88,7 @@ exports.JSON_TEMPLATE = {
             transactions: [
                 {
                     date: '2026-09-01',
+                    time: '20:14',
                     description: 'UPI/SWIGGY/412345678901',
                     amount: 349.5,
                     type: 'expense',
@@ -124,6 +127,7 @@ function buildTemplateWorkbook() {
         example.account.type,
         example.account.currency,
         (balance = (0, line_items_1.round2)(balance + (tx.type === 'income' ? tx.amount : -tx.amount))),
+        tx.time ?? '',
     ]);
     const book = xlsx.utils.book_new();
     xlsx.utils.book_append_sheet(book, xlsx.utils.aoa_to_sheet([[...exports.SHEET_COLUMNS], ...rows]), 'Transactions');
@@ -159,7 +163,7 @@ Invoices, bills and receipts:
 9. If the same purchase appears on both a receipt and a statement, include it once — on the statement's account, with the invoice number and items.
 
 Transactions:
-10. date: YYYY-MM-DD (the transaction date, not the posting date if both exist).
+10. date: YYYY-MM-DD (the transaction date, not the posting date if both exist). time: HH:MM (24-hour) if the line prints a time, else omit.
 11. amount: positive number only, no currency symbol or thousands separators.
 12. type: "expense" when money left the account (purchase, debit, fee, interest, EMI, withdrawal, transfer out).
     "income" when money came in (credit, salary, refund, cashback, transfer in, payment received on a credit card).
@@ -255,6 +259,7 @@ function parseJson(buffer) {
             }
             addRow(statement, row, {
                 date: tx.date,
+                time: tx.time,
                 description: tx.description,
                 amount: tx.amount,
                 type: tx.type,
@@ -297,6 +302,7 @@ function parseSheet(buffer) {
         const split = !str(r.amount) && (debit || credit);
         addRow(statement, i + 2, {
             date: r.date,
+            time: r.time,
             description: r.description ?? r.narration,
             amount: split ? (debit ?? credit) : r.amount,
             type: split ? (debit ? 'expense' : 'income') : r.type,
@@ -352,6 +358,7 @@ const INCOME_WORDS = new Set(['income', 'credit', 'cr', 'deposit', 'refund', 'ca
 const EXPENSE_WORDS = new Set(['expense', 'debit', 'dr', 'withdrawal', 'payment', 'purchase']);
 function addRow(statement, row, raw) {
     const date = parseDate(raw.date);
+    const time = parseTime(raw.time) ?? parseTime(raw.date);
     const signed = parseAmount(raw.amount);
     const typeText = str(raw.type)?.toLowerCase();
     const type = typeText && INCOME_WORDS.has(typeText)
@@ -377,6 +384,7 @@ function addRow(statement, row, raw) {
     statement.transactions.push({
         row,
         date: date,
+        ...(time && { time }),
         ...splitCharges(text(raw.description, 500) ?? '(no description)', text(raw.notes, 1000)),
         amount: (0, line_items_1.round2)(Math.abs(signed)),
         type: type,
@@ -460,7 +468,7 @@ function parseDate(value) {
         if (!s)
             return null;
         const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-        const dayFirst = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);
+        const dayFirst = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})(?:[\sT,]|$)/);
         if (iso)
             day = formatDay(+iso[1], +iso[2], +iso[3]);
         else if (dayFirst)
@@ -470,6 +478,32 @@ function parseDate(value) {
         return null;
     const latest = new Date(Date.now() + MAX_DAYS_AHEAD * 86_400_000).toISOString().slice(0, 10);
     return day >= `${MIN_YEAR}-01-01` && day <= latest ? day : null;
+}
+function parseTime(value) {
+    if (value instanceof Date) {
+        if (Number.isNaN(value.getTime()))
+            return null;
+        const [h, m, s] = [value.getHours(), value.getMinutes(), value.getSeconds()];
+        return h || m || s ? formatTime(h, m, s) : null;
+    }
+    const match = str(value)?.match(/(?:^|[\sT,])(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([ap]\.?m\.?)?/i);
+    if (!match)
+        return null;
+    let h = +match[1];
+    const meridiem = match[4]?.[0].toLowerCase();
+    if (meridiem && (h < 1 || h > 12))
+        return null;
+    if (meridiem === 'p' && h < 12)
+        h += 12;
+    if (meridiem === 'a' && h === 12)
+        h = 0;
+    return formatTime(h, +match[2], match[3] ? +match[3] : 0);
+}
+function formatTime(h, m, s) {
+    if (h > 23 || m > 59 || s > 59)
+        return null;
+    const pad = (n) => String(n).padStart(2, '0');
+    return s ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(h)}:${pad(m)}`;
 }
 function formatDay(y, m, d) {
     const date = new Date(Date.UTC(y, m - 1, d));

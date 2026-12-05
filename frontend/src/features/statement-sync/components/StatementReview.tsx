@@ -11,7 +11,7 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
-import { api, categoriesApi } from '@services/api';
+import { api, categoriesApi, groupsApi } from '@services/api';
 import { toast } from 'react-hot-toast';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Button, Card } from '@/design-system';
@@ -19,7 +19,14 @@ import { StatTile } from '@/components/ui/StatTile';
 import { Tabs } from '@components/tabs';
 import { queryKeys } from '@/lib/queryKeys';
 import { extractArrayData } from '@/utils/response';
-import { ApplyPayload, ApplyResult, errorMessage, statementSyncApi, SyncPreview } from '../api';
+import {
+  ApplyPayload,
+  ApplyResult,
+  applyInBackground,
+  errorMessage,
+  statementSyncApi,
+  SyncPreview,
+} from '../api';
 import {
   actionCount,
   buildApplyPayload,
@@ -58,6 +65,11 @@ export function StatementReview({
     name: string;
     type?: string;
   }[];
+  // One-to-one ledgers name the person; Splitwise-synced ones are read-only here.
+  const { data: groupData } = useQuery({ queryKey: ['groups'], queryFn: () => groupsApi.getAll() });
+  const people = (extractArrayData(groupData as any) as any[])
+    .filter((g) => g.type === 'one_to_one' && !g.splitwiseId)
+    .map((g) => ({ id: g.id as string, name: g.name as string }));
   const [file, setFile] = useState(initialFile);
   const [overrides, setOverrides] = useState<Record<number, string>>({});
   const [preview, setPreview] = useState<SyncPreview | null>(null);
@@ -91,8 +103,12 @@ export function StatementReview({
     );
   };
 
+  const [applyProgress, setApplyProgress] = useState(0);
   const applyMutation = useMutation({
-    mutationFn: statementSyncApi.apply,
+    mutationFn: (payload: ApplyPayload) => {
+      setApplyProgress(0);
+      return applyInBackground(payload, setApplyProgress);
+    },
     onSuccess: async (result) => {
       const done = [
         result.accountsCreated &&
@@ -315,6 +331,7 @@ export function StatementReview({
               setChoices((prev) => prev.map((c, j) => (j === i ? next : c)))
             }
             accounts={preview.accounts}
+            people={people}
             onAccountChange={(accountId) =>
               file &&
               runPreview(file, { ...overrides, [i]: accountId }, (j) => j !== i).catch(
@@ -352,7 +369,7 @@ export function StatementReview({
                 ) : (
                   <Check className="h-4 w-4" />
                 )}
-                {applyMutation.isPending ? 'Applying…' : `Apply all (${changes})`}
+                {applyMutation.isPending ? `Applying… ${applyProgress}%` : `Apply all (${changes})`}
               </Button>
             </div>
           </div>

@@ -293,6 +293,7 @@ export default function TransactionDetailDrawer({
                         {new Date(transaction.date).toLocaleDateString('en-US', {
                           dateStyle: 'medium',
                         })}
+                        {transaction.time && ` · ${transaction.time.slice(0, 5)}`}
                       </span>
                       <span className="inline-flex items-center gap-1.5">
                         {transaction.paidBy?.kind === 'participant' ? (

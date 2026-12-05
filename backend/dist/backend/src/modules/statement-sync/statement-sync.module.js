@@ -8,6 +8,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.StatementSyncModule = void 0;
 const common_1 = require("@nestjs/common");
+const bull_1 = require("@nestjs/bull");
 const typeorm_1 = require("@nestjs/typeorm");
 const entities_1 = require("../../database/entities");
 const accounts_module_1 = require("../accounts/accounts.module");
@@ -18,6 +19,9 @@ const statement_sync_service_1 = require("./statement-sync.service");
 const statement_uploads_service_1 = require("./statement-uploads.service");
 const ai_module_1 = require("../ai/ai.module");
 const import_module_1 = require("../import/import.module");
+const groups_module_1 = require("../groups/groups.module");
+const job_monitor_module_1 = require("../job-monitor/job-monitor.module");
+const statement_sync_processor_1 = require("./statement-sync.processor");
 let StatementSyncModule = class StatementSyncModule {
 };
 exports.StatementSyncModule = StatementSyncModule;
@@ -30,8 +34,14 @@ exports.StatementSyncModule = StatementSyncModule = __decorate([
             accounts_module_1.AccountsModule,
             transactions_module_1.TransactionsModule,
             change_history_module_1.ChangeHistoryModule,
+            groups_module_1.GroupsModule,
+            job_monitor_module_1.JobMonitorModule,
+            bull_1.BullModule.registerQueue({
+                name: statement_sync_processor_1.STATEMENT_SYNC_QUEUE,
+                defaultJobOptions: { attempts: 1, removeOnComplete: 100, removeOnFail: 200 },
+            }),
         ],
         controllers: [statement_sync_controller_1.StatementSyncController],
-        providers: [statement_sync_service_1.StatementSyncService, statement_uploads_service_1.StatementUploadsService],
+        providers: [statement_sync_service_1.StatementSyncService, statement_uploads_service_1.StatementUploadsService, statement_sync_processor_1.StatementSyncProcessor],
     })
 ], StatementSyncModule);

@@ -84,6 +84,8 @@ export class SyncNewAccountDto {
   openingBalance?: number;
 }
 
+const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/;
+
 export class SyncCreateDto {
   /** An existing account — or omit it and set `newAccountKey` for one created in this apply. */
   @ValidateIf((o) => !o.newAccountKey)
@@ -96,6 +98,10 @@ export class SyncCreateDto {
 
   @IsDateString({ strict: true })
   date: string;
+
+  @IsOptional()
+  @Matches(TIME_PATTERN)
+  time?: string;
 
   @IsString()
   @MaxLength(500)
@@ -144,6 +150,14 @@ export class SyncCreateDto {
   @IsOptional()
   @IsUUID('4')
   existingTransactionId?: string;
+
+  /**
+   * The line is money paid to (expense) or received from (income) a person: saved as a
+   * settlement in this one-to-one ledger, so it counts toward what they owe, not as spending.
+   */
+  @IsOptional()
+  @IsUUID('4')
+  personGroupId?: string;
 
   /** The line's twin was recorded on another account: move that row here instead of adding. */
   @IsOptional()
