@@ -31,6 +31,12 @@ export class AnalyticsController {
     return this.analyticsService.getSalaryFlow(userId, month, accountId);
   }
 
+  @Get('repeat-purchases')
+  @ApiOperation({ summary: 'Items bought again and again, with when each is next needed' })
+  getRepeatPurchases(@CurrentUser('id') userId: string) {
+    return this.analyticsService.getRepeatPurchases(userId);
+  }
+
   @Get('summary')
   @ApiOperation({ summary: 'Get unified analytics summary (KPIs, trends, category breakdown)' })
   @ApiResponse({ status: 200, description: 'Returns all analytics data in single response' })

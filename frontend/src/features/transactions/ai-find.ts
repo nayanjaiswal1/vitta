@@ -20,7 +20,26 @@ Request: ${instruction}`;
  * The AI turns the request into a filter (it never sees transactions), the server runs it.
  * A request that pins nothing down falls back to the most recent rows.
  */
-export async function findTransactions(instruction: string): Promise<any[]> {
+export interface DateRange {
+  from?: string;
+  to?: string;
+}
+
+/** A date range the user typed wins over whatever dates the AI read from the request. */
+const withRange = (filter: Record<string, unknown>, { from, to }: DateRange) => {
+  if (from) filter.startDate = from;
+  if (to) filter.endDate = to;
+  return filter;
+};
+
+/** Every transaction in the range (newest first), capped at FIND_LIMIT. */
+export async function findInRange(range: DateRange): Promise<any[]> {
+  return extractArrayData(
+    (await transactionsApi.getAll(withRange({ limit: FIND_LIMIT }, range))) as any,
+  );
+}
+
+export async function findTransactions(instruction: string, range: DateRange = {}): Promise<any[]> {
   const accounts = extractArrayData<{ id: string; name: string }>(
     (await accountsApi.getAll()) as any,
   );
@@ -42,5 +61,5 @@ export async function findTransactions(instruction: string): Promise<any[]> {
     (a) => a.name.toLowerCase() === String(raw.account ?? '').toLowerCase(),
   );
   if (account) filter.accountId = account.id;
-  return extractArrayData((await transactionsApi.getAll(filter)) as any);
+  return extractArrayData((await transactionsApi.getAll(withRange(filter, range))) as any);
 }

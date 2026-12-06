@@ -16,6 +16,7 @@ import { DateRangeQueryDto, DateRangePreset } from './dto/analytics.dto';
 import { balanceEffects } from '../transactions/balance-effects';
 import { addCategorySpend, type CategorySpend } from './category-spend';
 import { buildSalaryFlow, defaultSalaryMonth } from './salary-flow';
+import { buildRepeatPurchases } from './repeat-purchases';
 
 @Injectable()
 export class AnalyticsService {
@@ -67,6 +68,31 @@ export class AnalyticsService {
         (!b.endDate || String(b.endDate).slice(0, 10) >= `${month}-01`),
     );
     return buildSalaryFlow({ month, accounts, transactions, budgets: activeBudgets, accountId });
+  }
+
+  /** Items bought on several different days (from purchase line items), next-needed first. */
+  async getRepeatPurchases(userId: string) {
+    const rows = await this.transactionRepository
+      .createQueryBuilder('transaction')
+      .innerJoinAndSelect('transaction.lineItems', 'item')
+      .where('transaction.userId = :userId', { userId })
+      .andWhere('transaction.type = :type', { type: TransactionType.EXPENSE })
+      .andWhere('transaction.deletedAt IS NULL')
+      .getMany();
+    const lines = rows.flatMap((t) =>
+      t.lineItems.map((item) => ({
+        description: item.description,
+        amount: Number(item.amount),
+        quantity: Number(item.quantity),
+        date: String(t.date instanceof Date ? t.date.toISOString() : t.date).slice(0, 10),
+        merchant: t.merchantName,
+      })),
+    );
+    const today = new Date().toISOString().slice(0, 10);
+    return {
+      currency: rows[0]?.currency ?? 'INR',
+      items: buildRepeatPurchases(lines, today),
+    };
   }
 
   /** Amount of `transaction` attributable to `categoryId` — sums matching line items when

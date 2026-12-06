@@ -34,6 +34,7 @@ interface SplitTransactionModalProps {
     description: string;
     amount: number | string;
     currency?: string;
+    type?: string;
     lineItems?: LineItem[];
   } | null;
 }
@@ -84,6 +85,7 @@ export function SplitTransactionModal({
       setNewParticipants([]);
       setSplitType('equal');
       setPaidBy('');
+      setWithKey('');
       setAllocations({});
     }
   }, [isOpen]);
@@ -108,6 +110,12 @@ export function SplitTransactionModal({
     }
     return [you, ...newParticipants];
   }, [mode, selectedGroup, newParticipants, currentUser?.id]);
+
+  // Money lent to / received from one person: not a shared bill, so no payer or shares to pick.
+  const isSettlement = transaction?.type === 'settlement';
+  const [withKey, setWithKey] = useState('');
+  const others = participants.filter((p) => p.key !== currentUser?.id);
+  const settlementWith = mode === 'new' ? others[0]?.key : withKey;
 
   const handleAddPerson = (person: { name: string; email?: string; phone?: string }) => {
     setNewParticipants((prev) => [...prev, { key: `new:${prev.length}`, ...person }]);
@@ -167,9 +175,10 @@ export function SplitTransactionModal({
   const canSubmit =
     !!transaction &&
     participants.length >= 2 &&
-    !!paidBy &&
     (mode === 'existing' ? !!selectedGroupId : true) &&
-    (splitType === 'equal' || unallocatedItems.length === 0);
+    (isSettlement
+      ? !!settlementWith && (mode === 'existing' || newParticipants.length === 1)
+      : !!paidBy && (splitType === 'equal' || unallocatedItems.length === 0));
 
   const handleSubmit = () => {
     if (!transaction) return;
@@ -187,6 +196,11 @@ export function SplitTransactionModal({
               })),
             },
           };
+
+    if (isSettlement) {
+      splitMutation.mutate({ ...base, splitType: 'equal', withMemberId: settlementWith });
+      return;
+    }
 
     if (splitType === 'equal') {
       splitMutation.mutate({
@@ -214,7 +228,12 @@ export function SplitTransactionModal({
   if (!transaction) return null;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Split transaction" size="2xl">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={isSettlement ? 'Link to person' : 'Split transaction'}
+      size="2xl"
+    >
       <div className="space-y-5">
         <div className="rounded-lg bg-muted/5 p-3">
           <p className="text-sm font-medium text-foreground">{transaction.description}</p>
@@ -287,7 +306,38 @@ export function SplitTransactionModal({
           )}
         </div>
 
-        {participants.length >= 2 && (
+        {isSettlement && participants.length >= 2 && (
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-foreground">
+              {amount < 0 ? 'Received from' : 'Lent / paid to'}
+            </label>
+            {mode === 'new' ? (
+              <p className="text-sm text-foreground">{others[0]?.name}</p>
+            ) : (
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {others.map((p) => (
+                  <Button
+                    key={p.key}
+                    type="button"
+                    onClick={() => setWithKey(p.key)}
+                    variant="ghost"
+                    className={`h-auto rounded-lg border p-2 ${
+                      withKey === p.key ? 'border-primary bg-primary/5' : 'border-border bg-card'
+                    }`}
+                  >
+                    {p.name}
+                  </Button>
+                ))}
+              </div>
+            )}
+            <p className="mt-2 text-xs text-muted-foreground">
+              Not counted as spending or income. It is added to your balance with them, so when they
+              pay it back the balance returns to zero.
+            </p>
+          </div>
+        )}
+
+        {!isSettlement && participants.length >= 2 && (
           <>
             {/* Paid by */}
             <div>
@@ -434,7 +484,7 @@ export function SplitTransactionModal({
             disabled={!canSubmit || splitMutation.isPending}
             className="flex-1"
           >
-            {splitMutation.isPending ? 'Splitting…' : 'Split'}
+            {splitMutation.isPending ? 'Saving…' : isSettlement ? 'Save' : 'Split'}
           </Button>
         </div>
       </div>

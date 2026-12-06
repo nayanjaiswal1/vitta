@@ -11,6 +11,9 @@ const DuplicatesPage = lazy(() => import('@features/transactions/pages/Duplicate
 const AiSyncPage = lazy(() => import('@features/statement-sync/pages/AiSyncPage'));
 const AccountsPage = lazy(() => import('@features/accounts/pages/AccountsPage'));
 const AccountDetailPage = lazy(() => import('@features/accounts/pages/AccountDetailPage'));
+const RepeatPurchasesPage = lazy(
+  () => import('@features/repeat-purchases/pages/RepeatPurchasesPage'),
+);
 const BudgetsPage = lazy(() => import('@features/budgets/pages/BudgetsPage'));
 const CreateBudgetPage = lazy(() => import('@features/budgets/pages/CreateBudgetPage'));
 const AIBudgetWizardPage = lazy(() => import('@features/budgets/pages/AIBudgetWizardPage'));
@@ -104,6 +107,10 @@ export const protectedRoutes: RouteObject[] = [
   {
     path: '/accounts/:id/statements',
     element: <AccountDetailPage />,
+  },
+  {
+    path: '/buy-again',
+    element: <RepeatPurchasesPage />,
   },
   {
     path: '/budgets',

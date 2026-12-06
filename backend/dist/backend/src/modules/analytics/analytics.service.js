@@ -22,6 +22,7 @@ const analytics_dto_1 = require("./dto/analytics.dto");
 const balance_effects_1 = require("../transactions/balance-effects");
 const category_spend_1 = require("./category-spend");
 const salary_flow_1 = require("./salary-flow");
+const repeat_purchases_1 = require("./repeat-purchases");
 let AnalyticsService = class AnalyticsService {
     constructor(transactionRepository, budgetRepository, accountRepository, investmentRepository, lendBorrowRepository) {
         this.transactionRepository = transactionRepository;
@@ -57,6 +58,27 @@ let AnalyticsService = class AnalyticsService {
         const activeBudgets = budgets.filter((b) => String(b.startDate).slice(0, 10) <= lastDay &&
             (!b.endDate || String(b.endDate).slice(0, 10) >= `${month}-01`));
         return (0, salary_flow_1.buildSalaryFlow)({ month, accounts, transactions, budgets: activeBudgets, accountId });
+    }
+    async getRepeatPurchases(userId) {
+        const rows = await this.transactionRepository
+            .createQueryBuilder('transaction')
+            .innerJoinAndSelect('transaction.lineItems', 'item')
+            .where('transaction.userId = :userId', { userId })
+            .andWhere('transaction.type = :type', { type: entities_1.TransactionType.EXPENSE })
+            .andWhere('transaction.deletedAt IS NULL')
+            .getMany();
+        const lines = rows.flatMap((t) => t.lineItems.map((item) => ({
+            description: item.description,
+            amount: Number(item.amount),
+            quantity: Number(item.quantity),
+            date: String(t.date instanceof Date ? t.date.toISOString() : t.date).slice(0, 10),
+            merchant: t.merchantName,
+        })));
+        const today = new Date().toISOString().slice(0, 10);
+        return {
+            currency: rows[0]?.currency ?? 'INR',
+            items: (0, repeat_purchases_1.buildRepeatPurchases)(lines, today),
+        };
     }
     categoryAmountForTransaction(transaction, categoryId) {
         if (transaction.lineItems?.length) {

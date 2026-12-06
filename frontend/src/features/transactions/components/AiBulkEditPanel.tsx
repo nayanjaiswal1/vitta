@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, Check, ChevronDown, Copy, HelpCircle, Loader2, Sparkles } from 'lucide-react';
 import { toast } from 'react-hot-toast';
-import { Button, Checkbox, Textarea } from '@/design-system';
+import { Button, Checkbox, Input, Textarea } from '@/design-system';
 import { accountsApi, aiApi, groupsApi, transactionsApi } from '@services/api';
 import { useAuthStore } from '@/stores/authStore';
 import { extractArrayData } from '@/utils/response';
@@ -20,7 +20,7 @@ import {
   FIELD_LABELS,
   parseAiBulkResponse,
 } from '../ai-bulk-edit';
-import { findTransactions } from '../ai-find';
+import { FIND_LIMIT, findInRange, findTransactions } from '../ai-find';
 
 interface Category {
   id: string;
@@ -95,6 +95,9 @@ export function AiBulkEditPanel({
   const [reply, setReplyText] = useState('');
   const [answers, setAnswers] = useState('');
   const [copied, setCopied] = useState(false);
+  // Optional YYYY-MM-DD bounds: only the page's search mode (no selection) uses them.
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
   // Review rows the user unticked (keys from `changeKey`); every new reply starts all ticked.
   const [excluded, setExcluded] = useState<Set<string>>(new Set());
   // A reply from "Run with AI" hides its raw JSON behind a toggle; a pasted one stays visible.
@@ -233,7 +236,7 @@ export function AiBulkEditPanel({
     mutationFn: async (withAnswers: boolean) => {
       // Answering its questions re-runs on the same rows; a fresh run searches again.
       if (!searchFirst || (withAnswers && found)) return aiApi.bulkEdit(prompt(withAnswers));
-      const matches = await findTransactions(instruction);
+      const matches = await findTransactions(instruction, { from, to });
       if (!matches.length) throw new Error('No transactions match that request');
       setFound(matches);
       return aiApi.bulkEdit(prompt(false, toSources(matches)));
@@ -263,9 +266,20 @@ export function AiBulkEditPanel({
     runMutation.mutate(false);
   }, [autoRun, promptReady, sources.length, runMutation]);
 
+  const hasRange = searchFirst && !compact && (!!from || !!to);
   const copyPrompt = async () => {
     try {
-      await navigator.clipboard.writeText(prompt());
+      let from_ = sources;
+      if (hasRange) {
+        const inRange = await findInRange({ from, to });
+        if (!inRange.length) return void toast.error('No transactions in that date range');
+        setFound(inRange);
+        from_ = toSources(inRange);
+        if (inRange.length >= FIND_LIMIT) {
+          toast(`Copied the newest ${FIND_LIMIT}; apply, then copy again for the rest.`);
+        }
+      }
+      await navigator.clipboard.writeText(prompt(false, from_));
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -393,6 +407,29 @@ export function AiBulkEditPanel({
           onChange={(e) => setInstruction(e.target.value)}
           placeholder="e.g. Categorise everything, rename card merchants to readable names, delete duplicates"
         />
+        {searchFirst && !compact && (
+          <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            <span>Only transactions from</span>
+            <Input
+              type="date"
+              aria-label="From date"
+              value={from}
+              max={to || undefined}
+              onChange={(e) => setFrom(e.target.value)}
+              className="w-40"
+            />
+            <span>to</span>
+            <Input
+              type="date"
+              aria-label="To date"
+              value={to}
+              min={from || undefined}
+              onChange={(e) => setTo(e.target.value)}
+              className="w-40"
+            />
+            <span className="text-xs">(optional — leave empty to let the request decide)</span>
+          </div>
+        )}
         <div className="flex flex-wrap gap-2">
           <Button
             size="sm"
@@ -413,7 +450,7 @@ export function AiBulkEditPanel({
               size="sm"
               variant="outline"
               onClick={copyPrompt}
-              disabled={sources.length === 0}
+              disabled={sources.length === 0 && !hasRange}
             >
               {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
               {copied ? 'Copied' : 'Copy prompt for another AI'}

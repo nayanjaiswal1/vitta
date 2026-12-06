@@ -18,6 +18,7 @@ import {
   Bell,
   Activity,
   Settings,
+  Repeat,
   Server,
   X,
 } from 'lucide-react';
@@ -28,6 +29,7 @@ const navigation = [
   { name: 'Dashboard', href: '/', icon: LayoutDashboard },
   { name: 'Transactions', href: '/transactions', icon: ArrowLeftRight },
   { name: 'Accounts', href: '/accounts', icon: Wallet },
+  { name: 'Buy Again', href: '/buy-again', icon: Repeat },
   { name: 'Budgets', href: '/budgets', icon: Target },
   { name: 'Groups', href: '/groups', icon: Users },
   { name: 'Investments', href: '/investments', icon: TrendingUp },

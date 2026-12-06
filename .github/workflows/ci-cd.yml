@@ -1,6 +1,6 @@
 name: CI
 
-# ponytail: deploys are handled by Render auto-deploy from main; CI only gates quality.
+# ponytail: deploys are handled by Jenkins on the ideapad (polls main, helm upgrade into k3s); CI only gates quality.
 on:
   push:
     branches: [main, develop]

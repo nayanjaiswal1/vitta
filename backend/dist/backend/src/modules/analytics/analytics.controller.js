@@ -29,6 +29,9 @@ let AnalyticsController = class AnalyticsController {
     getSalaryFlow(userId, { month, accountId }) {
         return this.analyticsService.getSalaryFlow(userId, month, accountId);
     }
+    getRepeatPurchases(userId) {
+        return this.analyticsService.getRepeatPurchases(userId);
+    }
     getAnalyticsSummary(userId, queryDto) {
         return this.analyticsService.getAnalyticsSummary(userId, queryDto);
     }
@@ -76,6 +79,14 @@ __decorate([
     __metadata("design:paramtypes", [String, analytics_dto_1.SalaryFlowQueryDto]),
     __metadata("design:returntype", void 0)
 ], AnalyticsController.prototype, "getSalaryFlow", null);
+__decorate([
+    (0, common_1.Get)('repeat-purchases'),
+    (0, swagger_1.ApiOperation)({ summary: 'Items bought again and again, with when each is next needed' }),
+    __param(0, (0, current_user_decorator_1.CurrentUser)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], AnalyticsController.prototype, "getRepeatPurchases", null);
 __decorate([
     (0, common_1.Get)('summary'),
     (0, swagger_1.ApiOperation)({ summary: 'Get unified analytics summary (KPIs, trends, category breakdown)' }),

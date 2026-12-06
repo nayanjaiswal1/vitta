@@ -90,12 +90,26 @@ export class AiBulkApplyService {
       deleteIds: dto.deleteIds,
     });
     // Splits run after the edits (amount/type may have changed); not part of the change set.
-    const splitErrors = await this.applyPeople(userId, dto.splits ?? [], dto.theyPaid ?? []);
+    // A row turned into a settlement is money with a person: when the AI forgot its split, link it
+    // to the person named on the row (their one-to-one is reused or created); no name → ask.
+    const splits = [...(dto.splits ?? [])];
+    const linked = new Set(splits.map((x) => x.transactionId));
+    const needsPerson: { id: string; error: string }[] = [];
+    for (const u of rawUpdates) {
+      if (u.type !== 'settlement' || linked.has(u.id)) continue;
+      const person = typeof u.name === 'string' ? u.name.trim() : '';
+      if (person) splits.push({ transactionId: u.id, with: [person] });
+      else needsPerson.push({ id: u.id, error: 'Settlement needs the person it was with' });
+    }
+    const splitErrors = [
+      ...(await this.applyPeople(userId, splits, dto.theyPaid ?? [])),
+      ...needsPerson,
+    ];
     const allErrors = [...errors, ...(result.errors ?? [])];
     return {
       ...result,
       errors: allErrors.length ? allErrors : undefined,
-      splitCount: (dto.splits?.length ?? 0) + (dto.theyPaid?.length ?? 0) - splitErrors.length,
+      splitCount: splits.length + (dto.theyPaid?.length ?? 0) - splitErrors.length,
       splitErrors,
     };
   }

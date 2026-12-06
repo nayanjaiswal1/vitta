@@ -134,6 +134,7 @@ export const queryKeys = {
       [...queryKeys.analytics.all, 'trends', startDate, endDate] as const,
     categoryStats: (params?: unknown) =>
       [...queryKeys.analytics.all, 'category-stats', params] as const,
+    repeatPurchases: () => [...queryKeys.analytics.all, 'repeat-purchases'] as const,
     salaryFlow: (month?: string, accountId?: string) =>
       [...queryKeys.analytics.all, 'salary-flow', month, accountId] as const,
   },
