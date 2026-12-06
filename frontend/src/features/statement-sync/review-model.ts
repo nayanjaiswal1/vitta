@@ -39,6 +39,8 @@ export type Transfer = Pick<
 
 /** What the user filled in for a line that will be added; blank keeps the file's value. */
 export interface LineEdit {
+  /** The file got the direction wrong (e.g. an AI read a debit as a credit): override it. */
+  type?: 'income' | 'expense';
   description?: string;
   notes?: string;
   categoryId?: string;
@@ -141,7 +143,8 @@ export function buildItems(statement: PreviewStatement, choices: ReviewChoices):
   }
 
   const items: ReviewItem[] = statement.lines.map((line) => {
-    const { tx } = line;
+    const override = choices.edits[line.tx.row]?.type;
+    const tx = override ? { ...line.tx, type: override } : line.tx;
     const key = `row:${tx.row}`;
     const app = matchOf.get(tx.row);
     if (!app) {

@@ -245,3 +245,27 @@ describe('invoice items', () => {
     ).toEqual([]);
   });
 });
+
+describe('direction override', () => {
+  it("a line whose direction the user flips to the app's becomes matched", () => {
+    const tx = {
+      row: 1,
+      date: '2026-11-21',
+      description: 'Anand',
+      amount: 5800,
+      type: 'income' as const,
+    };
+    const app = {
+      id: 'a',
+      date: '2026-11-21',
+      description: 'Anand, Jabalpur',
+      amount: 5800,
+      type: 'expense' as const,
+      referenceNumber: null,
+    };
+    const statement = { lines: [{ tx, match: app }], onlyInApp: [] } as never;
+    const items = (edits = {}) => buildItems(statement, { ...emptyChoices(), edits });
+    expect(items()[0].kind).toBe('differs');
+    expect(items({ 1: { type: 'expense' } })[0].kind).toBe('matched');
+  });
+});

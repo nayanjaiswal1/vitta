@@ -39,6 +39,7 @@ export type ReviewFilter = 'all' | 'action' | 'matched';
 
 const NEW_ACCOUNT = '__new__';
 const PERSON = 'person:';
+const NEW_PERSON = 'new-person';
 const NEW_ACCOUNT_TYPE_LABEL: Record<NewAccountType, string> = {
   bank: 'Bank account',
   card: 'Credit card',
@@ -73,6 +74,8 @@ interface StatementReviewCardProps {
   categories: { id: string; name: string; type?: string }[];
   /** People the user has a one-to-one ledger with (ledger id + their name). */
   people: { id: string; name: string }[];
+  /** Creates a one-to-one ledger with this person; resolves to its id. */
+  onCreatePerson: (name: string) => Promise<string>;
 }
 
 export function StatementReviewCard({
@@ -88,6 +91,7 @@ export function StatementReviewCard({
   isBusy,
   categories,
   people,
+  onCreatePerson,
 }: StatementReviewCardProps) {
   const { account, source } = statement;
   const { newAccount } = choices;
@@ -378,6 +382,24 @@ export function StatementReviewCard({
                     ) : (
                       <NoTx />
                     )}
+                    {'tx' in item &&
+                    (item.kind === 'differs' ||
+                      item.kind === 'new' ||
+                      choices.edits[item.tx.row]?.type) ? (
+                      <select
+                        value={item.tx.type}
+                        disabled={isBusy}
+                        onChange={(e) =>
+                          setEdit(item.tx.row, { type: e.target.value as 'income' | 'expense' })
+                        }
+                        aria-label="Direction of this statement line"
+                        title="The file's direction can be wrong — change it here"
+                        className={selectClassName({ size: 'sm', className: 'mt-1 text-xs' })}
+                      >
+                        <option value="income">Money in (income)</option>
+                        <option value="expense">Money out (expense)</option>
+                      </select>
+                    ) : null}
                   </TableCell>
                   <TableCell className="px-2 py-3">
                     {'app' in item ? (
@@ -449,13 +471,29 @@ export function StatementReviewCard({
                     )}
                   </TableCell>
                   <TableCell className="space-y-1.5 py-3 text-right">
-                    {item.kind === 'new' && (otherAccounts.length > 0 || people.length > 0) && (
+                    {item.kind === 'new' && (
                       <select
                         value={
                           item.person ? `${PERSON}${item.person}` : (item.transfer?.accountId ?? '')
                         }
                         disabled={isBusy}
-                        onChange={(e) => setTransfer(item.tx.row, e.target.value)}
+                        onChange={async (e) => {
+                          if (e.target.value !== NEW_PERSON)
+                            return setTransfer(item.tx.row, e.target.value);
+                          // "UPI 123/CBIN/Mr RAMKISHOR So/Pay" → "RAMKISHOR So"
+                          const guess = (
+                            item.tx.description.match(
+                              /^UPI[\s/-]*\d+[\s/]+\w+[\s/]+([^/]+)/i,
+                            )?.[1] ?? item.tx.description
+                          )
+                            .replace(/^(mr|mrs|ms|shri|smt)\.?\s+/i, '')
+                            .trim();
+                          const name = window
+                            .prompt('Name of the person for a new one-to-one ledger', guess)
+                            ?.trim();
+                          if (name)
+                            setTransfer(item.tx.row, `${PERSON}${await onCreatePerson(name)}`);
+                        }}
                         aria-label="Transfer with another of your accounts or a person"
                         className={selectClassName({ size: 'sm', className: 'w-full text-xs' })}
                       >
@@ -469,15 +507,19 @@ export function StatementReviewCard({
                             ))}
                           </optgroup>
                         )}
-                        {people.length > 0 && (
-                          <optgroup label="People">
-                            {people.map((p) => (
-                              <option key={p.id} value={`${PERSON}${p.id}`}>
-                                {item.tx.type === 'expense' ? 'Paid to' : 'Received from'} {p.name}
-                              </option>
-                            ))}
-                          </optgroup>
-                        )}
+                        <optgroup label="People">
+                          <option value={NEW_PERSON}>+ New one-to-one ledger…</option>
+                          {people.length > 0 && (
+                            <>
+                              {people.map((p) => (
+                                <option key={p.id} value={`${PERSON}${p.id}`}>
+                                  {item.tx.type === 'expense' ? 'Paid to' : 'Received from'}{' '}
+                                  {p.name}
+                                </option>
+                              ))}
+                            </>
+                          )}
+                        </optgroup>
                       </select>
                     )}
                     {item.kind === 'new' && linkable.length > 0 && (

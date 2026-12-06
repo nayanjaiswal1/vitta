@@ -406,6 +406,11 @@ export function StatementReview({
             }
             accounts={preview.accounts}
             people={people}
+            onCreatePerson={async (name) => {
+              const res: any = await groupsApi.create({ name, type: 'one_to_one' });
+              queryClient.invalidateQueries({ queryKey: ['groups'] });
+              return (res?.data?.data ?? res?.data ?? res).id as string;
+            }}
             onAccountChange={(accountId) =>
               file &&
               runPreview(file, { ...overrides, [i]: accountId }, (j) => j !== i).catch(
