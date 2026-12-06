@@ -24,12 +24,14 @@ import { ChangeHistoryService } from '../change-history/change-history.service';
 import { transactionSnapshot } from '../change-history/snapshot';
 import {
   buildPrompt,
+  isCardBillPayment,
   isCardPayment,
   isCardRefund,
   JSON_TEMPLATE,
   NewAccountType,
   ParsedStatement,
   parseStatementFile,
+  personOf,
   StatementFormatError,
 } from './statement-format';
 import {
@@ -123,6 +125,7 @@ export class StatementSyncService {
     return {
       fileName: file.originalname,
       statements,
+      people: suggestPeople(statements),
       // The accounts a statement may be (re)assigned to, so the picker matches the server's rules.
       accounts: accounts.map((a) => ({ id: a.id, name: a.name, type: a.type })),
     };
@@ -629,11 +632,26 @@ export class StatementSyncService {
       const payer = await this.cardPayer(userId, o.side.accountId, accounts);
       if (payer) o.line.transfer = { accountId: payer.id, accountName: payer.name };
     }
+    // The bank side of a card bill ("CRED", "credit card bill") whose card statement isn't in
+    // this file: a transfer to the card that bank last paid (or the only card), never spending.
+    // Done before the own-account text match so "CRED" can't land on a CRED investment account.
+    for (const o of rest) {
+      if (
+        o.line.transfer ||
+        o.line.tx.type !== 'expense' ||
+        typeOf.get(o.side.accountId) === AccountType.CARD ||
+        !isCardBillPayment(o.line.tx.description)
+      )
+        continue;
+      const card = await this.billCard(userId, o.side.accountId, accounts);
+      if (card) o.line.transfer = { accountId: card.id, accountName: card.name };
+      else o.line.billPayment = true; // card unknown: the user picks it, it stays out of own-account matching
+    }
     // A statement uploaded alone has no other side to pair with, so the line would be saved as
     // plain spending/income. If its text names another of the user's own accounts, it's a transfer.
     // ponytail: name/bank/last-4 text match only, add UPI-handle/phone matching if it misses.
     for (const o of rest) {
-      if (o.line.transfer) continue;
+      if (o.line.transfer || o.line.billPayment) continue;
       const text = o.line.tx.description.toLowerCase();
       const own = accounts.find(
         (a) => a.id !== o.side.accountId && ownAccountTerms(a).some((term) => text.includes(term)),
@@ -732,6 +750,20 @@ export class StatementSyncService {
     });
     const banks = accounts.filter((a) => a.type === AccountType.BANK);
     return accounts.find((a) => a.id === last?.accountId) ?? (banks.length === 1 ? banks[0] : null);
+  }
+
+  /** The card this bank usually pays: its last transfer to a card, else the only card. */
+  private async billCard(userId: string, bankId: string, accounts: Account[]) {
+    const cards = accounts.filter((a) => a.type === AccountType.CARD);
+    const last = await this.transactionRepository.findOne({
+      where: { userId, type: TransactionType.TRANSFER, accountId: bankId },
+      order: { date: 'DESC' },
+      select: ['id', 'transferToAccountId'],
+    });
+    return (
+      cards.find((a) => a.id === last?.transferToAccountId) ??
+      (cards.length === 1 ? cards[0] : null)
+    );
   }
 
   /** Saves one transfer line; returns what it did, for the change history. */
@@ -847,6 +879,41 @@ export class StatementSyncService {
     }
     return { account: null, matchReason: null };
   }
+}
+
+/**
+ * People the file shows money going to / coming from at least twice, with different amounts (a
+ * merchant mandate repeats one amount): worth a one-to-one ledger instead of loose expenses.
+ * The user is asked; nothing is created here.
+ */
+export function suggestPeople(statements: { lines: StatementMatch[] }[]) {
+  const byPerson = new Map<
+    string,
+    {
+      name: string;
+      count: number;
+      net: number;
+      amounts: Set<number>;
+      rows: { statement: number; row: number }[];
+    }
+  >();
+  for (const [statement, { lines }] of statements.entries()) {
+    for (const { tx, transfer } of lines) {
+      const name = transfer ? null : personOf(tx.description);
+      if (!name) continue;
+      // first word is the key: "Mr RAMKISHOR So" and "Ramkishor" are one person
+      const key = name.split(/\s+/)[0].toLowerCase();
+      const p = byPerson.get(key) ?? { name, count: 0, net: 0, amounts: new Set(), rows: [] };
+      p.count++;
+      p.net += tx.type === 'income' ? tx.amount : -tx.amount;
+      p.amounts.add(tx.amount);
+      p.rows.push({ statement, row: tx.row });
+      byPerson.set(key, p);
+    }
+  }
+  return [...byPerson.values()]
+    .filter((p) => p.count >= 2 && p.amounts.size >= 2)
+    .map(({ name, count, net, rows }) => ({ name, count, net: Math.round(net * 100) / 100, rows }));
 }
 
 /** An app row as the given account's statement shows it (see AppTx). */

@@ -96,6 +96,8 @@ export interface PreviewStatement {
     elsewhere?: ElsewhereSuggestion;
     /** Money in on a card that isn't the bill payment: saved as a refund. */
     refund?: boolean;
+    /** A card bill paid from this account, card unknown: pick it in the transfer menu. */
+    billPayment?: boolean;
   }[];
   onlyInApp: AppTx[];
 }
@@ -103,6 +105,13 @@ export interface PreviewStatement {
 export interface SyncPreview {
   fileName: string;
   statements: PreviewStatement[];
+  /** People paid / received from repeatedly: offered a one-to-one split ledger. */
+  people: {
+    name: string;
+    count: number;
+    net: number;
+    rows: { statement: number; row: number }[];
+  }[];
   accounts: { id: string; name: string; type: string }[];
 }
 

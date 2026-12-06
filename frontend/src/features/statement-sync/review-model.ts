@@ -22,6 +22,7 @@ export type ReviewItem =
       /** One-to-one ledger of the person the money went to / came from. */
       person?: string;
       refund?: boolean;
+      billPayment?: boolean;
       /** The line's twin on another account; `move` says whether applying moves it here. */
       elsewhere?: ElsewhereSuggestion;
       move?: boolean;
@@ -154,6 +155,7 @@ export function buildItems(statement: PreviewStatement, choices: ReviewChoices):
         transfer,
         person,
         refund: !transfer && !person && line.refund,
+        billPayment: !transfer && !person && line.billPayment,
         elsewhere,
         move: !!elsewhere && (choices.moves[tx.row] ?? true),
       };

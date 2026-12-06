@@ -417,6 +417,12 @@ export function StatementReviewCard({
                       </label>
                     ) : item.kind === 'new' && !item.transfer ? (
                       <>
+                        {item.billPayment && (
+                          <p className="mb-1 text-xs text-warning">
+                            Looks like a credit card bill — pick the card under “Transfer to” so it
+                            isn’t counted as spending.
+                          </p>
+                        )}
                         {item.elsewhere && (
                           <Button
                             type="button"

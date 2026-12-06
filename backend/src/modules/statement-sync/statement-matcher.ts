@@ -54,6 +54,8 @@ export interface StatementMatch {
   transfer?: TransferSuggestion;
   /** Same amount, direction and about the same day, recorded on another account: move it here. */
   elsewhere?: ElsewhereSuggestion;
+  /** A card bill paid from this account whose card couldn't be told: the user picks it. */
+  billPayment?: boolean;
   /** Money in on a card that isn't the bill payment: saved as a refund (negative expense). */
   refund?: boolean;
 }

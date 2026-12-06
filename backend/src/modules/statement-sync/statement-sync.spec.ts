@@ -1,6 +1,7 @@
 import * as xlsx from 'xlsx';
 import {
   buildTemplateWorkbook,
+  isCardBillPayment,
   JSON_TEMPLATE,
   parseAmount,
   parseDate,
@@ -11,6 +12,7 @@ import {
   StatementTx,
 } from './statement-format';
 import { AppTx, matchStatement } from './statement-matcher';
+import { suggestPeople } from './statement-sync.service';
 
 const json = (data: unknown) => Buffer.from(JSON.stringify(data));
 
@@ -300,5 +302,41 @@ describe('matchStatement', () => {
     );
     expect(lines.map((l) => l.match)).toEqual([null, null]);
     expect(onlyInApp.map((a) => a.id)).toEqual(['inside']);
+  });
+});
+
+describe('card bill and people detection', () => {
+  it('treats CRED / card-bill lines as card payments, not CRED Gold', () => {
+    expect(isCardBillPayment('CRED')).toBe(true);
+    expect(isCardBillPayment('UPI/123/CRED Club/credit card bill')).toBe(true);
+    expect(isCardBillPayment('CRED GOLD')).toBe(false);
+    expect(isCardBillPayment('Swiggy')).toBe(false);
+  });
+
+  it('suggests a person only when paid repeatedly with different amounts', () => {
+    const line = (description: string, amount: number, type: 'income' | 'expense') =>
+      ({ tx: { description, amount, type, row: amount } }) as never;
+    const people = suggestPeople([
+      {
+        lines: [
+          line('UPI 371158173958/CBIN/Mr RAMKISHOR So/Paym', 5000, 'income'),
+          line('Ramkishor', 6020, 'income'),
+          line('Google', 199, 'expense'),
+          line('Google', 99, 'expense'),
+          line('Anand', 5800, 'income'),
+        ],
+      },
+    ]);
+    expect(people).toEqual([
+      {
+        name: 'RAMKISHOR So',
+        count: 2,
+        net: 11020,
+        rows: [
+          { statement: 0, row: 5000 },
+          { statement: 0, row: 6020 },
+        ],
+      },
+    ]);
   });
 });

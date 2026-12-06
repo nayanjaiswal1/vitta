@@ -78,6 +78,47 @@ export function StatementReview({
   const [pendingDelete, setPendingDelete] = useState<ApplyPayload | null>(null);
   // The last apply's failures, shown on the page; the lines stay in the review to fix or skip.
   const [failures, setFailures] = useState<ApplyResult['failures']>([]);
+  // People the file pays repeatedly that have no ledger yet, minus the ones already answered
+  // (created or dismissed).
+  const [answeredPeople, setAnsweredPeople] = useState<string[]>([]);
+  const suggested = (preview?.people ?? []).filter(
+    (p) =>
+      !answeredPeople.includes(p.name) &&
+      !people.some(
+        (g) => g.name.toLowerCase().split(/\s+/)[0] === p.name.toLowerCase().split(/\s+/)[0],
+      ),
+  );
+  // Creates the one-to-one ledger, then points all of that person's lines at it, so applying
+  // saves them as settlements in it (not spending, not income).
+  const createPersonLedger = useMutation({
+    mutationFn: async (p: NonNullable<SyncPreview['people']>[number]) => {
+      const res: any = await groupsApi.create({ name: p.name, type: 'one_to_one' });
+      return { p, id: (res?.data?.data ?? res?.data ?? res).id as string };
+    },
+    onSuccess: ({ p, id }) => {
+      setAnsweredPeople((a) => [...a, p.name]);
+      setChoices((prev) =>
+        prev.map((c, i) => {
+          const rows = p.rows.filter((r) => r.statement === i);
+          return rows.length
+            ? {
+                ...c,
+                people: { ...c.people, ...Object.fromEntries(rows.map((r) => [r.row, id])) },
+                transfers: {
+                  ...c.transfers,
+                  ...Object.fromEntries(rows.map((r) => [r.row, null])),
+                },
+              }
+            : c;
+        }),
+      );
+      queryClient.invalidateQueries({ queryKey: ['groups'] });
+      toast.success(
+        `Ledger with ${p.name} created — their ${p.count} payments will be saved in it.`,
+      );
+    },
+    onError: (error) => toast.error(errorMessage(error, 'Could not create the ledger')),
+  });
   const previewMutation = useMutation({
     mutationFn: async (vars: { file: File; overrides: Record<number, string> }) => {
       const result = await statementSyncApi.preview(vars.file, vars.overrides);
@@ -318,6 +359,39 @@ export function StatementReview({
             <p className="mt-2 text-xs text-muted-foreground">
               Those lines are still in the review below — change or skip them and apply again.
             </p>
+          </Card>
+        )}
+
+        {suggested.length > 0 && (
+          <Card className="space-y-2 p-4">
+            <h2 className="text-sm font-semibold">Track these people in Split?</h2>
+            {suggested.map((p) => (
+              <div
+                key={p.name}
+                className="flex flex-wrap items-center justify-between gap-2 text-sm"
+              >
+                <span>
+                  <b>{p.name}</b> — {p.count} payments, net {p.net >= 0 ? '+' : '−'}₹
+                  {Math.abs(p.net).toLocaleString('en-IN')}
+                </span>
+                <span className="flex gap-2">
+                  <Button
+                    size="sm"
+                    disabled={createPersonLedger.isPending}
+                    onClick={() => createPersonLedger.mutate(p)}
+                  >
+                    Create split ledger
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setAnsweredPeople((a) => [...a, p.name])}
+                  >
+                    No thanks
+                  </Button>
+                </span>
+              </div>
+            ))}
           </Card>
         )}
 

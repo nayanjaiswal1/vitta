@@ -73,6 +73,25 @@ export class StatementFormatError extends Error {}
 export const isCardPayment = (description: string) =>
   /\b(paid|payment|bbps|autopay|auto debit|thank you)\b/i.test(description);
 
+/**
+ * A bank line that pays a credit card bill (CRED, "credit card bill", BBPS card): a transfer to
+ * the card, not spending. CRED Gold/Mint/Jar are investments and stay out.
+ */
+export const isCardBillPayment = (description: string) =>
+  /\bcred\b(?!\s*(gold|mint|jar))/i.test(description) ||
+  /\b(credit\s*card|cc)\s*(bill|payment|pmt)\b|\bcard\s*bill\b/i.test(description);
+
+const NOT_A_PERSON =
+  /\b(google|amazon|swiggy|zomato|netflix|cred|groww|zerodha|uber|ola|flipkart|paytm|phonepe|upi|credit|debit|ltd|limited|pvt|bank|charges?|gst|interest|salary|emi|mandate|recharge|jio|airtel|neft|imps|rtgs|ach|shop|store|mart|dairy|medical|pharmacy|fuel|petrol)\b/i;
+
+/** The person on a UPI/plain line ("UPI 123/CBIN/Mr RAMKISHOR SO/Paym", "Ramkishor"), else null. */
+export function personOf(description: string): string | null {
+  const upi = description.match(/^UPI[\s/-]*\d+[\s/]+[A-Za-z]{3,5}[\s/]+([^/]+)/i);
+  const name = (upi ? upi[1] : description).replace(/^(mr|mrs|ms|shri|smt)\.?\s+/i, '').trim();
+  if (!/^[A-Za-z][A-Za-z .'-]{2,40}$/.test(name) || NOT_A_PERSON.test(name)) return null;
+  return name.split(/\s+/).length <= 3 ? name : null;
+}
+
 /** Money in on a card that isn't the bill payment: saved as a refund (negative expense). */
 export const isCardRefund = (
   accountType: string | undefined,
@@ -213,6 +232,8 @@ Transactions:
     "income" when money came in (credit, salary, refund, cashback, transfer in, payment received on a credit card).
     The app turns these into transfers/refunds itself, so keep the words that tell them apart:
     - A credit card bill payment: keep "Paid via UPI" / "BBPS" / "Payment received" in the description, on the card (income) and on the bank (expense, e.g. "Credit card bill payment").
+    - A bank line that pays a credit card bill, including through CRED ("CRED", "CRED Club", "UPI to CRED"), is the bank side of that bill: type "expense", description "Credit card bill payment" plus the card name if printed (e.g. "Credit card bill payment - ICICI 7005 via CRED"). Never describe it as just "CRED" and never as CRED Gold/Mint. Only "CRED Gold" / "CRED Mint" / "Jar" are investments.
+    - A payment to or from a person (a UPI line naming an individual, not a shop): description = just the person's name, e.g. "Ramkishor" (drop the UPI id, bank code and "Mr/Mrs"), type "income" if money came in and "expense" if it went out — read it from the debit/credit column or the balance change, never guess. Use the same spelling for the same person on every line.
     - Money put into an investment (SIP, mutual fund, stocks/broker, FD/RD, PPF, NPS, gold): description = the platform or fund (e.g. "Zerodha", "HDFC MF SIP", "SBI FD") so it can be moved to that investment account.
     - A dividend or interest credit: type "income", description = who paid it (e.g. "ITC dividend", "SBI FD interest").
     - A refund, cashback or cancelled order: description = the SAME merchant name as the purchase (e.g. "Meesho"), type "income". Never merge it into or net it against the purchase.
