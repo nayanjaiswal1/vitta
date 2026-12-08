@@ -88,11 +88,15 @@ pipeline {
         stage('Load into k3s') {
             when { expression { env.DEPLOY == 'true' } }
             steps {
-                // no registry: straight into containerd, so the pod's image pull is a cache hit
+                // no registry: straight into containerd, so the pod's image pull is a cache hit.
+                // pinned: under disk pressure the kubelet GCs unused images, and a fresh import is unused until its pod starts,
+                // so it was deleted and the pull fell through to docker.io (build #19). post/success unpins older builds.
                 sh """
                     set -eu
                     for img in fms-backend:${TAG} fms-frontend:${TAG}; do
                         docker save \$img | { sudo -n k3s ctr images import - || k3s ctr images import -; }
+                        ref=docker.io/library/\$img
+                        { sudo -n k3s ctr images label \$ref io.cri-containerd.pinned=pinned || k3s ctr images label \$ref io.cri-containerd.pinned=pinned; } >/dev/null
                     done
                 """
             }
@@ -136,6 +140,14 @@ pipeline {
         }
     }
     post {
+        success {
+            // unpin older builds so the kubelet can GC them; the running one is in use, so GC skips it either way
+            sh '''
+                c="k3s ctr"; sudo -n true 2>/dev/null && c="sudo -n k3s ctr"
+                $c images ls -q | grep -E '^docker.io/library/fms-(backend|frontend):' | grep -v ":$TAG\$" |
+                    while read -r ref; do $c images label "$ref" io.cri-containerd.pinned= >/dev/null || true; done
+            '''
+        }
         failure {
             sh '''
                 kubectl get pods -n "$NAMESPACE" -o wide || true
