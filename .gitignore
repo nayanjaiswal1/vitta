@@ -9,7 +9,6 @@ coverage/
 
 # Production
 dist/
-!backend/dist/
 build/
 
 # Logs
