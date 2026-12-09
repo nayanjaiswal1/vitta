@@ -111,7 +111,7 @@ export default function MobileNav({ isOpen, onClose }: MobileNavProps) {
               end={item.href === '/'}
               onClick={onClose}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-sm font-medium transition-colors ${
+                `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                   isActive
                     ? 'bg-primary/[0.09] font-semibold text-foreground'
                     : 'text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -137,7 +137,7 @@ export default function MobileNav({ isOpen, onClose }: MobileNavProps) {
                   to={item.href}
                   onClick={onClose}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-sm font-medium transition-colors ${
+                    `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                       isActive
                         ? 'bg-primary/[0.09] font-semibold text-foreground'
                         : 'text-muted-foreground hover:bg-muted hover:text-foreground'

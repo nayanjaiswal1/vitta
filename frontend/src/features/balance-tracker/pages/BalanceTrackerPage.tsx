@@ -271,7 +271,7 @@ export default function BalanceTrackerPage() {
                             {getDayOfWeek(date)}
                           </span>
                           {isToday(date) && (
-                            <span className="text-[10px] bg-primary text-primary-foreground px-1.5 py-0.5 rounded-full font-medium">
+                            <span className="text-xs bg-primary text-primary-foreground px-1.5 py-0.5 rounded-full font-medium">
                               Today
                             </span>
                           )}
@@ -327,7 +327,7 @@ export default function BalanceTrackerPage() {
                                     <Button
                                       variant="ghost"
                                       onClick={() => setModalDiff(diff)}
-                                      className="flex items-center justify-end gap-0.5 text-[11px] text-primary hover:text-primary/80 font-medium w-full h-auto py-0"
+                                      className="flex items-center justify-end gap-0.5 text-xs text-primary hover:text-primary/80 font-medium w-full h-auto py-0"
                                     >
                                       <Plus className="h-3 w-3" />
                                       Create Transactions

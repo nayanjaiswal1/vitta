@@ -12,7 +12,6 @@ import {
   StatementTx,
 } from './statement-format';
 import { AppTx, matchStatement } from './statement-matcher';
-import { suggestPeople } from './statement-sync.service';
 
 const json = (data: unknown) => Buffer.from(JSON.stringify(data));
 
@@ -28,9 +27,14 @@ describe('parseStatementFile', () => {
       closingBalance: 71651.5,
       closingDate: '2026-09-30',
     });
-    expect(statement.transactions).toHaveLength(3);
-    // Invoice items stay structured (they become line items), never text in notes.
+    expect(statement.transactions).toHaveLength(4);
+    expect(statement.transactions[0]).toMatchObject({ category: 'Food & Dining > Restaurants' });
     expect(statement.transactions[2]).toMatchObject({
+      counterparty: 'Asha Verma',
+      kind: 'lent',
+    });
+    // Invoice items stay structured (they become line items), never text in notes.
+    expect(statement.transactions[3]).toMatchObject({
       referenceNumber: 'INV-20931',
       items: [
         { description: 'Headphones', quantity: 1, amount: 10999, category: 'Electronics' },
@@ -38,7 +42,7 @@ describe('parseStatementFile', () => {
         { description: 'GST', amount: 1200, category: 'Taxes' },
       ],
     });
-    expect(statement.transactions[2].notes).toBeUndefined();
+    expect(statement.transactions[3].notes).toBeUndefined();
     expect(statement.errors).toEqual([]);
   });
 
@@ -73,7 +77,8 @@ describe('parseStatementFile', () => {
     expect(statement.transactions.map((t) => [t.row, t.date, t.amount, t.type])).toEqual([
       [2, '2026-09-01', 349.5, 'expense'],
       [3, '2026-09-03', 85000, 'income'],
-      [4, '2026-09-05', 12999, 'expense'],
+      [4, '2026-09-10', 15000, 'expense'],
+      [5, '2026-09-05', 12999, 'expense'],
     ]);
   });
 
@@ -311,32 +316,5 @@ describe('card bill and people detection', () => {
     expect(isCardBillPayment('UPI/123/CRED Club/credit card bill')).toBe(true);
     expect(isCardBillPayment('CRED GOLD')).toBe(false);
     expect(isCardBillPayment('Swiggy')).toBe(false);
-  });
-
-  it('suggests a person only when paid repeatedly with different amounts', () => {
-    const line = (description: string, amount: number, type: 'income' | 'expense') =>
-      ({ tx: { description, amount, type, row: amount } }) as never;
-    const people = suggestPeople([
-      {
-        lines: [
-          line('UPI 371158173958/CBIN/Mr RAMKISHOR So/Paym', 5000, 'income'),
-          line('Ramkishor', 6020, 'income'),
-          line('Google', 199, 'expense'),
-          line('Google', 99, 'expense'),
-          line('Anand', 5800, 'income'),
-        ],
-      },
-    ]);
-    expect(people).toEqual([
-      {
-        name: 'RAMKISHOR So',
-        count: 2,
-        net: 11020,
-        rows: [
-          { statement: 0, row: 5000 },
-          { statement: 0, row: 6020 },
-        ],
-      },
-    ]);
   });
 });

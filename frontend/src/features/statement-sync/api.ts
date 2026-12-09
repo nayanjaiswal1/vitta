@@ -17,6 +17,14 @@ export interface StatementTx {
   amount: number;
   type: StatementTxType;
   referenceNumber?: string;
+  /** Category name the AI chose from the user's list; matched by name in the review. */
+  category?: string;
+  /** The user's category the server matched the path to, if any. */
+  categoryId?: string;
+  /** The individual on the other side of a person-to-person payment, as the AI named them. */
+  counterparty?: string;
+  /** lent / borrowed / repaid_to_me / repaid_by_me / gift_or_expense / unknown. */
+  kind?: string;
   notes?: string;
   /** Invoice items; saved as the transaction's line items (never as notes). */
   items?: StatementItem[];
@@ -105,13 +113,6 @@ export interface PreviewStatement {
 export interface SyncPreview {
   fileName: string;
   statements: PreviewStatement[];
-  /** People paid / received from repeatedly: offered a one-to-one split ledger. */
-  people: {
-    name: string;
-    count: number;
-    net: number;
-    rows: { statement: number; row: number }[];
-  }[];
   accounts: { id: string; name: string; type: string }[];
 }
 
@@ -143,6 +144,10 @@ export interface ApplyPayload {
     notes?: string;
     /** One of the user's categories, picked in review or suggested by AI. */
     categoryId?: string;
+    /** The AI's category path when none of the user's categories matched; created on apply. */
+    categoryName?: string;
+    /** A person with no ledger yet; their one-to-one ledger is created on apply. */
+    personName?: string;
     items?: StatementItem[];
     /** Save as a transfer with this account instead of an expense/income. */
     transferAccountId?: string;

@@ -7,16 +7,7 @@ import { useMoney } from '../useSalaryFlow';
 import { monthTransactionsUrl } from '../month';
 import { AmountRow, Panel } from './Panel';
 
-const COLORS = [
-  '#3b82f6',
-  '#fb7185',
-  '#fb923c',
-  '#a855f7',
-  '#60a5fa',
-  '#f43f5e',
-  '#8b5cf6',
-  '#9ca3af',
-];
+const COLORS = [1, 2, 3, 4, 5, 6].map((n) => `hsl(var(--series-${n}))`);
 
 export function ExpenseBreakdown({
   data,
@@ -59,13 +50,13 @@ export function ExpenseBreakdown({
       action={
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList className="h-8">
-            <TabsTrigger value="cat" className="px-2.5 py-1 text-[12px]">
+            <TabsTrigger value="cat" className="px-2.5 py-1 text-xs">
               By Category
             </TabsTrigger>
-            <TabsTrigger value="acct" className="px-2.5 py-1 text-[12px]">
+            <TabsTrigger value="acct" className="px-2.5 py-1 text-xs">
               By Account
             </TabsTrigger>
-            <TabsTrigger value="budget" className="px-2.5 py-1 text-[12px]">
+            <TabsTrigger value="budget" className="px-2.5 py-1 text-xs">
               By Budget
             </TabsTrigger>
           </TabsList>
@@ -73,7 +64,7 @@ export function ExpenseBreakdown({
       }
     >
       {slices.length === 0 ? (
-        <p className="mt-6 text-center text-[13px] text-muted-foreground">No spending this month</p>
+        <p className="mt-6 text-center text-sm text-muted-foreground">No spending this month</p>
       ) : (
         <div className="mt-2 grid flex-1 grid-cols-[repeat(auto-fit,minmax(min(100%,210px),1fr))] items-center gap-3">
           <div className="relative mx-auto h-[170px] w-[170px]">
@@ -95,11 +86,11 @@ export function ExpenseBreakdown({
               </PieChart>
             </ResponsiveContainer>
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <p className="text-[17px] font-bold">{money(data.spent.amount)}</p>
-              <p className="text-[11px] text-muted-foreground">Total Expenses</p>
+              <p className="text-base font-bold">{money(data.spent.amount)}</p>
+              <p className="text-xs text-muted-foreground">Total Expenses</p>
             </div>
           </div>
-          <ul className="space-y-[7px]">
+          <ul className="space-y-2">
             {slices.map((s) => (
               <AmountRow
                 key={s.key}

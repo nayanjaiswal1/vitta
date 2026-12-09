@@ -311,7 +311,7 @@ export default function TransactionDetailDrawer({
                                 <span
                                   key={p.memberId}
                                   title={p.name}
-                                  className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 border-card bg-primary/20 text-[8px] font-medium text-primary"
+                                  className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 border-card bg-primary/20 text-xs font-medium text-primary"
                                 >
                                   {p.name?.charAt(0)?.toUpperCase() || '?'}
                                 </span>

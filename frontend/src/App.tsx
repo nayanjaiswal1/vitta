@@ -1,6 +1,6 @@
 import { LoadingSpinner } from '@/design-system';
-import { Suspense, useEffect } from 'react';
-import { Routes, Route, Navigate, RouteObject } from 'react-router-dom';
+import { Suspense, useEffect, useLayoutEffect } from 'react';
+import { Routes, Route, Navigate, RouteObject, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@stores/authStore';
 import { useSubscriptionSync } from '@/hooks/useSubscriptionSync';
 import { useAuthInit } from '@/hooks/useAuthInit';
@@ -75,6 +75,14 @@ function App() {
 
   // Initialize auth state from httpOnly cookie on app mount
   useAuthInit();
+
+  // The public landing page keeps the pre-shiplog look (frozen tokens in styles/index.css);
+  // every other screen uses the shiplog design tokens.
+  const { pathname } = useLocation();
+  const isLanding = pathname === '/' && !isAuthenticated;
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('legacy-theme', isLanding);
+  }, [isLanding]);
 
   // Handle demo user cleanup when tab/window closes (best effort)
   useEffect(() => {

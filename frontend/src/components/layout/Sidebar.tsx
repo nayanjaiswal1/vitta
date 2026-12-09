@@ -43,7 +43,7 @@ function NavItem({ item }: NavItemProps) {
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
-            <div className="flex cursor-not-allowed items-center gap-3 rounded-[10px] px-3 py-2.5 text-sm font-medium text-muted-foreground/60 opacity-60 transition-colors hover:bg-muted">
+            <div className="flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground/60 opacity-60 transition-colors hover:bg-muted">
               <Icon className="h-[18px] w-[18px] flex-shrink-0" />
               <span className="flex-1 truncate">{item.label}</span>
               <Lock className="h-3 w-3 flex-shrink-0" />
@@ -62,7 +62,7 @@ function NavItem({ item }: NavItemProps) {
       to={item.href}
       end={item.href === '/'}
       className={({ isActive }) =>
-        `flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+        `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
           isActive
             ? 'bg-primary/[0.09] font-semibold text-foreground'
             : 'text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -78,7 +78,7 @@ function NavItem({ item }: NavItemProps) {
           <span className="flex-1 truncate">{item.label}</span>
           {item.badge && (
             <span
-              className={`ml-auto flex-shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+              className={`ml-auto flex-shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${
                 isActive ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground'
               }`}
             >
@@ -100,7 +100,7 @@ function CollapsibleMenuGroup({ group }: CollapsibleMenuGroupProps) {
 
   return (
     <Collapsible.Root open={isOpen} onOpenChange={setIsOpen}>
-      <Collapsible.Trigger className="flex w-full items-center justify-between px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground/80 transition-colors hover:text-foreground">
+      <Collapsible.Trigger className="flex w-full items-center justify-between px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground/80 transition-colors hover:text-foreground">
         <span>{group.label}</span>
         <ChevronDown
           className={`h-4 w-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
@@ -162,7 +162,7 @@ export default function Sidebar() {
         {hasAdminAccess && (
           <div className="mt-1">
             <div className="px-3 pb-1 pt-4">
-              <h3 className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground/80">
+              <h3 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground/80">
                 Admin
               </h3>
             </div>
@@ -198,7 +198,7 @@ export default function Sidebar() {
                   {displayName}
                 </span>
                 {user?.email && (
-                  <span className="block truncate text-[11px] leading-tight text-muted-foreground">
+                  <span className="block truncate text-xs leading-tight text-muted-foreground">
                     {user.email}
                   </span>
                 )}

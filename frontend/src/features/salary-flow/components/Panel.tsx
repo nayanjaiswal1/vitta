@@ -17,7 +17,7 @@ export function Panel({
   return (
     <Card className={cn('flex min-w-0 flex-col p-4', className)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-[15px] font-semibold">{title}</h3>
+        <h3 className="text-base font-semibold">{title}</h3>
         {action}
       </div>
       {children}
@@ -27,7 +27,7 @@ export function Panel({
 
 export function ViewAll({ label = 'View All', onClick }: { label?: string; onClick: () => void }) {
   return (
-    <Button type="button" variant="link" onClick={onClick} className="h-auto p-0 text-[12px]">
+    <Button type="button" variant="link" onClick={onClick} className="h-auto p-0 text-xs">
       {label}
     </Button>
   );
@@ -59,7 +59,7 @@ export function AmountRow({
       )}
     </>
   );
-  const layout = 'flex min-w-0 items-center gap-2 text-[12.5px]';
+  const layout = 'flex min-w-0 items-center gap-2 text-xs';
   return (
     <li className={className}>
       {onClick ? (
@@ -100,10 +100,10 @@ export function FlowTile({
     >
       {icon}
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[12px] text-muted-foreground">{label}</p>
-        <p className="truncate text-[15px] font-bold tabular-nums">{value}</p>
+        <p className="truncate text-xs text-muted-foreground">{label}</p>
+        <p className="truncate text-base font-bold tabular-nums">{value}</p>
       </div>
-      <span className="shrink-0 text-[12px] text-muted-foreground">{pct}%</span>
+      <span className="shrink-0 text-xs text-muted-foreground">{pct}%</span>
     </div>
   );
 }

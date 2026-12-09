@@ -320,7 +320,7 @@ export function TransactionBulkImport({
                 {tx.isSelfTransfer && (
                   <Badge
                     variant="outline"
-                    className="text-[10px] px-1 py-0 h-4 border-primary/20 text-primary bg-primary/10"
+                    className="text-xs px-1 py-0 h-4 border-primary/20 text-primary bg-primary/10"
                   >
                     <ArrowRightLeft className="h-2 w-2 mr-1" />
                     Self-Transfer
@@ -329,7 +329,7 @@ export function TransactionBulkImport({
                 {tx.isDuplicate && (
                   <Badge
                     variant="outline"
-                    className="text-[10px] px-1 py-0 h-4 border-warning/30 text-warning bg-warning/10"
+                    className="text-xs px-1 py-0 h-4 border-warning/30 text-warning bg-warning/10"
                   >
                     <AlertCircle className="h-2 w-2 mr-1" />
                     Duplicate

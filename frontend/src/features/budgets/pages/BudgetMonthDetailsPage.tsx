@@ -175,7 +175,7 @@ export default function BudgetMonthDetailsPage() {
               </span>
             </div>
             <span
-              className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${overallPercentage > 100 ? 'bg-destructive/10 text-destructive' : 'bg-muted text-muted-foreground'}`}
+              className={`px-2 py-0.5 rounded-full text-xs font-bold ${overallPercentage > 100 ? 'bg-destructive/10 text-destructive' : 'bg-muted text-muted-foreground'}`}
             >
               {overallPercentage.toFixed(1)}%
             </span>
@@ -313,7 +313,7 @@ export default function BudgetMonthDetailsPage() {
                       <div className="space-y-3">
                         <div className="flex items-end justify-between">
                           <div>
-                            <p className="text-[10px] text-muted-foreground font-medium mb-0.5 uppercase">
+                            <p className="text-xs text-muted-foreground font-medium mb-0.5 uppercase">
                               Spent
                             </p>
                             <p className="text-base font-bold text-foreground">
@@ -322,7 +322,7 @@ export default function BudgetMonthDetailsPage() {
                             </p>
                           </div>
                           <div className="text-right">
-                            <p className="text-[10px] text-muted-foreground font-medium mb-0.5 uppercase">
+                            <p className="text-xs text-muted-foreground font-medium mb-0.5 uppercase">
                               Limit
                             </p>
                             <p className="text-sm font-semibold text-muted-foreground">
@@ -347,12 +347,12 @@ export default function BudgetMonthDetailsPage() {
                               <CheckCircle2 className="h-3 w-3 text-success" />
                             )}
                             <span
-                              className={`text-[10px] font-medium ${isOverBudget ? 'text-destructive' : 'text-success'}`}
+                              className={`text-xs font-medium ${isOverBudget ? 'text-destructive' : 'text-success'}`}
                             >
                               {isOverBudget ? 'Over' : 'Good'}
                             </span>
                           </div>
-                          <span className="text-[10px] font-medium text-muted-foreground">
+                          <span className="text-xs font-medium text-muted-foreground">
                             {percentage.toFixed(0)}%
                           </span>
                         </div>
@@ -361,7 +361,7 @@ export default function BudgetMonthDetailsPage() {
                       {budget.alertThreshold && (
                         <div className="mt-3 pt-2 border-t border-border flex items-center gap-1.5">
                           <AlertTriangle className="h-3 w-3 text-warning" />
-                          <span className="text-[10px] text-muted-foreground font-medium">
+                          <span className="text-xs text-muted-foreground font-medium">
                             Alert: {budget.alertThreshold}%
                           </span>
                         </div>
@@ -460,7 +460,7 @@ export default function BudgetMonthDetailsPage() {
                                       {getCategoryName(budget.categoryId)}
                                     </p>
                                     <span
-                                      className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${tagColor}`}
+                                      className={`px-1.5 py-0.5 rounded text-xs font-medium ${tagColor}`}
                                     >
                                       {tagLabel}
                                     </span>

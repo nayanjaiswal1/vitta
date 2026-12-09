@@ -95,7 +95,7 @@ export default function RepeatPurchasesPage() {
         isError={query.isError}
         data={query.data}
         onRetry={query.refetch}
-        isEmpty={(d) => !d?.items.length}
+        isEmpty={(d) => !d?.items?.length}
         errorTitle="Failed to load repeat purchases"
         empty={{
           icon: Repeat,

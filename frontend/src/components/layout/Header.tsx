@@ -56,9 +56,7 @@ function Breadcrumb() {
         <span key={crumb.path} className="flex items-center gap-1.5 min-w-0">
           {idx > 0 && <ChevronRight className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />}
           {idx === crumbs.length - 1 ? (
-            <span className="font-semibold text-foreground truncate text-[15px]">
-              {crumb.label}
-            </span>
+            <span className="font-semibold text-foreground truncate text-base">{crumb.label}</span>
           ) : (
             <Link
               to={crumb.path}

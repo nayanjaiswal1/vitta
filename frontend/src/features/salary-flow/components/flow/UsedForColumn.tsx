@@ -10,7 +10,7 @@ export function UsedForColumn({ data }: { data: SalaryFlowData }) {
   return (
     <div className="min-w-0">
       <ColumnHeading title="Used For">
-        <span className="text-[15px] font-bold text-foreground">
+        <span className="text-base font-bold text-foreground">
           {money(data.spent.amount + data.invested.amount)}
         </span>{' '}
         ({usedForPct}%)
@@ -18,25 +18,25 @@ export function UsedForColumn({ data }: { data: SalaryFlowData }) {
       <div className="space-y-2.5">
         <FlowTile
           icon={
-            <span className="rounded-lg bg-rose-500/10 p-2 text-rose-500">
+            <span className="rounded-lg bg-destructive/10 p-2 text-destructive">
               <ShoppingCart className="h-5 w-5" />
             </span>
           }
           label="Expenses"
           value={money(data.spent.amount)}
           pct={data.usedFor.expensesPct}
-          className="bg-rose-500/[0.08]"
+          className="bg-destructive/[0.08]"
         />
         <FlowTile
           icon={
-            <span className="rounded-lg bg-amber-500/15 p-2 text-amber-600">
+            <span className="rounded-lg bg-warning/15 p-2 text-warning">
               <BarChart3 className="h-5 w-5" />
             </span>
           }
           label="Investments"
           value={money(data.invested.amount)}
           pct={data.usedFor.investmentsPct}
-          className="bg-amber-500/[0.1]"
+          className="bg-warning/[0.1]"
         />
       </div>
     </div>

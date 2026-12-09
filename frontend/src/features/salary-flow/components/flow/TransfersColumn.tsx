@@ -4,7 +4,7 @@ import { useMoney } from '../../useSalaryFlow';
 import { FlowTile } from '../Panel';
 import { ColumnHeading } from './ColumnHeading';
 
-const TRANSFER_COLORS = ['#2563eb', '#ea580c', '#be123c', '#7c3aed', '#0d9488'];
+const TRANSFER_COLORS = [1, 2, 5, 4, 3].map((n) => `hsl(var(--series-${n}))`);
 
 export function TransfersColumn({ data }: { data: SalaryFlowData }) {
   const money = useMoney(data.currency);
@@ -15,7 +15,7 @@ export function TransfersColumn({ data }: { data: SalaryFlowData }) {
       </ColumnHeading>
       <div className="space-y-2.5">
         {data.transfers.length === 0 && (
-          <p className="rounded-xl border border-dashed border-border px-3 py-4 text-center text-[12px] text-muted-foreground">
+          <p className="rounded-xl border border-dashed border-border px-3 py-4 text-center text-xs text-muted-foreground">
             No transfers to your other accounts this month
           </p>
         )}

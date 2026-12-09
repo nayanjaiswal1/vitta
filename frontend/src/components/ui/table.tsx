@@ -73,7 +73,7 @@ export const TableHead = React.forwardRef<
 >(({ className = '', ...props }, ref) => (
   <th
     ref={ref}
-    className={`${React.useContext(CompactContext) ? '' : 'h-11 px-4 text-left align-middle text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground [&:has([role=checkbox])]:pr-0'} ${className}`}
+    className={`${React.useContext(CompactContext) ? '' : 'h-11 px-4 text-left align-middle text-xs font-semibold uppercase tracking-widest text-muted-foreground [&:has([role=checkbox])]:pr-0'} ${className}`}
     {...props}
   />
 ));

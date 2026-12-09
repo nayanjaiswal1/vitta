@@ -101,7 +101,7 @@ export function MainTable<T = any>({
         <div className="flex items-center justify-between gap-2 px-4 pt-3.5">
           <div className="flex min-w-0 items-center gap-2">
             {title && (
-              <h3 className="truncate text-[15px] font-semibold tracking-tight text-foreground">
+              <h3 className="truncate text-base font-semibold tracking-tight text-foreground">
                 {title}
                 {subtitle && (
                   <span className="ml-1.5 font-normal text-muted-foreground">{subtitle}</span>
@@ -109,7 +109,7 @@ export function MainTable<T = any>({
               </h3>
             )}
             {badgeCount !== undefined && (
-              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-[11px] font-semibold text-destructive-foreground">
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-xs font-semibold text-destructive-foreground">
                 {badgeCount}
               </span>
             )}
@@ -118,7 +118,7 @@ export function MainTable<T = any>({
             <button
               type="button"
               onClick={headerLink.onClick}
-              className="shrink-0 text-[13px] font-medium text-primary hover:underline"
+              className="shrink-0 text-sm font-medium text-primary hover:underline"
             >
               {headerLink.label}
             </button>
@@ -136,7 +136,7 @@ export function MainTable<T = any>({
                   scope="col"
                   style={col.width ? { width: col.width } : undefined}
                   className={cn(
-                    'whitespace-nowrap px-4 py-2 text-[12px] font-medium text-muted-foreground',
+                    'whitespace-nowrap px-4 py-2 text-xs font-medium text-muted-foreground',
                     alignClass(col.align),
                     col.sortable && 'cursor-pointer select-none hover:text-foreground',
                     col.className,
@@ -248,7 +248,7 @@ export function MainTableAmount({ value, className }: { value: number; className
   return (
     <span
       className={cn(
-        'whitespace-nowrap text-[13px] font-semibold tabular-nums',
+        'whitespace-nowrap text-sm font-semibold tabular-nums',
         isNegative && 'text-destructive',
         isPositive && value > 1000 ? 'text-success' : undefined,
         !isNegative && !isPositive && 'text-foreground',
@@ -261,13 +261,13 @@ export function MainTableAmount({ value, className }: { value: number; className
 }
 
 const CATEGORY_TONES: Record<string, string> = {
-  food: 'bg-rose-500/10 text-rose-600 border-rose-500/20',
-  shopping: 'bg-amber-500/10 text-amber-700 border-amber-500/20',
-  bills: 'bg-blue-500/10 text-blue-700 border-blue-500/20',
+  food: 'bg-destructive/10 text-destructive border-destructive/20',
+  shopping: 'bg-warning/10 text-warning border-warning/20',
+  bills: 'bg-info/10 text-info border-info/20',
   transfer: 'bg-muted text-muted-foreground border-border',
-  income: 'bg-emerald-500/10 text-emerald-700 border-emerald-500/20',
-  transport: 'bg-violet-500/10 text-violet-700 border-violet-500/20',
-  health: 'bg-red-500/10 text-red-600 border-red-500/20',
+  income: 'bg-success/10 text-success border-success/20',
+  transport: 'bg-series-4/10 text-series-4 border-series-4/20',
+  health: 'bg-destructive/10 text-destructive border-destructive/20',
 };
 
 export function MainTableCategoryBadge({ label, icon }: { label: string; icon?: ReactNode }) {
@@ -299,7 +299,7 @@ export function MainTableAction({
         e.stopPropagation();
         onClick?.();
       }}
-      className="h-7 border-primary/40 px-3 text-[12px] font-medium text-primary hover:bg-primary/5"
+      className="h-7 border-primary/40 px-3 text-xs font-medium text-primary hover:bg-primary/5"
     >
       {label}
     </Button>

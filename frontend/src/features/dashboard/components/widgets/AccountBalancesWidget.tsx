@@ -68,7 +68,7 @@ export function AccountBalancesWidget({ accounts = [], config }: Props) {
 
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-foreground truncate">{account.name}</p>
-                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium mt-0.5">
+                    <p className="text-xs text-muted-foreground uppercase tracking-wider font-medium mt-0.5">
                       {account.type}
                     </p>
                   </div>

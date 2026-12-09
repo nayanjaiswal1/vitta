@@ -12,6 +12,7 @@ import {
   Receipt,
   User,
   Calendar,
+  Trash2,
 } from 'lucide-react';
 import { StatusBar } from '@/components/ui/StatusBar';
 import { Badge, Button } from '@/design-system';
@@ -95,6 +96,19 @@ export default function GroupDetailPage() {
     },
     onError: (error: any) => {
       toast.error(error.response?.data?.message || 'Failed to settle up');
+    },
+  });
+
+  // Removes only the group/ledger; transactions already saved in accounts are left alone.
+  const deleteGroupMutation = useMutation({
+    mutationFn: () => groupsApi.delete(id!),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['groups'] });
+      toast.success('Group deleted. Your transactions were not touched.');
+      navigate(basePath);
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'Failed to delete group');
     },
   });
 
@@ -212,6 +226,24 @@ export default function GroupDetailPage() {
           >
             <Settings className="h-4 w-4" />
             {isPerson ? 'Edit' : 'Settings'}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() =>
+              confirm({
+                title: 'Delete group',
+                message: `Delete "${groupData.name}"? Only the group and its split records are removed. Transactions in your accounts are not deleted.`,
+                variant: 'danger',
+                confirmLabel: 'Delete group',
+                onConfirm: async () => {
+                  await deleteGroupMutation.mutateAsync();
+                },
+              })
+            }
+            aria-label="Delete group"
+          >
+            <Trash2 className="h-4 w-4" />
+            Delete
           </Button>
           <Button
             onClick={() => setIsAddExpenseModalOpen(true)}

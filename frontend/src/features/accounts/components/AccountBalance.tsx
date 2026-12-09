@@ -48,10 +48,10 @@ export const AccountBalance = memo<AccountBalanceProps>(
 
     // Design system typography
     const sizeClasses = {
-      sm: 'text-[13px] leading-[18px] font-medium',
-      md: 'text-[14px] leading-[20px] font-semibold',
-      lg: 'text-[18px] leading-[28px] font-semibold',
-      xl: 'text-[24px] leading-[32px] font-semibold',
+      sm: 'text-sm leading-snug font-medium',
+      md: 'text-sm leading-5 font-semibold',
+      lg: 'text-lg leading-7 font-semibold',
+      xl: 'text-2xl leading-8 font-semibold',
     };
 
     // Design system colors (WCAG AA)
@@ -73,7 +73,7 @@ export const AccountBalance = memo<AccountBalanceProps>(
           </div>
           {showTrend && trendPercent !== undefined && (
             <span
-              className={`text-[12px] leading-[16px] font-medium ${
+              className={`text-xs leading-4 font-medium ${
                 trendPercent > 0
                   ? 'text-success'
                   : trendPercent < 0

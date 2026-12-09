@@ -380,7 +380,7 @@ function LegacyConfigDrivenMenu({
         </DropdownMenuTrigger>
         <DropdownMenuContent align={align} className={cn(width, contentClassName)}>
           {label && (
-            <DropdownMenuLabel className="text-[11px] leading-[16px] font-semibold text-muted-foreground uppercase tracking-wide px-2 py-1.5">
+            <DropdownMenuLabel className="text-xs leading-4 font-semibold text-muted-foreground uppercase tracking-wide px-2 py-1.5">
               {label}
             </DropdownMenuLabel>
           )}
@@ -402,7 +402,7 @@ function LegacyConfigDrivenMenu({
                   )}
                   strokeWidth={2}
                 />
-                <span className={cn(textSizeClasses[size], 'leading-[20px] font-medium')}>
+                <span className={cn(textSizeClasses[size], 'leading-5 font-medium')}>
                   {action.label}
                 </span>
               </DropdownMenuItem>

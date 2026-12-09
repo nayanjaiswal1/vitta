@@ -131,12 +131,12 @@ function CategoryChildRow({
         </span>
 
         {stat && (
-          <span className="flex-shrink-0 whitespace-nowrap text-[11px] text-muted-foreground">
+          <span className="flex-shrink-0 whitespace-nowrap text-xs text-muted-foreground">
             {transactionCount} txn · {stat.percentage.toFixed(1)}%
           </span>
         )}
         {stat && stat.amount > 0 && (
-          <span className="flex-shrink-0 whitespace-nowrap font-mono text-[11px] font-semibold text-foreground">
+          <span className="flex-shrink-0 whitespace-nowrap font-mono text-xs font-semibold text-foreground">
             {format(stat.amount)}
           </span>
         )}

@@ -47,6 +47,14 @@ function dataWidget(
   };
 }
 
+/** Whether the Salary Flow widgets have anything to draw yet (they draw nothing until then). */
+export function useSalaryFlowStatus(): 'loading' | 'error' | 'no-account' | 'ready' {
+  const { data, isLoading, isError } = useSalaryFlowView();
+  if (isLoading) return 'loading';
+  if (isError || !data) return 'error';
+  return hasSalaryAccount(data) ? 'ready' : 'no-account';
+}
+
 /** The month the dashboard filter is on, so non-salary widgets can follow it. */
 export const useDashboardMonth = () => useSalaryFlowView().month;
 
@@ -89,7 +97,7 @@ export function SalaryFlowHeaderWidget() {
 export const SalaryStatsWidget = dataWidget((data, month) => (
   <div className="min-w-0 space-y-3">
     {data.salaryReceived === 0 && (
-      <p className="rounded-lg border border-warning/40 bg-warning/5 px-3 py-2 text-[13px]">
+      <p className="rounded-lg border border-warning/40 bg-warning/5 px-3 py-2 text-sm">
         No income on {data.salaryAccount.name} in {format(toDate(month), 'MMMM yyyy')}. Pick another
         month or the account your salary is paid into.
       </p>

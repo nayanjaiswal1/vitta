@@ -84,7 +84,7 @@ export class StatementUploadsService {
     const ext = file.originalname.toLowerCase().split('.').pop() ?? '';
     if (SHEET_EXTENSIONS.includes(ext)) return parseStatementFile(file.buffer, file.originalname);
 
-    const { prompt } = await this.statementSyncService.getKit(userId);
+    const { prompt } = await this.statementSyncService.getKit();
     let reply: string;
     if (ext === 'pdf' || file.mimetype === 'application/pdf') {
       const text = (await this.pdfText(userId, file.buffer, passwords)).trim();

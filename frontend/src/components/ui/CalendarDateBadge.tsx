@@ -12,7 +12,7 @@ export function CalendarDateBadge({ date }: { date: string | Date }) {
     >
       <span
         aria-hidden="true"
-        className="bg-primary py-0.5 text-center text-[10px] font-bold leading-tight text-primary-foreground"
+        className="bg-primary py-0.5 text-center text-xs font-bold leading-tight text-primary-foreground"
       >
         {month}
       </span>

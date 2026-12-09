@@ -29,11 +29,11 @@ export function AccountRow({ account, onClick, actions }: AccountRowProps) {
           <AccountIcon account={account} size="sm" />
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[14px] font-semibold text-muted-foreground group-hover:text-primary transition-colors">
+              <span className="text-sm font-semibold text-muted-foreground group-hover:text-primary transition-colors">
                 {account.name}
               </span>
               {isArchived ? (
-                <span className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide rounded border border-border bg-muted/30 text-muted-foreground">
+                <span className="inline-flex items-center px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wide rounded border border-border bg-muted/30 text-muted-foreground">
                   Archived
                 </span>
               ) : isCash ? null : (
@@ -57,13 +57,13 @@ export function AccountRow({ account, onClick, actions }: AccountRowProps) {
                 </TooltipProvider>
               )}
             </div>
-            {subtitle && <div className="text-[12px] text-muted-foreground mt-0.5">{subtitle}</div>}
+            {subtitle && <div className="text-xs text-muted-foreground mt-0.5">{subtitle}</div>}
           </div>
         </div>
       </td>
       <td className="px-4 py-2.5">
         <span
-          className={`text-[14px] font-bold ${Number(account.balance) < 0 ? 'text-destructive' : 'text-muted-foreground'}`}
+          className={`text-sm font-bold ${Number(account.balance) < 0 ? 'text-destructive' : 'text-muted-foreground'}`}
         >
           {formatLocale(Number(account.balance), account.currency as CurrencyCode | undefined)}
         </span>

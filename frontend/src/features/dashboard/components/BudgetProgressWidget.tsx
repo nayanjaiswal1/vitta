@@ -120,7 +120,7 @@ export function BudgetProgressWidget({ budgets, onViewAll }: Props) {
         )}
       </div>
 
-      <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+      <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1">
           <span className="h-2.5 w-0.5 bg-foreground" />
           Even pace today

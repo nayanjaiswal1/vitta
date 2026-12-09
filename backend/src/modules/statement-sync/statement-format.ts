@@ -1,6 +1,5 @@
 import * as xlsx from 'xlsx';
 import { LineItemDraft, MAX_LINE_ITEMS, readLineItems, round2 } from '../transactions/line-items';
-import { MONEY_RULES } from '../transactions/money-rules';
 
 /**
  * The one definition of the statement-sync file format. The parser, the downloadable
@@ -43,6 +42,14 @@ export interface StatementTx {
   amount: number; // always positive
   type: StatementTxType;
   referenceNumber?: string;
+  /** The AI's category as a path ("Parent > Child"); matched to the user's categories by the server. */
+  category?: string;
+  /** The user's category this path matched, when it matched one; unmatched paths are created on apply. */
+  categoryId?: string;
+  /** The individual on the other side of a person-to-person payment. */
+  counterparty?: string;
+  /** lent / borrowed / repaid_to_me / repaid_by_me / gift_or_expense / unknown. */
+  kind?: string;
   /** Free text that isn't an item (items go in `items`). */
   notes?: string;
   /** Invoice/receipt items; saved as the transaction's line items, fitted to `amount`. */
@@ -80,17 +87,6 @@ export const isCardPayment = (description: string) =>
 export const isCardBillPayment = (description: string) =>
   /\bcred\b(?!\s*(gold|mint|jar))/i.test(description) ||
   /\b(credit\s*card|cc)\s*(bill|payment|pmt)\b|\bcard\s*bill\b/i.test(description);
-
-const NOT_A_PERSON =
-  /\b(google|amazon|swiggy|zomato|netflix|cred|groww|zerodha|uber|ola|flipkart|paytm|phonepe|upi|credit|debit|ltd|limited|pvt|bank|charges?|gst|interest|salary|emi|mandate|recharge|jio|airtel|neft|imps|rtgs|ach|shop|store|mart|dairy|medical|pharmacy|fuel|petrol)\b/i;
-
-/** The person on a UPI/plain line ("UPI 123/CBIN/Mr RAMKISHOR SO/Paym", "Ramkishor"), else null. */
-export function personOf(description: string): string | null {
-  const upi = description.match(/^UPI[\s/-]*\d+[\s/]+[A-Za-z]{3,5}[\s/]+([^/]+)/i);
-  const name = (upi ? upi[1] : description).replace(/^(mr|mrs|ms|shri|smt)\.?\s+/i, '').trim();
-  if (!/^[A-Za-z][A-Za-z .'-]{2,40}$/.test(name) || NOT_A_PERSON.test(name)) return null;
-  return name.split(/\s+/).length <= 3 ? name : null;
-}
 
 /** Money in on a card that isn't the bill payment: saved as a refund (negative expense). */
 export const isCardRefund = (
@@ -135,15 +131,31 @@ export const JSON_TEMPLATE = {
         {
           date: '2026-09-01',
           time: '20:14',
-          description: 'UPI/SWIGGY/412345678901',
+          description: 'Swiggy',
           amount: 349.5,
           type: 'expense',
           referenceNumber: '412345678901',
+          category: 'Food & Dining > Restaurants',
         },
-        { date: '2026-09-03', description: 'SALARY SEP', amount: 85000, type: 'income' },
+        {
+          date: '2026-09-03',
+          description: 'Acme Technologies salary',
+          amount: 85000,
+          type: 'income',
+          category: 'Salary',
+        },
+        {
+          date: '2026-09-10',
+          description: 'Asha Verma',
+          amount: 15000,
+          type: 'expense',
+          counterparty: 'Asha Verma',
+          kind: 'lent',
+          referenceNumber: '400000000001',
+        },
         {
           date: '2026-09-05',
-          description: 'Croma - invoice',
+          description: 'Croma',
           amount: 12999,
           type: 'expense',
           referenceNumber: 'INV-20931',
@@ -156,6 +168,7 @@ export const JSON_TEMPLATE = {
       ],
     },
   ],
+  people: [{ name: 'Asha Verma', net: 10000, note: 'I lent 15000, they repaid 5000' }],
 };
 
 export function buildTemplateWorkbook(): Buffer {
@@ -189,62 +202,42 @@ export function buildTemplateWorkbook(): Buffer {
   return xlsx.write(book, { type: 'buffer', bookType: 'xlsx' });
 }
 
-export function buildPrompt(
-  accounts: { name: string; accountNumberLast4?: string | null; bankName?: string | null }[],
-  categoryNames: string[] = [],
-): string {
-  const accountList = accounts.length
-    ? accounts
-        .map(
-          (a) =>
-            `- ${a.name}${a.bankName ? ` (${a.bankName})` : ''}${a.accountNumberLast4 ? `, ending ${a.accountNumberLast4}` : ''}`,
-        )
-        .join('\n')
-    : '- (none yet)';
+export function buildPrompt(): string {
+  return `Convert the attached financial document(s) (bank/card statements, invoices, bills, receipts, payment screenshots, UPI/wallet histories, salary slips) into JSON for my finance app. Password for protected files: <PASSWORD>
 
-  return `Convert the attached financial document(s) into JSON for my finance app. They can be any mix of:
-bank or credit card statements, invoices, bills, receipts, payment screenshots, UPI/wallet histories, salary slips.
+Return ONLY valid JSON (no fences, comments or other text), exactly this shape:
+${JSON.stringify(JSON_TEMPLATE)}
 
-Return ONLY valid JSON (no markdown fences, no comments, no text before or after) with exactly this shape:
-${JSON.stringify(JSON_TEMPLATE, null, 2)}
+ACCOUNTS
+1. One "statements" entry per account (bank, card, wallet, loan...); several documents of one account go in one entry.
+2. account.name: the account as the document names it, e.g. "HDFC Savings", "ICICI Credit Card" (bank + kind, no account numbers). My app matches it to my existing accounts (by name, last 4 digits and bank) or creates it, so give accountNumberLast4 and bankName whenever printed and use the same name for the same account everywhere.
+3. type (matters for new accounts): ${NEW_ACCOUNT_TYPES.join('|')} (card = credit card). currency: 3-letter code. openingBalance, closingBalance (negative if owed on a card), closingDate (YYYY-MM-DD, usually statement end): only if printed.
+4. UPI Lite: payments marked "UPI Lite", and small UPI-app payments that appear in the UPI app history but NOT in the linked bank's statement, go in their own wallet entry named "UPI Lite". Only the bank's "UPI Lite load/add money/top-up" line stays on the bank account (description "UPI Lite load"). Don't comment on it; just do it.
 
-Accounts:
-1. One entry in "statements" per account (bank account, card, wallet, loan...). Several documents for the same account go into one entry.
-2. account.name: use EXACTLY one of my account names below when the document belongs to it. If it is an account I don't have yet, use a clear new name (e.g. "ICICI Credit Card") — I can create it on import.
-3. account.accountNumberLast4: last 4 digits of the account/card number if printed. account.bankName: the bank/issuer if known.
-4. account.type (only matters for a new account): one of ${NEW_ACCOUNT_TYPES.map((t) => `"${t}"`).join(', ')} ("card" = credit card).
-   account.currency: 3-letter code (e.g. "INR", "USD"). account.openingBalance: the statement's opening balance as a number, if printed (negative if it is an amount owed on a card).
-   account.closingBalance: the closing/available balance printed on the statement (negative if owed on a card), and account.closingDate: the date it is for (YYYY-MM-DD, usually the statement end date). Omit both if not printed.
-   UPI Lite: payments marked "UPI Lite" (in a UPI app history or a UPI Lite statement) are their own entry with account.type "wallet" and account.name "UPI Lite" (or my UPI Lite account's name below), even though the linked bank's account number is printed on them. Only the bank's "UPI Lite load / add money / top-up" line stays on the bank account.
+INVOICES, BILLS, RECEIPTS
+5. Each is ONE transaction (grand total), type "expense" ("income" for an invoice I issued and got paid), under the account that paid it (card last 4, UPI app, bank shown); payer not shown → account "Unassigned".
+6. description = merchant/vendor; referenceNumber = invoice/bill/order number.
+7. items: every line as {description, quantity, amount (line total), category}; taxes, delivery, service charges are their own items; category per item (may differ).
+8. Same purchase on a receipt and a statement: include once, on the statement's account, with invoice number and items.
 
-Invoices, bills and receipts:
-5. Each invoice/bill/receipt is ONE transaction (its grand total), type "expense" (or "income" for an invoice I issued and got paid).
-6. Put it under the account that paid it (a card's last 4 digits, UPI app, bank shown on the receipt). If the payer isn't shown, use account.name "Unassigned" — I'll pick the account.
-7. description: the merchant/vendor name. referenceNumber: the invoice/bill/order number.
-8. items: every line of the invoice as { description, quantity, amount (the line total), category }. Put taxes, delivery and service charges as their own items. Do NOT describe items in notes.
-   category: EXACTLY one of my categories below that fits the item best; omit it if none fits. Different items of one invoice can have different categories.
-9. If the same purchase appears on both a receipt and a statement, include it once — on the statement's account, with the invoice number and items.
+TRANSACTIONS
+9. date YYYY-MM-DD (transaction date, not posting date); time HH:MM 24h only if printed; amount positive number, no symbols/separators.
+10. type "expense" = money left (purchase, debit, fee, interest, EMI, withdrawal, transfer out); "income" = money came in (credit, salary, refund, cashback, transfer in, card payment received). Read direction from the debit/credit column or balance change; never guess. The app derives transfers/refunds itself, so keep the telling words:
+ - Card bill payment: card side (income) keeps "Paid via UPI"/"BBPS"/"Payment received"; bank side (expense) = "Credit card bill payment - <card name last4> [via CRED]". A bank line paying via CRED/CRED Club/UPI to CRED is a card bill, never just "CRED". Only "CRED Gold"/"CRED Mint"/"Jar" are investments.
+ - Investment (SIP, mutual fund, broker, FD/RD, PPF, NPS, gold): description = platform/fund ("Groww", "Zerodha", "HDFC MF SIP", "SBI FD").
+ - Dividend/interest credit: income, description = payer ("ITC dividend", "SBI FD interest").
+ - Refund/cashback/cancelled order: income, description = the SAME merchant as the purchase; never net it against the purchase.
+ - Own-account transfers: "Transfer to <account name>" (expense) / "Transfer from <account name>" (income); "Self transfer" if unsure of the other account.
+11. description = merchant/payee only: no fee/tax breakdowns; no UPI ids unless payee unknown (then "UPI/<handle>"); never invent names from handles. Use the recognisable merchant, not the legal entity ("Zepto", "DMart"). Marketplace (Amazon, Flipkart, Meesho): name the item if known ("Amazon - USB cable"), else "Amazon purchase". Shops, apps, brands, companies, brokers, clearing houses, government bodies and gateways are merchants, never people. referenceNumber = UPI/UTR/cheque/reference/invoice no. if printed, else omit.
+12. Include every transaction exactly once. No opening/closing balance, total, subtotal or summary rows; never split one invoice into several transactions.
+13. Never invent data: omit unreadable fields.
 
-Transactions:
-10. date: YYYY-MM-DD (the transaction date, not the posting date if both exist). time: HH:MM (24-hour) if the line prints a time, else omit.
-11. amount: positive number only, no currency symbol or thousands separators.
-12. type: "expense" when money left the account (purchase, debit, fee, interest, EMI, withdrawal, transfer out).
-    "income" when money came in (credit, salary, refund, cashback, transfer in, payment received on a credit card).
-    The app turns these into transfers/refunds itself, so keep the words that tell them apart:
-    - A credit card bill payment: keep "Paid via UPI" / "BBPS" / "Payment received" in the description, on the card (income) and on the bank (expense, e.g. "Credit card bill payment").
-    - A bank line that pays a credit card bill, including through CRED ("CRED", "CRED Club", "UPI to CRED"), is the bank side of that bill: type "expense", description "Credit card bill payment" plus the card name if printed (e.g. "Credit card bill payment - ICICI 7005 via CRED"). Never describe it as just "CRED" and never as CRED Gold/Mint. Only "CRED Gold" / "CRED Mint" / "Jar" are investments.
-    - A payment to or from a person (a UPI line naming an individual, not a shop): description = just the person's name, e.g. "Ramkishor" (drop the UPI id, bank code and "Mr/Mrs"), type "income" if money came in and "expense" if it went out — read it from the debit/credit column or the balance change, never guess. Use the same spelling for the same person on every line.
-    - Money put into an investment (SIP, mutual fund, stocks/broker, FD/RD, PPF, NPS, gold): description = the platform or fund (e.g. "Zerodha", "HDFC MF SIP", "SBI FD") so it can be moved to that investment account.
-    - A dividend or interest credit: type "income", description = who paid it (e.g. "ITC dividend", "SBI FD interest").
-    - A refund, cashback or cancelled order: description = the SAME merchant name as the purchase (e.g. "Meesho"), type "income". Never merge it into or net it against the purchase.
-13. ${MONEY_RULES.fees} ${MONEY_RULES.merchants} referenceNumber: UPI/UTR/cheque/reference/invoice number if printed, else omit.
-14. Include every transaction exactly once. Do NOT add opening/closing balance lines, totals, subtotals or summary rows as transactions, and never split one invoice into several transactions (its lines go in items).
-15. Never invent data: if a value is unreadable, omit that field rather than guess.
+CATEGORIES
+14. Every transaction (and invoice item) gets "category": a path of at most two levels, "Parent > Child", by what the merchant sells, not its name. Use ordinary personal-finance names and the SAME path for the same kind of spend every time, e.g. "Food & Dining > Restaurants", "Food & Dining > Groceries", "Transport > Fuel", "Transport > Taxi & Rideshare", "Bills & Utilities > Electricity", "Health > Pharmacy", "Shopping > Electronics", "Entertainment > Subscriptions", "Bank Charges", "Taxes", "Salary", "Interest". My app matches each path to my categories, or creates the missing ones, so you never need my list. Omit category for person-to-person payments, own-account transfers, card bill payments, investments and unidentifiable payees.
 
-My accounts:
-${accountList}
-
-My categories: ${categoryNames.length ? categoryNames.join(', ') : '(none yet — omit category)'}`;
+PEOPLE (lend/borrow)
+15. For every payment to/from an individual set "counterparty" (name spelled identically on every line; drop UPI id, bank code, Mr/Mrs) and "kind": lent (I gave, expect back; expense) | borrowed (I received, must return; income) | repaid_to_me (income) | repaid_by_me (expense) | gift_or_expense (no return expected: family support, rent, shared bill) | unknown (unclear — use it rather than guess). Decide from the pattern across ALL documents: money out to someone who later sends money back = lent + repaid_to_me; the reverse = borrowed + repaid_by_me. Money lent or repaid is neither income nor spending: the app files it in that person's ledger, so never give it a category.
+16. Add top-level "people": one {name, net, note} per counterparty whose kind isn't gift_or_expense. net is POSITIVE if they owe me, NEGATIVE if I owe them; note = one-line math.`;
 }
 
 export function parseStatementFile(buffer: Buffer, fileName: string): ParsedStatement[] {
@@ -346,6 +339,9 @@ function parseJson(buffer: Buffer): ParsedStatement[] {
         amount: tx.amount,
         type: tx.type,
         reference: tx.referenceNumber,
+        category: tx.category,
+        counterparty: tx.counterparty,
+        kind: tx.kind,
         notes: tx.notes,
         items: tx.items,
       });
@@ -399,6 +395,7 @@ function parseSheet(buffer: Buffer): ParsedStatement[] {
       amount: split ? (debit ?? credit) : r.amount,
       type: split ? (debit ? 'expense' : 'income') : r.type,
       reference: r.reference ?? r.referencenumber,
+      category: r.category,
       notes: r.notes,
     });
     // A running "balance" column: the latest dated row's balance is the closing balance
@@ -474,6 +471,9 @@ function addRow(
   statement: ParsedStatement,
   row: number,
   raw: Record<'date' | 'description' | 'amount' | 'type' | 'reference' | 'notes', unknown> & {
+    category?: unknown;
+    counterparty?: unknown;
+    kind?: unknown;
     time?: unknown;
     items?: unknown;
   },
@@ -515,6 +515,9 @@ function addRow(
     amount: round2(Math.abs(signed!)),
     type: type!,
     referenceNumber: text(raw.reference, 120),
+    ...(text(raw.category, 100) && { category: text(raw.category, 100) }),
+    ...(text(raw.counterparty, 120) && { counterparty: text(raw.counterparty, 120) }),
+    ...(text(raw.kind, 30) && { kind: text(raw.kind, 30) }),
     ...(Array.isArray(raw.items) && raw.items.length && { items: readLineItems(raw.items) }),
   });
 }

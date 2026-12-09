@@ -15,7 +15,7 @@ export function SalaryStatCards({ data }: { data: SalaryFlowData }) {
   const cards = [
     {
       icon: Briefcase,
-      iconWrap: 'bg-emerald-500/10 text-emerald-600',
+      iconWrap: 'bg-success/10 text-success',
       label: 'Salary Received',
       value: money(data.salaryReceived),
       sub: credit
@@ -25,21 +25,21 @@ export function SalaryStatCards({ data }: { data: SalaryFlowData }) {
     },
     {
       icon: ArrowLeftRight,
-      iconWrap: 'bg-blue-500/10 text-blue-600',
+      iconWrap: 'bg-info/10 text-info',
       label: 'Transferred to Other Accounts',
       value: money(data.transferred.amount),
       sub: ofSalary(data.transferred.pct),
     },
     {
       icon: ShoppingCart,
-      iconWrap: 'bg-rose-500/10 text-rose-500',
+      iconWrap: 'bg-destructive/10 text-destructive',
       label: 'Total Spent',
       value: money(data.spent.amount),
       sub: ofSalary(data.spent.pct),
     },
     {
       icon: BarChart3,
-      iconWrap: 'bg-blue-500/10 text-blue-600',
+      iconWrap: 'bg-info/10 text-info',
       label: 'Invested',
       value: money(data.invested.amount),
       sub: ofSalary(data.invested.pct),
@@ -55,17 +55,15 @@ export function SalaryStatCards({ data }: { data: SalaryFlowData }) {
             <c.icon className="h-5 w-5" />
           </span>
           <div className="min-w-0">
-            <p className="truncate text-[11px] text-muted-foreground">{c.label}</p>
-            <p className="truncate text-[19px] font-bold tracking-tight text-foreground">
-              {c.value}
-            </p>
-            <p className="text-[11px] text-muted-foreground">{c.sub}</p>
+            <p className="truncate text-xs text-muted-foreground">{c.label}</p>
+            <p className="truncate text-lg font-bold tracking-tight text-foreground">{c.value}</p>
+            <p className="text-xs text-muted-foreground">{c.sub}</p>
             {c.onView && (
               <Button
                 type="button"
                 variant="link"
                 onClick={c.onView}
-                className="mt-0.5 h-auto p-0 text-[12px]"
+                className="mt-0.5 h-auto p-0 text-xs"
               >
                 View Transaction
               </Button>

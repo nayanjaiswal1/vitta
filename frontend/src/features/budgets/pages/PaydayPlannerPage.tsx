@@ -542,9 +542,7 @@ export default function PaydayPlannerPage() {
                   <div className="bg-muted rounded-lg p-2 text-center">
                     <p className="text-xs text-muted-foreground">Emergency (30%)</p>
                     <p className="font-semibold">{inr(emergency)}</p>
-                    <p className="text-[10px] text-muted-foreground">
-                      target {inr(emergencyTarget)}
-                    </p>
+                    <p className="text-xs text-muted-foreground">target {inr(emergencyTarget)}</p>
                   </div>
                   <div className="bg-muted rounded-lg p-2 text-center">
                     <p className="text-xs text-muted-foreground">Liquid (15%)</p>

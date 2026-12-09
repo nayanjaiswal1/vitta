@@ -48,9 +48,9 @@ export class StatementSyncController {
   ) {}
 
   @Get('kit')
-  @ApiOperation({ summary: 'AI prompt (personalised with the user’s accounts) and JSON template' })
-  getKit(@CurrentUser('id') userId: string) {
-    return this.statementSyncService.getKit(userId);
+  @ApiOperation({ summary: 'AI prompt and JSON template' })
+  getKit() {
+    return this.statementSyncService.getKit();
   }
 
   @Get('template.xlsx')

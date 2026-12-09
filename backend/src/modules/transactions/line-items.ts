@@ -25,8 +25,8 @@ export const CHARGES_LINE = 'Tax & other charges';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const round2 = (n: number) => Math.round(n * 100) / 100;
-const normalizeName = (name: string) =>
-  name
+export const normalizeName = (name: string) =>
+  (name.split('>').pop() ?? name) // a category path ("Food > Dining") matches by its last level
     .toLowerCase()
     .replace(/&/g, 'and')
     .replace(/[^a-z0-9]+/g, '');

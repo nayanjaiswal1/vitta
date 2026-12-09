@@ -219,11 +219,11 @@ export default function AccountDetailPage() {
                     <h1 className="text-lg font-bold tracking-tight text-primary-foreground leading-none">
                       {account.name}
                     </h1>
-                    <span className="capitalize px-2 py-0.5 rounded-full bg-primary-foreground/20 border border-primary-foreground/30 text-primary-foreground text-[11px] font-semibold tracking-wide">
+                    <span className="capitalize px-2 py-0.5 rounded-full bg-primary-foreground/20 border border-primary-foreground/30 text-primary-foreground text-xs font-semibold tracking-wide">
                       {account.type}
                     </span>
                     {isArchived && (
-                      <span className="px-2 py-0.5 rounded-full bg-warning/20 border border-warning/40 text-primary-foreground text-[11px] font-semibold tracking-wide">
+                      <span className="px-2 py-0.5 rounded-full bg-warning/20 border border-warning/40 text-primary-foreground text-xs font-semibold tracking-wide">
                         Archived
                       </span>
                     )}
@@ -239,7 +239,7 @@ export default function AccountDetailPage() {
 
               {/* Right: Balance */}
               <div className="flex flex-col items-start sm:items-end flex-shrink-0">
-                <p className="text-[10px] text-primary-foreground/70 font-semibold uppercase tracking-widest mb-1">
+                <p className="text-xs text-primary-foreground/70 font-semibold uppercase tracking-widest mb-1">
                   Current Balance
                 </p>
                 {isEditingBalance ? (
@@ -331,7 +331,7 @@ export default function AccountDetailPage() {
                   </p>
                 )}
                 {account.lastReconciledAt && !isEditingBalance && (
-                  <p className="text-[10px] text-primary-foreground/70 mt-1">
+                  <p className="text-xs text-primary-foreground/70 mt-1">
                     Updated {new Date(account.lastReconciledAt).toLocaleDateString()}
                   </p>
                 )}

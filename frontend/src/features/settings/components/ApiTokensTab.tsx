@@ -108,7 +108,7 @@ export default function ApiTokensTab() {
         title="Tokens"
         description={
           <>
-            Send as the <code className="rounded bg-muted px-1 text-[11px]">x-agent-api-key</code>{' '}
+            Send as the <code className="rounded bg-muted px-1 text-xs">x-agent-api-key</code>{' '}
             header from Claude Desktop, OpenClaw or any MCP tool.
             {stats && ` ${stats.total} total · ${stats.active} active · ${stats.expired} expired.`}
           </>
@@ -158,7 +158,7 @@ export default function ApiTokensTab() {
                         <Badge
                           key={scope}
                           variant="muted"
-                          className="shrink-0 px-1.5 py-0 text-[10px] font-normal capitalize"
+                          className="shrink-0 px-1.5 py-0 text-xs font-normal capitalize"
                         >
                           {scope}
                         </Badge>

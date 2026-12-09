@@ -57,7 +57,7 @@ export const AccountStackedView = memo<AccountStackedViewProps>(({ accounts, act
                 <div className="flex items-center gap-2">
                   <h3 className="truncate text-sm font-semibold text-foreground">{account.name}</h3>
                   {isArchived && (
-                    <span className="rounded border border-border bg-muted/30 px-1 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    <span className="rounded border border-border bg-muted/30 px-1 py-0.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                       Archived
                     </span>
                   )}

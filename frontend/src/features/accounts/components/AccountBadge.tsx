@@ -16,7 +16,7 @@ export function AccountBadge({ type }: { type: AccountType }) {
   return (
     <Badge
       variant={TYPE_VARIANT[type.toLowerCase()] ?? 'muted'}
-      className="text-[10px] font-semibold uppercase tracking-wide"
+      className="text-xs font-semibold uppercase tracking-wide"
     >
       {type.replace(/_/g, ' ')}
     </Badge>

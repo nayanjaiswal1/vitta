@@ -13,7 +13,12 @@ export const analyticsApi = {
   getAccountHistory: (accountId: string, params: any): ApiResponse<any[]> =>
     api.get(`/analytics/account-history/${accountId}`, { params }),
   getNetWorth: (): ApiResponse<any> => api.get('/analytics/net-worth'),
-  getRepeatPurchases: (): ApiResponse<RepeatPurchases> => api.get('/analytics/repeat-purchases'),
+  // The client's interceptor collapses a one-array payload ({currency, items}) to the bare array,
+  // so put the object back before the page reads `.items`.
+  getRepeatPurchases: async (): Promise<RepeatPurchases> => {
+    const res: any = await api.get('/analytics/repeat-purchases');
+    return Array.isArray(res) ? { currency: '', items: res } : res;
+  },
   getSalaryFlow: (params: { month?: string; accountId?: string }): ApiResponse<SalaryFlow> =>
     api.get('/analytics/salary-flow', { params }),
 };

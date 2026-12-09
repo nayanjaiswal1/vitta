@@ -44,7 +44,12 @@ import { NetWorthTrackerWidget } from '../components/widgets/NetWorthTrackerWidg
 import { RecentTransactionsWidget } from '../components/RecentTransactionsWidget';
 import { BudgetProgressWidget } from '../components/BudgetProgressWidget';
 import { toDate } from '../../salary-flow/month';
-import { SalaryFlowPicker, useDashboardMonth } from '../../salary-flow/widgets/SalaryFlowWidgets';
+import {
+  SalaryFlowHeaderWidget,
+  SalaryFlowPicker,
+  useDashboardMonth,
+  useSalaryFlowStatus,
+} from '../../salary-flow/widgets/SalaryFlowWidgets';
 
 // Types with no renderer below (they drew empty cards) or already shown by Salary Flow above.
 const HIDDEN_WIDGET_TYPES = new Set([
@@ -91,6 +96,20 @@ export default function DashboardPage() {
           all.findIndex((x) => x.type === w.type) === i,
       ),
     [layout.visibleWidgets],
+  );
+
+  // Salary Flow widgets draw nothing until a salary account has data, which used to leave blank
+  // cells and gaps in the grid. Outside customize mode they wait; one status card (loading /
+  // error / no salary account) stands in for all of them.
+  const salaryStatus = useSalaryFlowStatus();
+  const isSalary = (type: string) => type.startsWith('salary-');
+  const salaryWaiting = salaryStatus !== 'ready' && visibleWidgets.some((w) => isSalary(w.type));
+  const gridWidgets = useMemo(
+    () =>
+      salaryStatus === 'ready' || modal.isCustomizing
+        ? visibleWidgets
+        : visibleWidgets.filter((w) => !isSalary(w.type)),
+    [visibleWidgets, salaryStatus, modal.isCustomizing],
   );
 
   // Only enable drag sensors when in customizing mode
@@ -313,6 +332,15 @@ export default function DashboardPage() {
     }
   };
 
+  const renderContent = (widget: WidgetConfig) =>
+    modal.isCustomizing && isSalary(widget.type) && salaryStatus !== 'ready' ? (
+      <p className="flex min-h-24 items-center justify-center p-4 text-center text-sm text-muted-foreground">
+        Appears once a salary account has data
+      </p>
+    ) : (
+      renderWidget(widget)
+    );
+
   const currentHour = new Date().getHours();
   const greeting =
     currentHour < 12 ? 'Good morning' : currentHour < 18 ? 'Good afternoon' : 'Good evening';
@@ -349,6 +377,12 @@ export default function DashboardPage() {
         </span>
       </div>
 
+      {salaryWaiting && !modal.isCustomizing && (
+        <div className="min-w-0 rounded-card border border-border bg-card p-4 shadow-card">
+          <SalaryFlowHeaderWidget />
+        </div>
+      )}
+
       {/* Customizable Widget Grid */}
       {modal.isCustomizing ? (
         <DndContext
@@ -358,13 +392,13 @@ export default function DashboardPage() {
           onDragEnd={handleDragEnd}
           onDragCancel={handleDragCancel}
         >
-          <SortableContext items={visibleWidgets.map((w) => w.id)} strategy={rectSortingStrategy}>
+          <SortableContext items={gridWidgets.map((w) => w.id)} strategy={rectSortingStrategy}>
             <div
               className={`grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 ${
                 isDragging ? 'cursor-grabbing' : ''
               }`}
             >
-              {visibleWidgets.map((widget) => (
+              {gridWidgets.map((widget) => (
                 <div key={widget.id} className={`h-full min-w-0 ${getSizeClass(widget.size)}`}>
                   <WidgetWrapper
                     widget={widget}
@@ -373,7 +407,7 @@ export default function DashboardPage() {
                     onConfigure={() => setModal((prev) => ({ ...prev, configWidget: widget }))}
                     onToggleVisibility={() => handleToggleVisibility(widget.id)}
                   >
-                    {renderWidget(widget)}
+                    {renderContent(widget)}
                   </WidgetWrapper>
                 </div>
               ))}
@@ -382,7 +416,7 @@ export default function DashboardPage() {
         </DndContext>
       ) : (
         <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-          {visibleWidgets.map((widget) => (
+          {gridWidgets.map((widget) => (
             <div key={widget.id} className={`h-full min-w-0 ${getSizeClass(widget.size)}`}>
               <WidgetWrapper
                 widget={widget}
@@ -391,7 +425,7 @@ export default function DashboardPage() {
                 onConfigure={() => setModal((prev) => ({ ...prev, configWidget: widget }))}
                 onToggleVisibility={() => handleToggleVisibility(widget.id)}
               >
-                {renderWidget(widget)}
+                {renderContent(widget)}
               </WidgetWrapper>
             </div>
           ))}
@@ -399,7 +433,7 @@ export default function DashboardPage() {
       )}
 
       {/* Empty State */}
-      {visibleWidgets.length === 0 && (
+      {gridWidgets.length === 0 && !salaryWaiting && (
         <EmptyState
           icon={Wallet}
           title="Your dashboard is empty"

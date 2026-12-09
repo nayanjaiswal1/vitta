@@ -18,7 +18,7 @@ export default function SettingsPage() {
         <div className="-mx-1 flex gap-1 overflow-x-auto px-1 scrollbar-hide md:mx-0 md:flex-col md:gap-5 md:overflow-visible md:px-0">
           {SETTINGS_NAV.map((group) => (
             <div key={group.label} className="flex gap-1 md:flex-col md:gap-0.5">
-              <p className="hidden px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground md:block">
+              <p className="hidden px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground md:block">
                 {group.label}
               </p>
               {group.items.map(({ id, label, icon: Icon }) => (

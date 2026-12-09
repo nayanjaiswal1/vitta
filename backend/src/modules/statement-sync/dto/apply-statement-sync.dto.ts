@@ -130,6 +130,18 @@ export class SyncCreateDto {
   @IsUUID('4')
   categoryId?: string;
 
+  /** The AI's category path ("Parent > Child") when none of the user's categories matched: created on apply. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  categoryName?: string;
+
+  /** A person with no ledger yet: their one-to-one ledger is found or created on apply. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  personName?: string;
+
   @IsOptional()
   @IsArray()
   @ArrayMaxSize(MAX_LINE_ITEMS)

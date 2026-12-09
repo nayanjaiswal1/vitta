@@ -11,115 +11,129 @@
   :root {
     color-scheme: light;
 
-    /* Single radius source. Tailwind's whole ramp derives from this. */
-    --radius: 0.625rem;
+    /* shiplog radii: 4px chips, 8px controls, 10px sections, 16px, pill. */
+    --radius-sm: 4px;
+    --radius: 8px;
+    --radius-lg: 10px;
+    --radius-xl: 16px;
+    --radius-2xl: 16px;
+    --radius-3xl: 16px;
+    --radius-card: 10px;
+    --radius-modal: 16px;
 
-    --font-body: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+    --duration-fast: 120ms;
+    --duration-normal: 200ms;
+    --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+
+    --font-body: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
     /* Shadows live here rather than in tailwind.config so the dark theme can
        redefine them. A black shadow over a near-black page renders as nothing,
        which is why dark UIs look flat when the scale is shared. */
-    --shadow-sm: 0 1px 2px 0 hsl(214 30% 12% / 0.06);
-    --shadow: 0 1px 3px 0 hsl(214 30% 12% / 0.08), 0 1px 2px -1px hsl(214 30% 12% / 0.06);
-    --shadow-md: 0 4px 8px -2px hsl(214 30% 12% / 0.09), 0 2px 4px -2px hsl(214 30% 12% / 0.05);
-    --shadow-lg: 0 12px 20px -6px hsl(214 30% 12% / 0.11), 0 4px 8px -4px hsl(214 30% 12% / 0.06);
-    --shadow-xl: 0 20px 32px -10px hsl(214 30% 12% / 0.15);
-    --shadow-2xl: 0 28px 48px -14px hsl(214 30% 12% / 0.19);
-    --shadow-card: 0 1px 2px 0 hsl(214 30% 12% / 0.05);
-    --shadow-card-hover:
-      0 4px 8px -2px hsl(214 30% 12% / 0.09), 0 2px 4px -2px hsl(214 30% 12% / 0.05);
-    --shadow-button: 0 1px 2px 0 hsl(214 30% 12% / 0.05);
-    --shadow-inner: inset 0 1px 2px 0 hsl(214 30% 12% / 0.06);
+    --shadow-sm: 0 1px 2px 0 hsl(222 47% 11% / 0.06);
+    --shadow: 0 1px 2px hsl(222 47% 11% / 0.09), 0 2px 4px hsl(222 47% 11% / 0.05);
+    --shadow-md: 0 2px 4px hsl(222 47% 11% / 0.05), 0 4px 8px hsl(222 47% 11% / 0.09);
+    --shadow-lg:
+      0 2px 4px hsl(222 47% 11% / 0.05), 0 4px 8px hsl(222 47% 11% / 0.09),
+      0 8px 16px hsl(222 47% 11% / 0.1);
+    --shadow-xl: 0 12px 24px -6px hsl(222 47% 11% / 0.14);
+    --shadow-2xl: 0 24px 40px -12px hsl(222 47% 11% / 0.18);
+    --shadow-card:
+      0 1px 2px hsl(222 47% 11% / 0.09), 0 2px 4px hsl(222 47% 11% / 0.05),
+      0 0 0 1px hsl(222 47% 11% / 0.02);
+    --shadow-card-hover: 0 2px 4px hsl(222 47% 11% / 0.05), 0 4px 8px hsl(222 47% 11% / 0.09);
+    --shadow-button: 0 1px 2px 0 hsl(222 47% 11% / 0.05);
+    --shadow-inner: inset 0 1px 2px 0 hsl(222 47% 11% / 0.06);
 
-    --background: 48 12% 96%;
-    --foreground: 210 18% 13%;
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 210 18% 13%;
-    --card-hover: 48 10% 98%;
+    --card-foreground: 222 47% 11%;
+    --card-hover: 210 40% 97%;
     --popover: 0 0% 100%;
-    --popover-foreground: 210 18% 13%;
+    --popover-foreground: 222 47% 11%;
 
-    --primary: 173 58% 22%;
+    --primary: 225 41% 29%;
     --primary-foreground: 0 0% 100%;
-    --primary-hover: 173 58% 27%;
-    --primary-active: 173 55% 32%;
+    --primary-hover: 225 41% 24%;
+    --primary-active: 225 41% 20%;
 
-    --secondary: 48 10% 92%;
-    --secondary-foreground: 210 18% 15%;
-    --secondary-hover: 48 10% 88%;
-    --secondary-active: 48 10% 85%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
+    --secondary-hover: 210 40% 92%;
+    --secondary-active: 210 40% 88%;
 
-    --muted: 48 8% 93%;
-    --muted-foreground: 30 6% 42%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 19% 35%;
 
     /* `accent` is the neutral hover/active surface (menu items, rows, nav).
        It is deliberately NOT the brand colour — `hover:bg-accent` fires on
        almost every interactive row in the app and must stay quiet. */
-    --accent: 48 10% 90%;
-    --accent-foreground: 210 18% 13%;
-    --accent-hover: 48 10% 86%;
+    --accent: 210 25% 94%;
+    --accent-foreground: 222 47% 11%;
+    --accent-hover: 210 25% 90%;
 
     /* `brand` is the amber highlight, for tinted chips and emphasis only. */
-    --brand: 30 92% 33%;
+    --brand: 32 95% 29%;
     --brand-foreground: 0 0% 100%;
 
     --destructive: 0 72% 42%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive-foreground: 0 0% 98%;
     --destructive-hover: 0 72% 37%;
     --destructive-active: 0 72% 32%;
 
-    --success: 142 72% 29%;
+    --success: 142 76% 27%;
     --success-foreground: 0 0% 100%;
-    --success-hover: 142 72% 24%;
-    --success-active: 142 72% 20%;
+    --success-hover: 142 76% 23%;
+    --success-active: 142 76% 19%;
 
-    --warning: 30 92% 33%;
+    --warning: 32 95% 29%;
     --warning-foreground: 0 0% 100%;
-    --warning-hover: 30 92% 28%;
-    --warning-active: 30 92% 24%;
+    --warning-hover: 32 95% 25%;
+    --warning-active: 32 95% 21%;
 
     --error: 0 72% 42%;
-    --error-foreground: 0 0% 100%;
+    --error-foreground: 0 0% 98%;
     --error-hover: 0 72% 37%;
     --error-active: 0 72% 32%;
 
-    --info: 173 58% 32%;
+    --info: 225 60% 42%;
     --info-foreground: 0 0% 100%;
-    --info-hover: 173 58% 27%;
-    --info-active: 173 55% 23%;
+    --info-hover: 225 60% 37%;
+    --info-active: 225 60% 32%;
 
-    --border: 36 10% 86%;
-    --border-strong: 30 8% 60%;
-    --border-subtle: 48 10% 92%;
-    --divider: 36 10% 86%;
+    --border: 214 32% 91%;
+    --border-strong: 215 16% 47%;
+    --border-subtle: 210 40% 94%;
+    --divider: 214 32% 91%;
 
-    --input: 36 8% 72%;
+    --input: 240 4% 56%;
     --input-background: 0 0% 100%;
-    --input-foreground: 210 18% 13%;
-    --input-border: 36 8% 72%;
-    --input-focus: 173 58% 22%;
-    --input-disabled: 48 10% 93%;
+    --input-foreground: 222 47% 11%;
+    --input-border: 240 4% 56%;
+    --input-focus: 225 41% 29%;
+    --input-disabled: 210 40% 96%;
     --input-error: 0 72% 42%;
 
-    --ring: 173 58% 22%;
+    --ring: 225 41% 29%;
     --modal: 0 0% 100%;
-    --modal-foreground: 210 18% 13%;
-    --modal-overlay: 210 18% 13%;
-    --overlay: 210 18% 13%;
+    --modal-foreground: 222 47% 11%;
+    --modal-overlay: 222 47% 11%;
+    --overlay: 222 47% 11%;
 
-    --scrollbar-thumb: 213 12% 75%;
-    --scrollbar-thumb-hover: 213 12% 62%;
+    --scrollbar-thumb: 214 32% 80%;
+    --scrollbar-thumb-hover: 215 16% 60%;
 
     /* Categorical series, for account colours and charts. Anchored on the
        teal/amber brand and spaced far enough apart to stay tellable at small
        sizes. Use these instead of picking a Tailwind hue per component. */
-    --series-1: 173 55% 34%;
-    --series-2: 30 92% 36%;
-    --series-3: 168 55% 32%;
+    --series-1: 225 55% 45%;
+    --series-2: 32 92% 36%;
+    --series-3: 195 60% 32%;
     --series-4: 262 42% 52%;
     --series-5: 348 58% 48%;
-    --series-6: 95 40% 36%;
+    --series-6: 142 50% 33%;
     /* Series colours are used as solid tiles with text on them (account
        cards) as well as chart marks. One paired foreground works because all
        six sit in the same lightness band within a theme. */
@@ -127,13 +141,13 @@
 
     /* The auth marketing panel is deliberately dark in both modes, so it does
        not follow the theme. Declared once here rather than hardcoded inline. */
-    --sidebar: 0 0% 100%;
-    --sidebar-border: 36 10% 89%;
+    --sidebar: 210 40% 96%;
+    --sidebar-border: 214 32% 91%;
 
-    --panel: 213 55% 11%;
+    --panel: 222 47% 8%;
     --panel-foreground: 210 30% 96%;
-    --panel-muted: 213 18% 62%;
-    --panel-border: 213 30% 20%;
+    --panel-muted: 218 11% 65%;
+    --panel-border: 215 28% 17%;
   }
 
   .dark {
@@ -143,95 +157,95 @@
        comes from stepping lightness per layer instead: page -> card ->
        popover -> hover. Steps are wide enough to read (>= 1.25:1 card/page),
        and the base is a soft near-black, not #000, to avoid halation. */
-    --background: 220 20% 7%;
-    --foreground: 213 20% 94%;
-    --card: 220 16% 12%;
-    --card-foreground: 213 20% 94%;
-    --card-hover: 220 15% 16%;
-    --popover: 220 15% 15%;
-    --popover-foreground: 213 20% 94%;
+    --background: 222 47% 8%;
+    --foreground: 220 14% 92%;
+    --card: 221 39% 11%;
+    --card-foreground: 220 14% 92%;
+    --card-hover: 221 36% 14%;
+    --popover: 221 39% 11%;
+    --popover-foreground: 220 14% 92%;
 
     /* Accents are desaturated relative to light mode; full-chroma hues
        vibrate against a dark ground. */
-    --primary: 172 45% 58%;
-    --primary-foreground: 172 60% 8%;
-    --primary-hover: 172 45% 64%;
-    --primary-active: 172 45% 70%;
+    --primary: 225 65% 74%;
+    --primary-foreground: 222 47% 11%;
+    --primary-hover: 225 65% 80%;
+    --primary-active: 225 65% 86%;
 
-    --secondary: 220 14% 18%;
-    --secondary-foreground: 213 20% 94%;
-    --secondary-hover: 220 14% 22%;
-    --secondary-active: 220 14% 26%;
+    --secondary: 217 33% 17%;
+    --secondary-foreground: 220 14% 92%;
+    --secondary-hover: 217 33% 21%;
+    --secondary-active: 217 33% 25%;
 
-    --muted: 220 14% 18%;
-    --muted-foreground: 218 12% 70%;
+    --muted: 217 33% 14%;
+    --muted-foreground: 218 11% 65%;
 
-    --accent: 220 14% 20%;
-    --accent-foreground: 213 20% 94%;
-    --accent-hover: 220 14% 24%;
+    --accent: 217 33% 17%;
+    --accent-foreground: 220 14% 92%;
+    --accent-hover: 217 33% 21%;
 
-    --brand: 32 80% 62%;
-    --brand-foreground: 222 45% 9%;
+    --brand: 38 92% 55%;
+    --brand-foreground: 222 47% 11%;
 
-    --destructive: 0 62% 64%;
-    --destructive-foreground: 222 45% 9%;
-    --destructive-hover: 0 62% 70%;
-    --destructive-active: 0 62% 76%;
+    --destructive: 0 84% 66%;
+    --destructive-foreground: 0 0% 0%;
+    --destructive-hover: 0 84% 72%;
+    --destructive-active: 0 84% 78%;
 
-    --success: 142 52% 52%;
-    --success-foreground: 222 45% 9%;
-    --success-hover: 142 52% 58%;
-    --success-active: 142 52% 64%;
+    --success: 142 70% 50%;
+    --success-foreground: 0 0% 0%;
+    --success-hover: 142 70% 56%;
+    --success-active: 142 70% 62%;
 
-    --warning: 32 80% 60%;
-    --warning-foreground: 222 45% 9%;
-    --warning-hover: 32 80% 66%;
-    --warning-active: 32 80% 72%;
+    --warning: 38 92% 55%;
+    --warning-foreground: 0 0% 0%;
+    --warning-hover: 38 92% 61%;
+    --warning-active: 38 92% 67%;
 
-    --error: 0 62% 64%;
-    --error-foreground: 222 45% 9%;
-    --error-hover: 0 62% 70%;
-    --error-active: 0 62% 76%;
+    --error: 0 84% 66%;
+    --error-foreground: 0 0% 0%;
+    --error-hover: 0 84% 72%;
+    --error-active: 0 84% 78%;
 
-    --info: 172 45% 58%;
-    --info-foreground: 172 60% 8%;
-    --info-hover: 172 45% 64%;
-    --info-active: 172 45% 70%;
+    --info: 225 65% 74%;
+    --info-foreground: 222 47% 11%;
+    --info-hover: 225 65% 80%;
+    --info-active: 225 65% 86%;
 
     /* A dark card's edge is what separates it from the page, so borders are
        lighter here than the light-theme equivalents, not darker. */
-    --border: 218 12% 24%;
-    --border-strong: 216 12% 44%;
-    --border-subtle: 220 14% 17%;
-    --divider: 218 12% 24%;
+    --border: 215 28% 17%;
+    --border-strong: 215 20% 40%;
+    --border-subtle: 217 33% 14%;
+    --divider: 215 28% 17%;
 
-    --input: 216 12% 42%;
-    --input-background: 220 16% 10%;
-    --input-foreground: 213 20% 94%;
-    --input-border: 216 12% 42%;
-    --input-focus: 172 45% 58%;
-    --input-disabled: 220 14% 14%;
-    --input-error: 0 62% 64%;
+    --input: 20 6% 40%;
+    --input-background: 222 47% 8%;
+    --input-foreground: 220 14% 92%;
+    --input-border: 20 6% 40%;
+    --input-focus: 225 65% 74%;
+    --input-disabled: 217 33% 12%;
+    --input-error: 0 84% 66%;
 
-    --ring: 172 55% 60%;
-    --modal: 220 15% 15%;
-    --modal-foreground: 213 20% 94%;
-    --modal-overlay: 220 30% 3%;
-    --overlay: 220 30% 3%;
+    --ring: 225 65% 74%;
+    --modal: 221 39% 11%;
+    --modal-foreground: 220 14% 92%;
+    --modal-overlay: 222 47% 4%;
+    --overlay: 222 47% 4%;
 
-    --scrollbar-thumb: 218 12% 30%;
-    --scrollbar-thumb-hover: 218 12% 42%;
+    --scrollbar-thumb: 215 28% 24%;
+    --scrollbar-thumb-hover: 215 20% 36%;
 
-    --series-1: 172 45% 60%;
-    --series-2: 32 78% 60%;
-    --series-3: 168 46% 52%;
-    --series-4: 262 50% 70%;
-    --series-5: 348 58% 66%;
-    --series-6: 95 38% 56%;
-    --series-foreground: 222 45% 9%;
+    --series-1: 225 65% 74%;
+    --series-2: 38 92% 55%;
+    --series-3: 195 60% 55%;
+    --series-4: 262 50% 72%;
+    --series-5: 348 62% 68%;
+    --series-6: 142 55% 55%;
+    --series-foreground: 222 47% 11%;
 
-    --sidebar: 220 16% 10%;
-    --sidebar-border: 218 12% 20%;
+    --sidebar: 222 47% 7%;
+    --sidebar-border: 215 28% 17%;
 
     /* Deeper, wider shadows plus a 1px top highlight: on a dark ground the
        highlight is what actually reads as "this surface is raised", the
@@ -249,8 +263,23 @@
     --shadow-inner: inset 0 1px 2px 0 hsl(0 0% 0% / 0.45);
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* Compact density from 640px up: every rem (type and spacing) scales to a
+       14px base. Phones keep 16px so body text and inputs stay readable. */
+  }
+
+  @media (min-width: 40rem) {
+    html:not(.legacy-theme) {
+      font-size: 87.5%;
+    }
+  }
+
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    scrollbar-gutter: stable;
+    touch-action: manipulation;
   }
 
   * {
@@ -295,25 +324,26 @@
     letter-spacing: -0.011em;
   }
 
+  /* shiplog scale: page title 1.5rem, section title 1rem, body 1rem, meta 0.857rem. */
   h1 {
-    @apply text-2xl;
+    @apply text-xl sm:text-2xl tracking-tight;
+    text-wrap: balance;
   }
 
   h2 {
-    @apply text-xl;
+    @apply text-base tracking-tight;
+    text-wrap: balance;
   }
 
-  h3 {
-    @apply text-lg;
-  }
-
-  h4 {
-    @apply text-base;
-  }
-
+  h3,
+  h4,
   h5,
   h6 {
     @apply text-sm;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   /* Any table in a finance app is mostly numbers, and proportional digits
@@ -418,7 +448,7 @@
     -webkit-appearance: none;
     appearance: none;
     padding-right: 2.25rem !important;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23716a64' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23485468' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.75rem center;
     background-size: 1rem;
@@ -457,6 +487,89 @@
   .dark img:not([src$='.svg']),
   .dark video {
     filter: brightness(0.92) contrast(1.02);
+  }
+}
+
+@layer components {
+  /* shiplog shared patterns (docs/design-language.md). Use these instead of re-styling per page. */
+  .page-header {
+    @apply flex flex-wrap items-end justify-between gap-4 pb-6;
+  }
+  .page-title {
+    @apply text-xl sm:text-2xl font-semibold tracking-tight;
+  }
+  .page-description {
+    @apply text-sm text-muted-foreground;
+  }
+  .section-title {
+    @apply text-base font-semibold tracking-tight;
+  }
+  .eyebrow {
+    @apply text-xs font-medium text-muted-foreground;
+  }
+
+  .card-base {
+    @apply rounded-lg border border-border bg-card text-card-foreground shadow-card;
+  }
+  .card-header {
+    @apply flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3;
+  }
+  .row-link {
+    @apply transition-colors hover:bg-accent/60;
+    transition-duration: var(--duration-fast);
+  }
+  .skeleton {
+    @apply bg-muted rounded-md animate-pulse;
+  }
+
+  .empty-state {
+    @apply flex flex-col items-center gap-3 px-6 py-14 text-center;
+  }
+  .empty-state-icon {
+    @apply flex h-11 w-11 items-center justify-center rounded-lg bg-muted text-muted-foreground;
+  }
+
+  .alert-error {
+    @apply flex items-start gap-2 rounded-md border border-destructive/25 bg-destructive/10 px-3 py-2.5 text-sm text-destructive;
+  }
+  .alert-warning {
+    @apply flex items-start gap-2 rounded-md border border-warning/25 bg-warning/10 px-3 py-2.5 text-sm text-foreground;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium;
+  }
+  .chip-success {
+    @apply border-success/25 bg-success/10 text-success;
+  }
+  .chip-warning {
+    @apply border-warning/25 bg-warning/10 text-warning;
+  }
+  .chip-danger {
+    @apply border-destructive/25 bg-destructive/10 text-destructive;
+  }
+  .chip-muted {
+    @apply border-border bg-muted text-muted-foreground;
+  }
+  .chip-primary {
+    @apply border-primary/25 bg-primary/10 text-primary;
+  }
+
+  .data-table {
+    @apply w-full border-collapse text-sm;
+  }
+  .data-table th {
+    @apply border-b border-border px-4 py-2.5 text-left text-xs font-medium text-muted-foreground;
+  }
+  .data-table td {
+    @apply border-b border-border px-4 py-3 align-middle;
+  }
+  .data-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  .touch-target {
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center;
   }
 }
 
@@ -519,4 +632,295 @@
 
 .recharts-cartesian-axis-tick-value {
   fill: hsl(var(--muted-foreground));
+}
+
+/* ============================================================================
+   Frozen pre-shiplog theme. Applied to <html> only while the public landing page
+   is on screen (see LegacyThemeGate in App.tsx), so the landing page renders
+   exactly as before while the rest of the app uses the shiplog tokens above.
+   Do not edit these values; they are a snapshot.
+   ============================================================================ */
+html.legacy-theme {
+  color-scheme: light;
+
+  /* Single radius source. Tailwind's whole ramp derives from this. */
+  --radius: 0.625rem;
+
+  --font-body: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Shadows live here rather than in tailwind.config so the dark theme can
+       redefine them. A black shadow over a near-black page renders as nothing,
+       which is why dark UIs look flat when the scale is shared. */
+  --shadow-sm: 0 1px 2px 0 hsl(214 30% 12% / 0.06);
+  --shadow: 0 1px 3px 0 hsl(214 30% 12% / 0.08), 0 1px 2px -1px hsl(214 30% 12% / 0.06);
+  --shadow-md: 0 4px 8px -2px hsl(214 30% 12% / 0.09), 0 2px 4px -2px hsl(214 30% 12% / 0.05);
+  --shadow-lg: 0 12px 20px -6px hsl(214 30% 12% / 0.11), 0 4px 8px -4px hsl(214 30% 12% / 0.06);
+  --shadow-xl: 0 20px 32px -10px hsl(214 30% 12% / 0.15);
+  --shadow-2xl: 0 28px 48px -14px hsl(214 30% 12% / 0.19);
+  --shadow-card: 0 1px 2px 0 hsl(214 30% 12% / 0.05);
+  --shadow-card-hover:
+    0 4px 8px -2px hsl(214 30% 12% / 0.09), 0 2px 4px -2px hsl(214 30% 12% / 0.05);
+  --shadow-button: 0 1px 2px 0 hsl(214 30% 12% / 0.05);
+  --shadow-inner: inset 0 1px 2px 0 hsl(214 30% 12% / 0.06);
+
+  --background: 48 12% 96%;
+  --foreground: 210 18% 13%;
+  --card: 0 0% 100%;
+  --card-foreground: 210 18% 13%;
+  --card-hover: 48 10% 98%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 210 18% 13%;
+
+  --primary: 173 58% 22%;
+  --primary-foreground: 0 0% 100%;
+  --primary-hover: 173 58% 27%;
+  --primary-active: 173 55% 32%;
+
+  --secondary: 48 10% 92%;
+  --secondary-foreground: 210 18% 15%;
+  --secondary-hover: 48 10% 88%;
+  --secondary-active: 48 10% 85%;
+
+  --muted: 48 8% 93%;
+  --muted-foreground: 30 6% 42%;
+
+  /* `accent` is the neutral hover/active surface (menu items, rows, nav).
+       It is deliberately NOT the brand colour — `hover:bg-accent` fires on
+       almost every interactive row in the app and must stay quiet. */
+  --accent: 48 10% 90%;
+  --accent-foreground: 210 18% 13%;
+  --accent-hover: 48 10% 86%;
+
+  /* `brand` is the amber highlight, for tinted chips and emphasis only. */
+  --brand: 30 92% 33%;
+  --brand-foreground: 0 0% 100%;
+
+  --destructive: 0 72% 42%;
+  --destructive-foreground: 0 0% 100%;
+  --destructive-hover: 0 72% 37%;
+  --destructive-active: 0 72% 32%;
+
+  --success: 142 72% 29%;
+  --success-foreground: 0 0% 100%;
+  --success-hover: 142 72% 24%;
+  --success-active: 142 72% 20%;
+
+  --warning: 30 92% 33%;
+  --warning-foreground: 0 0% 100%;
+  --warning-hover: 30 92% 28%;
+  --warning-active: 30 92% 24%;
+
+  --error: 0 72% 42%;
+  --error-foreground: 0 0% 100%;
+  --error-hover: 0 72% 37%;
+  --error-active: 0 72% 32%;
+
+  --info: 173 58% 32%;
+  --info-foreground: 0 0% 100%;
+  --info-hover: 173 58% 27%;
+  --info-active: 173 55% 23%;
+
+  --border: 36 10% 86%;
+  --border-strong: 30 8% 60%;
+  --border-subtle: 48 10% 92%;
+  --divider: 36 10% 86%;
+
+  --input: 36 8% 72%;
+  --input-background: 0 0% 100%;
+  --input-foreground: 210 18% 13%;
+  --input-border: 36 8% 72%;
+  --input-focus: 173 58% 22%;
+  --input-disabled: 48 10% 93%;
+  --input-error: 0 72% 42%;
+
+  --ring: 173 58% 22%;
+  --modal: 0 0% 100%;
+  --modal-foreground: 210 18% 13%;
+  --modal-overlay: 210 18% 13%;
+  --overlay: 210 18% 13%;
+
+  --scrollbar-thumb: 213 12% 75%;
+  --scrollbar-thumb-hover: 213 12% 62%;
+
+  /* Categorical series, for account colours and charts. Anchored on the
+       teal/amber brand and spaced far enough apart to stay tellable at small
+       sizes. Use these instead of picking a Tailwind hue per component. */
+  --series-1: 173 55% 34%;
+  --series-2: 30 92% 36%;
+  --series-3: 168 55% 32%;
+  --series-4: 262 42% 52%;
+  --series-5: 348 58% 48%;
+  --series-6: 95 40% 36%;
+  /* Series colours are used as solid tiles with text on them (account
+       cards) as well as chart marks. One paired foreground works because all
+       six sit in the same lightness band within a theme. */
+  --series-foreground: 0 0% 100%;
+
+  /* The auth marketing panel is deliberately dark in both modes, so it does
+       not follow the theme. Declared once here rather than hardcoded inline. */
+  --sidebar: 0 0% 100%;
+  --sidebar-border: 36 10% 89%;
+
+  --panel: 213 55% 11%;
+  --panel-foreground: 210 30% 96%;
+  --panel-muted: 213 18% 62%;
+  --panel-border: 213 30% 20%;
+  --radius-sm: calc(0.625rem - 2px);
+  --radius-lg: 0.625rem;
+  --radius-xl: calc(0.625rem + 2px);
+  --radius-2xl: calc(0.625rem + 6px);
+  --radius-3xl: calc(0.625rem + 10px);
+  --radius-card: 0.625rem;
+  --radius-modal: calc(0.625rem + 2px);
+}
+html.dark.legacy-theme {
+  color-scheme: dark;
+
+  color-scheme: dark;
+
+  /* Surface ramp. Shadows are nearly invisible on a dark ground, so depth
+       comes from stepping lightness per layer instead: page -> card ->
+       popover -> hover. Steps are wide enough to read (>= 1.25:1 card/page),
+       and the base is a soft near-black, not #000, to avoid halation. */
+  --background: 220 20% 7%;
+  --foreground: 213 20% 94%;
+  --card: 220 16% 12%;
+  --card-foreground: 213 20% 94%;
+  --card-hover: 220 15% 16%;
+  --popover: 220 15% 15%;
+  --popover-foreground: 213 20% 94%;
+
+  /* Accents are desaturated relative to light mode; full-chroma hues
+       vibrate against a dark ground. */
+  --primary: 172 45% 58%;
+  --primary-foreground: 172 60% 8%;
+  --primary-hover: 172 45% 64%;
+  --primary-active: 172 45% 70%;
+
+  --secondary: 220 14% 18%;
+  --secondary-foreground: 213 20% 94%;
+  --secondary-hover: 220 14% 22%;
+  --secondary-active: 220 14% 26%;
+
+  --muted: 220 14% 18%;
+  --muted-foreground: 218 12% 70%;
+
+  --accent: 220 14% 20%;
+  --accent-foreground: 213 20% 94%;
+  --accent-hover: 220 14% 24%;
+
+  --brand: 32 80% 62%;
+  --brand-foreground: 222 45% 9%;
+
+  --destructive: 0 62% 64%;
+  --destructive-foreground: 222 45% 9%;
+  --destructive-hover: 0 62% 70%;
+  --destructive-active: 0 62% 76%;
+
+  --success: 142 52% 52%;
+  --success-foreground: 222 45% 9%;
+  --success-hover: 142 52% 58%;
+  --success-active: 142 52% 64%;
+
+  --warning: 32 80% 60%;
+  --warning-foreground: 222 45% 9%;
+  --warning-hover: 32 80% 66%;
+  --warning-active: 32 80% 72%;
+
+  --error: 0 62% 64%;
+  --error-foreground: 222 45% 9%;
+  --error-hover: 0 62% 70%;
+  --error-active: 0 62% 76%;
+
+  --info: 172 45% 58%;
+  --info-foreground: 172 60% 8%;
+  --info-hover: 172 45% 64%;
+  --info-active: 172 45% 70%;
+
+  /* A dark card's edge is what separates it from the page, so borders are
+       lighter here than the light-theme equivalents, not darker. */
+  --border: 218 12% 24%;
+  --border-strong: 216 12% 44%;
+  --border-subtle: 220 14% 17%;
+  --divider: 218 12% 24%;
+
+  --input: 216 12% 42%;
+  --input-background: 220 16% 10%;
+  --input-foreground: 213 20% 94%;
+  --input-border: 216 12% 42%;
+  --input-focus: 172 45% 58%;
+  --input-disabled: 220 14% 14%;
+  --input-error: 0 62% 64%;
+
+  --ring: 172 55% 60%;
+  --modal: 220 15% 15%;
+  --modal-foreground: 213 20% 94%;
+  --modal-overlay: 220 30% 3%;
+  --overlay: 220 30% 3%;
+
+  --scrollbar-thumb: 218 12% 30%;
+  --scrollbar-thumb-hover: 218 12% 42%;
+
+  --series-1: 172 45% 60%;
+  --series-2: 32 78% 60%;
+  --series-3: 168 46% 52%;
+  --series-4: 262 50% 70%;
+  --series-5: 348 58% 66%;
+  --series-6: 95 38% 56%;
+  --series-foreground: 222 45% 9%;
+
+  --sidebar: 220 16% 10%;
+  --sidebar-border: 218 12% 20%;
+
+  /* Deeper, wider shadows plus a 1px top highlight: on a dark ground the
+       highlight is what actually reads as "this surface is raised", the
+       shadow only grounds it. */
+  --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.4);
+  --shadow: 0 1px 3px 0 hsl(0 0% 0% / 0.5), inset 0 1px 0 0 hsl(210 40% 100% / 0.04);
+  --shadow-md: 0 6px 12px -3px hsl(0 0% 0% / 0.55), inset 0 1px 0 0 hsl(210 40% 100% / 0.05);
+  --shadow-lg: 0 16px 28px -8px hsl(0 0% 0% / 0.6), inset 0 1px 0 0 hsl(210 40% 100% / 0.06);
+  --shadow-xl: 0 24px 44px -12px hsl(0 0% 0% / 0.7);
+  --shadow-2xl: 0 32px 60px -16px hsl(0 0% 0% / 0.8);
+  --shadow-card: 0 1px 2px 0 hsl(0 0% 0% / 0.4);
+  --shadow-card-hover:
+    0 6px 12px -3px hsl(0 0% 0% / 0.55), inset 0 1px 0 0 hsl(210 40% 100% / 0.05);
+  --shadow-button: 0 1px 2px 0 hsl(0 0% 0% / 0.45);
+  --shadow-inner: inset 0 1px 2px 0 hsl(0 0% 0% / 0.45);
+}
+html.legacy-theme h1 {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  letter-spacing: -0.011em;
+  text-wrap: wrap;
+}
+html.legacy-theme h2 {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  letter-spacing: -0.011em;
+  text-wrap: wrap;
+}
+html.legacy-theme h3 {
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+}
+html.legacy-theme h4 {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+html.legacy-theme h5,
+html.legacy-theme h6 {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+html.legacy-theme p {
+  text-wrap: wrap;
+}
+html.legacy-theme body {
+  scrollbar-gutter: auto;
+  touch-action: auto;
+}
+html.legacy-theme {
+  -webkit-text-size-adjust: auto;
+  text-size-adjust: auto;
 }

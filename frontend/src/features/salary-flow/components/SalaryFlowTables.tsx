@@ -28,12 +28,12 @@ export function TransferDetailsTable({ data }: { data: SalaryFlowData }) {
   const open = useOpenTransactions(data);
   const money = useMoney(data.currency);
   const columns: MainColumn[] = [
-    { key: 'from', label: 'From', render: (v) => <span className="text-[13px]">{v}</span> },
+    { key: 'from', label: 'From', render: (v) => <span className="text-sm">{v}</span> },
     {
       key: 'to',
       label: 'To',
       render: (v) => (
-        <span className="inline-flex items-center gap-1.5 text-[13px]">
+        <span className="inline-flex items-center gap-1.5 text-sm">
           <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
           {v}
         </span>
@@ -42,12 +42,12 @@ export function TransferDetailsTable({ data }: { data: SalaryFlowData }) {
     {
       key: 'amount',
       label: 'Amount',
-      render: (v) => <span className="text-[13px] font-semibold tabular-nums">{money(v)}</span>,
+      render: (v) => <span className="text-sm font-semibold tabular-nums">{money(v)}</span>,
     },
     {
       key: 'date',
       label: 'Date',
-      render: (v) => <span className="text-[13px]">{day(v, 'd MMM')}</span>,
+      render: (v) => <span className="text-sm">{day(v, 'd MMM')}</span>,
     },
   ];
   return (

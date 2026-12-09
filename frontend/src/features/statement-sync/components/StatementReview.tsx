@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertCircle,
@@ -33,6 +33,7 @@ import {
   buildItems,
   countKinds,
   emptyChoices,
+  NEW_PERSON_PREFIX,
   ReviewChoices,
 } from '../review-model';
 import { ReviewFilter, StatementReviewCard } from './StatementReviewCard';
@@ -78,47 +79,6 @@ export function StatementReview({
   const [pendingDelete, setPendingDelete] = useState<ApplyPayload | null>(null);
   // The last apply's failures, shown on the page; the lines stay in the review to fix or skip.
   const [failures, setFailures] = useState<ApplyResult['failures']>([]);
-  // People the file pays repeatedly that have no ledger yet, minus the ones already answered
-  // (created or dismissed).
-  const [answeredPeople, setAnsweredPeople] = useState<string[]>([]);
-  const suggested = (preview?.people ?? []).filter(
-    (p) =>
-      !answeredPeople.includes(p.name) &&
-      !people.some(
-        (g) => g.name.toLowerCase().split(/\s+/)[0] === p.name.toLowerCase().split(/\s+/)[0],
-      ),
-  );
-  // Creates the one-to-one ledger, then points all of that person's lines at it, so applying
-  // saves them as settlements in it (not spending, not income).
-  const createPersonLedger = useMutation({
-    mutationFn: async (p: NonNullable<SyncPreview['people']>[number]) => {
-      const res: any = await groupsApi.create({ name: p.name, type: 'one_to_one' });
-      return { p, id: (res?.data?.data ?? res?.data ?? res).id as string };
-    },
-    onSuccess: ({ p, id }) => {
-      setAnsweredPeople((a) => [...a, p.name]);
-      setChoices((prev) =>
-        prev.map((c, i) => {
-          const rows = p.rows.filter((r) => r.statement === i);
-          return rows.length
-            ? {
-                ...c,
-                people: { ...c.people, ...Object.fromEntries(rows.map((r) => [r.row, id])) },
-                transfers: {
-                  ...c.transfers,
-                  ...Object.fromEntries(rows.map((r) => [r.row, null])),
-                },
-              }
-            : c;
-        }),
-      );
-      queryClient.invalidateQueries({ queryKey: ['groups'] });
-      toast.success(
-        `Ledger with ${p.name} created — their ${p.count} payments will be saved in it.`,
-      );
-    },
-    onError: (error) => toast.error(errorMessage(error, 'Could not create the ledger')),
-  });
   const previewMutation = useMutation({
     mutationFn: async (vars: { file: File; overrides: Record<number, string> }) => {
       const result = await statementSyncApi.preview(vars.file, vars.overrides);
@@ -221,7 +181,8 @@ export function StatementReview({
           const mine = found.filter((f) => f.index === index);
           if (!mine.length) return c;
           const edits = { ...c.edits };
-          for (const f of mine) edits[f.row] = { ...edits[f.row], categoryId: f.categoryId };
+          for (const f of mine)
+            edits[f.row] = { ...edits[f.row], categoryId: f.categoryId, aiSuggested: true };
           return { ...c, edits };
         }),
       );
@@ -266,6 +227,43 @@ export function StatementReview({
     },
     { matched: 0, action: 0 },
   );
+
+  // Pre-fill what the AI reported, as suggestions the user can change: the category it matched
+  // (or its path, which apply creates) and the person a line was paid to / received from. Runs
+  // once per preview and never touches a line the user already set.
+  const seeded = useRef<SyncPreview | null>(null);
+  useEffect(() => {
+    if (!preview || seeded.current === preview) return;
+    seeded.current = preview;
+    const ledgers = new Map(people.map((p) => [p.name.trim().toLowerCase(), p.id]));
+    setChoices((prev) =>
+      prev.map((c, index) => {
+        const edits = { ...c.edits };
+        const peopleChoice = { ...c.people };
+        for (const item of buildItems(preview.statements[index], c)) {
+          if (item.kind !== 'new' || item.transfer || item.person) continue;
+          const { row, counterparty, kind, categoryId, category } = item.tx;
+          // Money lent, borrowed or repaid is neither income nor spending: it goes to the
+          // person's ledger (created on apply if they have none yet).
+          const personal = kind !== 'gift_or_expense' && kind !== 'unknown';
+          const person = counterparty?.trim();
+          if (person && c.transfers[row] === undefined) {
+            const ledger = ledgers.get(person.toLowerCase());
+            if (ledger || personal) {
+              peopleChoice[row] = ledger ?? `${NEW_PERSON_PREFIX}${person}`;
+              continue;
+            }
+          }
+          if (edits[row]?.categoryId || edits[row]?.newCategory) continue;
+          if (categoryId) edits[row] = { ...edits[row], categoryId, aiSuggested: true };
+          else if (category)
+            edits[row] = { ...edits[row], newCategory: category, aiSuggested: true };
+        }
+        return { ...c, edits, people: peopleChoice };
+      }),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- people only matter when first seeded
+  }, [preview]);
 
   useEffect(() => {
     runPreview(initialFile, {}, () => false).catch(onBack);
@@ -359,39 +357,6 @@ export function StatementReview({
             <p className="mt-2 text-xs text-muted-foreground">
               Those lines are still in the review below — change or skip them and apply again.
             </p>
-          </Card>
-        )}
-
-        {suggested.length > 0 && (
-          <Card className="space-y-2 p-4">
-            <h2 className="text-sm font-semibold">Track these people in Split?</h2>
-            {suggested.map((p) => (
-              <div
-                key={p.name}
-                className="flex flex-wrap items-center justify-between gap-2 text-sm"
-              >
-                <span>
-                  <b>{p.name}</b> — {p.count} payments, net {p.net >= 0 ? '+' : '−'}₹
-                  {Math.abs(p.net).toLocaleString('en-IN')}
-                </span>
-                <span className="flex gap-2">
-                  <Button
-                    size="sm"
-                    disabled={createPersonLedger.isPending}
-                    onClick={() => createPersonLedger.mutate(p)}
-                  >
-                    Create split ledger
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => setAnsweredPeople((a) => [...a, p.name])}
-                  >
-                    No thanks
-                  </Button>
-                </span>
-              </div>
-            ))}
           </Card>
         )}
 

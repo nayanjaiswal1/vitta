@@ -37,13 +37,22 @@ export type Transfer = Pick<
   'accountId' | 'existingTransactionId' | 'existingDescription' | 'pair'
 >;
 
+/** A person the AI named who has no ledger yet is carried as `new:<name>` until apply creates it. */
+export const NEW_PERSON_PREFIX = 'new:';
+
 /** What the user filled in for a line that will be added; blank keeps the file's value. */
 export interface LineEdit {
   /** The file got the direction wrong (e.g. an AI read a debit as a credit): override it. */
   type?: 'income' | 'expense';
+  /** The file's amount was misread: use this one instead (always positive). */
+  amount?: number;
   description?: string;
   notes?: string;
   categoryId?: string;
+  /** The AI's category path, to be created on apply (no existing category matched). */
+  newCategory?: string;
+  /** The category came from "Auto-detect" and the user hasn't accepted it yet. Never sent. */
+  aiSuggested?: boolean;
 }
 
 /** The user's edits to one statement's review; everything else is derived. */
@@ -143,8 +152,11 @@ export function buildItems(statement: PreviewStatement, choices: ReviewChoices):
   }
 
   const items: ReviewItem[] = statement.lines.map((line) => {
-    const override = choices.edits[line.tx.row]?.type;
-    const tx = override ? { ...line.tx, type: override } : line.tx;
+    const { type, amount } = choices.edits[line.tx.row] ?? {};
+    const tx =
+      type || amount !== undefined
+        ? { ...line.tx, ...(type && { type }), ...(amount !== undefined && { amount }) }
+        : line.tx;
     const key = `row:${tx.row}`;
     const app = matchOf.get(tx.row);
     if (!app) {
@@ -276,9 +288,18 @@ export function buildApplyPayload(
           ...(item.move && item.elsewhere && { moveTransactionId: item.elsewhere.transactionId }),
           // Nor is money paid to a person; it's what they owe, tracked in their ledger.
           ...(!item.transfer && !item.person && edit.categoryId && { categoryId: edit.categoryId }),
+          ...(!item.transfer &&
+            !item.person &&
+            !edit.categoryId &&
+            edit.newCategory && { categoryName: edit.newCategory }),
+          // A person with no ledger yet ("new:<name>"): the server creates it on apply.
+          ...(item.person?.startsWith(NEW_PERSON_PREFIX) && {
+            personName: item.person.slice(NEW_PERSON_PREFIX.length),
+          }),
           // A transfer isn't a purchase, so it carries no line items.
           ...(!item.transfer && !item.person && items?.length && { items }),
-          ...(item.person && { personGroupId: item.person }),
+          ...(item.person &&
+            !item.person.startsWith(NEW_PERSON_PREFIX) && { personGroupId: item.person }),
           ...(item.transfer && {
             transferAccountId: item.transfer.accountId,
             existingTransactionId: item.transfer.existingTransactionId,

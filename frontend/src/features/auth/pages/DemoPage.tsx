@@ -153,7 +153,7 @@ export default function DemoPage() {
                     <TrendingUp className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
                     <div>
                       <p className="text-xs font-medium text-foreground">Sample Data</p>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         Pre-loaded transactions, budgets, and accounts
                       </p>
                     </div>
@@ -162,7 +162,7 @@ export default function DemoPage() {
                     <Users className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
                     <div>
                       <p className="text-xs font-medium text-foreground">Full Access</p>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         Explore all features (some actions restricted)
                       </p>
                     </div>
@@ -171,7 +171,7 @@ export default function DemoPage() {
                     <Shield className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
                     <div>
                       <p className="text-xs font-medium text-foreground">Safe Environment</p>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         No real data - perfect for testing
                       </p>
                     </div>

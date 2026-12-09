@@ -129,7 +129,7 @@ export default function TransactionCards({
             <TransactionIcon transaction={transaction} />
           )}
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[15px] font-medium text-foreground">{transaction.name}</p>
+            <p className="truncate text-base font-medium text-foreground">{transaction.name}</p>
             <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">
               {transaction.reviewRequired && (
                 <AlertCircle
@@ -143,7 +143,7 @@ export default function TransactionCards({
           <div className="shrink-0 text-right">
             <p
               className={cn(
-                'text-[15px] font-semibold tabular-nums',
+                'text-base font-semibold tabular-nums',
                 kind === 'transfer'
                   ? 'text-muted-foreground'
                   : isIncome

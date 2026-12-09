@@ -87,7 +87,7 @@ function CalendarDateIcon({ date }: { date: string }) {
   const d = date ? new Date(date) : new Date();
   return (
     <div className="flex h-12 w-12 flex-col overflow-hidden rounded-xl border border-border">
-      <div className="bg-primary py-1 text-center text-[9px] font-bold leading-none tracking-wide text-primary-foreground">
+      <div className="bg-primary py-1 text-center text-xs font-bold leading-none tracking-wide text-primary-foreground">
         {format(d, 'MMM').toUpperCase()}
       </div>
       <div className="flex flex-1 items-center justify-center text-lg font-bold leading-none text-foreground">
@@ -161,7 +161,7 @@ function IconSquarePicker({
           ))}
         </DropdownMenuContent>
       </DropdownMenu>
-      <span className="max-w-[56px] truncate text-[10px] text-muted-foreground">
+      <span className="max-w-[56px] truncate text-xs text-muted-foreground">
         {selected?.label || label}
       </span>
     </div>

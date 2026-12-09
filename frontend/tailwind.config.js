@@ -184,19 +184,19 @@ export default {
        */
       borderRadius: {
         none: '0',
-        sm: 'calc(var(--radius) - 2px)',
+        sm: 'var(--radius-sm)',
         DEFAULT: 'var(--radius)',
         md: 'var(--radius)',
-        lg: 'var(--radius)',
-        xl: 'calc(var(--radius) + 2px)',
-        '2xl': 'calc(var(--radius) + 6px)',
-        '3xl': 'calc(var(--radius) + 10px)',
+        lg: 'var(--radius-lg)',
+        xl: 'var(--radius-xl)',
+        '2xl': 'var(--radius-2xl)',
+        '3xl': 'var(--radius-3xl)',
         full: '9999px',
 
         button: 'var(--radius)',
         input: 'var(--radius)',
-        card: 'var(--radius)',
-        modal: 'calc(var(--radius) + 2px)',
+        card: 'var(--radius-card)',
+        modal: 'var(--radius-modal)',
       },
 
       // Every shadow resolves through a CSS variable so `.dark` can supply a

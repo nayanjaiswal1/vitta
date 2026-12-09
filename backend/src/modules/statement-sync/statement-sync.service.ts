@@ -17,7 +17,8 @@ import {
 import { AccountMatchingService } from '../accounts/account-matching.service';
 import { TransactionsService } from '../transactions/transactions.service';
 import { GroupsService } from '../groups/groups.service';
-import { itemCategoryNames } from '../transactions/line-items';
+import { CategoryKind } from '../../database/entities/enums';
+import { ensureCategoryPath, resolveCategoryPaths } from './category-tree';
 import { balanceOn, setBalanceAsOf } from '../transactions/balance-effects';
 import { MONEY_RULES_TEXT } from '../transactions/money-rules';
 import { ChangeHistoryService } from '../change-history/change-history.service';
@@ -31,7 +32,6 @@ import {
   NewAccountType,
   ParsedStatement,
   parseStatementFile,
-  personOf,
   StatementFormatError,
 } from './statement-format';
 import {
@@ -88,13 +88,10 @@ export class StatementSyncService {
       .execute();
   }
 
-  async getKit(userId: string) {
-    const [accounts, categories] = await Promise.all([
-      this.syncableAccounts(userId),
-      itemCategoryNames(this.transactionRepository.manager, userId),
-    ]);
+  async getKit() {
     return {
-      prompt: buildPrompt(accounts, categories),
+      // No account or category lists: the server matches (or creates) both from what the AI reports.
+      prompt: buildPrompt(),
       jsonTemplate: JSON_TEMPLATE,
       // The "Edit transactions" prompt is built in the browser; it takes the rules from here.
       moneyRules: MONEY_RULES_TEXT,
@@ -114,6 +111,20 @@ export class StatementSyncService {
       throw error;
     }
 
+    // The AI names categories as paths; tie each to the user's category it matches. Paths with no
+    // match are left for apply to create.
+    const matched = await resolveCategoryPaths(
+      this.transactionRepository.manager,
+      userId,
+      parsed.flatMap((s) => s.transactions.map((tx) => tx.category)),
+    );
+    for (const s of parsed) {
+      for (const tx of s.transactions) {
+        const id = tx.category && matched.get(tx.category);
+        if (id) tx.categoryId = id;
+      }
+    }
+
     const accounts = await this.syncableAccounts(userId);
     const statements = await Promise.all(
       parsed.map((statement, index) =>
@@ -125,7 +136,6 @@ export class StatementSyncService {
     return {
       fileName: file.originalname,
       statements,
-      people: suggestPeople(statements),
       // The accounts a statement may be (re)assigned to, so the picker matches the server's rules.
       accounts: accounts.map((a) => ({ id: a.id, name: a.name, type: a.type })),
     };
@@ -150,10 +160,14 @@ export class StatementSyncService {
     // Accounts the user chose to create from the file. A statement whose account can't be
     // created keeps its lines out, rather than landing them somewhere else.
     const newAccountIds = await this.createNewAccounts(userId, dto, changes, failures);
-    const creates = dto.creates.flatMap((c) => {
-      const accountId = c.accountId ?? (c.newAccountKey && newAccountIds.get(c.newAccountKey));
-      return accountId ? [{ ...c, accountId }] : [];
-    });
+    const creates = await this.resolveCreateNames(
+      userId,
+      dto.creates.flatMap((c) => {
+        const accountId = c.accountId ?? (c.newAccountKey && newAccountIds.get(c.newAccountKey));
+        return accountId ? [{ ...c, accountId }] : [];
+      }),
+      failures,
+    );
 
     // Creates go in one DB transaction per account: a statement either lands whole or not at
     // all, so a failure never leaves an account half-synced.
@@ -849,6 +863,69 @@ export class StatementSyncService {
     return { entity: 'transaction', id: row.id, action: 'create' };
   }
 
+  /**
+   * Turns the names the AI gave into rows: a category path becomes the user's category (created
+   * if missing), a person becomes their one-to-one ledger (created if missing). A line whose
+   * person can't be created fails on its own; a category that can't be created is just left off.
+   */
+  private async resolveCreateNames<T extends SyncCreateDto & { accountId: string }>(
+    userId: string,
+    creates: T[],
+    failures: { push(f: { kind: 'create'; id: string; message: string }): unknown },
+  ): Promise<T[]> {
+    const manager = this.transactionRepository.manager;
+    const categories = new Map<string, string | undefined>();
+    const ledgers = new Map<string, string>();
+    const out: T[] = [];
+    for (const c of creates) {
+      if (c.personName && !c.personGroupId && !c.transferAccountId) {
+        try {
+          const key = c.personName.trim().toLowerCase();
+          if (!ledgers.has(key)) ledgers.set(key, await this.personLedger(userId, c.personName));
+          c.personGroupId = ledgers.get(key);
+        } catch (error) {
+          failures.push({ kind: 'create', id: c.accountId, message: messageOf(error) });
+          continue;
+        }
+      }
+      if (c.categoryName && !c.categoryId && !c.personGroupId && !c.transferAccountId) {
+        const key = `${c.type}|${c.categoryName}`;
+        if (!categories.has(key)) {
+          categories.set(
+            key,
+            await ensureCategoryPath(
+              manager,
+              userId,
+              c.categoryName,
+              c.type === 'income' ? CategoryKind.INCOME : CategoryKind.EXPENSE,
+            ).catch(() => undefined),
+          );
+        }
+        c.categoryId = categories.get(key);
+      }
+      out.push(c);
+    }
+    return out;
+  }
+
+  /** The user's one-to-one ledger with this person, created when there isn't one yet. */
+  private async personLedger(userId: string, name: string): Promise<string> {
+    const wanted = name.trim().toLowerCase();
+    const groups = await this.groupsService.findAll(userId);
+    const hit = groups.find(
+      (g) =>
+        g.type === LedgerGroupType.ONE_TO_ONE &&
+        !g.splitwiseId &&
+        g.name.trim().toLowerCase() === wanted,
+    );
+    if (hit) return hit.id;
+    const created = await this.groupsService.create(userId, {
+      name: name.trim(),
+      type: LedgerGroupType.ONE_TO_ONE,
+    } as Parameters<GroupsService['create']>[1]);
+    return created.id;
+  }
+
   private async resolveAccount(
     userId: string,
     statement: ParsedStatement,
@@ -862,7 +939,8 @@ export class StatementSyncService {
     }
 
     const { name, accountNumberLast4, bankName, type } = statement.account;
-    const byName = name && accounts.find((a) => a.name.trim().toLowerCase() === name.toLowerCase());
+    const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
+    const byName = name && accounts.find((a) => plain(a.name) === plain(name));
     if (byName) return { account: byName, matchReason: 'Account name' };
 
     // A wallet (UPI Lite) shows its linked bank's number and bank name — matching on those
@@ -879,41 +957,6 @@ export class StatementSyncService {
     }
     return { account: null, matchReason: null };
   }
-}
-
-/**
- * People the file shows money going to / coming from at least twice, with different amounts (a
- * merchant mandate repeats one amount): worth a one-to-one ledger instead of loose expenses.
- * The user is asked; nothing is created here.
- */
-export function suggestPeople(statements: { lines: StatementMatch[] }[]) {
-  const byPerson = new Map<
-    string,
-    {
-      name: string;
-      count: number;
-      net: number;
-      amounts: Set<number>;
-      rows: { statement: number; row: number }[];
-    }
-  >();
-  for (const [statement, { lines }] of statements.entries()) {
-    for (const { tx, transfer } of lines) {
-      const name = transfer ? null : personOf(tx.description);
-      if (!name) continue;
-      // first word is the key: "Mr RAMKISHOR So" and "Ramkishor" are one person
-      const key = name.split(/\s+/)[0].toLowerCase();
-      const p = byPerson.get(key) ?? { name, count: 0, net: 0, amounts: new Set(), rows: [] };
-      p.count++;
-      p.net += tx.type === 'income' ? tx.amount : -tx.amount;
-      p.amounts.add(tx.amount);
-      p.rows.push({ statement, row: tx.row });
-      byPerson.set(key, p);
-    }
-  }
-  return [...byPerson.values()]
-    .filter((p) => p.count >= 2 && p.amounts.size >= 2)
-    .map(({ name, count, net, rows }) => ({ name, count, net: Math.round(net * 100) / 100, rows }));
 }
 
 /** An app row as the given account's statement shows it (see AppTx). */

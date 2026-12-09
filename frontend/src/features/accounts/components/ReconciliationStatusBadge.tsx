@@ -29,7 +29,7 @@ interface StatusConfig {
  * Design system: semantic tokens only (theme-/dark-mode-aware).
  * - Reconciled: text-success on bg-success/10
  * - In Progress: text-warning on bg-warning/10
- * - Not Reconciled: amber on bg-amber-500/10
+ * - Not Reconciled: amber on bg-warning/10
  */
 export const ReconciliationStatusBadge = memo<ReconciliationStatusBadgeProps>(
   ({ status = 'none', showIcon = true, iconOnly = false, size = 'md', className = '' }) => {
@@ -37,9 +37,9 @@ export const ReconciliationStatusBadge = memo<ReconciliationStatusBadgeProps>(
       reconciled: {
         label: 'Reconciled',
         icon: CheckCircle2,
-        bgColor: 'bg-emerald-500/10',
-        textColor: 'text-emerald-400',
-        borderColor: 'border-emerald-500/20',
+        bgColor: 'bg-success/10',
+        textColor: 'text-success',
+        borderColor: 'border-success/20',
         ariaLabel: 'Account is reconciled with statements',
       },
       in_progress: {
@@ -53,17 +53,17 @@ export const ReconciliationStatusBadge = memo<ReconciliationStatusBadgeProps>(
       none: {
         label: 'Not Reconciled',
         icon: AlertCircle,
-        bgColor: 'bg-amber-500/10',
-        textColor: 'text-amber-400',
-        borderColor: 'border-amber-500/20',
+        bgColor: 'bg-warning/10',
+        textColor: 'text-warning',
+        borderColor: 'border-warning/20',
         ariaLabel: 'Account not yet reconciled',
       },
       not_started: {
         label: 'Not Reconciled',
         icon: AlertCircle,
-        bgColor: 'bg-amber-500/10',
-        textColor: 'text-amber-400',
-        borderColor: 'border-amber-500/20',
+        bgColor: 'bg-warning/10',
+        textColor: 'text-warning',
+        borderColor: 'border-warning/20',
         ariaLabel: 'Account not yet reconciled',
       },
     };
@@ -80,8 +80,8 @@ export const ReconciliationStatusBadge = memo<ReconciliationStatusBadgeProps>(
 
     // Design system: height-based sizing
     const sizeClasses = {
-      sm: 'h-5 px-2 text-[11px] leading-[16px]', // 20px height
-      md: 'h-6 px-2.5 text-[11px] leading-[16px]', // 24px height
+      sm: 'h-5 px-2 text-xs leading-4', // 20px height
+      md: 'h-6 px-2.5 text-xs leading-4', // 24px height
     };
 
     const iconSizes = {

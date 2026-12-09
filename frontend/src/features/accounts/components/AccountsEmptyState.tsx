@@ -33,10 +33,10 @@ export const AccountsEmptyState = memo<AccountsEmptyStateProps>(
             <div className="w-16 h-16 bg-muted rounded-card flex items-center justify-center mx-auto mb-6">
               <Wallet className="h-8 w-8 text-muted-foreground" strokeWidth={1.5} />
             </div>
-            <h3 className="text-[18px] leading-[28px] font-semibold text-foreground mb-2">
+            <h3 className="text-lg leading-7 font-semibold text-foreground mb-2">
               No accounts found
             </h3>
-            <p className="text-[14px] leading-[20px] text-muted-foreground">
+            <p className="text-sm leading-5 text-muted-foreground">
               Try adjusting your filters or search terms to find what you're looking for.
             </p>
           </div>
@@ -53,12 +53,12 @@ export const AccountsEmptyState = memo<AccountsEmptyStateProps>(
           </div>
 
           {/* Heading */}
-          <h3 className="text-[20px] leading-[28px] font-semibold text-foreground mb-3">
+          <h3 className="text-xl leading-7 font-semibold text-foreground mb-3">
             Welcome to Accounts
           </h3>
 
           {/* Description */}
-          <p className="text-[14px] leading-[20px] text-muted-foreground mb-8">
+          <p className="text-sm leading-5 text-muted-foreground mb-8">
             Track all your financial accounts in one place. Add your bank accounts, credit cards,
             cash, and investments to get started with comprehensive financial management.
           </p>
