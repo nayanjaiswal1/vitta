@@ -151,6 +151,7 @@ export interface ApplyPayload {
     items?: StatementItem[];
     /** Save as a transfer with this account instead of an expense/income. */
     transferAccountId?: string;
+    transferNewAccountKey?: string;
     existingTransactionId?: string;
     /** Money paid to / received from the person of this one-to-one ledger: a settlement. */
     personGroupId?: string;

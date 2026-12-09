@@ -37,7 +37,7 @@ export function DashboardCustomizer({ isCustomizing, onToggleCustomizing }: Prop
     <>
       {/* Customization Toolbar */}
       {isCustomizing ? (
-        <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-40 bg-card rounded-lg shadow-2xl border border-border">
+        <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-40 bg-card rounded-lg shadow-lg border border-border">
           <div className="flex items-center gap-2 px-4 py-3">
             <div className="flex items-center gap-2 px-3 py-1 bg-primary/10 text-primary rounded-lg">
               <Settings className="h-4 w-4" />

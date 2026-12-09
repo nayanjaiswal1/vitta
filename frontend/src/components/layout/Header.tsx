@@ -2,8 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useAuthStore } from '@stores/authStore';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { LogOut, User, Settings, CreditCard, Menu, ChevronRight } from 'lucide-react';
-import ThemeToggleButton from '@/components/theme/ThemeToggleButton';
+import { LogOut, User, Settings, Menu, ChevronRight } from 'lucide-react';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { authApi } from '@services/api';
 import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
@@ -135,8 +134,6 @@ export default function Header({ onMenuClick }: HeaderProps) {
 
       {/* Right side controls */}
       <div className="flex items-center gap-3">
-        <ThemeToggleButton />
-
         {/* Notification bell */}
         <NotificationBell />
 
@@ -176,18 +173,6 @@ export default function Header({ onMenuClick }: HeaderProps) {
                     aria-hidden="true"
                   />
                   <span>Settings</span>
-                </Button>
-                <Button
-                  onClick={() => {
-                    setIsProfileOpen(false);
-                    navigate('/settings/subscription');
-                  }}
-                  variant="ghost"
-                  className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-foreground justify-start h-auto group"
-                  type="button"
-                >
-                  <CreditCard className="h-4 w-4" aria-hidden="true" />
-                  <span>Subscription</span>
                 </Button>
               </div>
               <div className="relative border-t border-border py-2">

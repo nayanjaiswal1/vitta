@@ -49,7 +49,7 @@ export function UpgradePrompt({
       onUpgradeClick();
     } else {
       // Default behavior - navigate to pricing page
-      window.location.href = '/pricing';
+      window.location.href = '/settings';
     }
   };
 

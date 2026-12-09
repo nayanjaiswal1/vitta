@@ -70,7 +70,7 @@ export function SubscriptionStatus({
           config.bgColor,
           config.color,
         )}
-        onClick={() => navigate('/settings/subscription')}
+        onClick={() => navigate('/settings')}
         title="View subscription details"
       >
         {Icon && <Icon className="h-4 w-4" />}
@@ -89,7 +89,7 @@ export function SubscriptionStatus({
           <h3 className={cn('font-semibold', config.color)}>{config.label} Plan</h3>
         </div>
         {showUpgrade && tier !== SubscriptionTier.ENTERPRISE && (
-          <Button onClick={() => navigate('/settings/subscription')} variant="default" size="sm">
+          <Button onClick={() => navigate('/settings')} variant="default" size="sm">
             Upgrade
           </Button>
         )}

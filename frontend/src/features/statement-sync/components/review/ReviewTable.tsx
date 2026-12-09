@@ -95,11 +95,22 @@ export function ReviewTable({
   const ref = useRef<NotionTable | null>(null);
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
 
-  const otherAccounts = useMemo(
-    () => accounts.filter((a) => a.id !== accountId),
-    [accounts, accountId],
-  );
-  const accountName = (id?: string) => accounts.find((a) => a.id === id)?.name ?? 'another account';
+  // Accounts this file will create (`new:<n>`) can be a transfer's other side too.
+  const otherAccounts = useMemo(() => {
+    const fresh = new Map<string, string>();
+    for (const i of items) {
+      const t = i.kind === 'new' ? i.transfer : undefined;
+      if (t?.accountId.startsWith('new:')) fresh.set(t.accountId, t.accountName || 'New account');
+    }
+    return [
+      ...accounts.filter((a) => a.id !== accountId),
+      ...[...fresh].map(([id, name]) => ({ id, name, type: 'bank' as const })),
+    ];
+  }, [accounts, accountId, items]);
+  const accountName = (id?: string) =>
+    otherAccounts.find((a) => a.id === id)?.name ??
+    accounts.find((a) => a.id === id)?.name ??
+    'another account';
   const personName = (id: string) =>
     id.startsWith(NEW_PERSON_PREFIX)
       ? id.slice(NEW_PERSON_PREFIX.length)
@@ -127,7 +138,7 @@ export function ReviewTable({
         width: 52,
         align: 'center',
       },
-      { key: 'status', label: 'Status', readonly: true, toneKey: 'tone', width: 210 },
+      { key: 'status', label: 'Status', readonly: true, toneKey: 'tone', width: 150 },
       { key: 'date', label: 'Date', readonly: true, width: 104 },
       { key: 'description', label: 'Description' },
       { key: 'amount', label: `Amount (${currency})`, type: 'number', align: 'right', width: 130 },
@@ -177,7 +188,8 @@ export function ReviewTable({
         const edit = 'tx' in item ? choices.edits[item.tx.row] : undefined;
         const isNew = item.kind === 'new';
         const plain = isNew && !item.transfer && !item.person;
-        let status: string = KIND_UI[item.kind].label;
+        // A plain new line is the default, so it says nothing; only unusual states get a label.
+        let status: string = item.kind === 'new' ? '' : KIND_UI[item.kind].label;
         let tone = { matched: 'ok', differs: 'due', new: 'muted', missing: 'overdue' }[item.kind];
         if (item.kind === 'differs') status = `Differs: ${item.diffs.join(', ')}`;
         if (isNew && item.transfer) {
@@ -187,7 +199,7 @@ export function ReviewTable({
         } else if (isNew && item.refund) status = 'Refund';
         else if (isNew && item.billPayment) status = 'Card bill? pick the card';
         if (plain && edit?.aiSuggested && (edit.categoryId || edit.newCategory)) {
-          status += ' · AI category';
+          status = status ? `${status} · AI category` : '✦ AI category';
           tone = 'due';
         }
         const picked = isNew ? edit?.categoryId : undefined;
@@ -201,7 +213,7 @@ export function ReviewTable({
           apply: item.kind === 'matched' ? SKIP : isSelected(item, choices) ? APPLY : SKIP,
           status,
           tone,
-          date: display.date,
+          date: `${display.date}${'time' in display && display.time ? ` ${display.time.slice(0, 5)}` : ''}`,
           description: (isNew && edit?.description) || display.description,
           amount: signed(display.type, display.amount),
           category: plain ? category : '',
@@ -425,7 +437,7 @@ export function ReviewTable({
         </span>
       </div>
       <div className={cn('max-h-[70vh] overflow-auto', isBusy && 'pointer-events-none opacity-60')}>
-        <NotionTableTag ref={ref} style={THEME}>
+        <NotionTableTag ref={ref} style={THEME} fixed="">
           {items.map(
             (item, i) =>
               expanded.has(item.key) &&

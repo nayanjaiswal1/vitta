@@ -78,7 +78,7 @@ export function UsageLimitBanner({ resource, onUpgrade }: UsageLimitBannerProps)
               : 'Upgrade your plan to add more.'}
           </p>
           {isAtLimit && (
-            <Button size="sm" onClick={onUpgrade || (() => (window.location.href = '/pricing'))}>
+            <Button size="sm" onClick={onUpgrade || (() => (window.location.href = '/settings'))}>
               <TrendingUp className="mr-2 h-4 w-4" />
               Upgrade Plan
             </Button>

@@ -103,7 +103,7 @@ export function StatementReviewCard({
           <p className="truncate text-xs text-muted-foreground" title={sourceLabel}>
             From file · <span className="font-medium text-foreground">{sourceLabel}</span>
           </p>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-3">
             <Select
               value={account?.id ?? (newAccount ? NEW_ACCOUNT : '')}
               onValueChange={(id) => {
@@ -117,7 +117,7 @@ export function StatementReviewCard({
               disabled={isBusy}
               error={!target}
               aria-label={`Account for ${sourceLabel}`}
-              className="min-w-[12rem] font-medium"
+              className="h-8 min-w-[12rem] px-2.5 font-medium"
             >
               {!account && !newAccount && <option value="">Choose account…</option>}
               {!account && <option value={NEW_ACCOUNT}>+ Create as a new account</option>}
@@ -136,7 +136,7 @@ export function StatementReviewCard({
                   error={!newAccount.name.trim()}
                   disabled={isBusy}
                   aria-label="New account name"
-                  className="w-48"
+                  className="w-56"
                   onChange={(e) =>
                     onChoicesChange({
                       ...choices,
@@ -148,6 +148,7 @@ export function StatementReviewCard({
                   value={newAccount.type}
                   disabled={isBusy}
                   aria-label="New account type"
+                  className="h-8 min-w-[9rem] px-2.5"
                   onValueChange={(type) =>
                     onChoicesChange({
                       ...choices,

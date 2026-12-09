@@ -60,7 +60,7 @@ export function ProtectedAction({
     return (
       <div
         className={cn('relative group cursor-pointer', className)}
-        onClick={() => navigate('/settings/subscription')}
+        onClick={() => navigate('/settings')}
       >
         <div className="pointer-events-none opacity-60">{children}</div>
         <div className="absolute inset-0 flex items-center justify-center">

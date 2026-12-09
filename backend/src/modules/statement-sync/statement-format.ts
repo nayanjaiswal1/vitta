@@ -1,4 +1,5 @@
 import * as xlsx from 'xlsx';
+import { enrichStatements } from './statement-enrich';
 import { LineItemDraft, MAX_LINE_ITEMS, readLineItems, round2 } from '../transactions/line-items';
 
 /**
@@ -81,11 +82,10 @@ export const isCardPayment = (description: string) =>
   /\b(paid|payment|bbps|autopay|auto debit|thank you)\b/i.test(description);
 
 /**
- * A bank line that pays a credit card bill (CRED, "credit card bill", BBPS card): a transfer to
- * the card, not spending. CRED Gold/Mint/Jar are investments and stay out.
+ * A bank line that pays a credit card bill ("credit card bill", BBPS card): a transfer to the
+ * card, not spending. Which platform it went through is irrelevant; the AI words the line.
  */
 export const isCardBillPayment = (description: string) =>
-  /\bcred\b(?!\s*(gold|mint|jar))/i.test(description) ||
   /\b(credit\s*card|cc)\s*(bill|payment|pmt)\b|\bcard\s*bill\b/i.test(description);
 
 /** Money in on a card that isn't the bill payment: saved as a refund (negative expense). */
@@ -124,6 +124,7 @@ export const JSON_TEMPLATE = {
         bankName: 'HDFC Bank',
         type: 'bank',
         currency: 'INR',
+        openingBalance: 40000,
         closingBalance: 71651.5,
         closingDate: '2026-09-30',
       },
@@ -223,7 +224,10 @@ INVOICES, BILLS, RECEIPTS
 TRANSACTIONS
 9. date YYYY-MM-DD (transaction date, not posting date); time HH:MM 24h only if printed; amount positive number, no symbols/separators.
 10. type "expense" = money left (purchase, debit, fee, interest, EMI, withdrawal, transfer out); "income" = money came in (credit, salary, refund, cashback, transfer in, card payment received). Read direction from the debit/credit column or balance change; never guess. The app derives transfers/refunds itself, so keep the telling words:
- - Card bill payment: card side (income) keeps "Paid via UPI"/"BBPS"/"Payment received"; bank side (expense) = "Credit card bill payment - <card name last4> [via CRED]". A bank line paying via CRED/CRED Club/UPI to CRED is a card bill, never just "CRED". Only "CRED Gold"/"CRED Mint"/"Jar" are investments.
+ - One app/platform (a card-bill app, UPI app, broker, wallet) can do several different things: classify EACH line by what it actually paid, never by the platform name. Paying a credit card bill, shopping, and investing through the same app are three different kinds of line.
+ - Card bill payment: card side (income) keeps "Paid via UPI"/"BBPS"/"Payment received"; bank side (expense) = "Credit card bill payment - <card name last4>" (add "via <app>" if shown). It is not a purchase and not income.
+ - Shopping/purchases made through an app: the merchant or item bought, with a spending category.
+ - Investments made through an app (gold, mutual funds, FD): description = the product/fund, category-free, never mixed with bills or shopping.
  - Investment (SIP, mutual fund, broker, FD/RD, PPF, NPS, gold): description = platform/fund ("Groww", "Zerodha", "HDFC MF SIP", "SBI FD").
  - Dividend/interest credit: income, description = payer ("ITC dividend", "SBI FD interest").
  - Refund/cashback/cancelled order: income, description = the SAME merchant as the purchase; never net it against the purchase.
@@ -233,11 +237,11 @@ TRANSACTIONS
 13. Never invent data: omit unreadable fields.
 
 CATEGORIES
-14. Every transaction (and invoice item) gets "category": a path of at most two levels, "Parent > Child", by what the merchant sells, not its name. Use ordinary personal-finance names and the SAME path for the same kind of spend every time, e.g. "Food & Dining > Restaurants", "Food & Dining > Groceries", "Transport > Fuel", "Transport > Taxi & Rideshare", "Bills & Utilities > Electricity", "Health > Pharmacy", "Shopping > Electronics", "Entertainment > Subscriptions", "Bank Charges", "Taxes", "Salary", "Interest". My app matches each path to my categories, or creates the missing ones, so you never need my list. Omit category for person-to-person payments, own-account transfers, card bill payments, investments and unidentifiable payees.
+14. Every transaction (and invoice item) gets "category": a path of at most two levels, "Parent > Child", by what the merchant sells, not its name. Use ordinary personal-finance names and the SAME path for the same kind of spend every time, e.g. "Food & Dining > Restaurants", "Food & Dining > Groceries", "Transport > Fuel", "Transport > Taxi & Rideshare", "Bills & Utilities > Electricity", "Health > Pharmacy", "Shopping > Electronics", "Entertainment > Subscriptions", "Bank Charges", "Taxes", "Salary", "Interest". My app matches each path to my categories, or creates the missing ones, so you never need my list. A refund/cashback gets the SAME category as the purchase it reverses. Dividends and interest credits: "Dividends", "Interest". Omit category for lent/borrowed/repaid person payments, own-account transfers, card bill payments, investments and unidentifiable payees.
 
 PEOPLE (lend/borrow)
-15. For every payment to/from an individual set "counterparty" (name spelled identically on every line; drop UPI id, bank code, Mr/Mrs) and "kind": lent (I gave, expect back; expense) | borrowed (I received, must return; income) | repaid_to_me (income) | repaid_by_me (expense) | gift_or_expense (no return expected: family support, rent, shared bill) | unknown (unclear — use it rather than guess). Decide from the pattern across ALL documents: money out to someone who later sends money back = lent + repaid_to_me; the reverse = borrowed + repaid_by_me. Money lent or repaid is neither income nor spending: the app files it in that person's ledger, so never give it a category.
-16. Add top-level "people": one {name, net, note} per counterparty whose kind isn't gift_or_expense. net is POSITIVE if they owe me, NEGATIVE if I owe them; note = one-line math.`;
+15. For every payment to/from an individual other than me set "counterparty" (name spelled identically on every line; drop UPI id, bank code, Mr/Mrs) and "kind": lent (I gave, expect back; expense) | borrowed (I received, must return; income) | repaid_to_me (income) | repaid_by_me (expense) | gift_or_expense (no return expected: family support, rent, shared bill) | unknown (unclear — use it rather than guess). Decide from the pattern across ALL documents: money out to someone who later sends money back = lent + repaid_to_me; the reverse = borrowed + repaid_by_me. Money lent or repaid is neither income nor spending: the app files it in that person's ledger, so give those kinds NO category. "gift_or_expense" is real spending: give it a category (e.g. "Family Support", "Housing > Rent").
+16. Add top-level "people": one {name, net, note} per counterparty whose kind isn't gift_or_expense. net is POSITIVE if they owe me, NEGATIVE if I owe them; note = one-line math. If there are none, return "people":[].`;
 }
 
 export function parseStatementFile(buffer: Buffer, fileName: string): ParsedStatement[] {
@@ -291,6 +295,11 @@ export function extractJson(text: string): unknown {
 
 function parseJson(buffer: Buffer): ParsedStatement[] {
   const data = extractJson(buffer.toString('utf8'));
+  const people = isObject(data) && Array.isArray(data.people) ? data.people : [];
+  return enrichStatements(parseJsonStatements(data), people);
+}
+
+function parseJsonStatements(data: unknown): ParsedStatement[] {
   // Accept {statements: [...]}, a bare array of statements, or a single statement object.
   const list = Array.isArray(data)
     ? data

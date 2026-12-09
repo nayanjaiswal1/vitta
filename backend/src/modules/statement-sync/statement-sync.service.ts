@@ -164,7 +164,20 @@ export class StatementSyncService {
       userId,
       dto.creates.flatMap((c) => {
         const accountId = c.accountId ?? (c.newAccountKey && newAccountIds.get(c.newAccountKey));
-        return accountId ? [{ ...c, accountId }] : [];
+        if (!accountId) return [];
+        // A transfer to an account created in this same apply: now that it exists, use its id.
+        const transferAccountId =
+          c.transferAccountId ??
+          (c.transferNewAccountKey ? newAccountIds.get(c.transferNewAccountKey) : undefined);
+        if (c.transferNewAccountKey && !transferAccountId) {
+          failures.push({
+            kind: 'create',
+            id: accountId,
+            message: 'The account this transfer goes to could not be created',
+          });
+          return [];
+        }
+        return [{ ...c, accountId, transferAccountId }];
       }),
       failures,
     );
@@ -561,16 +574,25 @@ export class StatementSyncService {
    */
   private async suggestTransfers(
     userId: string,
-    statements: { account: { id: string } | null; lines: StatementMatch[] }[],
+    statements: {
+      account: { id: string } | null;
+      source: { name?: string };
+      lines: StatementMatch[];
+    }[],
     accounts: Account[],
   ) {
     const nameOf = new Map(accounts.map((a) => [a.id, a.name]));
+    // An account the file will create has no id yet: it is addressed by the same `new:<index>`
+    // key apply uses, so a transfer between it and another statement of the file still pairs up.
+    const idOf = (st: (typeof statements)[number], statement: number) =>
+      st.account?.id ?? `new:${statement}`;
+    statements.forEach((st, i) => {
+      if (!st.account) nameOf.set(idOf(st, i), st.source.name ?? '');
+    });
     const open = statements.flatMap((st, statement) =>
-      st.account
-        ? st.lines
-            .filter((line) => !line.match)
-            .map((line) => ({ statement, line, side: { accountId: st.account!.id, ...line.tx } }))
-        : [],
+      st.lines
+        .filter((line) => !line.match)
+        .map((line) => ({ statement, line, side: { accountId: idOf(st, statement), ...line.tx } })),
     );
 
     // Both sides are lines of this file.

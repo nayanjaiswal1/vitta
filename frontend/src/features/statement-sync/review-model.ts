@@ -32,10 +32,8 @@ export type ReviewItem =
 export type ActionableItem = Exclude<ReviewItem, { kind: 'matched' }>;
 
 /** A new line saved as a transfer with another account (e.g. a card bill paid from the bank). */
-export type Transfer = Pick<
-  TransferSuggestion,
-  'accountId' | 'existingTransactionId' | 'existingDescription' | 'pair'
->;
+export type Transfer = Partial<Pick<TransferSuggestion, 'accountName'>> &
+  Pick<TransferSuggestion, 'accountId' | 'existingTransactionId' | 'existingDescription' | 'pair'>;
 
 /** A person the AI named who has no ledger yet is carried as `new:<name>` until apply creates it. */
 export const NEW_PERSON_PREFIX = 'new:';
@@ -272,7 +270,7 @@ export function buildApplyPayload(
         continue;
       }
       if (item.kind === 'new') {
-        if (account && sentBySender(item, account.id)) continue;
+        if (sentBySender(item, account?.id ?? `new:${index}`)) continue;
         const { date, time, description, amount, type, referenceNumber, notes, items } = item.tx;
         const edit = choices.edits[item.tx.row] ?? {};
         payload.creates.push({
@@ -301,7 +299,9 @@ export function buildApplyPayload(
           ...(item.person &&
             !item.person.startsWith(NEW_PERSON_PREFIX) && { personGroupId: item.person }),
           ...(item.transfer && {
-            transferAccountId: item.transfer.accountId,
+            ...(item.transfer.accountId.startsWith('new:')
+              ? { transferNewAccountKey: item.transfer.accountId }
+              : { transferAccountId: item.transfer.accountId }),
             existingTransactionId: item.transfer.existingTransactionId,
           }),
         });

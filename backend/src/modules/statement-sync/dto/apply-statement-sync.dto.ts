@@ -158,6 +158,12 @@ export class SyncCreateDto {
   @IsUUID('4')
   transferAccountId?: string;
 
+  /** The transfer's other account is one of `newAccounts` (by key): resolved once it is created. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  transferNewAccountKey?: string;
+
   /** The transfer's other side already exists (as a plain expense/income): convert that row. */
   @IsOptional()
   @IsUUID('4')

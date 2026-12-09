@@ -247,12 +247,10 @@ export function StatementReview({
           // person's ledger (created on apply if they have none yet).
           const personal = kind !== 'gift_or_expense' && kind !== 'unknown';
           const person = counterparty?.trim();
-          if (person && c.transfers[row] === undefined) {
-            const ledger = ledgers.get(person.toLowerCase());
-            if (ledger || personal) {
-              peopleChoice[row] = ledger ?? `${NEW_PERSON_PREFIX}${person}`;
-              continue;
-            }
+          if (person && personal && c.transfers[row] === undefined) {
+            peopleChoice[row] =
+              ledgers.get(person.toLowerCase()) ?? `${NEW_PERSON_PREFIX}${person}`;
+            continue;
           }
           if (edits[row]?.categoryId || edits[row]?.newCategory) continue;
           if (categoryId) edits[row] = { ...edits[row], categoryId, aiSuggested: true };

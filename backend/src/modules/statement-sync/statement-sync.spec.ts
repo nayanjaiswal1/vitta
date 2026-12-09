@@ -24,6 +24,7 @@ describe('parseStatementFile', () => {
       bankName: 'HDFC Bank',
       type: 'bank',
       currency: 'INR',
+      openingBalance: 40000,
       closingBalance: 71651.5,
       closingDate: '2026-09-30',
     });
@@ -311,10 +312,10 @@ describe('matchStatement', () => {
 });
 
 describe('card bill and people detection', () => {
-  it('treats CRED / card-bill lines as card payments, not CRED Gold', () => {
-    expect(isCardBillPayment('CRED')).toBe(true);
+  it('treats card-bill wording as a card payment, whatever app was used', () => {
+    expect(isCardBillPayment('Credit card bill payment - OneCard 8918 via CRED')).toBe(true);
+    expect(isCardBillPayment('CRED')).toBe(false);
     expect(isCardBillPayment('UPI/123/CRED Club/credit card bill')).toBe(true);
-    expect(isCardBillPayment('CRED GOLD')).toBe(false);
     expect(isCardBillPayment('Swiggy')).toBe(false);
   });
 });

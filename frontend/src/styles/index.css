@@ -3,6 +3,13 @@
 @tailwind utilities;
 
 @layer base {
+  /* Native dropdown lists: keep them on the theme surface (otherwise white with light text in dark mode). */
+  option,
+  optgroup {
+    background-color: hsl(var(--card));
+    color: hsl(var(--foreground));
+  }
+
   /* ============================================================
      FMS palette — warm paper canvas, deep-teal primary, amber accent.
      One identity, light + dark. Dark mode via `.dark` on <html>.

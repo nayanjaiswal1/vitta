@@ -43,7 +43,7 @@ export default function BudgetsPage() {
 
   const handleCreateClick = () => {
     if (isLimitReached) {
-      navigate('/settings/subscription');
+      navigate('/settings');
       return;
     }
     navigate('/budgets/new');

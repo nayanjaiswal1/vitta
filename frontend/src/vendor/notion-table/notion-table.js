@@ -89,6 +89,7 @@ const CSS = `
 .ro { cursor: default; }
 .cell:has(> .pick) { padding: 0; }
 .pick { all: unset; box-sizing: border-box; display: block; width: 100%; min-height: 100%; padding: var(--_pad); cursor: pointer; }
+.pick option, .pick optgroup { background: hsl(var(--card, 0 0% 100%)); color: hsl(var(--foreground, 0 0% 10%)); }
 .cell:has(> .multi) { padding: 0; }
 .cell:has(> .tri) { padding: 0; }
 .tri { all: unset; box-sizing: border-box; display: flex; align-items: center; width: 100%; min-height: 1.4em; padding: var(--_pad); cursor: pointer; }
@@ -130,7 +131,7 @@ const CSS = `
 .drop { position: absolute; z-index: 3; pointer-events: none; background: var(--_focus); }
 .dragging { opacity: .4; }
 :host(:hover) .handle, :host(:focus-within) .handle { opacity: 1; }
-:host([readonly]) .handle, :host([readonly]) .add { display: none; }
+:host([readonly]) .handle, :host([readonly]) .add, :host([fixed]) .handle, :host([fixed]) .add { display: none; }  /* fixed: cells editable inline, structure (rows/columns) locked */
 :host([readonly]) .cell { cursor: inherit; }
 :host([readonly]) .body .row { cursor: pointer; }
 .sel { position: absolute; z-index: 1; pointer-events: none; box-shadow: inset 0 0 0 2px var(--_focus); }

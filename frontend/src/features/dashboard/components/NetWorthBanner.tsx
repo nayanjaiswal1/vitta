@@ -20,7 +20,7 @@ export function NetWorthBanner({ data, onClick }: NetWorthBannerProps) {
       variant="elevated"
       interactive
       onClick={onClick}
-      className="p-6 bg-gradient-to-r from-primary to-primary-active text-primary-foreground"
+      className="p-6 bg-primary text-primary-foreground"
     >
       <div className="flex items-center justify-between">
         <div>
