@@ -39,9 +39,21 @@ const processQueue = (error: any = null) => {
   failedQueue = [];
 };
 
+// On a fresh load the stored session may have an expired access cookie. Without a gate every
+// query fires at once, all 401, wait for one refresh and run again (2x the requests). So requests
+// outside /auth/ wait for the first auth call (App's /auth/me, which refreshes once if needed).
+const isAuthUrl = (url?: string) => !!url && /\/auth\/(me|login|register|refresh)/.test(url);
+let releaseGate: () => void = () => {};
+const sessionGate = new Promise<void>((resolve) => {
+  releaseGate = resolve;
+  // Never block the app for long if no auth call ever happens (e.g. a public page).
+  setTimeout(resolve, 5000);
+});
+
 // Request interceptor - cookies are sent automatically
 api.interceptors.request.use(
-  (config) => {
+  async (config) => {
+    if (!isAuthUrl(config.url)) await sessionGate;
     // Ensure credentials are included for cookie-based auth
     config.withCredentials = true;
     // Explicitly set timeout on each request (defense in depth)
@@ -68,6 +80,7 @@ const normalizeArrayResponse = (data: any): any => {
 // Response interceptor - unwraps response.data.data automatically (backend wraps in {success, data, message, timestamp})
 api.interceptors.response.use(
   (response) => {
+    if (isAuthUrl(response.config.url)) releaseGate();
     // Backend wraps responses in {success, data, message, timestamp}
     // We need to extract the actual data from the wrapper
     const responseData = response.data;
@@ -145,6 +158,7 @@ api.interceptors.response.use(
         processQueue(refreshError);
         isRefreshing = false;
 
+        releaseGate();
         // Only redirect once to prevent multiple redirects
         const authStore = useAuthStore.getState();
         if (authStore.isAuthenticated) {
@@ -164,6 +178,7 @@ api.interceptors.response.use(
       }
     }
 
+    if (isAuthUrl(originalRequest.url)) releaseGate();
     return Promise.reject(error);
   },
 );

@@ -11,6 +11,7 @@ import {
   HttpStatus,
   Param,
   BadRequestException,
+  Query,
 } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
@@ -44,9 +45,13 @@ export class SubscriptionsController {
    * Get current user's subscription details
    */
   @Get('current')
-  async getCurrentSubscription(@Request() req: any) {
+  async getCurrentSubscription(@Request() req: any, @Query('include') include?: string) {
     const userId = req.user?.id || req.user?.userId;
-    return this.subscriptionsService.getCurrentSubscription(userId);
+    const subscription = await this.subscriptionsService.getCurrentSubscription(userId);
+    // `?include=usage` folds the usage counts in, so the app loads both with one request.
+    if (include !== 'usage') return subscription;
+    const usage = await this.subscriptionsService.getUsage(userId);
+    return { ...subscription, usage };
   }
 
   /**

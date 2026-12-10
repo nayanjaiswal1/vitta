@@ -2,6 +2,8 @@ import api from './api';
 import { SubscriptionTier } from '@/types/settings.types';
 
 export interface SubscriptionResponse {
+  /** Present when fetched with `?include=usage`. */
+  usage?: UsageResponse;
   id: string;
   userId?: string;
   tier: SubscriptionTier;
@@ -75,7 +77,7 @@ export const subscriptionApi = {
    * Get current user's subscription
    */
   getCurrent: async (): Promise<SubscriptionResponse> => {
-    const response = await api.get('/subscriptions/current');
+    const response = await api.get('/subscriptions/current', { params: { include: 'usage' } });
     // Ensure we always return a valid object (never undefined)
     if (!response.data) {
       return {

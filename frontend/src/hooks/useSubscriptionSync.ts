@@ -13,21 +13,15 @@ export function useSubscriptionSync() {
   const { setSubscription, setUsage } = useSubscriptionStore();
   const queryClient = useQueryClient();
 
-  // Fetch subscription data
-  const { data: subscriptionData, isLoading: isLoadingSubscription } = useQuery({
+  // One request carries the subscription and its usage counts (backend: ?include=usage).
+  const { data: subscriptionData, isLoading } = useQuery({
     queryKey: queryKeys.subscription.current(),
     queryFn: subscriptionApi.getCurrent,
-    staleTime: 1000 * 60 * 5, // 5 minutes
+    staleTime: 1000 * 60 * 2,
+    refetchInterval: 1000 * 60 * 5,
     refetchOnWindowFocus: true,
   });
-
-  // Fetch usage data
-  const { data: usageData, isLoading: isLoadingUsage } = useQuery({
-    queryKey: queryKeys.subscription.usage(),
-    queryFn: subscriptionApi.getUsage,
-    staleTime: 1000 * 60 * 2, // 2 minutes
-    refetchInterval: 1000 * 60 * 5, // Refetch every 5 minutes
-  });
+  const usageData = subscriptionData?.usage;
 
   // Upgrade mutation
   const upgradeMutation = useMutation({
@@ -40,7 +34,6 @@ export function useSubscriptionSync() {
     }) => subscriptionApi.upgrade(tier, billingCycle),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.subscription.current() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.subscription.usage() });
     },
   });
 
@@ -101,7 +94,7 @@ export function useSubscriptionSync() {
   return {
     subscription: subscriptionData,
     usage: usageData,
-    isLoading: isLoadingSubscription || isLoadingUsage,
+    isLoading,
     upgrade: upgradeMutation.mutate,
     downgrade: downgradeMutation.mutate,
     cancel: cancelMutation.mutate,
