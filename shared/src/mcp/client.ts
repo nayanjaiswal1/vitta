@@ -139,7 +139,7 @@ export class FmsMcpAgent {
         currency?: string;
       }) => this.execute('account_resolve', args || {}),
       updateBalance: (id: string, amount: number, reason?: string) =>
-        this.execute('account_update_balance', { id, amount, reason }),
+        this.execute('account_update', { id, balance: amount, reason }),
     };
   }
 

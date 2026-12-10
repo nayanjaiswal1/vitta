@@ -201,27 +201,10 @@ export const MCP_TOOLS: McpToolDef[] = [
     },
   },
   {
-    name: 'account_update_balance',
-    category: 'accounts',
-    description:
-      'Set an account’s balance. With `asOf` (e.g. a statement’s closing date) `amount` is the balance at the end of that day and every transaction dated after it is added on top — use this for a balance printed on a statement. Without `asOf` it overwrites the current balance.',
-    scopes: [ApiTokenScope.ADMIN],
-    inputSchema: {
-      type: 'object',
-      required: ['id', 'amount'],
-      properties: {
-        id: { type: 'string', description: 'Account id or slug (from context_list)' },
-        amount: balance,
-        asOf: { type: 'string', description: 'YYYY-MM-DD: the day `amount` is the balance for' },
-        reason: { type: 'string' },
-      },
-    },
-  },
-  {
     name: 'account_update',
     category: 'accounts',
     description:
-      "Update an account's own fields (name, type, currency, institution, ...). For the cached balance, use account_update_balance instead.",
+      "Update an account's own fields (name, type, currency, institution, ...) and/or set its balance. `balance` (admin-scoped token only) is the balance to set; with `asOf` (YYYY-MM-DD, e.g. a statement's closing date) it is the balance at the end of that day and every transaction dated after it is added on top — use that for a balance printed on a statement. Without `asOf` it overwrites the current balance.",
     scopes: [ApiTokenScope.WRITE],
     inputSchema: {
       type: 'object',
@@ -234,6 +217,9 @@ export const MCP_TOOLS: McpToolDef[] = [
         institution: { type: 'string' },
         accountNumber: { type: 'string', description: 'Last 4 digits' },
         description: { type: 'string' },
+        balance,
+        asOf: { type: 'string', description: 'YYYY-MM-DD: the day `balance` is the balance for' },
+        reason: { type: 'string', description: 'Why the balance is being set (audit log)' },
       },
     },
   },
@@ -1039,12 +1025,30 @@ export class McpService {
     return this.accountsService.findOne(id, userId);
   }
 
-  async accountUpdate(userId: string, data: Record<string, any>) {
-    const { id, ...rest } = data;
+  async accountUpdate(userId: string, data: Record<string, any>, session: McpSession) {
+    const { id, balance, asOf, reason, ...fields } = data;
+    // Setting a balance is admin-only, so check before changing anything.
+    if (balance !== undefined && !session.permissions.includes(ApiTokenScope.ADMIN)) {
+      throw new HttpException(
+        'Setting a balance needs an admin-scoped token',
+        HttpStatus.FORBIDDEN,
+      );
+    }
     const accountId = (await this.resolveAccountId(userId, id)) as string;
-    const updated = await this.accountsService.update(accountId, userId, rest as any);
-    await this.auditAction(userId, { accountId, name: rest.name });
-    return updated;
+    let updated: unknown;
+    if (Object.keys(fields).length > 0) {
+      updated = await this.accountsService.update(accountId, userId, fields as any);
+      await this.auditAction(userId, { accountId, name: fields.name });
+    }
+    if (balance !== undefined) {
+      updated = await this.accountUpdateBalance(userId, {
+        id: accountId,
+        amount: balance,
+        asOf,
+        reason,
+      });
+    }
+    return updated ?? (await this.accountsService.findOne(accountId, userId));
   }
 
   /** Archives (soft-deletes) the account — see AccountsService.archive for why this, not a hard delete. */
@@ -1888,11 +1892,8 @@ export class McpService {
       case 'account_resolve':
         result = await this.accountResolve(userId, args || {}, session);
         break;
-      case 'account_update_balance':
-        result = await this.accountUpdateBalance(userId, args as any);
-        break;
       case 'account_update':
-        result = await this.accountUpdate(userId, args as any);
+        result = await this.accountUpdate(userId, args as any, session);
         break;
       case 'account_delete':
         result = await this.accountDelete(userId, args.id);

@@ -27,7 +27,7 @@ Both transports share the same tool implementations and the same redaction/scope
 #### Accounts
 
 - `account_resolve` — one tool for every account lookup: no args → list all; `id` → get one; statement/email fields (`bankName`, `accountNumberLast4`, `ifscCode`, `accountHolderName`, `branchName`, `keywords`) → fuzzy-match against existing accounts and auto-create one if nothing matches closely enough (reuses `AccountMatchingService`, the same logic used for statement uploads).
-- `account_update_balance` _(admin scope)_ — set the balance. With `asOf` (YYYY-MM-DD) `amount` is the balance at the end of that day (e.g. a statement's closing balance) and later transactions are added on top; without it, overwrites the current balance.
+- `account_update` — change an account's fields and/or set its balance (`balance` needs an admin-scoped token): set the balance. With `asOf` (YYYY-MM-DD) `amount` is the balance at the end of that day (e.g. a statement's closing balance) and later transactions are added on top; without it, overwrites the current balance.
 
 #### Transactions
 
