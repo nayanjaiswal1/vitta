@@ -27,12 +27,13 @@ Both transports share the same tool implementations and the same redaction/scope
 #### Accounts
 
 - `account_resolve` — one tool for every account lookup: no args → list all; `id` → get one; statement/email fields (`bankName`, `accountNumberLast4`, `ifscCode`, `accountHolderName`, `branchName`, `keywords`) → fuzzy-match against existing accounts and auto-create one if nothing matches closely enough (reuses `AccountMatchingService`, the same logic used for statement uploads).
-- `account_update_balance` *(admin scope)* — set the balance. With `asOf` (YYYY-MM-DD) `amount` is the balance at the end of that day (e.g. a statement's closing balance) and later transactions are added on top; without it, overwrites the current balance.
+- `account_update_balance` _(admin scope)_ — set the balance. With `asOf` (YYYY-MM-DD) `amount` is the balance at the end of that day (e.g. a statement's closing balance) and later transactions are added on top; without it, overwrites the current balance.
 
 #### Transactions
 
 - `transactions_list` — list with filters (account, category, type, date range).
-- `transaction_create` — pass fields directly for a single transaction (use `lineItems` to record one invoice as one transaction with categorized line items, instead of one transaction per line), or `{ transactions: [...] }` to create many at once. `merchantName` is optional: a well-known brand in the description is used when it's left out, and a known brand is stored by its canonical name (e.g. "Swiggy").
+- Creating one transaction is `statement_import` with a single entry in `transactions` (use `lineItems` to record one invoice as one transaction with categorized line items). There is no separate single-create, single-update or single-delete tool.
+- `transactions_bulk_apply` — update and/or delete any number of transactions in one call: `{ updates: [{ id, ...changed fields }], deleteIds: [...] }` (`deleteIds` needs an admin-scoped token).
 - `transaction_get_stats` — income/expense stats for a date range.
 - `statement_import` — one call for a whole parsed statement/invoice/mailbox: `{ account: {...match fields}, transactions: [...] }` resolves-or-creates the account and inserts every transaction against it. `account.closingBalance` (+ optional `closingDate`, default the last transaction's date) sets the account's balance on that day, later transactions on top.
 
@@ -47,8 +48,8 @@ Both transports share the same tool implementations and the same redaction/scope
 #### Groups
 
 - `groups_list`, `group_create`, `group_create_expense`
-- `group_add_member` *(admin scope)* — grants a third party access to the group's data.
-- `group_settle_up` *(admin scope)* — moves money between users.
+- `group_add_member` _(admin scope)_ — grants a third party access to the group's data.
+- `group_settle_up` _(admin scope)_ — moves money between users.
 
 #### Analytics
 
@@ -135,11 +136,13 @@ For the JSON-RPC transport, use any standard MCP client SDK (e.g. `@modelcontext
 ```
 User: I spent $50 on groceries yesterday
 
-AI Tool Call: transaction_create({
-  accountId: "acc_1",
-  amount: -50,
-  description: "Grocery shopping",
-  date: "2024-01-15"
+AI Tool Call: statement_import({
+  transactions: [{
+    accountId: "acc_1",
+    amount: -50,
+    description: "Grocery shopping",
+    date: "2024-01-15"
+  }]
 })
 Result: { id: "txn_xxx", amount: -50, description: "Grocery shopping" }
 

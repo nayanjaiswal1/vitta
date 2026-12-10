@@ -117,12 +117,65 @@ function toToon(name: string, rows: Record<string, any>[]): string {
  * JSON-RPC `tools/list` method read this same array, and `TOOL_PERMISSIONS` below is
  * derived from it — there is exactly one place that knows what a tool is.
  */
+/** Fields a transaction patch may carry (one entry of transactions_bulk_apply `updates`). */
+const TRANSACTION_PATCH_SCHEMA = {
+  type: 'object',
+  required: ['id'],
+  properties: {
+    id: { type: 'string', description: 'Transaction id to update' },
+    version: { type: 'number', description: 'Optional optimistic-concurrency check' },
+    accountId: { type: 'string', description: 'Account id or slug (from context_list)' },
+    categoryId: {
+      type: 'string',
+      description: 'Category id, slug, or a plain new name to resolve/create; null clears it',
+    },
+    amount: money,
+    description: { type: 'string' },
+    date: isoDate,
+    type: { type: 'string', enum: Object.values(TransactionType) },
+    transferToAccountId,
+    refundOfTransactionId: {
+      type: 'string',
+      description:
+        'For a refund/cashback (type "expense", negative amount): id of the purchase it came back from, so that purchase shows its net price.',
+    },
+    notes: { type: 'string' },
+    location: { type: 'string' },
+    currency: { type: 'string' },
+    tags: {
+      type: 'array',
+      items: { type: 'string' },
+      description:
+        'Replaces the full tag set with these (names or ids, resolved/created as needed). Pass [] to clear all tags. Omit to leave tags untouched.',
+    },
+    merchantName: { type: 'string', description: 'Who was paid; "" clears it.' },
+    name: { type: 'string' },
+    lineItems: {
+      type: 'array',
+      description:
+        'Replaces all line items (invoice items). The amount becomes their sum, or pass `amount` too and the items are fitted to it (tax/charges line or spread discount). Pass [] to clear. Use this, never notes, to itemize a transaction.',
+      items: {
+        type: 'object',
+        required: ['amount', 'description'],
+        properties: {
+          amount: money,
+          description: { type: 'string' },
+          categoryId: {
+            type: 'string',
+            description: 'Category id, slug, or a plain new name to resolve/create',
+          },
+        },
+      },
+    },
+  },
+};
+
 export const MCP_TOOLS: McpToolDef[] = [
   {
     name: 'context_list',
     category: 'context',
     description:
-      "One call for everything needed to fill in a transaction: your categories, your accounts, and your groups with full member lists (most recently used group first). Categories and accounts come back as compact TOON blocks (one header line + one line per row, e.g. `categories[3]{slug,type}:` then one `slug,type` row each) keyed by `slug`, not the internal id — pass that slug straight into transaction_create's categoryId/accountId, no id lookup needed. Call this before transaction_create instead of categories_list/account_resolve/groups_list.",
+      'One call for everything needed to fill in a transaction: your categories, your accounts, and your groups with full member lists (most recently used group first). Categories and accounts come back as compact TOON blocks (one header line + one line per row, e.g. `categories[3]{slug,type}:` then one `slug,type` row each) keyed by `slug`, not the internal id — pass that slug straight into categoryId/accountId on any tool, no id lookup needed. Call this before statement_import instead of categories_list/account_resolve/groups_list.',
     scopes: [ApiTokenScope.READ],
     inputSchema: { type: 'object', properties: {} },
   },
@@ -222,7 +275,7 @@ export const MCP_TOOLS: McpToolDef[] = [
         categoryId: {
           type: 'string',
           description:
-            'Category id or slug (from context_list). Must already exist — unlike transaction_create, an unmatched filter value is an error, not a new category.',
+            'Category id or slug (from context_list). Must already exist — unlike statement_import, an unmatched filter value is an error, not a new category.',
         },
         type: { type: 'string', enum: ['income', 'expense'] },
         startDate: isoDate,
@@ -233,200 +286,10 @@ export const MCP_TOOLS: McpToolDef[] = [
     },
   },
   {
-    name: 'transaction_create',
-    category: 'transactions',
-    description:
-      "Create a transaction. Pass fields directly for a single transaction — use `lineItems` (each with amount, description, optional categoryId) to record one invoice as ONE transaction with categorized line items, not several transactions (never list items in notes). If `amount` (the charged total) is also given and the items don't add up to it, a \"Tax & other charges\" line is added or a discount is spread across the items. Or pass { transactions: [...] } to create many independent transactions in one call. Every `categoryId` (top-level and per line item) also accepts a plain category name — it is resolved against the user's categories or created if it doesn't exist yet, so you don't need categories_list/category_create first. Before inserting, each transaction is matched against existing ones on the same account (same date, amount, and a similar description) — a match is treated as the same real-world purchase: any fields it's missing (category, notes, lineItems, merchantName, name) get filled in and any `attachment` gets attached, instead of creating a second row. The response for a matched one carries `duplicate: true` and `matchedTransactionId` — check for that rather than assuming a fresh id means a new row was made. Safe to retry with the same details after a failed call.",
-    scopes: [ApiTokenScope.WRITE],
-    inputSchema: {
-      type: 'object',
-      properties: {
-        accountId: {
-          type: 'string',
-          description:
-            'Required for a single transaction. Accepts an account id, or the `slug` shown by context_list — resolved automatically, no separate account_resolve lookup needed. Omit only when using `transactions` for a bulk create, where each item must carry its own accountId (also slug-or-id).',
-        },
-        categoryId: {
-          type: 'string',
-          description:
-            'Category id, or the `slug` shown by context_list, or a plain new name to create — resolved/created automatically.',
-        },
-        amount: money,
-        description: { type: 'string' },
-        date: isoDate,
-        type: { type: 'string', enum: Object.values(TransactionType) },
-        transferToAccountId,
-        refundOfTransactionId: {
-          type: 'string',
-          description:
-            'For a refund/cashback (type "expense", negative amount): id of the purchase it came back from, so that purchase shows its net price.',
-        },
-        notes: { type: 'string' },
-        tags: {
-          type: 'array',
-          items: { type: 'string' },
-          description:
-            "Tag names (or ids) — each is resolved against the user's tags or created if it doesn't exist yet, so you don't need a separate tag lookup first.",
-        },
-        merchantName: {
-          type: 'string',
-          description:
-            'Who was paid (or who paid), e.g. "Swiggy", "Sharma Medical". Optional — when omitted, a well-known brand in the description is used. Set it for local shops the app does not recognise; leave it out for transfers and payments to friends.',
-        },
-        name: {
-          type: 'string',
-          description:
-            'A clean, human-friendly title for this transaction, distinct from the raw description — e.g. "Weekly groceries" instead of "DMART AUNDH PUNE#4471". Set this yourself when you have enough context; when omitted it is the merchant, else the description.',
-        },
-        idempotencyKey: {
-          type: 'string',
-          description:
-            'Optional stable key (e.g. hash of date+amount+description+accountId) — a repeat call with the same key is a no-op instead of a duplicate. Use this when re-sending a batch that might partially overlap a previous import.',
-        },
-        attachment: {
-          type: 'string',
-          description:
-            'Invoice/receipt image for this transaction, as a base64 data URI (e.g. "data:image/jpeg;base64,..." or "data:application/pdf;base64,..."). Stored and attached to the created transaction.',
-        },
-        lineItems: {
-          type: 'array',
-          description:
-            'Split this one transaction into categorized line items (e.g. invoice items)',
-          items: {
-            type: 'object',
-            required: ['amount', 'description'],
-            properties: {
-              amount: money,
-              description: { type: 'string' },
-              categoryId: {
-                type: 'string',
-                description: 'Category id, slug, or a plain new name to resolve/create',
-              },
-            },
-          },
-        },
-        transactions: {
-          type: 'array',
-          description:
-            'Provide this instead of the fields above to create many transactions at once',
-          items: { type: 'object' },
-        },
-        split: {
-          type: 'object',
-          description:
-            'Optional — attach this transaction to a group/person split at creation time instead of a separate call. Use context_list first to get groupId/slug and member ids. Provide exactly one of groupId or newGroup.',
-          properties: {
-            groupId: {
-              type: 'string',
-              description: 'Existing group id or slug, from context_list/groups_list',
-            },
-            newGroup: {
-              type: 'object',
-              description: 'Create a new group/person for this split instead of using groupId',
-              required: ['name', 'participants'],
-              properties: {
-                name: { type: 'string' },
-                participants: {
-                  type: 'array',
-                  items: {
-                    type: 'object',
-                    properties: {
-                      userId: { type: 'string' },
-                      displayName: { type: 'string' },
-                      email: { type: 'string' },
-                      phone: { type: 'string' },
-                    },
-                  },
-                },
-              },
-            },
-            paidByMemberId: {
-              type: 'string',
-              description:
-                'Who paid: a memberId, userId, or "new:<index>" into newGroup.participants. Defaults to the caller.',
-            },
-            withMemberId: {
-              type: 'string',
-              description:
-                'For type "settlement" only (money lent/repaid to or from a person): the person, as a memberId, userId or "new:<index>". No splits needed.',
-            },
-            splitType: {
-              type: 'string',
-              enum: ['equal', 'exact', 'percentage', 'shares', 'itemized'],
-            },
-            splits: {
-              type: 'object',
-              description:
-                'Required for non-itemized splitType: participant reference -> amount owed',
-            },
-          },
-        },
-      },
-    },
-  },
-  {
-    name: 'transaction_update',
-    category: 'transactions',
-    description:
-      'Patch an existing transaction — only the fields you pass are changed, everything else is left alone. accountId/categoryId accept a slug or id (same as transaction_create); pass categoryId: null to clear the category, or tags: [] to clear all tags. version (if you have it from a prior read) is checked for optimistic concurrency — omit it to skip that check.',
-    scopes: [ApiTokenScope.WRITE],
-    inputSchema: {
-      type: 'object',
-      required: ['id'],
-      properties: {
-        id: { type: 'string', description: 'Transaction id to update' },
-        version: { type: 'number', description: 'Optional optimistic-concurrency check' },
-        accountId: { type: 'string', description: 'Account id or slug (from context_list)' },
-        categoryId: {
-          type: 'string',
-          description: 'Category id, slug, or a plain new name to resolve/create; null clears it',
-        },
-        amount: money,
-        description: { type: 'string' },
-        date: isoDate,
-        type: { type: 'string', enum: Object.values(TransactionType) },
-        transferToAccountId,
-        refundOfTransactionId: {
-          type: 'string',
-          description:
-            'For a refund/cashback (type "expense", negative amount): id of the purchase it came back from, so that purchase shows its net price.',
-        },
-        notes: { type: 'string' },
-        location: { type: 'string' },
-        currency: { type: 'string' },
-        tags: {
-          type: 'array',
-          items: { type: 'string' },
-          description:
-            'Replaces the full tag set with these (names or ids, resolved/created as needed). Pass [] to clear all tags. Omit to leave tags untouched.',
-        },
-        merchantName: { type: 'string', description: 'Who was paid; "" clears it.' },
-        name: { type: 'string' },
-        lineItems: {
-          type: 'array',
-          description:
-            'Replaces all line items (invoice items). The amount becomes their sum, or pass `amount` too and the items are fitted to it (tax/charges line or spread discount). Pass [] to clear. Use this, never notes, to itemize a transaction.',
-          items: {
-            type: 'object',
-            required: ['amount', 'description'],
-            properties: {
-              amount: money,
-              description: { type: 'string' },
-              categoryId: {
-                type: 'string',
-                description: 'Category id, slug, or a plain new name to resolve/create',
-              },
-            },
-          },
-        },
-      },
-    },
-  },
-  {
     name: 'transactions_bulk_apply',
     category: 'transactions',
     description:
-      'Update and/or delete many transactions in ONE call — use this instead of looping transaction_update/transaction_delete. Each entry in `updates` is { id, ...only the fields that change } with the same fields and slug/name resolution as transaction_update. `deleteIds` needs an admin-scoped token. Per-item failures are returned in `errors`; the other items still apply. For a transfer, from = accountId and to = transferToAccountId.\n' +
+      'Update and/or delete many transactions in ONE call — the one tool for editing or deleting transactions (also a single one). Each entry in `updates` is { id, ...only the fields that change } with the same fields and slug/name resolution as statement_import. `deleteIds` needs an admin-scoped token. Per-item failures are returned in `errors`; the other items still apply. For a transfer, from = accountId and to = transferToAccountId.\n' +
       MONEY_RULES_TEXT,
     scopes: [ApiTokenScope.WRITE],
     inputSchema: {
@@ -434,7 +297,7 @@ export const MCP_TOOLS: McpToolDef[] = [
       properties: {
         updates: {
           type: 'array',
-          description: 'Patches — id plus only the changed fields (see transaction_update)',
+          description: 'Patches — id plus only the changed fields (see the patch fields below)',
           items: { type: 'object', required: ['id'] },
         },
         deleteIds: {
@@ -443,18 +306,6 @@ export const MCP_TOOLS: McpToolDef[] = [
           description: 'Transaction ids to delete (soft delete, balances reversed)',
         },
       },
-    },
-  },
-  {
-    name: 'transaction_delete',
-    category: 'transactions',
-    description:
-      'Delete a transaction and reverse its effect on the account balance (soft delete). Irreversible via this API.',
-    scopes: [ApiTokenScope.ADMIN],
-    inputSchema: {
-      type: 'object',
-      required: ['id'],
-      properties: { id: { type: 'string', description: 'Transaction id to delete' } },
     },
   },
   {
@@ -472,7 +323,7 @@ export const MCP_TOOLS: McpToolDef[] = [
     name: 'statement_import',
     category: 'transactions',
     description:
-      'The one-call path for "add this expense/receipt/statement": pass { account: {...match fields, same shape as account_resolve}, transactions: [...] } and it resolves or creates the account, then inserts every transaction against it (each transaction can use `lineItems` with a category name, same as transaction_create). Works for a single transaction too — prefer this over account_resolve + transaction_create. Each transaction is matched against existing ones first (same account, date, amount, similar description); a match is updated in place — filled-in fields and attachment — instead of duplicated, and the response reports `created` vs `merged` counts.',
+      'The one-call path for "add this expense/receipt/statement": pass { account: {...match fields, same shape as account_resolve}, transactions: [...] } and it resolves or creates the account, then inserts every transaction against it (each transaction can use `lineItems` with a category name, same as statement_import). Works for a single transaction too — prefer this over account_resolve + separate inserts. Each transaction is matched against existing ones first (same account, date, amount, similar description); a match is updated in place — filled-in fields and attachment — instead of duplicated, and the response reports `created` vs `merged` counts.',
     scopes: [ApiTokenScope.WRITE],
     inputSchema: {
       type: 'object',
@@ -834,9 +685,9 @@ export const MCP_TOOLS: McpToolDef[] = [
 ];
 
 const TRANSACTION_PATCH_FIELDS = new Set(
-  Object.keys(
-    MCP_TOOLS.find((t) => t.name === 'transaction_update')!.inputSchema.properties || {},
-  ).filter((key) => key !== 'id' && key !== 'tags'),
+  Object.keys(TRANSACTION_PATCH_SCHEMA.properties || {}).filter(
+    (key) => key !== 'id' && key !== 'tags',
+  ),
 );
 
 export const TOOL_PERMISSIONS: Record<string, ApiTokenScope[]> = Object.fromEntries(
@@ -1438,7 +1289,7 @@ export class McpService {
   /**
    * Creates one transaction, or many in a single call when `transactions` is an array
    * (e.g. an AI dumping everything it found across a mailbox in one shot). Merged from
-   * the former separate transaction_create/transactions_bulk_create tools. Each one is
+   * the former separate create/bulk-create tools. Each one is
    * checked against existing transactions first — a match updates that record instead of
    * inserting a duplicate.
    */
@@ -1512,7 +1363,7 @@ export class McpService {
 
   /**
    * Patches an existing transaction. Only fields actually present in `data` are touched —
-   * `accountId`/`categoryId` are resolved (slug-or-id, same as transaction_create) only when
+   * `accountId`/`categoryId` are resolved (slug-or-id, same as statement_import) only when
    * given, since the underlying update does a plain `Object.assign` and an explicit
    * `undefined` there would wipe the existing value instead of leaving it alone. Pass
    * `categoryId: null` to clear the category. `tags: []` clears all tags; omit `tags`
@@ -1526,8 +1377,8 @@ export class McpService {
   }
 
   /**
-   * Shared by transaction_update and transactions_bulk_apply. Keeps only the fields the
-   * transaction_update schema declares — the service does a plain `Object.assign`, so an
+   * Used by transactions_bulk_apply. Keeps only the fields the
+   * TRANSACTION_PATCH_SCHEMA declares — the service does a plain `Object.assign`, so an
    * undeclared key (userId, deletedAt, ...) must never reach it.
    */
   private async prepareTransactionPatch(userId: string, data: Record<string, any>) {
@@ -1570,7 +1421,7 @@ export class McpService {
 
   /**
    * Many patches and/or deletes in one call. Deletes need the same admin scope as
-   * transaction_delete. Per-item failures (bad category, missing id) come back in
+   * deleteIds. Per-item failures (bad category, missing id) come back in
    * `errors` — the rest still apply.
    */
   async transactionsBulkApply(userId: string, args: Record<string, any>, session: McpSession) {
@@ -1642,7 +1493,7 @@ export class McpService {
    * most-recently-used first so "who paid" resolves to a sensible default without asking
    * the user. Categories and accounts come back as a compact TOON block (one header line +
    * one line per row, no repeated field names) keyed by a `slug` derived from the name, not
-   * the internal uuid — categoryId/accountId on transaction_create both accept that same
+   * the internal uuid — categoryId/accountId on statement_import both accept that same
    * slug directly (see resolveCategoryId/resolveAccountId), so the id is never needed at
    * all for this flow. Accounts being in this same call means account_resolve is only
    * needed for an id-lookup or a statement/bank-field match-or-create, never just to list
@@ -1895,7 +1746,7 @@ export class McpService {
     return { deleted: true, id, budget: deleted };
   }
 
-  /** categoryId/accountId/groupId/tagId on a budget all accept a slug too, same as transaction_create. */
+  /** categoryId/accountId/groupId/tagId on a budget all accept a slug too, same as statement_import. */
   private async resolveBudgetRefs(userId: string, b: Record<string, any>) {
     if (b.categoryId) b.categoryId = await this.resolveCategoryId(userId, b.categoryId, 'expense');
     if (b.accountId) b.accountId = await this.resolveAccountId(userId, b.accountId);
@@ -2051,15 +1902,6 @@ export class McpService {
         break;
       case 'transactions_list':
         result = await this.transactionsList(userId, args || {});
-        break;
-      case 'transaction_create':
-        result = await this.transactionCreate(userId, args as any);
-        break;
-      case 'transaction_update':
-        result = await this.transactionUpdate(userId, args as any);
-        break;
-      case 'transaction_delete':
-        result = await this.transactionDelete(userId, args.id);
         break;
       case 'transactions_bulk_apply':
         result = await this.transactionsBulkApply(userId, args || {}, session);

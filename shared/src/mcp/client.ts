@@ -168,12 +168,17 @@ export class FmsMcpAgent {
               lineItems?: Array<{ amount: number; description: string; categoryId?: string }>;
             }
           | { transactions: Record<string, any>[] },
-      ) => this.execute('transaction_create', data),
+      ) =>
+        this.execute('statement_import', {
+          transactions: 'transactions' in data ? data.transactions : [data],
+        }),
       getStats: (startDate: string, endDate: string, accountId?: string, groupId?: string) =>
         this.execute('transaction_get_stats', { startDate, endDate, accountId, groupId }),
       /** One call: resolves/creates the account from `account`, then inserts every row in `transactions`. */
-      importStatement: (data: { account?: Record<string, any>; transactions: Record<string, any>[] }) =>
-        this.execute('statement_import', data),
+      importStatement: (data: {
+        account?: Record<string, any>;
+        transactions: Record<string, any>[];
+      }) => this.execute('statement_import', data),
     };
   }
 
@@ -234,7 +239,6 @@ export class FmsMcpAgent {
       trends: (months?: number) => this.execute('analytics_monthly_trends', { months }),
     };
   }
-
 }
 
 export const createFmsAgent = (config: McpConfig): FmsMcpAgent => {

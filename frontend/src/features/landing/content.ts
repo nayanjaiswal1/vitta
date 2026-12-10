@@ -129,7 +129,7 @@ export const CONNECT = {
   connected: 'FMS connected',
   userOne: 'Add this invoice: Reliance Digital, 3 items, 12,480 on HDFC card',
   userTwo: 'How much did I spend on food this month?',
-  toolOne: { name: 'transaction_create', args: 'lineItems: 3' },
+  toolOne: { name: 'statement_import', args: 'lineItems: 3' },
   toolTwo: { name: 'transaction_get_stats', args: 'range: this month' },
   toolRunning: 'Running',
   toolDone: 'Done',
