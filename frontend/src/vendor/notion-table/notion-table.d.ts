@@ -25,6 +25,12 @@ export interface Column {
   toneKey?: string;
   /** Read-only cells of this column fire `cell-click` when clicked (or Enter / Space). */
   clickable?: boolean;
+  /** On a `clickable` column whose cells are a single symbol (▸): drawn larger, dimmed until hovered. */
+  glyph?: boolean;
+  /** On a `tristate` column: the header shows a checkbox that checks / clears every row (not `_group` or `_locked` rows). */
+  selectAll?: boolean;
+  /** On a `select` column: key of the row field holding an image URL, shown before the picked value. */
+  iconKey?: string;
   /** Key of the row field holding a URL: the cell text is shown as a link with an external-link icon (display-only). */
   href?: string;
   /** Key of the row field holding a list of {@link Avatar}s: round initials shown at the right edge of this read-only cell, next to its text. */
@@ -44,8 +50,12 @@ export interface Column {
   readonly?: boolean;
 }
 
-/** A row is your own object; the table edits it in place. Its color lives under `_color`; `_detail` names a slot shown full-width under the row. */
-export type Row = Record<string, unknown> & { _color?: ColorClass; _detail?: string };
+/** A row is your own object; the table edits it in place. Its color lives under `_color`; `_group: true` styles it as a group heading; `_detail` names a slot shown full-width under the row. */
+export type Row = Record<string, unknown> & {
+  _color?: ColorClass;
+  _detail?: string;
+  _group?: boolean;
+};
 
 export interface CellChangeDetail {
   row: Row;
@@ -105,6 +115,12 @@ export declare class NotionTable extends HTMLElement {
   addEventListener(
     type: 'selection-change',
     listener: (e: CustomEvent<SelectionChangeDetail>) => void,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  /** The header checkbox of a `selectAll` column was clicked; rows already hold the new value. */
+  addEventListener(
+    type: 'select-all',
+    listener: (e: CustomEvent<{ key: string; value: string; rows: Row[] }>) => void,
     options?: boolean | AddEventListenerOptions,
   ): void;
   /** A cell of a `clickable` column was clicked. */

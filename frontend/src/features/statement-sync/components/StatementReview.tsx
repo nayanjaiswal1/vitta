@@ -15,7 +15,6 @@ import { api, categoriesApi, groupsApi } from '@services/api';
 import { toast } from 'react-hot-toast';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Button, Card } from '@/design-system';
-import { StatTile } from '@/components/ui/StatTile';
 import { Tabs } from '@components/tabs';
 import { queryKeys } from '@/lib/queryKeys';
 import { extractArrayData } from '@/utils/response';
@@ -288,21 +287,31 @@ export function StatementReview({
   return (
     <>
       <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <StatTile label="Matched" value={totals.matched} tone="success" icon={CheckCircle2} />
-          <StatTile label="To add" value={totalPayload.creates.length} tone="primary" icon={Plus} />
-          <StatTile
-            label="To fix"
-            value={totalPayload.updates.length}
-            tone="warning"
-            icon={PenLine}
-          />
-          <StatTile
-            label="To delete"
-            value={totalPayload.deletes.length}
-            tone="destructive"
-            icon={Trash2}
-          />
+        <div className="flex items-center justify-between gap-3">
+          <Button type="button" variant="ghost" onClick={onBack} disabled={isBusy}>
+            <ArrowLeft className="h-4 w-4" />
+            <span className="hidden sm:inline">Upload another file</span>
+            <span className="sm:hidden">Back</span>
+          </Button>
+          <div className="flex items-center gap-3">
+            <span className="hidden text-sm text-muted-foreground md:inline">
+              {changes === 0
+                ? 'Everything matches'
+                : `${plural(changes, 'change')} across ${plural(preview.statements.length, 'account')}`}
+            </span>
+            <Button
+              type="button"
+              disabled={changes === 0 || isBusy}
+              onClick={() => apply(allIndexes)}
+            >
+              {applyMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Check className="h-4 w-4" />
+              )}
+              {applyMutation.isPending ? `Applying… ${applyProgress}%` : `Apply all (${changes})`}
+            </Button>
+          </div>
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -316,6 +325,20 @@ export function StatementReview({
             onTabChange={(id) => setFilter(id as ReviewFilter)}
             variant="pills"
           />
+          <p className="flex flex-wrap gap-x-4 text-sm text-muted-foreground sm:ml-auto">
+            {[
+              ['matched', totals.matched],
+              ['to add', totalPayload.creates.length],
+              ['to fix', totalPayload.updates.length],
+              ['to delete', totalPayload.deletes.length],
+            ]
+              .filter(([, n]) => Number(n) > 0)
+              .map(([label, n]) => (
+                <span key={label}>
+                  <b className="font-semibold text-foreground">{n}</b> {label}
+                </span>
+              ))}
+          </p>
           <Button
             type="button"
             size="sm"
@@ -387,35 +410,6 @@ export function StatementReview({
             categories={categories}
           />
         ))}
-
-        <div className="sticky bottom-0 z-20 -mx-4 border-t border-border bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
-          <div className="flex items-center justify-between gap-3">
-            <Button type="button" variant="ghost" onClick={onBack} disabled={isBusy}>
-              <ArrowLeft className="h-4 w-4" />
-              <span className="hidden sm:inline">Upload another file</span>
-              <span className="sm:hidden">Back</span>
-            </Button>
-            <div className="flex items-center gap-3">
-              <span className="hidden text-sm text-muted-foreground md:inline">
-                {changes === 0
-                  ? 'Everything matches'
-                  : `${plural(changes, 'change')} across ${plural(preview.statements.length, 'account')}`}
-              </span>
-              <Button
-                type="button"
-                disabled={changes === 0 || isBusy}
-                onClick={() => apply(allIndexes)}
-              >
-                {applyMutation.isPending ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Check className="h-4 w-4" />
-                )}
-                {applyMutation.isPending ? `Applying… ${applyProgress}%` : `Apply all (${changes})`}
-              </Button>
-            </div>
-          </div>
-        </div>
       </div>
       <ConfirmDialog
         isOpen={!!pendingDelete}

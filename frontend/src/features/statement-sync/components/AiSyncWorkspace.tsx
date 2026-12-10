@@ -1,5 +1,6 @@
-import { ReactNode, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Check, Upload, Wand2 } from 'lucide-react';
 import { categoriesApi, transactionsApi } from '@services/api';
 import { Card } from '@/design-system';
@@ -15,7 +16,7 @@ export type AiSyncMode = 'files' | 'edit';
 
 const STEPS = ['Prepare', 'Review', 'Apply'];
 
-function Stepper({ current }: { current: number }) {
+export function Stepper({ current }: { current: number }) {
   return (
     <ol className="flex items-center gap-2 text-sm" aria-label="Progress">
       {STEPS.map((label, i) => {
@@ -63,6 +64,8 @@ interface AiSyncWorkspaceProps {
   onEditApplied: () => void;
   /** Extra column beside the workspace (the full page's info + history). */
   aside?: ReactNode;
+  /** Where the flow is (0 prepare, 1 review, 2 apply); null in the edit tab. The page draws the stepper. */
+  onStepChange?: (step: number | null) => void;
 }
 
 /**
@@ -76,6 +79,7 @@ export function AiSyncWorkspace({
   transactions: passed,
   onEditApplied,
   aside,
+  onStepChange,
 }: AiSyncWorkspaceProps) {
   // Opened directly (no list passed from the Transactions page): edit the default list.
   const { data: fetched } = useQuery({
@@ -94,13 +98,32 @@ export function AiSyncWorkspace({
     type?: string;
   }[];
   const [reviewFile, setReviewFile] = useState<File | null>(null);
+  // Review is a real history entry (?step=review), so Back/Forward move between the steps.
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const reviewing = !!reviewFile && params.get('step') === 'review';
+  useEffect(() => {
+    // A reload or shared link has no file to review: fall back to the first step.
+    if (!reviewFile && params.get('step') === 'review') {
+      setParams(
+        (p) => {
+          p.delete('step');
+          return p;
+        },
+        { replace: true },
+      );
+    }
+  }, [reviewFile, params, setParams]);
   const [applying, setApplying] = useState(false);
   // The combined grid of "From files" takes the full width; the side panel moves below it.
   const [wide, setWide] = useState(false);
 
+  const step = mode === 'edit' ? null : applying ? 2 : reviewing ? 1 : 0;
+  useEffect(() => onStepChange?.(step), [step, onStepChange]);
+
   return (
     <div className="w-full space-y-5">
-      {!reviewFile && (
+      {!reviewing && (
         <Tabs
           tabs={[
             { id: 'files', label: 'From files', icon: <Upload className="h-4 w-4" /> },
@@ -112,22 +135,26 @@ export function AiSyncWorkspace({
         />
       )}
 
-      {mode !== 'edit' && <Stepper current={applying ? 2 : reviewFile ? 1 : 0} />}
-
       {/* Kept mounted (just hidden) during review, so "Back" returns to the combined data. */}
       <div
         className={cn(
           'grid grid-cols-1 gap-5',
           aside && !(wide && mode === 'files') && 'lg:grid-cols-[minmax(0,1fr)_340px]',
-          reviewFile && 'hidden',
+          reviewing && 'hidden',
         )}
       >
         <div className="min-w-0">
           {mode === 'files' ? (
             <UploadFilesPanel
-              isComparing={!!reviewFile}
+              isComparing={reviewing}
               onWideChange={setWide}
-              onReview={setReviewFile}
+              onReview={(file) => {
+                setReviewFile(file);
+                setParams((p) => {
+                  p.set('step', 'review');
+                  return p;
+                });
+              }}
             />
           ) : (
             <Card className="p-4 sm:p-6">
@@ -148,11 +175,11 @@ export function AiSyncWorkspace({
         {aside}
       </div>
 
-      {reviewFile && (
+      {reviewing && reviewFile && (
         <StatementReview
           key={reviewFile.name + reviewFile.lastModified}
           file={reviewFile}
-          onBack={() => setReviewFile(null)}
+          onBack={() => navigate(-1)}
           onApplyingChange={setApplying}
         />
       )}

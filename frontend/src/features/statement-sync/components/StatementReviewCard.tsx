@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import {
   AlertTriangle,
   ArrowLeftRight,
@@ -85,6 +86,14 @@ export function StatementReviewCard({
   const { account, source } = statement;
   const { newAccount } = choices;
   const target = hasTarget(statement, choices);
+  // No accounts to pick from: the only choice is "new account", so make it and skip the dropdown.
+  const noAccounts = !account && accounts.length === 0;
+  useEffect(() => {
+    if (noAccounts && !newAccount) {
+      onChoicesChange({ ...choices, newAccount: newAccountDraft(statement) });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per statement
+  }, [noAccounts, newAccount]);
   const currency = account?.currency ?? source.currency ?? 'USD';
   const counts = countKinds(items);
   const linkable = linkableApps(items);
@@ -104,29 +113,31 @@ export function StatementReviewCard({
             From file · <span className="font-medium text-foreground">{sourceLabel}</span>
           </p>
           <div className="flex flex-wrap items-center gap-3">
-            <Select
-              value={account?.id ?? (newAccount ? NEW_ACCOUNT : '')}
-              onValueChange={(id) => {
-                if (id === NEW_ACCOUNT) {
-                  onChoicesChange({ ...choices, newAccount: newAccountDraft(statement) });
-                } else if (id) {
-                  onChoicesChange({ ...choices, newAccount: undefined });
-                  onAccountChange(id);
-                }
-              }}
-              disabled={isBusy}
-              error={!target}
-              aria-label={`Account for ${sourceLabel}`}
-              className="h-8 min-w-[12rem] px-2.5 font-medium"
-            >
-              {!account && !newAccount && <option value="">Choose account…</option>}
-              {!account && <option value={NEW_ACCOUNT}>+ Create as a new account</option>}
-              {accounts.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
-                </option>
-              ))}
-            </Select>
+            {!noAccounts && (
+              <Select
+                value={account?.id ?? (newAccount ? NEW_ACCOUNT : '')}
+                onValueChange={(id) => {
+                  if (isBusy) return;
+                  if (id === NEW_ACCOUNT) {
+                    onChoicesChange({ ...choices, newAccount: newAccountDraft(statement) });
+                  } else if (id) {
+                    onChoicesChange({ ...choices, newAccount: undefined });
+                    onAccountChange(id);
+                  }
+                }}
+                error={!target}
+                aria-label={`Account for ${sourceLabel}`}
+                className="h-8 min-w-[12rem] px-2.5 font-medium"
+              >
+                {!account && !newAccount && <option value="">Choose account…</option>}
+                {!account && <option value={NEW_ACCOUNT}>+ Create as a new account</option>}
+                {accounts.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.name}
+                  </option>
+                ))}
+              </Select>
+            )}
             {!account && newAccount && (
               <>
                 <Input

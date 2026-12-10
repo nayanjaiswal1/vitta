@@ -91,7 +91,7 @@ export function CashFlowWidget({ data = [], config }: Props) {
 
       {data.length === 0 && (
         <div className="text-center py-4">
-          <p className="text-sm text-muted-foreground">No cash flow data available</p>
+          <p className="text-sm text-muted-foreground">No cash flow yet</p>
         </div>
       )}
     </div>

@@ -791,11 +791,14 @@ export class StatementSyncService {
   /** The card this bank usually pays: its last transfer to a card, else the only card. */
   private async billCard(userId: string, bankId: string, accounts: Account[]) {
     const cards = accounts.filter((a) => a.type === AccountType.CARD);
-    const last = await this.transactionRepository.findOne({
-      where: { userId, type: TransactionType.TRANSFER, accountId: bankId },
-      order: { date: 'DESC' },
-      select: ['id', 'transferToAccountId'],
-    });
+    // A bank created from this same file ("new:<n>") has no history yet, and isn't a uuid.
+    const last = bankId.startsWith('new:')
+      ? null
+      : await this.transactionRepository.findOne({
+          where: { userId, type: TransactionType.TRANSFER, accountId: bankId },
+          order: { date: 'DESC' },
+          select: ['id', 'transferToAccountId'],
+        });
     return (
       cards.find((a) => a.id === last?.transferToAccountId) ??
       (cards.length === 1 ? cards[0] : null)

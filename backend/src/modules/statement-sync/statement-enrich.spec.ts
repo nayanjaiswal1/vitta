@@ -1,3 +1,4 @@
+import { enrichStatements } from './statement-enrich';
 import { parseStatementFile } from './statement-format';
 
 const file = (people: unknown[], transactions: unknown[]) =>
@@ -45,5 +46,23 @@ describe('statement enrichment', () => {
       'a.json',
     );
     expect(s.transactions.map((t) => t.category)).toEqual(['Shopping', 'Gifts', undefined]);
+  });
+});
+
+describe('broker payments', () => {
+  it('files Indian Clearing Corporation under Investments', () => {
+    const [s] = enrichStatements([
+      {
+        transactions: [
+          {
+            date: '2026-09-28',
+            description: 'Indian Clearing Corporation',
+            amount: 5000,
+            type: 'expense',
+          },
+        ],
+      },
+    ] as any);
+    expect(s.transactions[0].category).toBe('Investments');
   });
 });

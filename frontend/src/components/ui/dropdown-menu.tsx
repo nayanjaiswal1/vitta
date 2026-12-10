@@ -24,7 +24,7 @@ const DropdownMenuSubTrigger = React.forwardRef<
   <DropdownMenuPrimitive.SubTrigger
     ref={ref}
     className={cn(
-      'flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-accent data-[state=open]:bg-accent',
+      'flex cursor-pointer select-none items-center rounded-sm px-2.5 py-2 text-sm outline-none transition-colors focus:bg-accent data-[highlighted]:bg-accent data-[state=open]:bg-accent gap-2 [&_svg]:shrink-0',
       inset && 'pl-8',
       className,
     )}
@@ -78,7 +78,7 @@ const DropdownMenuItem = React.forwardRef<
   <DropdownMenuPrimitive.Item
     ref={ref}
     className={cn(
-      'relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+      'relative flex cursor-pointer select-none items-center rounded-sm px-2.5 py-2 text-sm outline-none transition-colors data-[disabled]:pointer-events-none data-[disabled]:opacity-50 gap-2 [&_svg]:h-4 [&_svg]:w-4 [&_svg]:shrink-0 data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground',
       accentInteractive,
       inset && 'pl-8',
       className,

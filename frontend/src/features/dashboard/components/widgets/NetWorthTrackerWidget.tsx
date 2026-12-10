@@ -94,7 +94,7 @@ export function NetWorthTrackerWidget({ data = [], config }: Props) {
 
       {data.length === 0 && (
         <div className="text-center py-4">
-          <p className="text-sm text-muted-foreground">No net worth data available</p>
+          <p className="text-sm text-muted-foreground">No net worth history yet</p>
         </div>
       )}
 

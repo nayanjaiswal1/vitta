@@ -23,7 +23,7 @@ export function useUrlTab<T extends string>(
           else params.set(key, next);
           return params;
         },
-        { replace: true },
+        // A new history entry per tab, so Back/Forward walk through the tabs visited.
       );
     },
     [key, setSearchParams, values],

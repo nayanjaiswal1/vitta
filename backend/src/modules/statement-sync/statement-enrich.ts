@@ -28,6 +28,12 @@ const GUESSES: [RegExp, string][] = [
   [/insurance|lic\b|premium/i, 'Insurance'],
   [/bank charge|gst on|sms charge|annual fee|late fee|fee\b/i, 'Bank Charges'],
   [/\btax\b|income tax|tds/i, 'Taxes'],
+  [/sweet|bakery|hotel|dhaba|chai|tea\b|canteen|juice/i, 'Food & Dining > Restaurants'],
+  [/motor|garage|auto parts|tyre|service centre/i, 'Transport > Vehicle'],
+  [
+    /indian clearing|iccl|nse clearing|zerodha|groww|upstox|angel one|mutual fund|\bsip\b/i,
+    'Investments',
+  ],
   [/dividend/i, 'Dividends'],
   [/interest/i, 'Interest'],
   [/salary|payroll/i, 'Salary'],

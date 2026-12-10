@@ -25,7 +25,7 @@ export function AccountsWidget({ accounts, onViewAll, maxDisplay = 4 }: Accounts
       </div>
       <div className="mt-4 space-y-3">
         {!accounts || accounts.length === 0 ? (
-          <p className="text-center text-muted-foreground">No accounts</p>
+          <p className="text-center text-muted-foreground">No accounts yet</p>
         ) : (
           accounts.slice(0, maxDisplay).map((account) => (
             <div

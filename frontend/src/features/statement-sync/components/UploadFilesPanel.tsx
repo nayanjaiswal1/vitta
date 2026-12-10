@@ -6,7 +6,8 @@ import {
   Check,
   ChevronDown,
   Copy,
-  Download,
+  FileJson,
+  FileSpreadsheet,
   FileText,
   KeyRound,
   Layers,
@@ -19,7 +20,13 @@ import {
 } from 'lucide-react';
 import { accountsApi, aiApi } from '@services/api';
 import { extractArrayData } from '@/utils/response';
-import { Badge, Button, Card, Checkbox, Input, Textarea } from '@/design-system';
+import { Badge, Button, Card, Checkbox, Input } from '@/design-system';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { downloadFile } from '@/utils/download.utils';
 import { errorMessage, statementSyncApi } from '../api';
@@ -83,6 +90,21 @@ export function UploadFilesPanel({ onReview, isComparing, onWideChange }: Upload
   const { tasks, read, addFiles } = useUploadTasks(passwords, (upload) =>
     setSelectedUploads((s) => new Set(s).add(upload.id)),
   );
+
+  // Ctrl+V anywhere on the page (outside a text field) adds what was copied: files, or the AI's
+  // JSON/CSV reply as text. This is the dropzone's paste, so there is no separate paste box.
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el?.closest('input:not([type=file]), textarea, [contenteditable]')) return;
+      const files = e.clipboardData?.files;
+      if (files?.length) return addFiles(files);
+      const text = e.clipboardData?.getData('text')?.trim();
+      if (text) addFiles([pastedFile(text)]);
+    };
+    document.addEventListener('paste', onPaste);
+    return () => document.removeEventListener('paste', onPaste);
+  }, [addFiles]);
 
   const addPassword = () => {
     const value = passwordDraft.trim();
@@ -176,46 +198,51 @@ export function UploadFilesPanel({ onReview, isComparing, onWideChange }: Upload
           </p>
         </div>
 
-        <div className="space-y-2">
-          <label htmlFor="pdf-password" className="flex items-center gap-1.5 text-sm font-medium">
-            <KeyRound className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-            Passwords for locked PDFs
-          </label>
-          <div className="flex gap-2">
-            <Input
-              id="pdf-password"
-              type="password"
-              autoComplete="off"
-              value={passwordDraft}
-              onChange={(e) => setPasswordDraft(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addPassword())}
-              placeholder="e.g. NAME1990 or your customer ID"
-              className="max-w-xs"
-            />
-            <Button type="button" variant="outline" onClick={addPassword}>
-              Add
-            </Button>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            Tried on every locked PDF, after any password saved on your accounts. Kept only in this
-            tab, never stored.
-          </p>
-          {passwords.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
-              {passwords.map((p, i) => (
-                <Badge key={p} variant="secondary" className="gap-1">
-                  Password {i + 1} ({'•'.repeat(Math.min(p.length, 8))})
-                  <button
-                    type="button"
-                    aria-label={`Remove password ${i + 1}`}
-                    onClick={() => setPasswords(passwords.filter((x) => x !== p))}
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </Badge>
-              ))}
+        <div className="space-y-3">
+          <div className="min-w-0 flex-1 space-y-2">
+            <label htmlFor="pdf-password" className="flex items-center gap-1.5 text-sm font-medium">
+              <KeyRound className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+              Passwords for locked PDFs
+            </label>
+            <div className="flex flex-wrap items-center gap-2">
+              <Input
+                id="pdf-password"
+                type="password"
+                autoComplete="off"
+                value={passwordDraft}
+                onChange={(e) => setPasswordDraft(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addPassword())}
+                placeholder="e.g. NAME1990 or your customer ID"
+                className="max-w-xs"
+              />
+              <Button type="button" variant="outline" onClick={addPassword}>
+                Add
+              </Button>
+              <div className="ml-auto">
+                <PromptButtons />
+              </div>
             </div>
-          )}
+            <p className="text-xs text-muted-foreground">
+              Tried on every locked PDF, after any password saved on your accounts. Kept only in
+              this tab, never stored.
+            </p>
+            {passwords.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {passwords.map((p, i) => (
+                  <Badge key={p} variant="secondary" className="gap-1">
+                    Password {i + 1} ({'•'.repeat(Math.min(p.length, 8))})
+                    <button
+                      type="button"
+                      aria-label={`Remove password ${i + 1}`}
+                      onClick={() => setPasswords(passwords.filter((x) => x !== p))}
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </Badge>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
         <label
@@ -238,10 +265,10 @@ export function UploadFilesPanel({ onReview, isComparing, onWideChange }: Upload
         >
           <Upload className="h-5 w-5 text-primary" aria-hidden="true" />
           <span className="text-sm font-medium text-foreground">
-            Drop files, or <span className="text-primary underline">browse</span>
+            Drop files, <span className="text-primary underline">browse</span>, or paste (Ctrl+V)
           </span>
           <span className="text-xs text-muted-foreground">
-            PDF, PNG/JPG, JSON, Excel or CSV · many at once · up to 10 MB each
+            PDF, PNG/JPG, JSON, Excel or CSV · pasted JSON or CSV text works too · up to 10 MB each
           </span>
           <input
             type="file"
@@ -256,7 +283,6 @@ export function UploadFilesPanel({ onReview, isComparing, onWideChange }: Upload
         </label>
 
         <TaskList tasks={tasks} onRead={read} />
-        <OwnAiSection onPaste={(file) => addFiles([file])} />
       </Card>
 
       <Card className="space-y-3 p-4 sm:p-6">
@@ -415,13 +441,9 @@ export function UploadFilesPanel({ onReview, isComparing, onWideChange }: Upload
   );
 }
 
-/**
- * For people who'd rather use their own AI: copy the prompt (or a template), run it in
- * ChatGPT/Claude/Gemini, and paste the reply, which is then handled like an uploaded file.
- */
-function OwnAiSection({ onPaste }: { onPaste: (file: File) => void }) {
+/** Copy the AI prompt or download a template: for people who run their own AI, then drop or paste its reply above. */
+function PromptButtons() {
   const [copied, setCopied] = useState(false);
-  const [pasted, setPasted] = useState('');
   // Prefetched so the copy runs inside the click itself: Safari rejects clipboard writes
   // that happen after an await.
   const { data: kit } = useQuery({
@@ -452,74 +474,39 @@ function OwnAiSection({ onPaste }: { onPaste: (file: File) => void }) {
     }
   };
 
-  // ponytail: anything with a brace is JSON (the server tolerates AI-wrapped JSON), else CSV.
-  const submitPasted = () => {
-    const text = pasted.trim();
-    if (!text) return;
-    const ext = /[{[]/.test(text) ? 'json' : 'csv';
-    const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
-    onPaste(
-      new File([text], `Pasted ${stamp}.${ext}`, {
-        type: ext === 'json' ? 'application/json' : 'text/csv',
-      }),
-    );
-    setPasted('');
-  };
-
   return (
-    <details className="group rounded-lg border border-border">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-sm font-medium">
-        Use your own AI or a template
-        <ChevronDown
-          className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180"
-          aria-hidden="true"
-        />
-      </summary>
-      <div className="space-y-3 border-t border-border p-3">
-        <p className="text-sm text-muted-foreground">
-          Paste the prompt into ChatGPT, Claude or Gemini with your documents attached, then paste
-          its JSON reply below. Or fill in a template and upload it above.
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" size="sm" onClick={copyPrompt} disabled={!kit}>
-            {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            {copied ? 'Copied' : 'Copy AI prompt'}
+    <div className="flex flex-wrap items-center gap-2">
+      <Button type="button" size="sm" onClick={copyPrompt} disabled={!kit}>
+        {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+        {copied ? 'Copied' : 'Copy AI prompt'}
+      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button type="button" size="sm" variant="outline" disabled={!kit}>
+            Templates
+            <ChevronDown className="h-4 w-4" aria-hidden="true" />
           </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={!kit}
-            onClick={() => download('json')}
-          >
-            <Download className="h-4 w-4" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onSelect={() => download('json')}>
+            <FileJson className="h-4 w-4" />
             JSON template
-          </Button>
-          <Button type="button" size="sm" variant="outline" onClick={() => download('xlsx')}>
-            <Download className="h-4 w-4" />
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => download('xlsx')}>
+            <FileSpreadsheet className="h-4 w-4" />
             Excel template
-          </Button>
-        </div>
-        <label htmlFor="statement-paste" className="block text-sm font-medium">
-          The AI's JSON reply (or CSV rows)
-        </label>
-        <Textarea
-          id="statement-paste"
-          value={pasted}
-          onChange={(e) => setPasted(e.target.value)}
-          placeholder='{ "statements": [ ... ] }'
-          className="min-h-[120px] font-mono text-xs"
-        />
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={submitPasted}
-          disabled={!pasted.trim()}
-        >
-          Add pasted reply
-        </Button>
-      </div>
-    </details>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
   );
+}
+
+/** Pasted text becomes a file like any upload: JSON when it has a brace (the server tolerates AI-wrapped JSON), else CSV. */
+function pastedFile(text: string) {
+  const ext = /[{[]/.test(text) ? 'json' : 'csv';
+  const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
+  return new File([text], `Pasted ${stamp}.${ext}`, {
+    type: ext === 'json' ? 'application/json' : 'text/csv',
+  });
 }

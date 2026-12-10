@@ -4,6 +4,8 @@
 
 const DEFAULT_COL = 'minmax(120px, 1fr)';
 const ROW_DETAIL = '_detail'; // key on a row object naming a slot to show under that row
+const ROW_GROUP = '_group'; // key on a row object marking it as a group heading (bold band, not a data row)
+const ROW_LOCKED = '_locked'; // key on a row object excluding it from a `selectAll` header checkbox
 const ROW_COLOR = '_color'; // key on a row object holding its color class
 const TEXT = {
   add: '+ New',
@@ -70,6 +72,8 @@ const CSS = `
 .row { display: grid; grid-template-columns: var(--nt-cols); border-bottom: 1px solid var(--_line);
   content-visibility: auto; contain-intrinsic-size: auto 33px; }
 @media (max-width: 640px) { .row { grid-template-columns: var(--nt-cols-sm, var(--nt-cols)); } }
+.row.grp { background: var(--nt-group, color-mix(in srgb, currentColor 9%, transparent)); font-weight: 600; border-bottom-color: var(--_focus); }
+.row.grp .cell { border-right-color: transparent; }
 .body .row:hover { box-shadow: inset 0 0 0 999px var(--_hover); } /* overlay, so a row color (highlight) stays visible */
 .body .row.picked { box-shadow: inset 0 0 0 999px var(--nt-picked, rgba(35,131,226,.16)); }
 .cell { padding: var(--_pad); border-right: 1px solid var(--_line); outline: none; min-height: 1.4em;
@@ -81,14 +85,20 @@ const CSS = `
 .cell[data-tone=ok] { color: var(--_on); }
 .cell[data-tone=muted] { opacity: .6; }
 .clk { cursor: pointer; }
+.clk.glyph { font-size: 1.15em; line-height: 1.25; opacity: .7; }
+.clk.glyph:hover { opacity: 1; }
 .clk:hover { background: var(--_hover); }
 .clk:focus-visible { box-shadow: inset 0 0 0 2px var(--_focus); }
 .cell:focus { box-shadow: inset 0 0 0 2px var(--_focus); }
 .head .cell { opacity: .65; font-size: .875em; }
+.head .cell:has(> .tri) { opacity: 1; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 .ro { cursor: default; }
 .cell:has(> .pick) { padding: 0; }
 .pick { all: unset; box-sizing: border-box; display: block; width: 100%; min-height: 100%; padding: var(--_pad); cursor: pointer; }
+.cell.has-ico { display: flex; align-items: flex-start; padding-left: 8px; }
+.cico { flex: none; width: 1.15em; height: 1.15em; margin-top: 6px; }
+.has-ico > .pick { flex: 1 1 auto; min-width: 0; padding-left: 6px; }
 .pick option, .pick optgroup { background: hsl(var(--card, 0 0% 100%)); color: hsl(var(--foreground, 0 0% 10%)); }
 .cell:has(> .multi) { padding: 0; }
 .cell:has(> .tri) { padding: 0; }
@@ -446,6 +456,9 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
     this.#head.replaceChildren(
       ...this.#cols.map((col, c) => cell(col.label ?? col.key, col, c, 'columnheader', edit)),
     );
+    this.#cols.forEach(
+      (col, c) => col.selectAll && col.type === 'tristate' && this.#selectAllBox(col, c),
+    );
     const frag = document.createDocumentFragment();
     for (const r of this.#rows) frag.append(this.#row(r));
     this.#body.replaceChildren(frag);
@@ -458,6 +471,7 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
     el.className = `row ${data[ROW_COLOR] ?? ''}`;
     el.setAttribute('role', 'row');
     el.setAttribute('part', 'row');
+    el.classList.toggle('grp', !!data[ROW_GROUP]);
     const edit = !this.readOnly;
     this.#cols.forEach((col, c) =>
       el.append(cell(data[col.key] ?? '', col, c, 'cell', edit, data)),
@@ -761,7 +775,49 @@ export class NotionTable extends (globalThis.HTMLElement ?? class {}) {
   }
 
   // A tristate click moves to the next option (wrapping), writes it into the row and reports it like any edit.
+  // `col.selectAll` on a tristate column: its header holds a checkbox for every row (group / `_locked` rows aside).
+  #selectable(col) {
+    return this.#rows.filter((r) => !r[ROW_GROUP] && !r[ROW_LOCKED] && col.options?.length > 1);
+  }
+
+  #selectAllBox(col, c) {
+    const head = this.#head.children[c];
+    const rows = this.#selectable(col);
+    const on = rows.filter((r) => r[col.key] === col.options?.[1]).length;
+    const btn = Object.assign(document.createElement('button'), {
+      className: 'tri',
+      type: 'button',
+    });
+    btn.setAttribute('role', 'checkbox');
+    btn.setAttribute('aria-label', col.label || 'Select all');
+    btn.append(
+      Object.assign(document.createElement('span'), { className: 'box' }),
+      document.createElement('span'),
+    );
+    btn.firstElementChild.setAttribute('aria-hidden', 'true');
+    btn.dataset.all = '';
+    if (col.align)
+      btn.style.justifyContent = { left: 'flex-start', center: 'center', right: 'flex-end' }[
+        col.align
+      ];
+    btn.disabled = !rows.length;
+    btn.setAttribute('aria-checked', on === 0 ? 'false' : on === rows.length ? 'true' : 'mixed');
+    head.replaceChildren(btn);
+  }
+
+  // Header checkbox: checks every selectable row, or clears them when all are already checked.
+  #cycleAll(btn) {
+    const c = [...this.#head.children].indexOf(btn.parentNode),
+      col = this.#cols[c],
+      rows = this.#selectable(col),
+      value = btn.getAttribute('aria-checked') === 'true' ? col.options[0] : col.options[1];
+    for (const r of rows) r[col.key] = value;
+    this.#render();
+    this.#emit('select-all', { key: col.key, value, rows });
+  }
+
   #cycle(btn) {
+    if ('all' in btn.dataset) return this.#cycleAll(btn);
     const td = btn.parentNode,
       col = this.#cols[td.dataset.c],
       row = this.#data.get(td.parentNode),
@@ -805,6 +861,7 @@ function cell(text, col, c, role, edit = true, data = null) {
   // `col.clickable`: a read-only cell that reports its click (see #press) and works from the keyboard.
   if (col.clickable && role === 'cell') {
     el.classList.add('clk');
+    if (col.glyph) el.classList.add('glyph'); // a one-symbol button (▸): drawn larger
     el.tabIndex = 0;
     el.setAttribute('role', 'button');
   }
@@ -867,12 +924,20 @@ function cell(text, col, c, role, edit = true, data = null) {
     const choices = [...new Set(['', ...(col.options ?? []), String(text)])];
     pick.append(...choices.map((o) => new Option(o, o)));
     pick.value = String(text);
+    // `col.iconKey`: row field holding an image URL shown before the picked value.
+    const ico = col.iconKey && data?.[col.iconKey];
+    if (ico) {
+      el.classList.add('has-ico');
+      el.append(
+        Object.assign(document.createElement('img'), { src: ico, alt: '', className: 'cico' }),
+      );
+    }
     el.append(pick);
     return el;
   }
   // A tristate cell is a checkbox button (unchecked / checked / mixed) that cycles through `col.options` on click or Space/Enter.
   // (stays clickable in a `readonly` table; mark the column `readonly` to lock it)
-  if (col.type === 'tristate' && role === 'cell' && !col.readonly) {
+  if (col.type === 'tristate' && role === 'cell' && !col.readonly && !data?.[ROW_GROUP]) {
     const btn = Object.assign(document.createElement('button'), {
       className: 'tri',
       type: 'button',

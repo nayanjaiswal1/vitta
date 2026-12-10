@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Checkbox, selectClassName } from '@/design-system';
+import { Button, Checkbox, Input, selectClassName } from '@/design-system';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@components/ui/dialog';
 import { cn, formatCurrency } from '@/lib/utils';
 import '@/vendor/notion-table/notion-table';
 import type {
@@ -9,6 +16,8 @@ import type {
   NotionTable,
   Row,
 } from '@/vendor/notion-table/notion-table';
+import { renderToStaticMarkup } from 'react-dom/server.browser';
+import { getCategoryIcon } from '@/features/transactions/utils/transactionIcons';
 import type { AppTx } from '../../api';
 import {
   isSelected,
@@ -38,7 +47,7 @@ const NEW_CATEGORY = 'New: ';
 const APPLY = 'Apply';
 const SKIP = 'Skip';
 
-type Category = { id: string; name: string; type?: string };
+type Category = { id: string; name: string; type?: string; icon?: string | null };
 type Account = { id: string; name: string; type?: string };
 
 export interface ReviewTableProps {
@@ -67,8 +76,46 @@ const THEME = {
   '--nt-hover': 'hsl(var(--accent) / 0.5)',
 } as React.CSSProperties;
 
+const iconCache = new Map<string, string>();
+/** A category's own lucide icon as an image URL for the table; '' when it has none (no placeholder). */
+function categoryIconUrl(name?: string | null) {
+  const Icon = getCategoryIcon(name ?? null);
+  if (!Icon) return '';
+  let url = iconCache.get(name as string);
+  if (!url) {
+    const svg = renderToStaticMarkup(<Icon size={16} color="#94a3b8" strokeWidth={2} />);
+    url = `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+    iconCache.set(name as string, url);
+  }
+  return url;
+}
+
 const signed = (type: 'income' | 'expense', amount: number) =>
-  `${type === 'income' ? '+' : '-'}${amount.toFixed(2)}`;
+  `${type === 'income' ? '+' : '-'}${amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+const money = (n: number) => n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+
+/** "2026-09-20" → "20 Sep 2026". */
+const shortDate = (iso: string) => {
+  const d = new Date(`${iso}T00:00:00`);
+  return Number.isNaN(d.getTime())
+    ? iso
+    : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+};
+
+type GroupBy = 'none' | 'year' | 'month';
+const MONTH_FMT = { month: 'short', year: 'numeric' } as const;
+
+/** The group an ISO date falls in, and its header text. */
+function groupOf(iso: string, by: GroupBy): { key: string; label: string } {
+  const key = by === 'year' ? iso.slice(0, 4) : iso.slice(0, 7);
+  const d = new Date(`${iso.slice(0, 7)}-01T00:00:00`);
+  return {
+    key,
+    label:
+      by === 'year' || Number.isNaN(d.getTime()) ? key : d.toLocaleDateString('en-GB', MONTH_FMT),
+  };
+}
 
 /** "-1,200.5" → money out 1200.5; "+85000" or "85000" → money in. Null when not a number. */
 function parseSigned(text: string): { type: 'income' | 'expense'; amount: number } | null {
@@ -77,6 +124,20 @@ function parseSigned(text: string): { type: 'income' | 'expense'; amount: number
   if (!Number.isFinite(value) || value <= 0) return null;
   return { type: clean.startsWith('-') ? 'expense' : 'income', amount: value };
 }
+
+/** Whether expanding a row would show anything (mirrors what RowDetails renders). */
+const hasDetails = (item: ReviewItem, linkable: number) =>
+  item.kind === 'differs' ||
+  item.kind === 'matched' ||
+  (item.kind === 'new' &&
+    !!(
+      item.billPayment ||
+      item.transfer?.existingTransactionId ||
+      item.transfer?.pair ||
+      item.elsewhere ||
+      linkable ||
+      item.tx.items?.length
+    ));
 
 export function ReviewTable({
   items,
@@ -94,6 +155,12 @@ export function ReviewTable({
 }: ReviewTableProps) {
   const ref = useRef<NotionTable | null>(null);
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
+  // The row waiting for a name for its new one-to-one ledger.
+  const [askPerson, setAskPerson] = useState<{ line: number } | null>(null);
+  const [newPersonName, setNewPersonName] = useState('');
+  // Group rows by year / month: the date column shrinks and each group folds away.
+  const [groupBy, setGroupBy] = useState<GroupBy>('year');
+  const [folded, setFolded] = useState<Set<string>>(() => new Set());
 
   // Accounts this file will create (`new:<n>`) can be a transfer's other side too.
   const otherAccounts = useMemo(() => {
@@ -134,16 +201,25 @@ export function ReviewTable({
         key: 'apply',
         label: '',
         type: 'tristate',
+        selectAll: true,
         options: [SKIP, APPLY],
         width: 52,
         align: 'center',
       },
-      { key: 'status', label: 'Status', readonly: true, toneKey: 'tone', width: 150 },
-      { key: 'date', label: 'Date', readonly: true, width: 104 },
+      {
+        key: 'status',
+        label: 'Status',
+        readonly: true,
+        clickable: true,
+        toneKey: 'tone',
+        width: 150,
+      },
+      { key: 'date', label: 'Date', readonly: true, width: groupBy === 'none' ? 150 : 80 },
       { key: 'description', label: 'Description' },
       { key: 'amount', label: `Amount (${currency})`, type: 'number', align: 'right', width: 130 },
       {
         key: 'category',
+        iconKey: 'categoryIcon',
         label: 'Category',
         type: 'select',
         options: [
@@ -167,10 +243,19 @@ export function ReviewTable({
         width: 200,
       },
       { key: 'notes', label: 'Notes', width: 160 },
-      { key: 'more', label: '', readonly: true, clickable: true, align: 'center', width: 44 },
+      {
+        key: 'more',
+        label: '',
+        readonly: true,
+        clickable: true,
+        glyph: true,
+        align: 'center',
+        width: 44,
+      },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps -- names are derived from these lists
     [
+      groupBy,
       currency,
       categories,
       otherAccounts,
@@ -182,8 +267,20 @@ export function ReviewTable({
   );
 
   const rows = useMemo<Row[]>(
-    () =>
-      items.map((item, i) => {
+    () => {
+      const order = items.map((_, i) => i);
+      const heads = new Map<string, { label: string; idx: number[] }>();
+      if (groupBy !== 'none') {
+        for (const i of order) {
+          const it = items[i];
+          const g = groupOf(('tx' in it ? it.tx : it.app).date, groupBy);
+          const head = heads.get(g.key) ?? { label: g.label, idx: [] };
+          head.idx.push(i);
+          heads.set(g.key, head);
+        }
+      }
+      const build = (i: number): Row => {
+        const item = items[i];
         const display = 'tx' in item ? item.tx : item.app;
         const edit = 'tx' in item ? choices.edits[item.tx.row] : undefined;
         const isNew = item.kind === 'new';
@@ -191,16 +288,19 @@ export function ReviewTable({
         // A plain new line is the default, so it says nothing; only unusual states get a label.
         let status: string = item.kind === 'new' ? '' : KIND_UI[item.kind].label;
         let tone = { matched: 'ok', differs: 'due', new: 'muted', missing: 'overdue' }[item.kind];
-        if (item.kind === 'differs') status = `Differs: ${item.diffs.join(', ')}`;
+        if (item.kind === 'differs') status = `≠ Differs: ${item.diffs.join(', ')}`;
         if (isNew && item.transfer) {
-          status = `${item.tx.type === 'expense' ? 'Transfer to' : accountType === 'card' ? 'Card payment from' : 'Transfer from'} ${accountName(item.transfer.accountId)}`;
+          status = `⇄ ${item.tx.type === 'expense' ? 'Transfer to' : accountType === 'card' ? 'Card payment from' : 'Transfer from'} ${accountName(item.transfer.accountId)}`;
         } else if (isNew && item.person) {
-          status = `${item.tx.type === 'expense' ? 'Paid to' : 'Received from'} ${personName(item.person)}`;
-        } else if (isNew && item.refund) status = 'Refund';
-        else if (isNew && item.billPayment) status = 'Card bill? pick the card';
-        if (plain && edit?.aiSuggested && (edit.categoryId || edit.newCategory)) {
-          status = status ? `${status} · AI category` : '✦ AI category';
-          tone = 'due';
+          status = `☺ ${item.tx.type === 'expense' ? 'Paid to' : 'Received from'} ${personName(item.person)}`;
+        } else if (isNew && item.refund) status = '↩ Refund';
+        else if (isNew && item.billPayment) status = '⚠ Card bill? pick the card';
+        // The AI names who a line was paid to ("counterparty"); if that is an existing ledger, offer it.
+        const who = plain ? item.tx.counterparty?.trim().toLowerCase() : undefined;
+        const maybe = who ? people.find((p) => p.name.trim().toLowerCase() === who) : undefined;
+        if (maybe) {
+          status = `☺ ${maybe.name}?`;
+          tone = 'muted';
         }
         const picked = isNew ? edit?.categoryId : undefined;
         const category =
@@ -210,13 +310,21 @@ export function ReviewTable({
             : NO_CATEGORY);
         const row: Row = {
           _i: i,
+          ...(maybe && { _person: maybe.id }),
           apply: item.kind === 'matched' ? SKIP : isSelected(item, choices) ? APPLY : SKIP,
           status,
           tone,
-          date: `${display.date}${'time' in display && display.time ? ` ${display.time.slice(0, 5)}` : ''}`,
+          date:
+            groupBy === 'none'
+              ? `${shortDate(display.date)}${'time' in display && display.time ? ` ${display.time.slice(0, 5)}` : ''}`
+              : shortDate(display.date).slice(0, groupBy === 'month' ? 2 : 6),
           description: (isNew && edit?.description) || display.description,
           amount: signed(display.type, display.amount),
           category: plain ? category : '',
+          categoryIcon:
+            plain && category !== NO_CATEGORY
+              ? categoryIconUrl(categories.find((c) => c.id === picked)?.icon)
+              : '',
           transfer: !isNew
             ? ''
             : item.person
@@ -225,14 +333,52 @@ export function ReviewTable({
                 ? transferLabel(item.transfer.accountId)
                 : NO_TRANSFER,
           notes: isNew ? (edit?.notes ?? item.tx.notes ?? '') : '',
-          more: item.kind === 'missing' ? '' : expanded.has(item.key) ? '▾' : '▸',
+          more: !hasDetails(item, linkable.length) ? '' : expanded.has(item.key) ? '▾' : '▸',
+          ...(item.kind === 'matched' && { _locked: true }),
           ...(item.kind === 'missing' && { _color: 'b-red' }),
         };
-        if (expanded.has(item.key) && item.kind !== 'missing') row._detail = `d-${i}`;
+        if (expanded.has(item.key) && hasDetails(item, linkable.length) && item.kind !== 'missing')
+          row._detail = `d-${i}`;
         return row;
-      }),
+      };
+      if (groupBy === 'none') return order.map(build);
+      return [...heads].flatMap(([key, { label, idx }]): Row[] => {
+        const differ = idx.filter((i) => items[i].kind === 'differs').length;
+        let inn = 0;
+        let out = 0;
+        for (const i of idx) {
+          const it = items[i];
+          const d = 'tx' in it ? it.tx : null;
+          if (d) d.type === 'income' ? (inn += d.amount) : (out += d.amount);
+        }
+        return [
+          {
+            _g: key,
+            description: `${label} · ${idx.length} ${idx.length === 1 ? 'line' : 'lines'}`,
+            category: `In +${money(inn)}`,
+            transfer: `Out -${money(out)}`,
+            amount: signed(inn >= out ? 'income' : 'expense', Math.abs(inn - out)),
+            status: differ ? `≠ ${differ} differ` : '',
+            more: folded.has(key) ? '▸' : '▾',
+            _group: true,
+          },
+          ...(folded.has(key) ? [] : idx.map(build)),
+        ];
+      });
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- names come from accounts/people
-    [items, choices, categories, accounts, people, expanded, accountType],
+    [
+      items,
+      choices,
+      categories,
+      accounts,
+      people,
+      expanded,
+      accountType,
+      groupBy,
+      folded,
+      linkable,
+    ],
   );
 
   // Everything the table's event handlers need, read through a ref so they bind once.
@@ -315,6 +461,8 @@ export function ReviewTable({
     if (!el || el.matches(':focus-within')) return;
     sync();
   }, [rows, columns, sync]);
+  // Expanding a row or folding a group is a click, not typing, so it must show even while the table has focus.
+  useEffect(sync, [expanded, folded, sync]);
 
   useEffect(() => {
     const el = ref.current;
@@ -322,9 +470,9 @@ export function ReviewTable({
     const onChange = (e: Event) => {
       const { row, key, value } = (e as CustomEvent<CellChangeDetail>).detail;
       const { items: all, categories: cats, otherAccounts: others, people: ppl } = live.current;
+      const text = String(value);
       const item = all[row._i as number];
       if (!item) return;
-      const text = String(value);
       if (key === 'apply') {
         if (item.kind !== 'matched') select([item.key], text === APPLY);
         return;
@@ -360,14 +508,8 @@ export function ReviewTable({
           )
             .replace(/^(mr|mrs|ms|shri|smt)\.?\s+/i, '')
             .trim();
-          const name = window
-            .prompt('Name of the person for a new one-to-one ledger', guess)
-            ?.trim();
-          if (name) {
-            live.current.onCreatePerson(name).then((id) => setTransfer(line, `person:${id}`));
-          } else {
-            sync();
-          }
+          setNewPersonName(guess);
+          setAskPerson({ line });
           return;
         }
         const account = others.find((a) => transferLabel(a.id) === text);
@@ -378,9 +520,28 @@ export function ReviewTable({
         setTransfer(line, account?.id ?? (person ? `person:${person.id}` : fresh));
       }
     };
+    const onAll = (e: Event) => {
+      const { value, rows } = (e as CustomEvent<{ value: string; rows: Row[] }>).detail;
+      const keys = rows.flatMap((r) =>
+        r._i === undefined ? [] : [live.current.items[r._i as number]?.key],
+      );
+      select(keys.filter(Boolean), value === APPLY);
+    };
     const onClick = (e: Event) => {
       const { row, key } = (e as CustomEvent<CellClickDetail>).detail;
+      if (row._g !== undefined) {
+        setFolded((prev) => {
+          const next = new Set(prev);
+          if (!next.delete(row._g as string)) next.add(row._g as string);
+          return next;
+        });
+        return;
+      }
       const item = live.current.items[row._i as number];
+      if (key === 'status' && row._person && item?.kind === 'new') {
+        setTransfer(item.tx.row, `person:${row._person}`);
+        return;
+      }
       if (key !== 'more' || !item || item.kind === 'missing') return;
       setExpanded((prev) => {
         const next = new Set(prev);
@@ -392,10 +553,12 @@ export function ReviewTable({
     const onBlur = () => setTimeout(sync, 0);
     el.addEventListener('cell-change', onChange);
     el.addEventListener('cell-click', onClick);
+    el.addEventListener('select-all', onAll);
     el.addEventListener('focusout', onBlur);
     return () => {
       el.removeEventListener('cell-change', onChange);
       el.removeEventListener('cell-click', onClick);
+      el.removeEventListener('select-all', onAll);
       el.removeEventListener('focusout', onBlur);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- handlers read live state via refs
@@ -412,31 +575,24 @@ export function ReviewTable({
           <span className="tabular-nums font-medium text-foreground">{selectedCount}</span> of{' '}
           <span className="tabular-nums">{actionable.length}</span> changes selected
         </span>
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          className="h-7 px-2 text-xs"
-          disabled={isBusy || !actionable.length}
-          onClick={() => select(allKeys, true)}
+        <select
+          value={groupBy}
+          onChange={(e) => {
+            setGroupBy(e.target.value as GroupBy);
+            setFolded(new Set());
+          }}
+          aria-label="Group rows by date"
+          className={selectClassName({ size: 'sm', className: 'h-7 w-auto text-xs' })}
         >
-          Select all
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          className="h-7 px-2 text-xs"
-          disabled={isBusy || !selectedCount}
-          onClick={() => select(allKeys, false)}
-        >
-          Clear
-        </Button>
+          <option value="none">No grouping</option>
+          <option value="year">Group by year</option>
+          <option value="month">Group by month</option>
+        </select>
         <span className="ml-auto hidden md:inline">
           Amount: start with <b>-</b> for money out, <b>+</b> for money in
         </span>
       </div>
-      <div className={cn('max-h-[70vh] overflow-auto', isBusy && 'pointer-events-none opacity-60')}>
+      <div className={cn('max-h-[70vh] overflow-auto', isBusy && 'pointer-events-none')}>
         <NotionTableTag ref={ref} style={THEME} fixed="">
           {items.map(
             (item, i) =>
@@ -456,6 +612,47 @@ export function ReviewTable({
           )}
         </NotionTableTag>
       </div>
+      <Dialog
+        open={!!askPerson}
+        onOpenChange={(open) => {
+          if (!open) {
+            setAskPerson(null);
+            sync();
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-sm">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const name = newPersonName.trim();
+              if (!name || !askPerson) return;
+              const { line } = askPerson;
+              setAskPerson(null);
+              live.current.onCreatePerson(name).then((id) => setTransfer(line, `person:${id}`));
+            }}
+            className="space-y-4"
+          >
+            <DialogHeader>
+              <DialogTitle>Name of the person</DialogTitle>
+            </DialogHeader>
+            <Input
+              autoFocus
+              value={newPersonName}
+              onChange={(e) => setNewPersonName(e.target.value)}
+              aria-label="Person name for the new one-to-one ledger"
+            />
+            <DialogFooter>
+              <Button type="button" variant="ghost" onClick={() => setAskPerson(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={!newPersonName.trim()}>
+                Create ledger
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
