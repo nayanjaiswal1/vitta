@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between } from 'typeorm';
 import { countedFrom, findCounted } from '../transactions/date-window';
@@ -11,12 +11,13 @@ import {
   InvestmentLot,
   AccountType,
   LedgerEntry,
+  PriceNote,
 } from '@database/entities';
-import { DateRangeQueryDto, DateRangePreset } from './dto/analytics.dto';
+import { DateRangeQueryDto, DateRangePreset, CreatePriceNoteDto } from './dto/analytics.dto';
 import { balanceEffects } from '../transactions/balance-effects';
 import { addCategorySpend, type CategorySpend } from './category-spend';
 import { buildSalaryFlow, defaultSalaryMonth } from './salary-flow';
-import { buildRepeatPurchases } from './repeat-purchases';
+import { buildPurchases, type PurchaseLine } from './purchases';
 
 @Injectable()
 export class AnalyticsService {
@@ -31,6 +32,8 @@ export class AnalyticsService {
     private investmentRepository: Repository<InvestmentLot>,
     @InjectRepository(LedgerEntry)
     private lendBorrowRepository: Repository<LedgerEntry>,
+    @InjectRepository(PriceNote)
+    private priceNoteRepository: Repository<PriceNote>,
   ) {}
 
   /**
@@ -70,29 +73,79 @@ export class AnalyticsService {
     return buildSalaryFlow({ month, accounts, transactions, budgets: activeBudgets, accountId });
   }
 
-  /** Items bought on several different days (from purchase line items), next-needed first. */
-  async getRepeatPurchases(userId: string) {
-    const rows = await this.transactionRepository
-      .createQueryBuilder('transaction')
-      .innerJoinAndSelect('transaction.lineItems', 'item')
-      .where('transaction.userId = :userId', { userId })
-      .andWhere('transaction.type = :type', { type: TransactionType.EXPENSE })
-      .andWhere('transaction.deletedAt IS NULL')
-      .getMany();
-    const lines = rows.flatMap((t) =>
+  /** Every product bought (from purchase line items) plus noted prices; items due first. */
+  async getPurchases(userId: string) {
+    const [rows, notes] = await Promise.all([
+      this.transactionRepository
+        .createQueryBuilder('transaction')
+        .innerJoinAndSelect('transaction.lineItems', 'item')
+        .leftJoinAndSelect('item.category', 'itemCategory')
+        .leftJoinAndSelect('transaction.category', 'category')
+        .where('transaction.userId = :userId', { userId })
+        .andWhere('transaction.type = :type', { type: TransactionType.EXPENSE })
+        .andWhere('transaction.deletedAt IS NULL')
+        .getMany(),
+      this.priceNoteRepository.find({ where: { userId } }),
+    ]);
+    const lines: PurchaseLine[] = rows.flatMap((t) =>
       t.lineItems.map((item) => ({
         description: item.description,
+        product: item.product,
+        unit: item.unit,
+        icon: item.icon,
+        repeat: item.repeat,
+        category: item.category?.name ?? t.category?.name ?? null,
         amount: Number(item.amount),
         quantity: Number(item.quantity),
         date: String(t.date instanceof Date ? t.date.toISOString() : t.date).slice(0, 10),
-        merchant: t.merchantName,
+        merchant: t.merchantName ?? null,
+        location: t.location ?? null,
       })),
     );
+    for (const n of notes) {
+      lines.push({
+        description: n.product,
+        product: n.product,
+        unit: n.unit,
+        icon: n.icon,
+        category: n.category,
+        amount: Number(n.price),
+        quantity: Number(n.quantity),
+        date: String(n.notedOn).slice(0, 10),
+        merchant: n.merchant,
+        location: n.location,
+        seen: true,
+        noteId: n.id,
+      });
+    }
     const today = new Date().toISOString().slice(0, 10);
     return {
       currency: rows[0]?.currency ?? 'INR',
-      items: buildRepeatPurchases(lines, today),
+      items: buildPurchases(lines, today),
     };
+  }
+
+  addPriceNote(userId: string, dto: CreatePriceNoteDto) {
+    return this.priceNoteRepository.save(
+      this.priceNoteRepository.create({
+        userId,
+        product: dto.product.trim(),
+        price: dto.price,
+        quantity: String(dto.quantity ?? 1),
+        unit: dto.unit ?? null,
+        merchant: dto.merchant ?? null,
+        location: dto.location ?? null,
+        icon: dto.icon ?? null,
+        category: dto.category ?? null,
+        notedOn: dto.notedOn?.slice(0, 10) ?? new Date().toISOString().slice(0, 10),
+      }),
+    );
+  }
+
+  async deletePriceNote(userId: string, id: string) {
+    const { affected } = await this.priceNoteRepository.delete({ id, userId });
+    if (!affected) throw new NotFoundException('Price note not found');
+    return { deleted: true };
   }
 
   /** Amount of `transaction` attributable to `categoryId` — sums matching line items when

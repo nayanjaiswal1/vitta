@@ -1,7 +1,17 @@
-import { Controller, Get, Query, UseGuards, Param } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse, ApiQuery } from '@nestjs/swagger';
 import { AnalyticsService } from './analytics.service';
-import { DateRangeQueryDto, SalaryFlowQueryDto } from './dto/analytics.dto';
+import { CreatePriceNoteDto, DateRangeQueryDto, SalaryFlowQueryDto } from './dto/analytics.dto';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
 
@@ -31,10 +41,22 @@ export class AnalyticsController {
     return this.analyticsService.getSalaryFlow(userId, month, accountId);
   }
 
-  @Get('repeat-purchases')
-  @ApiOperation({ summary: 'Items bought again and again, with when each is next needed' })
-  getRepeatPurchases(@CurrentUser('id') userId: string) {
-    return this.analyticsService.getRepeatPurchases(userId);
+  @Get('purchases')
+  @ApiOperation({ summary: 'Products bought and prices noted, with when each is next needed' })
+  getPurchases(@CurrentUser('id') userId: string) {
+    return this.analyticsService.getPurchases(userId);
+  }
+
+  @Post('price-notes')
+  @ApiOperation({ summary: 'Note a price without buying, to compare later' })
+  addPriceNote(@CurrentUser('id') userId: string, @Body() dto: CreatePriceNoteDto) {
+    return this.analyticsService.addPriceNote(userId, dto);
+  }
+
+  @Delete('price-notes/:id')
+  @ApiOperation({ summary: 'Remove a noted price' })
+  deletePriceNote(@CurrentUser('id') userId: string, @Param('id', ParseUUIDPipe) id: string) {
+    return this.analyticsService.deletePriceNote(userId, id);
   }
 
   @Get('summary')

@@ -4,6 +4,11 @@ import { TransactionsService } from '@modules/transactions/transactions.service'
 import { MONEY_RULES_TEXT } from '@modules/transactions/money-rules';
 import { setBalanceAsOf } from '@modules/transactions/balance-effects';
 import { parseDate } from '@modules/statement-sync/statement-format';
+import { REPEAT_KINDS } from '@modules/transactions/line-items';
+import { ITEM_ICON_VOCABULARY } from '@modules/ai/dto/ai.dto';
+import { CreatePriceNoteDto } from '@modules/analytics/dto/analytics.dto';
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
 import { TransactionImportService } from '@modules/transactions/transaction-import.service';
 import { AccountsService } from '@modules/accounts/accounts.service';
 import { AccountMatchingService } from '@modules/accounts/account-matching.service';
@@ -117,6 +122,34 @@ function toToon(name: string, rows: Record<string, any>[]): string {
  * JSON-RPC `tools/list` method read this same array, and `TOOL_PERMISSIONS` below is
  * derived from it — there is exactly one place that knows what a tool is.
  */
+/** What to say about each purchased item; the Purchases page groups and compares by `product`. */
+const PRODUCT_PROPERTIES = {
+  product: {
+    type: 'string',
+    description:
+      'Clean, stable product name: brand + product + size ("Amul Taaza Milk 1L"). Use the exact name from context_list.products when it is the same item, so purchases at different shops group together. Omit for tax/fee lines.',
+  },
+  unit: { type: 'string', description: 'Pack size or measure, e.g. "1 L", "500 g", "1 pc"' },
+  icon: { type: 'string', enum: [...ITEM_ICON_VOCABULARY], description: 'Best-matching icon' },
+};
+
+const ITEM_PROPERTIES = {
+  amount: { ...money, description: 'Line TOTAL (unit price × quantity), not the unit price.' },
+  description: { type: 'string', description: 'The line as printed' },
+  quantity: { type: 'number', description: 'How many were bought; default 1' },
+  ...PRODUCT_PROPERTIES,
+  repeat: {
+    type: 'string',
+    enum: [...REPEAT_KINDS],
+    description:
+      'regular = bought again and again (groceries, toiletries, medicines, refills); once = one-off (electronics, furniture, clothes); charge = not a product (tax, delivery, fee, tip, discount).',
+  },
+  categoryId: {
+    type: 'string',
+    description: 'Category id, slug, or a plain new name to resolve/create',
+  },
+};
+
 /** Fields a transaction patch may carry (one entry of transactions_bulk_apply `updates`). */
 const TRANSACTION_PATCH_SCHEMA = {
   type: 'object',
@@ -157,14 +190,7 @@ const TRANSACTION_PATCH_SCHEMA = {
       items: {
         type: 'object',
         required: ['amount', 'description'],
-        properties: {
-          amount: money,
-          description: { type: 'string' },
-          categoryId: {
-            type: 'string',
-            description: 'Category id, slug, or a plain new name to resolve/create',
-          },
-        },
+        properties: ITEM_PROPERTIES,
       },
     },
   },
@@ -175,7 +201,7 @@ export const MCP_TOOLS: McpToolDef[] = [
     name: 'context_list',
     category: 'context',
     description:
-      'One call for everything needed to fill in a transaction: your categories, your accounts, and your groups with full member lists (most recently used group first). Categories and accounts come back as compact TOON blocks (one header line + one line per row, e.g. `categories[3]{slug,type}:` then one `slug,type` row each) keyed by `slug`, not the internal id — pass that slug straight into categoryId/accountId on any tool, no id lookup needed. Call this before statement_import instead of categories_list/account_resolve/groups_list.',
+      'One call for everything needed to fill in a transaction: your products (names to reuse for line items), your categories, your accounts, and your groups with full member lists (most recently used group first). Categories and accounts come back as compact TOON blocks (one header line + one line per row, e.g. `categories[3]{slug,type}:` then one `slug,type` row each) keyed by `slug`, not the internal id — pass that slug straight into categoryId/accountId on any tool, no id lookup needed. Call this before statement_import instead of categories_list/account_resolve/groups_list.',
     scopes: [ApiTokenScope.READ],
     inputSchema: { type: 'object', properties: {} },
   },
@@ -320,7 +346,32 @@ export const MCP_TOOLS: McpToolDef[] = [
           description:
             'Same shape as account_resolve match fields, plus optional `closingBalance` (the balance printed on the statement; negative if owed on a card/loan) and `closingDate` (YYYY-MM-DD, defaults to the last transaction date). When given, the account balance is set to it on that day, with later transactions added on top.',
         },
-        transactions: { type: 'array', items: { type: 'object' } },
+        transactions: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              merchantName: {
+                type: 'string',
+                description: 'The shop/app paid, as people know it ("DMart", "Zepto")',
+              },
+              location: {
+                type: 'string',
+                description: 'Where it was bought (store branch/area, city), if known',
+              },
+              lineItems: {
+                type: 'array',
+                description:
+                  'Every receipt/invoice line, including tax and delivery as their own items',
+                items: {
+                  type: 'object',
+                  required: ['amount', 'description'],
+                  properties: ITEM_PROPERTIES,
+                },
+              },
+            },
+          },
+        },
       },
     },
   },
@@ -667,6 +718,34 @@ export const MCP_TOOLS: McpToolDef[] = [
     description: 'Get monthly income/expense trends.',
     scopes: [ApiTokenScope.READ],
     inputSchema: { type: 'object', properties: { months: { type: 'number' } } },
+  },
+  {
+    name: 'purchases_list',
+    category: 'analytics',
+    description:
+      'Every product the user bought (from receipt/invoice line items) and every price they noted, grouped by product: last and cheapest price with shop and location, how often it is bought and when it is due next (regular items only). Use to answer "where is X cheapest", "when did I last buy X", "what is due".',
+    scopes: [ApiTokenScope.READ],
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'price_note_add',
+    category: 'analytics',
+    description:
+      'Remember a price WITHOUT buying (no transaction, no money moved): "milk is 66 at DMart Baner". It shows on the Purchases page beside real purchases of the same product, to compare later.',
+    scopes: [ApiTokenScope.WRITE],
+    inputSchema: {
+      type: 'object',
+      required: ['product', 'price'],
+      properties: {
+        ...PRODUCT_PROPERTIES,
+        price: { ...money, description: 'Price for `quantity` units (default 1)' },
+        quantity: { type: 'number' },
+        merchant: { type: 'string', description: 'Shop where the price was seen' },
+        location: { type: 'string', description: 'Store branch/area, city' },
+        category: { type: 'string', description: 'Category name, e.g. "Groceries"' },
+        notedOn: isoDate,
+      },
+    },
   },
 ];
 
@@ -1505,12 +1584,15 @@ export class McpService {
    */
   async contextList(userId: string, session: McpSession) {
     const isAdmin = session.permissions.includes(ApiTokenScope.ADMIN);
-    const [categories, accountsResult, groups] = await Promise.all([
+    const [categories, accountsResult, groups, products] = await Promise.all([
       this.categoriesService.findTree(userId),
       this.accountsService.findAll(userId, { limit: MAX_PAGE_SIZE }),
       this.groupsService.findAllWithMembers(userId, { sortByRecent: true }),
+      this.transactionsService.knownProducts(userId),
     ]);
     return {
+      // Reuse these names for line-item / price-note `product` so one item stays one row.
+      products,
       categories: toToon(
         'categories',
         categories.map((c: any) => this.toSlimCategory(c)),
@@ -1854,6 +1936,19 @@ export class McpService {
     });
   }
 
+  /** MCP args skip Nest's ValidationPipe, so run the same DTO rules here. */
+  async priceNoteAdd(userId: string, args: Record<string, unknown>) {
+    const dto = plainToInstance(CreatePriceNoteDto, args);
+    const errors = await validate(dto, { whitelist: true });
+    if (errors.length) {
+      throw new HttpException(
+        errors.flatMap((e) => Object.values(e.constraints ?? {})).join('; '),
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+    return this.analyticsService.addPriceNote(userId, dto);
+  }
+
   async analyticsMonthlyTrends(userId: string, data?: { months?: number }) {
     return this.analyticsService.getMonthlyTrends(userId, data?.months || 6);
   }
@@ -1972,6 +2067,12 @@ export class McpService {
         break;
       case 'analytics_monthly_trends':
         result = await this.analyticsMonthlyTrends(userId, args);
+        break;
+      case 'purchases_list':
+        result = await this.analyticsService.getPurchases(userId);
+        break;
+      case 'price_note_add':
+        result = await this.priceNoteAdd(userId, args || {});
         break;
       default:
         throw new HttpException(`Unknown tool: ${tool}`, HttpStatus.BAD_REQUEST);

@@ -315,6 +315,7 @@ export class TransactionDocumentIngestionService {
           : TransactionType.EXPENSE,
       categoryId: extractedData.categoryId || null,
       merchantName: extractedData.merchantName || extractedData.vendorName || null,
+      location: extractedData.location ? String(extractedData.location).slice(0, 255) : undefined,
       notes: extractedData.notes ? String(extractedData.notes) : undefined,
       source: TransactionSource.IMPORT_DOCUMENT,
       statementId: request.id,

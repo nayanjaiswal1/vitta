@@ -24,11 +24,12 @@ import {
 } from '../statement-format';
 
 import { MAX_LINE_ITEMS } from '../../transactions/line-items';
+import { LineItemDetailsDto } from '../../transactions/dto/transaction.dto';
 
 const TX_TYPES = ['income', 'expense'] as const;
 
 /** An invoice item; becomes a line item (category matched by name, fitted to the amount). */
-export class SyncItemDto {
+export class SyncItemDto extends LineItemDetailsDto {
   @IsString()
   @MaxLength(500)
   description: string;
@@ -148,6 +149,18 @@ export class SyncCreateDto {
   @ValidateNested({ each: true })
   @Type(() => SyncItemDto)
   items?: SyncItemDto[];
+
+  /** The shop/app paid, as the AI named it; saved as the transaction's merchant. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  merchant?: string;
+
+  /** Where it was bought (store branch, area, city), when printed. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  location?: string;
 
   /**
    * The line is one side of a transfer with this account (e.g. a card bill paid from the bank):

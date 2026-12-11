@@ -11,6 +11,7 @@ import {
 import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
 import { Repository, DataSource, LessThan } from 'typeorm';
 import { JwtService } from '@nestjs/jwt';
+import { JsonWebTokenError } from 'jsonwebtoken';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcryptjs';
 import * as speakeasy from 'speakeasy';
@@ -30,6 +31,9 @@ const AUTH_CONSTANTS = {
     EMAIL_DOMAIN: 'demo.fms.app',
   },
 };
+
+// ponytail: 30s covers a reload or a second tab; a stolen previous token is only usable this long.
+const REFRESH_REUSE_GRACE_MS = 30_000;
 
 import {
   User,
@@ -984,41 +988,44 @@ export class AuthService {
         throw new UnauthorizedException('Invalid refresh token');
       }
 
-      // Get the session associated with this refresh token
-      const session = await this.sessionsService.getSessionByRefreshToken(refreshToken);
+      // Tokens carry their session id (sid); older ones are found by their hash.
+      const session = payload.sid
+        ? await this.sessionsService.getSessionById(payload.sid)
+        : await this.sessionsService.getSessionByRefreshToken(refreshToken);
 
-      if (!session) {
+      if (!session || session.userId !== user.id) {
         throw new UnauthorizedException('Session not found or expired');
       }
 
-      // Validate token version to ensure token hasn't been rotated already
-      // This prevents reuse of old refresh tokens after rotation
-      if (payload.tokenVersion !== session.tokenVersion) {
-        // Token version mismatch - old token was already rotated, invalidate this session
+      // The current version rotates. The version just before it is accepted for a few seconds
+      // after a rotation: a refresh whose response was lost (page reloaded mid-request) or two
+      // tabs refreshing at once. Those get the current version again, without another rotation,
+      // so whichever response the browser keeps is valid. Anything older is reuse: end the session.
+      const rotatedAgo = session.rotatedAt ? Date.now() - session.rotatedAt.getTime() : Infinity;
+      const isCurrent = payload.tokenVersion === session.tokenVersion;
+      const isRace =
+        payload.tokenVersion === session.tokenVersion - 1 && rotatedAgo < REFRESH_REUSE_GRACE_MS;
+      if (!isCurrent && !isRace) {
         await this.sessionsService.invalidateSession(session.id);
         throw new UnauthorizedException('Token has been revoked');
       }
 
-      // Increment token version to invalidate the old refresh token (token rotation)
-      const newTokenVersion = session.tokenVersion + 1;
-
-      // Generate new tokens with the updated token version
-      const newRefreshTokenPayload = {
-        sub: user.id,
-        email: user.email,
-        tokenVersion: newTokenVersion,
-      };
-      const newRefreshToken = this.jwtService.sign(newRefreshTokenPayload, {
-        secret: this.configService.get<string>('jwt.refreshSecret'),
-        expiresIn: this.configService.get<string>('jwt.refreshExpiresIn'),
-      });
-
-      // Update the session with the new refresh token and incremented token version
-      await this.sessionsService.updateSessionRefreshToken(
-        session.id,
-        newRefreshToken,
-        newTokenVersion,
+      const newTokenVersion = isCurrent ? session.tokenVersion + 1 : session.tokenVersion;
+      const newRefreshToken = this.jwtService.sign(
+        { sub: user.id, email: user.email, sid: session.id, tokenVersion: newTokenVersion },
+        {
+          secret: this.configService.get<string>('jwt.refreshSecret'),
+          expiresIn: this.configService.get<string>('jwt.refreshExpiresIn'),
+        },
       );
+
+      if (isCurrent) {
+        await this.sessionsService.updateSessionRefreshToken(
+          session.id,
+          newRefreshToken,
+          newTokenVersion,
+        );
+      }
 
       // Include only necessary info in access token payload (not sensitive data)
       const accessTokenPayload = {
@@ -1036,7 +1043,12 @@ export class AuthService {
         refreshToken: newRefreshToken,
       };
     } catch (error) {
-      throw new UnauthorizedException('Invalid refresh token');
+      // A bad/expired token is a 401 (the client signs out). Anything else, e.g. the database
+      // being briefly unreachable, stays a 5xx so the client keeps its session and tries again.
+      if (error instanceof UnauthorizedException || error instanceof JsonWebTokenError) {
+        throw new UnauthorizedException('Invalid refresh token');
+      }
+      throw error;
     }
   }
 
@@ -1368,6 +1380,7 @@ export class AuthService {
     const refreshTokenPayload = {
       sub: user.id,
       email: user.email,
+      ...(sessionId && { sid: sessionId }),
       tokenVersion,
     };
     const refreshToken = this.jwtService.sign(refreshTokenPayload, {

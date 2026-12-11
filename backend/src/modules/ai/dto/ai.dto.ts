@@ -69,6 +69,60 @@ export const CATEGORY_ICON_VOCABULARY = [
   'MoreHorizontal',
 ] as const;
 
+/**
+ * Icons the AI may give a purchased item (transaction line item): the category icons plus
+ * common products. All exist in the frontend's lucide-react, so any of them renders.
+ */
+export const ITEM_ICON_VOCABULARY = [
+  ...CATEGORY_ICON_VOCABULARY,
+  'Milk',
+  'Egg',
+  'Apple',
+  'Cherry',
+  'Grape',
+  'Citrus',
+  'Carrot',
+  'Salad',
+  'Wheat',
+  'Leaf',
+  'Beef',
+  'Drumstick',
+  'Fish',
+  'Croissant',
+  'Sandwich',
+  'Soup',
+  'Cookie',
+  'Candy',
+  'CupSoda',
+  'Wine',
+  'Beer',
+  'Baby',
+  'Dog',
+  'Cat',
+  'Bath',
+  'ShowerHead',
+  'Droplet',
+  'Brush',
+  'Lightbulb',
+  'Battery',
+  'Plug',
+  'Cable',
+  'Flame',
+  'Headphones',
+  'Watch',
+  'Glasses',
+  'Footprints',
+  'Gem',
+  'Tv',
+  'Printer',
+  'Bike',
+  'Sofa',
+  'Bed',
+  'Lamp',
+  'Book',
+  'Package',
+] as const;
+
 export class AutoCategorizeDto {
   @ApiProperty({ example: 'Starbucks Coffee Purchase' })
   @IsString()

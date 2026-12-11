@@ -11,9 +11,7 @@ const DuplicatesPage = lazy(() => import('@features/transactions/pages/Duplicate
 const AiSyncPage = lazy(() => import('@features/statement-sync/pages/AiSyncPage'));
 const AccountsPage = lazy(() => import('@features/accounts/pages/AccountsPage'));
 const AccountDetailPage = lazy(() => import('@features/accounts/pages/AccountDetailPage'));
-const RepeatPurchasesPage = lazy(
-  () => import('@features/repeat-purchases/pages/RepeatPurchasesPage'),
-);
+const PurchasesPage = lazy(() => import('@features/purchases/pages/PurchasesPage'));
 const BudgetsPage = lazy(() => import('@features/budgets/pages/BudgetsPage'));
 const CreateBudgetPage = lazy(() => import('@features/budgets/pages/CreateBudgetPage'));
 const AIBudgetWizardPage = lazy(() => import('@features/budgets/pages/AIBudgetWizardPage'));
@@ -109,8 +107,13 @@ export const protectedRoutes: RouteObject[] = [
     element: <AccountDetailPage />,
   },
   {
+    path: '/purchases',
+    element: <PurchasesPage />,
+  },
+  {
+    // Old name; keeps bookmarks working.
     path: '/buy-again',
-    element: <RepeatPurchasesPage />,
+    element: <Navigate to="/purchases" replace />,
   },
   {
     path: '/budgets',

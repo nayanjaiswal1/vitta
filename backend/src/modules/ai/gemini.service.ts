@@ -1,3 +1,4 @@
+import { ITEM_ICON_VOCABULARY } from './dto/ai.dto';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
@@ -188,7 +189,8 @@ export class GeminiService {
     return `Extract transaction data from this receipt or financial document.
 
 Analyze the document and extract:
-- Merchant/vendor name
+- Merchant/vendor name (the shop as people know it)
+- Location: store branch/area and city, if printed
 - Transaction date (YYYY-MM-DD format)
 - Total amount (numeric value)
 - Currency code (USD, EUR, INR, GBP, etc.)
@@ -196,11 +198,12 @@ Analyze the document and extract:
 - Tip amount if present
 - Payment method if visible (cash, card, credit, debit, etc.)
 - Transaction category (food_dining, groceries, transportation, shopping, utilities, entertainment, healthcare, education, travel, bills, other)
-- Individual line items with name, price, and quantity
+- Individual line items. For each: name (as printed); product (clean stable name: brand + product + size, e.g. "Amul Taaza Milk 1L"); price = the line TOTAL; quantity; unit (pack size like "1 L", "500 g"); icon (best match from: ${ITEM_ICON_VOCABULARY.join(', ')}); repeat ("regular" = bought again and again like groceries, toiletries, medicines; "once" = one-off like electronics, furniture, clothes; "charge" = tax, delivery, fee, tip)
 
 Return a JSON object with this structure:
 {
   "merchantName": "string or null",
+  "location": "string or null",
   "date": "YYYY-MM-DD or null",
   "amount": number or null,
   "currency": "string or null",
@@ -209,7 +212,7 @@ Return a JSON object with this structure:
   "total": number or null,
   "category": "string or null",
   "paymentMethod": "string or null",
-  "items": [{"name": "string", "price": number, "quantity": number}]
+  "items": [{"name": "string", "product": "string", "price": number, "quantity": number, "unit": "string or null", "icon": "string or null", "repeat": "regular | once | charge"}]
 }
 
 Use null for any field that cannot be determined. Be precise with numeric values.`;
@@ -220,6 +223,7 @@ Use null for any field that cannot be determined. Be precise with numeric values
    */
   private parseGeminiResponse(responseText: string): {
     merchantName: string | null;
+    location?: string | null;
     amount: number | null;
     currency: string;
     date: string | null;
@@ -246,8 +250,10 @@ Use null for any field that cannot be determined. Be precise with numeric values
 
       // Normalize and validate the data
       const rawItems = Array.isArray(data.items) ? data.items : [];
+      // product/unit/icon/repeat ride along; readLineItems (line-items.ts) validates them.
       const items: Array<{ name: string; price: number; quantity?: number }> = rawItems
         .map((item: unknown) => ({
+          ...(item as Record<string, unknown>),
           name: ((item as Record<string, unknown>)?.name as string) || '',
           price: ((item as Record<string, unknown>)?.price as number) || 0,
           quantity: (item as Record<string, unknown>)?.quantity as number | undefined,
@@ -260,6 +266,7 @@ Use null for any field that cannot be determined. Be precise with numeric values
         null;
       return {
         merchantName: data.merchantName || null,
+        location: typeof data.location === 'string' ? data.location : null,
         amount: this.parseAmount(data.amount || data.total),
         currency: data.currency || 'USD',
         date: this.parseDate(data.date),

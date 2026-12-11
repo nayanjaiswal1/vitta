@@ -237,6 +237,9 @@ export class FmsMcpAgent {
         this.execute('analytics_summary', { startDate, endDate }),
       overview: (asOfDate?: string) => this.execute('analytics_financial_overview', { asOfDate }),
       trends: (months?: number) => this.execute('analytics_monthly_trends', { months }),
+      purchases: () => this.execute('purchases_list', {}),
+      notePrice: (note: { product: string; price: number; merchant?: string; location?: string }) =>
+        this.execute('price_note_add', note),
     };
   }
 }

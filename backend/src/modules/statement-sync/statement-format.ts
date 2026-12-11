@@ -1,6 +1,7 @@
 import * as xlsx from 'xlsx';
 import { enrichStatements } from './statement-enrich';
 import { LineItemDraft, MAX_LINE_ITEMS, readLineItems, round2 } from '../transactions/line-items';
+import { ITEM_ICON_VOCABULARY } from '../ai/dto/ai.dto';
 
 /**
  * The one definition of the statement-sync file format. The parser, the downloadable
@@ -55,6 +56,10 @@ export interface StatementTx {
   notes?: string;
   /** Invoice/receipt items; saved as the transaction's line items, fitted to `amount`. */
   items?: LineItemDraft[];
+  /** The shop/app paid (saved as the merchant); `description` stays the statement's wording. */
+  merchant?: string;
+  /** Where it was bought (store branch, area, city), when printed. */
+  location?: string;
 }
 
 /** The account's real balance at the end of `date` (after that day's transactions). */
@@ -157,13 +162,32 @@ export const JSON_TEMPLATE = {
         {
           date: '2026-09-05',
           description: 'Croma',
+          merchant: 'Croma',
+          location: 'Phoenix Marketcity, Pune',
           amount: 12999,
           type: 'expense',
           referenceNumber: 'INV-20931',
           items: [
-            { description: 'Headphones', quantity: 1, amount: 10999, category: 'Electronics' },
-            { description: 'USB cable', quantity: 2, amount: 800, category: 'Electronics' },
-            { description: 'GST', amount: 1200, category: 'Taxes' },
+            {
+              description: 'Headphones',
+              product: 'Sony WH-1000XM5 Headphones',
+              quantity: 1,
+              amount: 10999,
+              category: 'Electronics',
+              icon: 'Headphones',
+              repeat: 'once',
+            },
+            {
+              description: 'USB cable',
+              product: 'boAt USB-C Cable 1m',
+              quantity: 2,
+              unit: '1 m',
+              amount: 800,
+              category: 'Electronics',
+              icon: 'Cable',
+              repeat: 'regular',
+            },
+            { description: 'GST', amount: 1200, category: 'Taxes', repeat: 'charge' },
           ],
         },
       ],
@@ -203,7 +227,22 @@ export function buildTemplateWorkbook(): Buffer {
   return xlsx.write(book, { type: 'buffer', bookType: 'xlsx' });
 }
 
-export function buildPrompt(): string {
+const PRODUCTS_SLOT = '<PRODUCTS>';
+/** Products already on file, offered so the AI reuses their spelling; the newest first. */
+const MAX_PROMPT_PRODUCTS = 150;
+
+/** `products`: the user's known product names, so the same item is named the same way again. */
+export function buildPrompt(products: string[] = []): string {
+  const known = products.slice(0, MAX_PROMPT_PRODUCTS);
+  return buildPromptTemplate().replace(
+    PRODUCTS_SLOT,
+    known.length
+      ? ` Products already on file (reuse the exact name when it is the same item): ${known.map((p) => JSON.stringify(p)).join(', ')}.`
+      : '',
+  );
+}
+
+function buildPromptTemplate(): string {
   return `Convert the attached financial document(s) (bank/card statements, invoices, bills, receipts, payment screenshots, UPI/wallet histories, salary slips) into JSON for my finance app. Password for protected files: <PASSWORD>
 
 Return ONLY valid JSON (no fences, comments or other text), exactly this shape:
@@ -218,8 +257,14 @@ ACCOUNTS
 INVOICES, BILLS, RECEIPTS
 5. Each is ONE transaction (grand total), type "expense" ("income" for an invoice I issued and got paid), under the account that paid it (card last 4, UPI app, bank shown); payer not shown → account "Unassigned".
 6. description = merchant/vendor; referenceNumber = invoice/bill/order number.
-7. items: every line as {description, quantity, amount (line total), category}; taxes, delivery, service charges are their own items; category per item (may differ).
+7. items: every line as {description, product, quantity, unit, amount (line total), category, icon, repeat}; taxes, delivery, service charges are their own items; category per item (may differ).
+ - description: the line as printed.
+ - product: the item's clean, stable name — brand + product + size when known ("Amul Taaza Milk 1L", "Surf Excel Matic 1kg"); the SAME spelling every time the same thing is bought, at any shop.${PRODUCTS_SLOT} Omit for taxes/fees.
+ - quantity: how many were bought (number; 1 if not printed). unit: the pack size or measure if printed ("1 L", "500 g", "1 kg", "1 pc"). amount is the line TOTAL, not the unit price.
+ - icon: the one best match from: ${ITEM_ICON_VOCABULARY.join(', ')}. Omit if none fits.
+ - repeat: "regular" = bought again and again (groceries, milk, toiletries, medicines, pet food, refills, fuel, cables/batteries); "once" = a one-off purchase (electronics, appliances, furniture, clothes, tickets); "charge" = not a product (tax, GST, delivery, packaging, service charge, tip, discount line).
 8. Same purchase on a receipt and a statement: include once, on the statement's account, with invoice number and items.
+8a. For any purchase (receipt, invoice or statement line): "merchant" = the shop or app paid, as people know it ("DMart", "Zepto", "Apollo Pharmacy"); "location" = where it was bought (store branch/area, city) only if printed. Omit both for transfers, salary, people and bank charges.
 
 TRANSACTIONS
 9. date YYYY-MM-DD (transaction date, not posting date); time HH:MM 24h only if printed; amount positive number, no symbols/separators.
@@ -353,6 +398,8 @@ function parseJsonStatements(data: unknown): ParsedStatement[] {
         kind: tx.kind,
         notes: tx.notes,
         items: tx.items,
+        merchant: tx.merchant,
+        location: tx.location,
       });
     }
     return statement;
@@ -485,6 +532,8 @@ function addRow(
     kind?: unknown;
     time?: unknown;
     items?: unknown;
+    merchant?: unknown;
+    location?: unknown;
   },
 ) {
   const date = parseDate(raw.date);
@@ -528,6 +577,8 @@ function addRow(
     ...(text(raw.counterparty, 120) && { counterparty: text(raw.counterparty, 120) }),
     ...(text(raw.kind, 30) && { kind: text(raw.kind, 30) }),
     ...(Array.isArray(raw.items) && raw.items.length && { items: readLineItems(raw.items) }),
+    ...(text(raw.merchant, 255) && { merchant: text(raw.merchant, 255) }),
+    ...(text(raw.location, 255) && { location: text(raw.location, 255) }),
   });
 }
 

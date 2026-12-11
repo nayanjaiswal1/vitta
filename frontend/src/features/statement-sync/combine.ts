@@ -20,6 +20,8 @@ export interface CombinedRow {
   referenceNumber?: string;
   notes?: string;
   items?: StatementItem[];
+  merchant?: string;
+  location?: string;
 }
 
 export interface Combined {
@@ -41,6 +43,8 @@ const daysApart = (a: string, b: string) =>
 function fill(into: CombinedRow, from: CombinedRow) {
   into.referenceNumber ??= from.referenceNumber;
   into.notes ??= from.notes;
+  into.merchant ??= from.merchant;
+  into.location ??= from.location;
   if (!into.items?.length && from.items?.length) into.items = from.items;
   into.sources = [...new Set([...into.sources, ...from.sources])];
 }
@@ -91,6 +95,8 @@ export function combineUploads(uploads: Pick<DocumentUpload, 'fileName' | 'state
           referenceNumber: tx.referenceNumber,
           notes: tx.notes,
           items: tx.items,
+          merchant: tx.merchant,
+          location: tx.location,
         };
         const twin = rows.find(
           (r) =>
@@ -144,7 +150,7 @@ export function toStatementFile(rows: CombinedRow[], accounts: Record<string, Ac
     statements: [...byAccount].map(([name, list]) => ({
       account: { ...accounts[name], name },
       transactions: list.map(
-        ({ date, description, amount, type, referenceNumber, notes, items }) => ({
+        ({
           date,
           description,
           amount,
@@ -152,6 +158,18 @@ export function toStatementFile(rows: CombinedRow[], accounts: Record<string, Ac
           referenceNumber,
           notes,
           items,
+          merchant,
+          location,
+        }) => ({
+          date,
+          description,
+          amount,
+          type,
+          referenceNumber,
+          notes,
+          items,
+          merchant,
+          location,
         }),
       ),
     })),
@@ -167,7 +185,7 @@ export function buildCleanupPrompt(rows: CombinedRow[], moneyRules: string) {
   }
   return `These transactions were extracted by AI from several bank/card statements, invoices and receipts. Clean them up before they are imported:
 1. Remove duplicates: the same transaction read from two overlapping documents. Keep one.
-2. An invoice/receipt that is the same purchase as a statement line (same amount, a few days apart): keep ONE transaction — the statement line (its account, date and description) — with the invoice's "items" and "referenceNumber" added.
+2. An invoice/receipt that is the same purchase as a statement line (same amount, a few days apart): keep ONE transaction — the statement line (its account, date and description) — with the invoice's "items", "referenceNumber", "merchant" and "location" added.
 3. Remove lines that are not transactions: opening/closing balances, totals, subtotals, summaries.
 4. Fix "type" ("expense" = money out, "income" = money in) only where the line clearly says otherwise.
 5. A line under account "${UNASSIGNED}" whose payment is visible on another account's statement: move it there.
@@ -202,6 +220,8 @@ export function parseCleanupReply(reply: string, before: CombinedRow[]) {
         referenceNumber: tx.referenceNumber ?? undefined,
         notes: tx.notes ?? undefined,
         items: Array.isArray(tx.items) ? tx.items : old?.items,
+        merchant: tx.merchant ?? old?.merchant,
+        location: tx.location ?? old?.location,
       });
     }),
   );
@@ -259,6 +279,8 @@ export function fromGridRows(grid: GridRow[], before: CombinedRow[]): CombinedRo
         referenceNumber: (has('ref') ? cell('ref') : old?.referenceNumber) || undefined,
         notes: (has('notes') ? cell('notes') : old?.notes) || undefined,
         items: old?.items,
+        merchant: old?.merchant,
+        location: old?.location,
       },
     ];
   });

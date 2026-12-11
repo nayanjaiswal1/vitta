@@ -55,7 +55,11 @@ export class SessionsService {
 
   async getSessionByRefreshToken(refreshToken: string): Promise<Session | null> {
     return this.sessionRepository.findOne({
-      where: { refreshTokenHash: refreshToken },
+      where: {
+        refreshTokenHash: refreshToken,
+        revokedAt: IsNull(),
+        expiresAt: MoreThan(new Date()),
+      },
     });
   }
 
@@ -90,7 +94,7 @@ export class SessionsService {
   ): Promise<void> {
     await this.sessionRepository.update(sessionId, {
       refreshTokenHash: refreshToken,
-      ...(tokenVersion !== undefined && { tokenVersion }),
+      ...(tokenVersion !== undefined && { tokenVersion, rotatedAt: new Date() }),
     });
   }
 

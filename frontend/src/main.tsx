@@ -8,8 +8,7 @@ import { HelmetProvider } from 'react-helmet-async';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { queryClient } from '@config/queryClient';
-import { register as registerServiceWorker } from './serviceWorkerRegistration';
-import { toast, Toaster } from 'react-hot-toast';
+import { Toaster } from 'react-hot-toast';
 import App from './App';
 import './styles/index.css';
 import './i18n/config';
@@ -24,41 +23,9 @@ const LoadingFallback = () => (
   </div>
 );
 
-// Register service worker for offline support and caching (production only)
-if (import.meta.env.PROD) {
-  registerServiceWorker({
-    onSuccess: () => {
-      console.log('Service worker registered successfully. Content is cached for offline use.');
-    },
-    onUpdate: (registration) => {
-      console.log('New version available!');
-      toast(
-        (t) => (
-          <div className="flex flex-col gap-2">
-            <span className="font-semibold">New version available!</span>
-            <span className="text-sm text-muted-foreground">
-              Click to reload and update the app.
-            </span>
-            <button
-              onClick={() => {
-                registration.waiting?.postMessage({ type: 'SKIP_WAITING' });
-                window.location.reload();
-                toast.dismiss(t.id);
-              }}
-              className="mt-2 rounded bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/10"
-            >
-              Reload Now
-            </button>
-          </div>
-        ),
-        {
-          duration: Infinity,
-          position: 'bottom-right',
-        },
-      );
-    },
-  });
-}
+// The service worker (/sw.js) is registered by vite-plugin-pwa (registerType: autoUpdate).
+// ponytail: older builds cached /api responses here; drop once every client has loaded this build.
+window.caches?.delete('api-cache');
 
 console.log('[FMS] main.tsx executing - calling createRoot');
 ReactDOM.createRoot(document.getElementById('root')!).render(

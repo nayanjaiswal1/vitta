@@ -1,6 +1,7 @@
 import axios, { AxiosError } from 'axios';
 import { useAuthStore } from '@stores/authStore';
 import { API_CONFIG } from '@config/api.config';
+import { queryClient } from '@config/queryClient';
 
 // Module augmentation to allow _retry flag on Axios request config
 declare module 'axios' {
@@ -23,6 +24,22 @@ export const api = axios.create({
     'Content-Type': 'application/json',
   },
 });
+
+// The session is really over (refresh said 401/403): drop the user's cached data and auth state.
+// App's routes then redirect to /login in place, with no full page reload (that reload was the
+// flicker). A 429/5xx/network failure is not a logout: the request just fails.
+const endSession = () => {
+  const authStore = useAuthStore.getState();
+  if (!authStore.isAuthenticated) return;
+  queryClient.clear();
+  localStorage.removeItem('fms-query-cache');
+  authStore.logout();
+  // BrowserRouter follows popstate, so this is a client-side redirect, not a reload.
+  window.history.replaceState(null, '', '/login');
+  window.dispatchEvent(new PopStateEvent('popstate'));
+};
+const isSessionOver = (err: unknown) =>
+  [401, 403].includes((err as AxiosError)?.response?.status ?? 0);
 
 // Track if a refresh is in progress to prevent multiple simultaneous refresh attempts
 let isRefreshing = false;
@@ -154,29 +171,15 @@ api.interceptors.response.use(
         originalRequest.withCredentials = true;
         return api(originalRequest);
       } catch (refreshError) {
-        // Refresh failed - clear queue and logout
         processQueue(refreshError);
         isRefreshing = false;
-
         releaseGate();
-        // Only redirect once to prevent multiple redirects
-        const authStore = useAuthStore.getState();
-        if (authStore.isAuthenticated) {
-          authStore.logout();
-          window.location.href = '/login';
-        }
+        if (isSessionOver(refreshError)) endSession();
         return Promise.reject(refreshError);
       }
     }
 
-    // If it's a 401 on the refresh endpoint itself, just logout
-    if (error.response?.status === 401 && isRefreshEndpoint) {
-      const authStore = useAuthStore.getState();
-      if (authStore.isAuthenticated) {
-        authStore.logout();
-        window.location.href = '/login';
-      }
-    }
+    if (isRefreshEndpoint && isSessionOver(error)) endSession();
 
     if (isAuthUrl(originalRequest.url)) releaseGate();
     return Promise.reject(error);

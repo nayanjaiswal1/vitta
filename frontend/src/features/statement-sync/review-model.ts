@@ -272,6 +272,7 @@ export function buildApplyPayload(
       if (item.kind === 'new') {
         if (sentBySender(item, account?.id ?? `new:${index}`)) continue;
         const { date, time, description, amount, type, referenceNumber, notes, items } = item.tx;
+        const { merchant, location } = item.tx;
         const edit = choices.edits[item.tx.row] ?? {};
         payload.creates.push({
           ...target,
@@ -296,6 +297,9 @@ export function buildApplyPayload(
           }),
           // A transfer isn't a purchase, so it carries no line items.
           ...(!item.transfer && !item.person && items?.length && { items }),
+          // Where it was bought; a transfer or a person has no shop.
+          ...(!item.transfer && !item.person && merchant && { merchant }),
+          ...(!item.transfer && !item.person && location && { location }),
           ...(item.person &&
             !item.person.startsWith(NEW_PERSON_PREFIX) && { personGroupId: item.person }),
           ...(item.transfer && {

@@ -35,6 +35,10 @@ export class Session extends BaseEntity {
   @Column({ type: 'int', default: 1, name: 'token_version' })
   tokenVersion!: number;
 
+  /** Last refresh-token rotation; bounds the grace window for the previous version. */
+  @Column({ type: 'timestamptz', nullable: true, name: 'rotated_at' })
+  rotatedAt!: Date | null;
+
   @Column({ type: 'jsonb', name: 'device_info' })
   deviceInfo!: SessionDeviceInfo;
 

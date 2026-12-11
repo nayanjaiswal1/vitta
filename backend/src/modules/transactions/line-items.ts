@@ -1,5 +1,6 @@
 import { EntityManager, IsNull } from 'typeorm';
 import { Category } from '@database/entities';
+import { ITEM_ICON_VOCABULARY } from '../ai/dto/ai.dto';
 
 /**
  * The one place invoice/receipt items become TransactionLineItems. Every ingestion path (document
@@ -7,12 +8,26 @@ import { Category } from '@database/entities';
  * of this logic, and items never end up as text in `notes`.
  */
 
+/**
+ * Whether an item is bought again and again (groceries, toiletries, refills), bought once
+ * (electronics, furniture), or is not a product at all (tax, delivery, fees). The AI decides.
+ */
+export const REPEAT_KINDS = ['regular', 'once', 'charge'] as const;
+export type RepeatKind = (typeof REPEAT_KINDS)[number];
+
 /** A line item ready for `createCanonicalInManager` / `update` (`lineItems`). */
 export interface LineItem {
   description: string;
   amount: number;
   quantity?: number;
   categoryId?: string;
+  /** Stable product name, the same every time it is bought ("Amul Taaza Milk 1L"). */
+  product?: string;
+  /** Pack size or measure ("1 L", "500 g", "1 kg"). */
+  unit?: string;
+  /** A lucide icon name from ITEM_ICON_VOCABULARY. */
+  icon?: string;
+  repeat?: RepeatKind;
 }
 
 /** A read but not yet resolved item: may carry a category by name. */
@@ -71,7 +86,12 @@ export function fitLineItemsToTotal(items: LineItem[], total: number): LineItem[
   if (!items.length || !(target > 0)) return [];
   const sum = round2(items.reduce((s, i) => s + i.amount, 0));
   if (Math.abs(sum - target) < 0.005) return items;
-  if (sum < target) return [...items, { description: CHARGES_LINE, amount: round2(target - sum) }];
+  if (sum < target) {
+    return [
+      ...items,
+      { description: CHARGES_LINE, amount: round2(target - sum), repeat: 'charge' as const },
+    ];
+  }
   const scaled = items.map((i) => ({ ...i, amount: round2((i.amount * target) / sum) }));
   const largest = scaled.reduce((a, b) => (b.amount > a.amount ? b : a));
   largest.amount = round2(largest.amount + target - scaled.reduce((s, i) => s + i.amount, 0));
@@ -87,14 +107,14 @@ export function readLineItems(raw: unknown): LineItemDraft[] {
     const amount = Math.abs(Number(i.amount ?? i.price ?? i.total));
     if (!Number.isFinite(amount) || amount < 0.01) return [];
     const quantity = Number(i.quantity ?? i.qty);
-    const name = i.category ?? i.categoryName;
-    const category = typeof name === 'string' ? name.trim().slice(0, 120) : '';
+    const category = text(i.category ?? i.categoryName, 120);
+    const product = text(i.product, 200);
+    const unit = text(i.unit, 40);
+    const icon = ICONS.has(String(i.icon)) ? String(i.icon) : undefined;
+    const repeat = REPEAT_KINDS.find((k) => k === i.repeat);
     return [
       {
-        description:
-          String(i.description ?? i.name ?? '')
-            .trim()
-            .slice(0, 500) || `Item ${index + 1}`,
+        description: text(String(i.description ?? i.name ?? ''), 500) || `Item ${index + 1}`,
         amount: round2(amount),
         ...(Number.isFinite(quantity) && quantity > 0 && { quantity }),
         ...(typeof i.categoryId === 'string' &&
@@ -102,10 +122,26 @@ export function readLineItems(raw: unknown): LineItemDraft[] {
             categoryId: i.categoryId,
           }),
         ...(category && { category }),
+        ...(product && { product }),
+        ...(unit && { unit }),
+        ...(icon && { icon }),
+        ...(repeat && { repeat }),
       },
     ];
   });
 }
+
+const ICONS = new Set<string>(ITEM_ICON_VOCABULARY);
+const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+
+/** The columns a line item is saved with besides description/amount/category/order. */
+export const lineItemDetails = (item: LineItem) => ({
+  ...(item.quantity && { quantity: String(item.quantity) }),
+  product: item.product ?? null,
+  unit: item.unit ?? null,
+  icon: item.icon ?? null,
+  repeat: item.repeat ?? null,
+});
 
 async function resolveCategoryNames(
   manager: EntityManager,

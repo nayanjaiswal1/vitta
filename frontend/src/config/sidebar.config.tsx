@@ -8,7 +8,7 @@ import {
   Activity,
   Settings,
   Server,
-  Repeat,
+  ShoppingBasket,
 } from 'lucide-react';
 import { FeatureFlag } from '@/types/settings.types';
 
@@ -55,10 +55,10 @@ export const coreMenuItems: SidebarMenuItem[] = [
     feature: FeatureFlag.MULTIPLE_ACCOUNTS,
   },
   {
-    id: 'buy-again',
-    label: 'Buy Again',
-    href: '/buy-again',
-    icon: Repeat,
+    id: 'purchases',
+    label: 'Purchases',
+    href: '/purchases',
+    icon: ShoppingBasket,
     feature: FeatureFlag.BASIC_TRANSACTIONS,
   },
   {

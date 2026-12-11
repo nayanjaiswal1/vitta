@@ -10,6 +10,7 @@ import {
   InvestmentLot,
   LedgerEntry,
   LedgerGroup,
+  PriceNote,
 } from '@database/entities';
 
 @Module({
@@ -22,6 +23,7 @@ import {
       InvestmentLot,
       LedgerEntry,
       LedgerGroup,
+      PriceNote,
     ]),
   ],
   controllers: [AnalyticsController],

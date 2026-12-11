@@ -54,6 +54,8 @@ Both transports share the same tool implementations and the same redaction/scope
 #### Analytics
 
 - `analytics_summary`, `analytics_financial_overview`, `analytics_monthly_trends`
+- `purchases_list`: products bought (receipt line items) and noted prices, grouped by product, with cheapest shop/location and when regular items are due
+- `price_note_add`: remember a price without buying (no transaction); shows beside purchases of the same product
 
 ## Data Privacy
 

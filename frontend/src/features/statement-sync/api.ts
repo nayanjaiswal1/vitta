@@ -28,6 +28,10 @@ export interface StatementTx {
   notes?: string;
   /** Invoice items; saved as the transaction's line items (never as notes). */
   items?: StatementItem[];
+  /** The shop/app paid, as the AI named it; saved as the merchant. */
+  merchant?: string;
+  /** Where it was bought (store branch, area, city). */
+  location?: string;
 }
 
 /** One invoice line; the server matches `category` to the user's categories by name. */
@@ -36,6 +40,14 @@ export interface StatementItem {
   amount: number;
   quantity?: number;
   category?: string;
+  /** Stable product name; groups the same item across shops on the Purchases page. */
+  product?: string;
+  /** Pack size, e.g. "1 L". */
+  unit?: string;
+  /** lucide icon name. */
+  icon?: string;
+  /** regular = bought again and again, once = one-off, charge = tax/fee. */
+  repeat?: 'regular' | 'once' | 'charge';
 }
 
 export const NEW_ACCOUNT_TYPES = ['bank', 'card', 'wallet', 'loan', 'investment', 'other'] as const;
@@ -149,6 +161,8 @@ export interface ApplyPayload {
     /** A person with no ledger yet; their one-to-one ledger is created on apply. */
     personName?: string;
     items?: StatementItem[];
+    merchant?: string;
+    location?: string;
     /** Save as a transfer with this account instead of an expense/income. */
     transferAccountId?: string;
     transferNewAccountKey?: string;

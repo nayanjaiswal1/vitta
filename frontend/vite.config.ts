@@ -84,21 +84,8 @@ export default defineConfig({
               },
             },
           },
-          {
-            urlPattern: /\/api\/.*/i,
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'api-cache',
-              networkTimeoutSeconds: 10,
-              expiration: {
-                maxEntries: 100,
-                maxAgeSeconds: 60 * 5, // 5 minutes
-              },
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
-            },
-          },
+          // No /api caching: responses are per-user and session-bound (a cached /auth/me said
+          // "signed in" after the session ended). React Query's persisted cache covers startup.
         ],
       },
     }),

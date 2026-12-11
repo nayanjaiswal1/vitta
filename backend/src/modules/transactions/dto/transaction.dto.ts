@@ -18,10 +18,13 @@ import {
   ArrayMinSize,
   IsBoolean,
   IsDateString,
+  IsIn,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { TransactionSource, TransactionType } from '@database/entities';
+import { ITEM_ICON_VOCABULARY } from '../../ai/dto/ai.dto';
+import { REPEAT_KINDS, type RepeatKind } from '../line-items';
 
 export { TransactionType };
 
@@ -42,7 +45,35 @@ export enum TransactionScope {
   BORROW = 'borrow',
 }
 
-export class TransactionLineItemDto {
+/** What the AI (or the user) says about a purchased item; see line-items.ts. */
+export class LineItemDetailsDto {
+  @ApiPropertyOptional({ description: 'Stable product name, same every time it is bought' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  product?: string;
+
+  @ApiPropertyOptional({ description: 'Pack size or measure, e.g. "1 L", "500 g"' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  unit?: string;
+
+  @ApiPropertyOptional({ enum: ITEM_ICON_VOCABULARY })
+  @IsOptional()
+  @IsIn(ITEM_ICON_VOCABULARY)
+  icon?: string;
+
+  @ApiPropertyOptional({
+    enum: REPEAT_KINDS,
+    description: 'regular = bought again and again, once = one-off, charge = tax/fee/delivery',
+  })
+  @IsOptional()
+  @IsIn(REPEAT_KINDS)
+  repeat?: RepeatKind;
+}
+
+export class TransactionLineItemDto extends LineItemDetailsDto {
   @ApiProperty({ description: 'Line item amount', minimum: 0.01 })
   @IsNumber({}, { message: 'Line item amount must be a number' })
   @Min(0.01, { message: 'Line item amount must be greater than 0' })
@@ -475,12 +506,12 @@ export class BulkSplitDto {
   @IsString({ each: true })
   with: string[];
 
-  @ApiPropertyOptional({ description: 'Group name; omitted → the one-to-one with that person' })
+  @ApiPropertyOptional({ description: 'Group name; omitted â†’ the one-to-one with that person' })
   @IsOptional()
   @IsString()
   group?: string;
 
-  @ApiPropertyOptional({ description: "The caller's part of an expense; omitted → equal split" })
+  @ApiPropertyOptional({ description: "The caller's part of an expense; omitted â†’ equal split" })
   @IsOptional()
   @IsNumber()
   @Min(0)
@@ -493,7 +524,7 @@ export class BulkTheyPaidDto {
   @IsString()
   paidBy: string;
 
-  @ApiPropertyOptional({ description: 'Group name; omitted → the one-to-one with that person' })
+  @ApiPropertyOptional({ description: 'Group name; omitted â†’ the one-to-one with that person' })
   @IsOptional()
   @IsString()
   group?: string;
@@ -512,7 +543,7 @@ export class BulkTheyPaidDto {
   @IsDateString()
   date: string;
 
-  @ApiPropertyOptional({ description: "The caller's part; omitted → all of it" })
+  @ApiPropertyOptional({ description: "The caller's part; omitted â†’ all of it" })
   @IsOptional()
   @IsNumber()
   @Min(0)
@@ -522,7 +553,7 @@ export class BulkTheyPaidDto {
 export class BulkApplyTransactionsDto {
   @ApiPropertyOptional({
     type: [BulkTransactionPatchDto],
-    description: 'Per-transaction patches — only the fields present are changed',
+    description: 'Per-transaction patches â€” only the fields present are changed',
   })
   @IsOptional()
   @IsArray()
@@ -593,7 +624,7 @@ export class SettleTradesDto {
 
   @ApiPropertyOptional({
     description:
-      'The trades are closed: record received − sent as one profit (income) or loss (expense)',
+      'The trades are closed: record received âˆ’ sent as one profit (income) or loss (expense)',
   })
   @IsOptional()
   @IsBoolean()

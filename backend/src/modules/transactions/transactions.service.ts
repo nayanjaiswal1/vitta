@@ -50,7 +50,7 @@ import { RecordTransactionSettlementDto } from './dto/record-transaction-settlem
 import { TransactionCollaborationService } from './transaction-collaboration.service';
 import { amountError, applyBalanceEffects } from './balance-effects';
 import { assertDatesEditable, lockError, loadDateWindow } from './date-window';
-import { buildLineItems } from './line-items';
+import { buildLineItems, lineItemDetails, type LineItemDraft } from './line-items';
 import { transactionSnapshot } from '../change-history/snapshot';
 
 /** The change-history `source` of AI bulk edits (UI and MCP). */
@@ -81,13 +81,7 @@ export interface CanonicalTransactionCreateInput {
    * Invoice items, in any extractor's shape (see line-items.ts). A category may be given by name
    * (`category`). When `amount` is also set, the items are fitted to it (tax/discount).
    */
-  lineItems?: {
-    amount: number;
-    categoryId?: string;
-    category?: string;
-    description?: string;
-    quantity?: number;
-  }[];
+  lineItems?: (Omit<LineItemDraft, 'description'> & { description?: string })[];
   sourceType?: TransactionSource;
   sourceId?: string | null;
   source?: TransactionSource;
@@ -316,7 +310,7 @@ export class TransactionsService {
           categoryId: item.categoryId,
           description: item.description,
           amount: item.amount,
-          ...(item.quantity && { quantity: String(item.quantity) }),
+          ...lineItemDetails(item),
           sortOrder: index,
         }),
       );
@@ -925,7 +919,7 @@ export class TransactionsService {
               categoryId: item.categoryId || null,
               description: item.description,
               amount: item.amount,
-              ...(item.quantity && { quantity: String(item.quantity) }),
+              ...lineItemDetails(item),
               sortOrder: index,
             }),
           );
@@ -1422,6 +1416,24 @@ export class TransactionsService {
       return [];
     }
     return metadata.attachments;
+  }
+
+  /** Product names the AI gave this user's items, most recently bought first: fed back into
+   * prompts so the same thing keeps one name across shops and receipts. */
+  async knownProducts(userId: string, limit = 150): Promise<string[]> {
+    const rows = await this.lineItemRepository
+      .createQueryBuilder('li')
+      .innerJoin('li.transaction', 't')
+      .select('li.product', 'product')
+      .addSelect('MAX(t.date)', 'last')
+      .where('t.userId = :userId', { userId })
+      .andWhere('t.deletedAt IS NULL')
+      .andWhere('li.product IS NOT NULL')
+      .groupBy('li.product')
+      .orderBy('last', 'DESC')
+      .limit(limit)
+      .getRawMany<{ product: string }>();
+    return rows.map((r) => r.product);
   }
 
   async getStats(userId: string, startDate: Date, endDate: Date) {

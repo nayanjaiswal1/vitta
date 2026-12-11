@@ -62,6 +62,7 @@ export * from './tag.entity';
 export * from './tier-feature-access.entity';
 export * from './transaction-attachment.entity';
 export * from './transaction-line-item.entity';
+export * from './price-note.entity';
 export * from './transaction-pattern.entity';
 export * from './transaction-privacy-rule.entity';
 export * from './transaction-tag.entity';

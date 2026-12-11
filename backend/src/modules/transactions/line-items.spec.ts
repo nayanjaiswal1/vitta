@@ -8,6 +8,28 @@ const manager = (categories: { id: string; name: string; userId: string | null }
   ({ getRepository: () => ({ find: jest.fn(async () => categories) }) }) as any;
 
 describe('line items', () => {
+  it('keeps the AI product details and drops values outside the vocabulary', () => {
+    const [milk, junk] = readLineItems([
+      {
+        name: 'MILK 1L',
+        price: 68,
+        product: ' Amul Taaza Milk 1L ',
+        unit: '1 L',
+        icon: 'Milk',
+        repeat: 'regular',
+      },
+      { name: 'X', price: 5, icon: 'NotAnIcon', repeat: 'sometimes' },
+    ]);
+    expect(milk).toMatchObject({
+      product: 'Amul Taaza Milk 1L',
+      unit: '1 L',
+      icon: 'Milk',
+      repeat: 'regular',
+    });
+    expect(junk.icon).toBeUndefined();
+    expect(junk.repeat).toBeUndefined();
+  });
+
   it('reads any extractor shape and drops items without an amount', () => {
     expect(
       readLineItems([
@@ -27,7 +49,7 @@ describe('line items', () => {
   it('adds a charges line when items fall short of the total (tax, delivery)', () => {
     expect(fitLineItemsToTotal([{ description: 'A', amount: 100 }], 118)).toEqual([
       { description: 'A', amount: 100 },
-      { description: CHARGES_LINE, amount: 18 },
+      { description: CHARGES_LINE, amount: 18, repeat: 'charge' },
     ]);
   });
 

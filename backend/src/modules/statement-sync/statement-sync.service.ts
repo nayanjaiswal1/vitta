@@ -88,10 +88,11 @@ export class StatementSyncService {
       .execute();
   }
 
-  async getKit() {
+  async getKit(userId: string) {
     return {
       // No account or category lists: the server matches (or creates) both from what the AI reports.
-      prompt: buildPrompt(),
+      // Known product names go in so the same item keeps one name across shops and receipts.
+      prompt: buildPrompt(await this.transactionsService.knownProducts(userId)),
       jsonTemplate: JSON_TEMPLATE,
       // The "Edit transactions" prompt is built in the browser; it takes the rules from here.
       moneyRules: MONEY_RULES_TEXT,
@@ -221,6 +222,8 @@ export class StatementSyncService {
             categoryId: c.categoryId,
             // Invoice items → categorised line items fitted to the amount (line-items.ts).
             lineItems: c.items,
+            merchantName: c.merchant ?? null,
+            location: c.location,
             source: TransactionSource.IMPORT_FILE,
           })),
         );
