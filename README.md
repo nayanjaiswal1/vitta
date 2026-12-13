@@ -1,4 +1,4 @@
-# Finance Management System (FMS)
+# Vitta (finance manager)
 
 **Production-Ready | 141+ API Endpoints**
 
@@ -6,7 +6,7 @@ An intelligent, unified platform for tracking, managing, and analyzing personal 
 
 ## Overview
 
-The Finance Management System (FMS) helps individuals and groups manage their financial lives through:
+Vitta helps individuals and groups manage their financial lives through:
 
 - **Automated Data Capture**: Import transactions from emails, PDF statements, CSV, and Excel files
 - **Intelligent Categorization**: AI-powered transaction categorization

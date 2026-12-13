@@ -1,4 +1,4 @@
-# FMS
+# Vitta
 
 - No new .md files or tests unless asked; update existing docs.
 - `backend/` NestJS, `frontend/` React+Vite, `shared/` types. Feature detail: `docs/architecture.md`.

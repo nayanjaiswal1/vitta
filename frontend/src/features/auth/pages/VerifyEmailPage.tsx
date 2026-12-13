@@ -122,7 +122,7 @@ export function VerifyEmailPage() {
           <div className="flex h-full items-center justify-center p-12">
             <div className="max-w-lg text-center space-y-8">
               <h1 className="text-3xl font-semibold tracking-tight text-panel-foreground">
-                Welcome to FMS
+                Welcome to Vitta
               </h1>
               <p className="text-base text-panel-muted">
                 Verify your email to get started with the most powerful financial management system.

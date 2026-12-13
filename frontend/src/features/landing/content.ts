@@ -14,7 +14,7 @@ import {
   Undo2,
 } from 'lucide-react';
 
-export const BRAND = 'FMS';
+export const BRAND = 'Vitta';
 
 export const NAV_LINKS = [
   { href: '#import', label: 'Import' },
@@ -28,16 +28,16 @@ export const NAV_LINKS = [
 export const ROUTES = { login: '/login', register: '/register', demo: '/demo' } as const;
 
 export const META = {
-  title: 'FMS | Your bank statement, sorted',
+  title: 'Vitta | Your bank statement, sorted',
   description:
-    'Upload bank statements, receipts and spreadsheets. FMS matches them to your accounts, sorts categories with AI, and tracks shared costs.',
+    'Upload bank statements, receipts and spreadsheets. Vitta matches them to your accounts, sorts categories with AI, and tracks shared costs.',
 };
 
 export const HERO = {
   title: 'Your bank statement,',
   accent: 'sorted.',
   pill: 'Statements, receipts, spreadsheets',
-  sub: 'Drop in PDFs, receipts or spreadsheets. FMS reads them, matches them to your accounts and shows you what changes before anything is saved.',
+  sub: 'Drop in PDFs, receipts or spreadsheets. Vitta reads them, matches them to your accounts and shows you what changes before anything is saved.',
   primary: 'Start free',
   secondary: 'Try the demo',
   note: 'Free to use. No card. Paid plans are not on sale yet.',
@@ -76,7 +76,7 @@ export const SCENES = {
     id: 'import',
     eyebrow: 'Import',
     title: 'Every line, matched.',
-    body: "FMS compares your statement with what's already in the app. Matches are confirmed, gaps are filled, and the closing balance is set from the file.",
+    body: "Vitta compares your statement with what's already in the app. Matches are confirmed, gaps are filled, and the closing balance is set from the file.",
     facts: [
       'Duplicates across files are kept once',
       'Card payments become one transfer',
@@ -121,12 +121,12 @@ export const SCENES = {
 export const CONNECT = {
   id: 'connect',
   eyebrow: 'Connect',
-  title: 'Use your AI chat with FMS.',
-  body: 'Link FMS to any AI app that supports MCP, then add and look up transactions by chatting.',
+  title: 'Use your AI chat with Vitta.',
+  body: 'Link Vitta to any AI app that supports MCP, then add and look up transactions by chatting.',
   providers: ['Claude', 'ChatGPT', 'Gemini', 'Cursor'],
-  transcriptLabel: 'Sample chat with FMS connected',
+  transcriptLabel: 'Sample chat with Vitta connected',
   connectorKind: 'Connector',
-  connected: 'FMS connected',
+  connected: 'Vitta connected',
   userOne: 'Add this invoice: Reliance Digital, 3 items, 12,480 on HDFC card',
   userTwo: 'How much did I spend on food this month?',
   toolOne: { name: 'statement_import', args: 'lineItems: 3' },
@@ -234,7 +234,7 @@ export const FAQ = [
   },
   {
     q: 'Do I have to connect my bank?',
-    a: 'No. You upload statements yourself, so FMS never logs in to your bank.',
+    a: 'No. You upload statements yourself, so Vitta never logs in to your bank.',
   },
   {
     q: 'What does the AI do?',
@@ -250,7 +250,7 @@ export const FAQ = [
   },
   {
     q: 'Can I use it from Claude?',
-    a: 'Yes. FMS speaks MCP, so Claude can connect to your account as a remote connector.',
+    a: 'Yes. Vitta speaks MCP, so Claude can connect to your account as a remote connector.',
   },
   {
     q: 'Can I try it first?',

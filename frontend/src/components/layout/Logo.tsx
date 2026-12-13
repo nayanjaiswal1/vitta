@@ -15,7 +15,7 @@ export const Logo: React.FC<LogoProps> = ({ className = 'h-10 w-10', showText = 
         xmlns="http://www.w3.org/2000/svg"
         className={`shrink-0 text-primary [--logo-accent:hsl(var(--brand))] ${className}`}
         role="img"
-        aria-label="FMS"
+        aria-label="Vitta"
       >
         <path
           fill="currentColor"
@@ -26,7 +26,7 @@ export const Logo: React.FC<LogoProps> = ({ className = 'h-10 w-10', showText = 
 
       {showText && (
         <span className="text-xl font-semibold leading-none tracking-tight text-foreground">
-          FMS
+          Vitta
         </span>
       )}
     </div>

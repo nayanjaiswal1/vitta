@@ -127,7 +127,7 @@ export default function OAuthTab() {
             <h4 className="font-semibold text-primary">This is NOT for signing in</h4>
             <p className="mt-1 text-sm text-primary">
               This section is for linking external accounts (like Google) to your{' '}
-              <strong>existing</strong> FMS account for future features like Gmail transaction
+              <strong>existing</strong> Vitta account for future features like Gmail transaction
               import. To log in, use the regular email/password on the login page.
             </p>
           </div>

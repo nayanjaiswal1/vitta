@@ -34,7 +34,7 @@ pipeline {
         CHART = 'deploy/helm/fms'
         PATH = "${WORKSPACE}/.bin:${PATH}"
         KUBECONFIG = "${WORKSPACE}/.kubeconfig"
-        PUBLIC_DOMAIN = 'fms.sadhaklab.in' // Cloudflare tunnel hostname
+        PUBLIC_DOMAIN = 'vitta.sadhaklab.in' // Cloudflare tunnel hostname
         GOOGLE_CLIENT_ID = '159337187376-09bergo0q7cjvlg0jsvbc0q9bc6utiiq.apps.googleusercontent.com' // public, not a secret
         DEPLOY = "${(env.BRANCH_NAME ?: env.GIT_BRANCH ?: '') ==~ /(origin\/)?main/}"
     }

@@ -77,7 +77,7 @@ export default function McpConsentPage() {
               </div>
               <h2 className="mt-4 text-xl font-semibold text-foreground">{clientName}</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                wants to connect to your FMS account
+                wants to connect to your Vitta account
               </p>
             </div>
 
