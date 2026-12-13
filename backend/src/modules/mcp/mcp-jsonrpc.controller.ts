@@ -54,7 +54,13 @@ export class McpJsonRpcController {
       return;
     }
 
-    const server = new Server({ name: 'fms', version: '1.0.0' }, { capabilities: { tools: {} } });
+    const server = new Server(
+      { name: 'vitta', version: '1.0.0' },
+      {
+        capabilities: { tools: {} },
+        instructions: "Vitta: the user's personal finance data only (accounts, transactions, invoices, spending). It holds no notes, learning or clipboard data.",
+      },
+    );
 
     server.setRequestHandler(ListToolsRequestSchema, async () => ({
       tools: MCP_TOOLS.map((t) => ({
