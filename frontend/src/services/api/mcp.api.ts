@@ -3,7 +3,8 @@ import { API_CONFIG } from '@config/api.config';
 
 // /oauth/* lives outside the /api prefix (it must match the bare paths an MCP client is
 // told to use), so build an absolute URL off the API origin instead of a relative path.
-// A relative baseURL ("/api", same-origin deploys) leaves an empty origin: same host.
+// A relative baseURL ("/api", same-origin deploys) leaves an empty origin, and axios would then
+// join "/oauth/..." onto "/api": always pass an absolute URL.
 const oauthOrigin = API_CONFIG.baseURL.replace(/\/api\/?$/, '');
 
 /** Origin that serves /mcp and /agent-setup.md for this deployment. */
@@ -34,9 +35,10 @@ export const mcpOAuthApi = {
     client_id: string;
     redirect_uri: string;
     scope?: string;
-  }): ApiResponse<ConsentDetails> => api.get(`${oauthOrigin}/oauth/consent/details`, { params }),
+  }): ApiResponse<ConsentDetails> =>
+    api.get(`${backendPublicOrigin()}/oauth/consent/details`, { params }),
   consent: (data: ConsentRequest): ApiResponse<{ redirectTo: string }> =>
-    api.post(`${oauthOrigin}/oauth/consent`, data),
+    api.post(`${backendPublicOrigin()}/oauth/consent`, data),
   deny: (data: Omit<ConsentRequest, 'code_challenge'>): ApiResponse<{ redirectTo: string }> =>
-    api.post(`${oauthOrigin}/oauth/consent/deny`, data),
+    api.post(`${backendPublicOrigin()}/oauth/consent/deny`, data),
 };
