@@ -15,7 +15,12 @@ import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
 import { User } from '@database/entities';
 import { ApiTokensService } from './api-tokens.service';
-import { CreateApiTokenDto, UpdateApiTokenDto, ApiTokenResponseDto } from './dto/api-token.dto';
+import {
+  BulkDeleteApiTokensDto,
+  CreateApiTokenDto,
+  UpdateApiTokenDto,
+  ApiTokenResponseDto,
+} from './dto/api-token.dto';
 
 @ApiTags('API Tokens')
 @ApiBearerAuth()
@@ -114,6 +119,14 @@ export class ApiTokensController {
   @ApiResponse({ status: 404, description: 'Token not found' })
   async delete(@CurrentUser() user: User, @Param('id') id: string) {
     await this.apiTokensService.delete(id, user.id);
+  }
+
+  @Post('bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Delete several API tokens at once' })
+  @ApiResponse({ status: 200, description: 'Tokens deleted' })
+  async deleteMany(@CurrentUser() user: User, @Body() dto: BulkDeleteApiTokensDto) {
+    return { deleted: await this.apiTokensService.deleteMany(dto.ids, user.id) };
   }
 
   @Post('revoke-all')

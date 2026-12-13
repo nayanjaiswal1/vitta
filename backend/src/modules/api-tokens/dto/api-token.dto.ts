@@ -7,6 +7,9 @@ import {
   IsBoolean,
   IsDateString,
   MinLength,
+  ArrayMinSize,
+  ArrayMaxSize,
+  IsUUID,
 } from 'class-validator';
 import { ApiTokenScope } from '@database/entities';
 
@@ -100,4 +103,13 @@ export class ApiTokenListResponseDto {
 
   @ApiProperty()
   total: number;
+}
+
+export class BulkDeleteApiTokensDto {
+  @ApiProperty({ description: 'Ids of the tokens to delete', type: [String] })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(100)
+  @IsUUID('all', { each: true })
+  ids: string[];
 }

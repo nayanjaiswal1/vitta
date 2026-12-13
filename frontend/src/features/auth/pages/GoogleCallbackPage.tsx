@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuthStore } from '@stores/authStore';
 import { authApi } from '@services/api';
 import { Loader, AlertCircle, CheckCircle } from 'lucide-react';
+import { takeReturnPath } from '../lib/return-path';
 
 interface CallbackError {
   message: string;
@@ -42,7 +43,7 @@ export default function GoogleCallbackPage() {
 
   const handleSuccess = useCallback(() => {
     setState((prev) => ({ ...prev, status: 'success' }));
-    setTimeout(() => navigate('/', { replace: true }), 1500);
+    setTimeout(() => navigate(takeReturnPath(), { replace: true }), 1500);
   }, [navigate]);
 
   useEffect(() => {

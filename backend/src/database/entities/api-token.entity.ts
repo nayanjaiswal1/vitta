@@ -43,4 +43,19 @@ export class ApiToken extends BaseEntity {
 
   @Column({ type: 'inet', nullable: true, name: 'last_used_ip' })
   lastUsedIp!: string | null;
+
+  /** Set only on tokens issued by the MCP OAuth flow; null for tokens made by hand in Settings. */
+  @Column({ type: 'varchar', length: 64, nullable: true, name: 'oauth_client_id' })
+  oauthClientId!: string | null;
+
+  /** One consent = one grant. Rotation and revocation act on every token of the grant. */
+  @Index('IDX_api_tokens_oauth_grant_id')
+  @Column({ type: 'uuid', nullable: true, name: 'oauth_grant_id' })
+  oauthGrantId!: string | null;
+
+  /** 'access' authenticates MCP calls; 'refresh' is only accepted by /oauth/token. */
+  @Column({ type: 'varchar', length: 10, nullable: true, name: 'oauth_kind' })
+  oauthKind!: OAuthTokenKind | null;
 }
+
+export type OAuthTokenKind = 'access' | 'refresh';

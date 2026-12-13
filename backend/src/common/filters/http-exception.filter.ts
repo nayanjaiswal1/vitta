@@ -34,8 +34,15 @@ export class AllExceptionsFilter implements ExceptionFilter {
     // OAuth/MCP clients parse RFC 6749 §5.2 `{error, error_description}`, not our envelope.
     if (isOAuthSpecPath(request.path)) {
       const detail = typeof message === 'string' ? message : (message as any)?.message;
+      const code = typeof message === 'object' ? (message as any)?.oauthError : undefined;
       response.status(status).json({
-        error: status === HttpStatus.UNAUTHORIZED ? 'invalid_client' : 'invalid_request',
+        error:
+          code ||
+          (status >= 500
+            ? 'server_error'
+            : status === HttpStatus.UNAUTHORIZED
+              ? 'invalid_client'
+              : 'invalid_request'),
         error_description: Array.isArray(detail) ? detail.join(', ') : detail || 'Request failed',
       });
       return;

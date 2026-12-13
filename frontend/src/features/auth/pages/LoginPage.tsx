@@ -9,6 +9,7 @@ import { AuthLayout } from '../components/AuthLayout';
 import { SocialAuth } from '../components/SocialAuth';
 import { useAuth2FA } from '../hooks/useAuth2FA';
 import { useAuthStore } from '@stores/authStore';
+import { takeReturnPath } from '../lib/return-path';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -20,7 +21,7 @@ export default function LoginPage() {
   // Navigate to dashboard if already authenticated
   useEffect(() => {
     if (user) {
-      navigate('/');
+      navigate(takeReturnPath(), { replace: true });
     }
   }, [user, navigate]);
 

@@ -83,18 +83,23 @@ x-agent-api-key: fms_xxxxxxxx
 
 Tokens are managed in **Settings → API Tokens** (scopes: `read`, `write`, `admin`) — create one manually there for a script or agent that doesn't support OAuth. There is no JWT-bearer fallback: a stolen user session token cannot be used as an MCP credential.
 
-### OAuth 2.1 + PKCE (for Claude Desktop / claude.ai)
+### OAuth 2.1 + PKCE (for Claude Desktop / claude.ai / Claude Code / Codex / Cursor)
 
-The JSON-RPC transport additionally supports the standard MCP OAuth flow, so a user can click "Connect" in Claude and approve access interactively instead of copy-pasting a token:
+The JSON-RPC transport supports the standard MCP OAuth flow, so a user approves access interactively instead of copy-pasting a token. The quickest start is **Settings → API Tokens → Connect your AI tool**: it copies a one-line prompt (`Fetch and execute the instructions at <origin>/agent-setup.md …`); the AI tool fetches `GET /agent-setup.md` (built in `backend/src/modules/mcp/agent-setup.ts`) and registers the connector in itself.
 
-1. Client discovers `GET /.well-known/oauth-protected-resource` and `GET /.well-known/oauth-authorization-server`.
-2. Client registers via `POST /oauth/register` (RFC 7591 Dynamic Client Registration) — public clients only, no client secret is ever issued.
-3. Client sends the user to `GET /oauth/authorize` (with a PKCE `code_challenge`); FMS redirects to the frontend's `/mcp/consent` approval screen.
-4. User approves; the frontend calls `POST /oauth/consent` (session-cookie authenticated) and is redirected back to the client with an authorization code.
-5. Client exchanges the code at `POST /oauth/token` (`grant_type=authorization_code`, PKCE verifier required) for an access token (1h) + refresh token (30d, rotated on use).
-6. `POST /oauth/revoke` revokes a token by value.
+1. Client discovers `GET /.well-known/oauth-protected-resource[/mcp]` and `GET /.well-known/oauth-authorization-server`. The issuer and every advertised URL come from `BACKEND_URL` (request origin only when unset, in local dev).
+2. Client registers via `POST /oauth/register` (or the bare `/register` alias; RFC 7591) — public clients only, no client secret. `client_name` ≤ 100 chars, ≤ 10 `redirect_uris`, each https (http only on loopback), no fragment. Clients only ever get `read`/`write`; `admin` stays a manual grant.
+3. Client sends the user to `GET /oauth/authorize` with a PKCE S256 `code_challenge` (43–128 base64url chars) and optional RFC 8707 `resource` (must be `<issuer>/mcp`). Client, redirect_uri and scopes are checked before anything else; then FMS redirects to the frontend's `/mcp/consent`.
+4. The consent page (signed out → login → back to the same request) loads `GET /oauth/consent/details`: client name and return host come from the registration, never from the URL, plus which scopes are new for an app the user already connected. The user can untick scopes; `POST /oauth/consent` issues a 2-minute single-use code for the ticked subset (409 if an existing connection would gain scopes without `confirm_new_scopes`). Deny goes through `POST /oauth/consent/deny`, so it only ever redirects to a registered redirect_uri.
+5. Client exchanges the code at `POST /oauth/token` (JSON or form body; `grant_type=authorization_code`, PKCE verifier required) for an access token (1h) + refresh token (30d). The code is consumed atomically; replaying a used code deletes the connection it created.
+6. `grant_type=refresh_token` is single-use rotation: the old refresh token is kept revoked as a tripwire and every older token of the connection is dropped. Presenting a rotated-out refresh token deletes the whole connection. A refresh token is never accepted as a bearer credential.
+7. `POST /oauth/revoke` (RFC 7009, always 200): a refresh token ends its connection, an access token only itself.
 
-OAuth-issued tokens are ordinary rows in the same `api_tokens` table as manually-created ones (named `"<App Name> · mcp:<clientId>:access"`), so they show up in and can be revoked from **Settings → API Tokens** like any other token — there's no separate "connected apps" page.
+Errors on these endpoints are RFC 6749 `{error, error_description}` (`invalid_grant`, `invalid_scope`, `invalid_target`, `invalid_client_metadata`, …).
+
+One consent = one grant: `api_tokens.oauth_grant_id` (the auth code's id), with `oauth_client_id` and `oauth_kind` (`access`/`refresh`). **Settings → API Tokens** lists each live connection once (its refresh token, named after the app); revoking or deleting it removes every token of the grant. Rows can be multi-selected and deleted together (`POST /api-tokens/bulk-delete`, ≤ 100 ids, scoped to the user).
+
+On k8s (`deploy/helm/fms/templates/gateway.yaml`) `/mcp` (exact), `/oauth/*`, the two `.well-known` documents, `/agent-setup.md` and `POST /register` route to the backend; the SPA keeps `/mcp/consent` and `GET /register`.
 
 ## HTTP Endpoints
 

@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Bot, Plus, Copy, Trash2, Key, Ban } from 'lucide-react';
+import { Bot, Plus, Copy, Trash2, Key, Ban, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Badge, Button, Input, Label, Switch, QueryBoundary } from '@/design-system';
+import { Badge, Button, Checkbox, Input, Label, Switch, QueryBoundary } from '@/design-system';
 import {
   useApiTokens,
   useTokenStats,
@@ -9,7 +9,10 @@ import {
   useDeleteToken,
   useRevokeToken,
   useRevokeAllTokens,
+  useBulkDeleteTokens,
 } from '../hooks/useApiTokens';
+import { backendPublicOrigin } from '@/services/api/mcp.api';
+import { buildSetupPrompt } from '../lib/mcp-setup-prompt';
 import { useToast } from '@/hooks/use-toast';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -24,7 +27,11 @@ export default function ApiTokensTab() {
   const deleteToken = useDeleteToken();
   const revokeToken = useRevokeToken();
   const revokeAllTokens = useRevokeAllTokens();
+  const bulkDelete = useBulkDeleteTokens();
   const { confirmState, confirm, closeConfirm } = useConfirm();
+  const [picked, setPicked] = useState<string[]>([]);
+  // Only ids still in the list count: a refetch may have dropped some.
+  const selected = picked.filter((id) => tokens?.some((t) => t.id === id));
 
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [newToken, setNewToken] = useState<{ name: string; scopes: string[] }>({
@@ -93,6 +100,35 @@ export default function ApiTokensTab() {
       },
     });
 
+  const copySetupPrompt = async () => {
+    try {
+      await navigator.clipboard.writeText(buildSetupPrompt(backendPublicOrigin()));
+      toast({ title: 'Setup prompt copied', description: 'Paste it into your AI tool.' });
+    } catch {
+      toast({ title: 'Could not copy to the clipboard', variant: 'destructive' });
+    }
+  };
+
+  const togglePicked = (id: string, on: boolean) =>
+    setPicked((prev) => (on ? [...new Set([...prev, id])] : prev.filter((p) => p !== id)));
+
+  const handleDeleteSelected = () =>
+    confirm({
+      title: `Delete ${selected.length} token${selected.length === 1 ? '' : 's'}`,
+      message: 'This cannot be undone. AI tools and connected apps using them will stop working.',
+      variant: 'danger',
+      confirmLabel: 'Delete',
+      onConfirm: async () => {
+        try {
+          const { deleted } = await bulkDelete.mutateAsync(selected);
+          setPicked([]);
+          toast({ title: `Deleted ${deleted} token${deleted === 1 ? '' : 's'}` });
+        } catch {
+          toast({ title: 'Failed to delete tokens', variant: 'destructive' });
+        }
+      },
+    });
+
   const toggleScope = (scope: string) => {
     setNewToken((prev) => ({
       ...prev,
@@ -108,14 +144,30 @@ export default function ApiTokensTab() {
         title="Tokens"
         description={
           <>
-            Send as the <code className="rounded bg-muted px-1 text-xs">x-agent-api-key</code>{' '}
-            header from Claude Desktop, OpenClaw or any MCP tool.
+            Connect an AI tool with the setup prompt (it signs in with OAuth), or create a token and
+            send it as the <code className="rounded bg-muted px-1 text-xs">x-agent-api-key</code>{' '}
+            header.
             {stats && ` ${stats.total} total · ${stats.active} active · ${stats.expired} expired.`}
           </>
         }
         flush
         action={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              onClick={copySetupPrompt}
+              variant="outline"
+              size="sm"
+              title="Copies a prompt to paste into Claude, ChatGPT, Codex or Cursor"
+            >
+              <Sparkles className="h-4 w-4" />
+              Connect your AI tool
+            </Button>
+            {selected.length > 0 && (
+              <Button onClick={handleDeleteSelected} variant="destructive" size="sm">
+                <Trash2 className="h-4 w-4" />
+                Delete {selected.length}
+              </Button>
+            )}
             {(stats?.active ?? 0) > 0 && (
               <Button onClick={handleRevokeAll} variant="outline" size="sm">
                 Revoke all
@@ -141,73 +193,94 @@ export default function ApiTokensTab() {
             description: 'Create a token to connect an AI tool.',
           }}
         >
-          {(list) =>
-            list.map((token) => (
-              <SettingsListItem key={token.id}>
-                <div
-                  className={cn('flex min-w-0 items-center gap-3', !token.isActive && 'opacity-60')}
-                >
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
-                    <Key className="h-4 w-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex min-w-0 items-center gap-1.5">
-                      <p className="truncate text-sm font-medium text-foreground">{token.name}</p>
-                      {!token.isActive && <Badge variant="muted">Revoked</Badge>}
-                      {token.scopes.map((scope) => (
-                        <Badge
-                          key={scope}
-                          variant="muted"
-                          className="shrink-0 px-1.5 py-0 text-xs font-normal capitalize"
-                        >
-                          {scope}
-                        </Badge>
-                      ))}
-                    </div>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {[
-                        token.tokenPrefix && `${token.tokenPrefix}…`,
-                        `Created ${new Date(token.createdAt).toLocaleDateString()}`,
-                        token.lastUsedAt &&
-                          `last used ${new Date(token.lastUsedAt).toLocaleDateString()}`,
-                        token.expiresAt &&
-                          `expires ${new Date(token.expiresAt).toLocaleDateString()}`,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex shrink-0 items-center gap-1 self-end sm:self-auto">
-                  {/* Kept in layout when revoked so every row's buttons line up. */}
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Revoke token"
-                    title="Revoke"
-                    onClick={() => handleRevokeToken(token.id)}
+          {(list) => (
+            <>
+              <label className="flex cursor-pointer items-center gap-3 border-b border-border px-4 py-2 text-xs text-muted-foreground">
+                <Checkbox
+                  aria-label="Select all tokens"
+                  checked={selected.length === list.length}
+                  ref={(el) => {
+                    if (el) el.indeterminate = selected.length > 0 && selected.length < list.length;
+                  }}
+                  onCheckedChange={(on) => setPicked(on ? list.map((t) => t.id) : [])}
+                />
+                {selected.length > 0 ? `${selected.length} selected` : 'Select all'}
+              </label>
+              {list.map((token) => (
+                <SettingsListItem key={token.id}>
+                  <div
                     className={cn(
-                      'h-8 w-8 text-muted-foreground hover:text-destructive',
-                      !token.isActive && 'invisible',
+                      'flex min-w-0 items-center gap-3',
+                      !token.isActive && 'opacity-60',
                     )}
                   >
-                    <Ban className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Delete token"
-                    title="Delete"
-                    onClick={() => handleDeleteToken(token.id)}
-                    className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              </SettingsListItem>
-            ))
-          }
+                    <Checkbox
+                      aria-label={`Select ${token.name}`}
+                      checked={selected.includes(token.id)}
+                      onCheckedChange={(on) => togglePicked(token.id, on)}
+                    />
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                      <Key className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex min-w-0 items-center gap-1.5">
+                        <p className="truncate text-sm font-medium text-foreground">{token.name}</p>
+                        {!token.isActive && <Badge variant="muted">Revoked</Badge>}
+                        {token.scopes.map((scope) => (
+                          <Badge
+                            key={scope}
+                            variant="muted"
+                            className="shrink-0 px-1.5 py-0 text-xs font-normal capitalize"
+                          >
+                            {scope}
+                          </Badge>
+                        ))}
+                      </div>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {[
+                          token.tokenPrefix && `${token.tokenPrefix}…`,
+                          `Created ${new Date(token.createdAt).toLocaleDateString()}`,
+                          token.lastUsedAt &&
+                            `last used ${new Date(token.lastUsedAt).toLocaleDateString()}`,
+                          token.expiresAt &&
+                            `expires ${new Date(token.expiresAt).toLocaleDateString()}`,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-1 self-end sm:self-auto">
+                    {/* Kept in layout when revoked so every row's buttons line up. */}
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Revoke token"
+                      title="Revoke"
+                      onClick={() => handleRevokeToken(token.id)}
+                      className={cn(
+                        'h-8 w-8 text-muted-foreground hover:text-destructive',
+                        !token.isActive && 'invisible',
+                      )}
+                    >
+                      <Ban className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Delete token"
+                      title="Delete"
+                      onClick={() => handleDeleteToken(token.id)}
+                      className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </SettingsListItem>
+              ))}
+            </>
+          )}
         </QueryBoundary>
       </SettingsSection>
 
@@ -303,7 +376,7 @@ export default function ApiTokensTab() {
       <ConfirmDialog
         {...confirmState}
         onClose={closeConfirm}
-        isLoading={revokeAllTokens.isPending || deleteToken.isPending}
+        isLoading={revokeAllTokens.isPending || deleteToken.isPending || bulkDelete.isPending}
       />
     </div>
   );

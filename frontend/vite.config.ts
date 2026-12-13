@@ -146,6 +146,15 @@ export default defineConfig({
           });
         },
       },
+      // MCP OAuth consent calls and the agent setup doc live at bare backend paths, not /api.
+      '/oauth': {
+        target: process.env.VITE_PROXY_TARGET || 'http://localhost:3000',
+        changeOrigin: true,
+      },
+      '/agent-setup.md': {
+        target: process.env.VITE_PROXY_TARGET || 'http://localhost:3000',
+        changeOrigin: true,
+      },
     },
   },
   build: {

@@ -107,3 +107,15 @@ export function useRevokeToken() {
     },
   });
 }
+
+export function useBulkDeleteTokens() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (ids: string[]) =>
+      api.post('/api-tokens/bulk-delete', { ids }) as ApiResponse<{ deleted: number }>,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: tokenKeys.all });
+    },
+  });
+}
