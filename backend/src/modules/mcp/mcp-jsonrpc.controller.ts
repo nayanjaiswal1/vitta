@@ -1,4 +1,5 @@
 import { Controller, Delete, Get, Post, Req, Res } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Request, Response } from 'express';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
@@ -22,7 +23,10 @@ import { MCP_TOOLS, McpService, McpSession } from './mcp.service';
 @Public()
 @Controller('mcp')
 export class McpJsonRpcController {
-  constructor(private readonly mcpService: McpService) {}
+  constructor(
+    private readonly mcpService: McpService,
+    private readonly configService: ConfigService,
+  ) {}
 
   @Post()
   async handlePost(@Req() req: Request, @Res({ passthrough: false }) res: Response) {
@@ -45,7 +49,9 @@ export class McpJsonRpcController {
       undefined,
     );
     if (!session) {
-      const issuer = `${req.protocol}://${req.get('host')}`;
+      // Same issuer as McpOAuthController: behind a TLS-terminating proxy req.protocol can be http.
+      const issuer =
+        this.configService.get<string>('app.backendUrl') || `${req.protocol}://${req.get('host')}`;
       res.setHeader(
         'WWW-Authenticate',
         `Bearer resource_metadata="${issuer}/.well-known/oauth-protected-resource/mcp"`,
@@ -58,7 +64,8 @@ export class McpJsonRpcController {
       { name: 'vitta', version: '1.0.0' },
       {
         capabilities: { tools: {} },
-        instructions: "Vitta: the user's personal finance data only (accounts, transactions, invoices, spending). It holds no notes, learning or clipboard data.",
+        instructions:
+          "Vitta: the user's personal finance data only (accounts, transactions, invoices, spending). It holds no notes, learning or clipboard data.",
       },
     );
 
