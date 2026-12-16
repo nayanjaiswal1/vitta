@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { budgetsApi } from '@services/api';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { handleMutationError } from '@/utils/error-handler';
 import { queryKeys } from '@/lib/queryKeys';
 

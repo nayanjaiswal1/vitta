@@ -1,8 +1,173 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@nayanjaiswal1/kit/styles/components.css';
+@source '../../index.html';
+@source '../**/*.{ts,tsx}';
+@source '../../node_modules/@nayanjaiswal1/kit/web';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+  --breakpoint-xs: 475px;
+
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-hover: hsl(var(--primary-hover));
+  --color-primary-active: hsl(var(--primary-active));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-secondary-hover: hsl(var(--secondary-hover));
+  --color-secondary-active: hsl(var(--secondary-active));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-destructive-hover: hsl(var(--destructive-hover));
+  --color-destructive-active: hsl(var(--destructive-active));
+  --color-success: hsl(var(--success));
+  --color-success-foreground: hsl(var(--success-foreground));
+  --color-success-hover: hsl(var(--success-hover));
+  --color-success-active: hsl(var(--success-active));
+  --color-warning: hsl(var(--warning));
+  --color-warning-foreground: hsl(var(--warning-foreground));
+  --color-warning-hover: hsl(var(--warning-hover));
+  --color-warning-active: hsl(var(--warning-active));
+  --color-error: hsl(var(--error));
+  --color-error-foreground: hsl(var(--error-foreground));
+  --color-error-hover: hsl(var(--error-hover));
+  --color-error-active: hsl(var(--error-active));
+  --color-info: hsl(var(--info));
+  --color-info-foreground: hsl(var(--info-foreground));
+  --color-info-hover: hsl(var(--info-hover));
+  --color-info-active: hsl(var(--info-active));
+  --color-ai: hsl(var(--ai));
+  --color-ai-foreground: hsl(var(--ai-foreground));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card-hover: hsl(var(--card-hover));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-modal: hsl(var(--modal));
+  --color-modal-foreground: hsl(var(--modal-foreground));
+  --color-modal-overlay: hsl(var(--modal-overlay));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent-hover: hsl(var(--accent-hover));
+  --color-brand: hsl(var(--brand));
+  --color-brand-foreground: hsl(var(--brand-foreground));
+
+  --color-border: hsl(var(--border));
+  --color-border-strong: hsl(var(--border-strong));
+  --color-border-subtle: hsl(var(--border-subtle));
+  --color-divider: hsl(var(--divider));
+  --color-input: hsl(var(--input));
+  --color-input-background: hsl(var(--input-background));
+  --color-input-foreground: hsl(var(--input-foreground));
+  --color-input-border: hsl(var(--input-border));
+  --color-input-focus: hsl(var(--input-focus));
+  --color-input-disabled: hsl(var(--input-disabled));
+  --color-input-error: hsl(var(--input-error));
+  --color-ring: hsl(var(--ring));
+  --color-overlay: hsl(var(--overlay));
+
+  --color-series-1: hsl(var(--series-1));
+  --color-series-2: hsl(var(--series-2));
+  --color-series-3: hsl(var(--series-3));
+  --color-series-4: hsl(var(--series-4));
+  --color-series-5: hsl(var(--series-5));
+  --color-series-6: hsl(var(--series-6));
+  --color-series-foreground: hsl(var(--series-foreground));
+
+  --color-sidebar: hsl(var(--sidebar));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-panel: hsl(var(--panel));
+  --color-panel-foreground: hsl(var(--panel-foreground));
+  --color-panel-muted: hsl(var(--panel-muted));
+  --color-panel-border: hsl(var(--panel-border));
+
+  --radius-sm: var(--radius-sm);
+  --radius: var(--radius);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-2xl: var(--radius-2xl);
+  --radius-3xl: var(--radius-3xl);
+  --radius-button: var(--radius);
+  --radius-input: var(--radius);
+  --radius-card: var(--radius-card);
+  --radius-modal: var(--radius-modal);
+
+  --shadow-sm: var(--shadow-sm);
+  --shadow: var(--shadow);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-2xl: var(--shadow-2xl);
+  --shadow-inner: var(--shadow-inner);
+  --shadow-card: var(--shadow-card);
+  --shadow-card-hover: var(--shadow-card-hover);
+  --shadow-button: var(--shadow-button);
+  --shadow-dropdown: var(--shadow-lg);
+  --shadow-raised: var(--shadow-lg);
+  --shadow-modal: var(--shadow-xl);
+
+  --duration-instant: 50ms;
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+  --duration-slow: 350ms;
+  --transition-duration-instant: 50ms;
+  --transition-duration-fast: 120ms;
+  --transition-duration-normal: 200ms;
+  --transition-duration-slow: 350ms;
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --animate-fade-in: fadeIn 150ms ease-out;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-scale-in: scaleIn 150ms ease-out;
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -8px;
+    }
+  }
+  @keyframes scaleIn {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}
 
 @layer base {
+  *,
+  *::before,
+  *::after {
+    border-color: hsl(var(--border));
+  }
+
   /* Native dropdown lists: keep them on the theme surface (otherwise white with light text in dark mode). */
   option,
   optgroup {
@@ -21,6 +186,7 @@
     /* shiplog radii: 4px chips, 8px controls, 10px sections, 16px, pill. */
     --radius-sm: 4px;
     --radius: 8px;
+    --radius-md: var(--radius);
     --radius-lg: 10px;
     --radius-xl: 16px;
     --radius-2xl: 16px;
@@ -28,14 +194,10 @@
     --radius-card: 10px;
     --radius-modal: 16px;
 
-    --duration-fast: 120ms;
-    --duration-normal: 200ms;
-    --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
-
     --font-body: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-    /* Shadows live here rather than in tailwind.config so the dark theme can
+    /* Shadows live here rather than in the Tailwind theme so the dark theme can
        redefine them. A black shadow over a near-black page renders as nothing,
        which is why dark UIs look flat when the scale is shared. */
     --shadow-sm: 0 1px 2px 0 hsl(222 47% 11% / 0.06);
@@ -109,6 +271,9 @@
     --info-foreground: 0 0% 100%;
     --info-hover: 225 60% 37%;
     --info-active: 225 60% 32%;
+
+    --ai: 193 82% 31%;
+    --ai-foreground: 0 0% 100%;
 
     --border: 214 32% 91%;
     --border-strong: 215 16% 47%;
@@ -218,6 +383,9 @@
     --info-foreground: 222 47% 11%;
     --info-hover: 225 65% 80%;
     --info-active: 225 65% 86%;
+
+    --ai: 187 85% 53%;
+    --ai-foreground: 0 0% 0%;
 
     /* A dark card's edge is what separates it from the page, so borders are
        lighter here than the light-theme equivalents, not darker. */
@@ -498,49 +666,8 @@
 }
 
 @layer components {
-  /* shiplog shared patterns (docs/design-language.md). Use these instead of re-styling per page. */
-  .page-header {
-    @apply flex flex-wrap items-end justify-between gap-4 pb-6;
-  }
-  .page-title {
-    @apply text-xl sm:text-2xl font-semibold tracking-tight;
-  }
-  .page-description {
-    @apply text-sm text-muted-foreground;
-  }
-  .section-title {
-    @apply text-base font-semibold tracking-tight;
-  }
   .eyebrow {
     @apply text-xs font-medium text-muted-foreground;
-  }
-
-  .card-base {
-    @apply rounded-lg border border-border bg-card text-card-foreground shadow-card;
-  }
-  .card-header {
-    @apply flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3;
-  }
-  .row-link {
-    @apply transition-colors hover:bg-accent/60;
-    transition-duration: var(--duration-fast);
-  }
-  .skeleton {
-    @apply bg-muted rounded-md animate-pulse;
-  }
-
-  .empty-state {
-    @apply flex flex-col items-center gap-3 px-6 py-14 text-center;
-  }
-  .empty-state-icon {
-    @apply flex h-11 w-11 items-center justify-center rounded-lg bg-muted text-muted-foreground;
-  }
-
-  .alert-error {
-    @apply flex items-start gap-2 rounded-md border border-destructive/25 bg-destructive/10 px-3 py-2.5 text-sm text-destructive;
-  }
-  .alert-warning {
-    @apply flex items-start gap-2 rounded-md border border-warning/25 bg-warning/10 px-3 py-2.5 text-sm text-foreground;
   }
 
   .chip {
@@ -560,23 +687,6 @@
   }
   .chip-primary {
     @apply border-primary/25 bg-primary/10 text-primary;
-  }
-
-  .data-table {
-    @apply w-full border-collapse text-sm;
-  }
-  .data-table th {
-    @apply border-b border-border px-4 py-2.5 text-left text-xs font-medium text-muted-foreground;
-  }
-  .data-table td {
-    @apply border-b border-border px-4 py-3 align-middle;
-  }
-  .data-table tbody tr:last-child td {
-    @apply border-b-0;
-  }
-
-  .touch-target {
-    @apply inline-flex min-h-11 min-w-11 items-center justify-center;
   }
 }
 
@@ -656,7 +766,7 @@ html.legacy-theme {
   --font-body: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  /* Shadows live here rather than in tailwind.config so the dark theme can
+  /* Shadows live here rather than in the Tailwind theme so the dark theme can
        redefine them. A black shadow over a near-black page renders as nothing,
        which is why dark UIs look flat when the scale is shared. */
   --shadow-sm: 0 1px 2px 0 hsl(214 30% 12% / 0.06);
@@ -728,6 +838,9 @@ html.legacy-theme {
   --info-hover: 173 58% 27%;
   --info-active: 173 55% 23%;
 
+  --ai: 193 82% 31%;
+  --ai-foreground: 0 0% 100%;
+
   --border: 36 10% 86%;
   --border-strong: 30 8% 60%;
   --border-subtle: 48 10% 92%;
@@ -774,6 +887,7 @@ html.legacy-theme {
   --panel-muted: 213 18% 62%;
   --panel-border: 213 30% 20%;
   --radius-sm: calc(0.625rem - 2px);
+  --radius-md: 0.625rem;
   --radius-lg: 0.625rem;
   --radius-xl: calc(0.625rem + 2px);
   --radius-2xl: calc(0.625rem + 6px);
@@ -782,8 +896,6 @@ html.legacy-theme {
   --radius-modal: calc(0.625rem + 2px);
 }
 html.dark.legacy-theme {
-  color-scheme: dark;
-
   color-scheme: dark;
 
   /* Surface ramp. Shadows are nearly invisible on a dark ground, so depth
@@ -844,6 +956,9 @@ html.dark.legacy-theme {
   --info-foreground: 172 60% 8%;
   --info-hover: 172 45% 64%;
   --info-active: 172 45% 70%;
+
+  --ai: 187 85% 53%;
+  --ai-foreground: 0 0% 0%;
 
   /* A dark card's edge is what separates it from the page, so borders are
        lighter here than the light-theme equivalents, not darker. */

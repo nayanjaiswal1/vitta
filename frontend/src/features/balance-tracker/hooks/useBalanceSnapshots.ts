@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { balanceSnapshotsApi } from '@services/api';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 
 export function useBalanceMatrix(year: number, month: number) {
   return useQuery({

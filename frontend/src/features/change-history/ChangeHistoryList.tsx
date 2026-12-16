@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { format } from 'date-fns';
 import { History, Loader2, RotateCcw } from 'lucide-react';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { Badge, Button } from '@/design-system';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { queryKeys } from '@/lib/queryKeys';

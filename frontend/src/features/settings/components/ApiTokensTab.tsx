@@ -13,14 +13,13 @@ import {
 } from '../hooks/useApiTokens';
 import { backendPublicOrigin } from '@/services/api/mcp.api';
 import { buildSetupPrompt } from '../lib/mcp-setup-prompt';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import Modal from '@/components/ui/Modal';
 import { SettingsSection, SettingsListItem } from './SettingsSection';
 
 export default function ApiTokensTab() {
-  const { toast } = useToast();
   const { data: tokens, isLoading, isFetching, isError, refetch } = useApiTokens();
   const { data: stats } = useTokenStats();
   const createToken = useCreateToken();
@@ -53,9 +52,9 @@ export default function ApiTokensTab() {
       });
       setCreatedToken(result.token);
       setNewToken({ name: '', scopes: ['read'] });
-      toast({ title: 'Token created successfully' });
+      toast.success('Token created successfully');
     } catch (error) {
-      toast({ title: 'Failed to create token', variant: 'destructive' });
+      toast.error('Failed to create token');
     }
   };
 
@@ -68,9 +67,9 @@ export default function ApiTokensTab() {
       onConfirm: async () => {
         try {
           await deleteToken.mutateAsync(id);
-          toast({ title: 'Token deleted' });
+          toast.success('Token deleted');
         } catch {
-          toast({ title: 'Failed to delete token', variant: 'destructive' });
+          toast.error('Failed to delete token');
         }
       },
     });
@@ -78,9 +77,9 @@ export default function ApiTokensTab() {
   const handleRevokeToken = async (id: string) => {
     try {
       await revokeToken.mutateAsync(id);
-      toast({ title: 'Token revoked successfully' });
+      toast.success('Token revoked successfully');
     } catch (error) {
-      toast({ title: 'Failed to revoke token', variant: 'destructive' });
+      toast.error('Failed to revoke token');
     }
   };
 
@@ -93,9 +92,9 @@ export default function ApiTokensTab() {
       onConfirm: async () => {
         try {
           const { revoked } = await revokeAllTokens.mutateAsync();
-          toast({ title: `Revoked ${revoked} token${revoked === 1 ? '' : 's'}` });
+          toast.success(`Revoked ${revoked} token${revoked === 1 ? '' : 's'}`);
         } catch {
-          toast({ title: 'Failed to revoke tokens', variant: 'destructive' });
+          toast.error('Failed to revoke tokens');
         }
       },
     });
@@ -103,9 +102,9 @@ export default function ApiTokensTab() {
   const copySetupPrompt = async () => {
     try {
       await navigator.clipboard.writeText(buildSetupPrompt(backendPublicOrigin()));
-      toast({ title: 'Setup prompt copied', description: 'Paste it into your AI tool.' });
+      toast.success('Setup prompt copied', { description: 'Paste it into your AI tool.' });
     } catch {
-      toast({ title: 'Could not copy to the clipboard', variant: 'destructive' });
+      toast.error('Could not copy to the clipboard');
     }
   };
 
@@ -122,9 +121,9 @@ export default function ApiTokensTab() {
         try {
           const { deleted } = await bulkDelete.mutateAsync(selected);
           setPicked([]);
-          toast({ title: `Deleted ${deleted} token${deleted === 1 ? '' : 's'}` });
+          toast.success(`Deleted ${deleted} token${deleted === 1 ? '' : 's'}`);
         } catch {
-          toast({ title: 'Failed to delete tokens', variant: 'destructive' });
+          toast.error('Failed to delete tokens');
         }
       },
     });
@@ -198,10 +197,13 @@ export default function ApiTokensTab() {
               <label className="flex cursor-pointer items-center gap-3 border-b border-border px-4 py-2 text-xs text-muted-foreground">
                 <Checkbox
                   aria-label="Select all tokens"
-                  checked={selected.length === list.length}
-                  ref={(el) => {
-                    if (el) el.indeterminate = selected.length > 0 && selected.length < list.length;
-                  }}
+                  checked={
+                    list.length > 0 && selected.length === list.length
+                      ? true
+                      : selected.length > 0
+                        ? 'indeterminate'
+                        : false
+                  }
                   onCheckedChange={(on) => setPicked(on ? list.map((t) => t.id) : [])}
                 />
                 {selected.length > 0 ? `${selected.length} selected` : 'Select all'}
@@ -325,7 +327,7 @@ export default function ApiTokensTab() {
                 size="sm"
                 onClick={() => {
                   navigator.clipboard.writeText(createdToken);
-                  toast({ title: 'Copied to clipboard' });
+                  toast.success('Copied to clipboard');
                 }}
               >
                 <Copy className="h-4 w-4" />

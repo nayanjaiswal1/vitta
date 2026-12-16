@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { format } from 'date-fns';
 import type { SalaryFlow, SalaryFlowData } from '@shared/types/salary-flow';
@@ -39,7 +40,7 @@ function useSalaryFlowView() {
 
 /** A widget that draws once the salary data is ready; the header widget reports load/error/empty. */
 function dataWidget(
-  render: (data: SalaryFlowData, month: string, config?: WidgetOptions) => JSX.Element,
+  render: (data: SalaryFlowData, month: string, config?: WidgetOptions) => ReactElement,
 ) {
   return function SalaryFlowDataWidget({ config }: { config?: WidgetOptions }) {
     const { data, month } = useSalaryFlowView();

@@ -15,7 +15,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { StatementUploadFlow, type StatementUploadFlowHandle } from './StatementUploadFlow';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { formatCurrency } from '@/lib/utils';
 
 interface StatementsTabProps {

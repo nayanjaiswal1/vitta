@@ -11,7 +11,7 @@ import { useCategoryStats } from '@/features/analytics/hooks/useCategoryStats';
 import type { CategorySpendStat } from '@/features/categories/components/CategoryList';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { useAuthStore } from '@stores/authStore';
 import { useEntityModal } from '@/hooks/useEntityModal';
 import { Button } from '@/design-system';

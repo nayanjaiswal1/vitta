@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { categoriesApi, aiApi } from '@services/api';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useSetPageTitle } from '@/contexts/PageTitleContext';
 

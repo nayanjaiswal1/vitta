@@ -33,7 +33,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { apiClient } from '@/services/api';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 import { ColumnDef } from '@tanstack/react-table';
 import type { EditableTransaction } from '@/types/transaction.types';
 
@@ -54,7 +54,6 @@ export function TransactionBulkImport({
   parsedBankName,
   onImportComplete,
 }: TransactionBulkImportProps) {
-  const { toast } = useToast();
   const [transactions, setTransactions] = useState<EditableTransaction[]>([]);
   const [showAccountWarning, setShowAccountWarning] = useState(false);
   const [accountValidation, setAccountValidation] = useState<any>(null);
@@ -150,8 +149,7 @@ export function TransactionBulkImport({
       setImportResults(data);
       setShowResultsDialog(true);
 
-      toast({
-        title: 'Import Completed',
+      toast.success('Import Completed', {
         description: `${data.imported} imported, ${data.duplicates} duplicates skipped, ${data.errors} errors`,
       });
 
@@ -160,10 +158,8 @@ export function TransactionBulkImport({
       }
     },
     onError: (error: any) => {
-      toast({
-        title: 'Import Failed',
+      toast.error('Import Failed', {
         description: error.response?.data?.message || 'Failed to import transactions',
-        variant: 'destructive',
       });
     },
   });
@@ -217,8 +213,7 @@ export function TransactionBulkImport({
       }
     }
 
-    toast({
-      title: 'Self-Transfers Detected',
+    toast.success('Self-Transfers Detected', {
       description: `${foundCount} potential self-transfers have been marked.`,
     });
   };
@@ -260,16 +255,13 @@ export function TransactionBulkImport({
         });
 
         setTransactions(updates);
-        toast({
-          title: 'AI Categorization Complete',
+        toast.success('AI Categorization Complete', {
           description: `Successfully categorized ${successCount} transactions.`,
         });
       }
     } catch (error: any) {
-      toast({
-        title: 'AI Categorization Failed',
+      toast.error('AI Categorization Failed', {
         description: error.response?.data?.message || 'Failed to categorize transactions with AI',
-        variant: 'destructive',
       });
     } finally {
       setIsAiCategorizing(false);

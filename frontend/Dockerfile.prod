@@ -1,5 +1,8 @@
+# syntax=docker/dockerfile:1
 # Production Dockerfile for Frontend.
 # Build context is the MONOREPO ROOT (docker build -f frontend/Dockerfile.prod .): the app imports ../shared.
+# The private shared kit is fetched with the BuildKit secret kit_deploy_key
+# (docker build --secret id=kit_deploy_key,src=<key file> -f frontend/Dockerfile.prod .).
 
 FROM node:20-alpine AS builder
 # this network drops long npm downloads (ECONNRESET): retry hard instead of failing the build
@@ -7,11 +10,18 @@ ENV npm_config_fetch_retries=6 npm_config_fetch_retry_mintimeout=20000 npm_confi
 
 WORKDIR /app/frontend
 
-# Copy package files
-COPY frontend/package*.json ./
+RUN apk add --no-cache git openssh-client
 
-# Install dependencies
-RUN npm install --no-audit --no-fund
+# Copy package files and npm config (.npmrc allows the kit's peer ranges)
+COPY frontend/package*.json frontend/.npmrc ./
+
+# Install dependencies; the deploy key is mounted only for this step and never lands in a layer.
+RUN --mount=type=secret,id=kit_deploy_key,required=true \
+    echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > /tmp/github_known_hosts && \
+    GIT_SSH_COMMAND="ssh -i /run/secrets/kit_deploy_key -o IdentitiesOnly=yes -o UserKnownHostsFile=/tmp/github_known_hosts" \
+    GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=url.ssh://git@github.com/nayanjaiswal1/kit.insteadOf \
+    GIT_CONFIG_VALUE_0=https://github.com/nayanjaiswal1/kit \
+    npm ci --no-audit --no-fund
 
 # Copy source code (shared/ must sit at ../shared, see vite.config.ts alias)
 COPY shared/ /app/shared/

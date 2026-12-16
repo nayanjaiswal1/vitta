@@ -2,7 +2,7 @@ import React from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/design-system';
 import { QueryBoundary } from '@/design-system';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import api from '@/services/api';
 import { ConfigurableForm } from '@/components/form/ConfigurableForm';
 import { aiConfigConfig, AIConfigFormData } from '@/form-config/aiConfig.config';

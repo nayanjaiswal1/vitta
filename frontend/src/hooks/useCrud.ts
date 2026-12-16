@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient, UseQueryOptions } from '@tanstack/react-query';
-import toast from 'react-hot-toast';
+import { toast } from 'sonner';
 import { getCacheConfig, invalidateRelatedQueries } from '@config/queryClient';
 
 // Note: Our API responses are unwrapped by the axios interceptor

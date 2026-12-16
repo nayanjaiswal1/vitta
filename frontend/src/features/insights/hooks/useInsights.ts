@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { insightsApi } from '@services/api';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import type { InsightsOptions } from '@/types/budget.types';
 import { usePreferencesStore } from '@/stores/preferencesStore';
 

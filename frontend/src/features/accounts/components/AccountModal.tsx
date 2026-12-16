@@ -1,4 +1,4 @@
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
 import { accountsApi } from '@services/api';
 import { EntityCrudModal } from '@components/modals/EntityCrudModal';

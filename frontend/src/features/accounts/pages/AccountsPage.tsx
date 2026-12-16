@@ -3,7 +3,7 @@ import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-q
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { Button } from '@/design-system';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { accountsApi, exportApi } from '@services/api';
 import { AccountWithStatus, AccountFilters } from '@/types/account.types';
 import { AccountsHeader } from '../components/AccountsHeader';

@@ -3,7 +3,7 @@
  * Centralized types for accessible components like LiveRegion, SkipNav, etc.
  */
 
-import type { ReactNode } from 'react';
+import type { JSX, ReactNode } from 'react';
 
 // ==================== Live Region Types ====================
 

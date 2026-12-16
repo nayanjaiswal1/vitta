@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCrud } from '@hooks/useCrud';
 import { transactionsApi } from '@services/api';
 import { queryKeys } from '@/lib/queryKeys';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import type { Transaction } from '@/types/entities';
 import type { TransactionsFilters } from '@/types/transaction.types';
 

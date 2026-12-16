@@ -20,7 +20,7 @@ import { LoadingSpinner } from '@/design-system';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { AddExpenseModal } from '../components/AddExpenseModal';
 import { AddMemberModal } from '../components/AddMemberModal';
 import { useAuthStore } from '@stores/authStore';

@@ -5,7 +5,7 @@ import { Button, selectClassName, Card, QueryBoundary } from '@/design-system';
 import { DatePicker } from '@/components/ui/date-picker';
 import { FormInput } from '@/components/ui/form-input';
 import { Badge } from '@/design-system';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import api from '@/services/api';
 import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
 import { PageTitle } from '@/components/ui/PageTitle';

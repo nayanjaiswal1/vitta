@@ -4,7 +4,7 @@ import {
   UpdatePreferencesDto,
   WidgetConfig,
 } from '../api/dashboard-preferences.api';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { useCallback, useEffect } from 'react';
 
 const PREFERENCES_KEY = 'dashboard-preferences';

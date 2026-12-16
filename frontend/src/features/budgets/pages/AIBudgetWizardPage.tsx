@@ -15,7 +15,7 @@ import {
   TrendingUp,
   Calendar,
 } from 'lucide-react';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { useCurrency } from '@/hooks/useCurrency';
 import { PageTitle } from '@/components/ui/PageTitle';
 import { useCreateBudget } from '../hooks/useBudgetMutations';

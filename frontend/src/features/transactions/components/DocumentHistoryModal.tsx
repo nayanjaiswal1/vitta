@@ -3,7 +3,7 @@ import { invalidateTransactionData } from '@config/queryClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { FileText, Loader2, Eye, Check, RefreshCw } from 'lucide-react';
 import { transactionsApi } from '@services/api';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { Button } from '@/design-system';
 import Modal from '@/components/ui/Modal';
 

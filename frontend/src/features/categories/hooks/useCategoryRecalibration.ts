@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { categoriesApi } from '@services/api';
 import type { RecalibrationAction } from '@services/api/categories.api';
 import { handleMutationError } from '@/utils/error-handler';

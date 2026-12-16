@@ -1,26 +1,15 @@
-import React from 'react';
+import type { ComponentProps } from 'react';
+import { Checkbox as KitCheckbox } from '@nayanjaiswal1/kit/ui/checkbox';
 
-export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> {
+export type CheckboxProps = Omit<ComponentProps<typeof KitCheckbox>, 'onCheckedChange'> & {
   onCheckedChange?: (checked: boolean) => void;
+};
+
+export function Checkbox({ onCheckedChange, ...props }: CheckboxProps) {
+  return (
+    <KitCheckbox
+      onCheckedChange={onCheckedChange ? (checked) => onCheckedChange(checked === true) : undefined}
+      {...props}
+    />
+  );
 }
-
-export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
-  ({ className = '', onCheckedChange, onChange, ...props }, ref) => {
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      onChange?.(e);
-      onCheckedChange?.(e.target.checked);
-    };
-
-    return (
-      <input
-        type="checkbox"
-        className={`peer h-4 w-4 shrink-0 rounded-sm border border-primary ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground ${className}`}
-        ref={ref}
-        onChange={handleChange}
-        {...props}
-      />
-    );
-  },
-);
-
-Checkbox.displayName = 'Checkbox';

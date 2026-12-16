@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Globe, Check } from 'lucide-react';
 import { SupportedLanguage } from '@/i18n/config';
 import { useLocale } from '@/hooks/useLocale';
-import { Select } from '@/design-system';
+import { selectClassName } from '@/design-system';
 
 interface LanguageSwitcherProps {
   variant?: 'select' | 'inline';
@@ -81,10 +81,11 @@ export function LanguageSwitcher({
   return (
     <div className={`flex items-center gap-2 ${className}`}>
       {showIcon && <Globe className="h-4 w-4 text-muted-foreground" />}
-      <Select
+      <select
         value={language}
-        onValueChange={(value) => handleLanguageChange(value as SupportedLanguage)}
+        onChange={(e) => handleLanguageChange(e.target.value as SupportedLanguage)}
         disabled={isChanging}
+        className={selectClassName()}
       >
         {supportedLanguages.map((lang) => (
           <option key={lang} value={lang}>
@@ -92,7 +93,7 @@ export function LanguageSwitcher({
             {showLabel && ` (${availableLanguages[lang].name})`}
           </option>
         ))}
-      </Select>
+      </select>
     </div>
   );
 }

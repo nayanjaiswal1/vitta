@@ -33,7 +33,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { reportsApi } from '@/services/api';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 import { useJobStatus } from '@/hooks/useJobStatus';
 import type { StatementUploadProps, UploadState, ProcessingMethod } from '@/types/component.types';
 
@@ -55,13 +55,25 @@ const getStatementImportOutcome = (result: Record<string, unknown> | undefined) 
   };
 };
 
+const notifyStatementOutcome = (result: Record<string, unknown> | undefined) => {
+  const outcome = getStatementImportOutcome(result);
+  const title = outcome.reviewRequired
+    ? 'Statement Needs Review'
+    : 'Statement Processed Successfully';
+  const description = outcome.reviewRequired
+    ? outcome.errorMessage || 'The statement was processed, but the extracted data needs review.'
+    : `Imported ${outcome.importedCount} transactions`;
+
+  if (outcome.reviewRequired) toast.error(title, { description });
+  else toast.success(title, { description });
+};
+
 export function StatementUpload({
   accountId,
   accountName,
   onSuccess,
   initialFile,
 }: StatementUploadProps) {
-  const { toast } = useToast();
   const queryClient = useQueryClient();
 
   const [uploadState, setUploadState] = useState<UploadState>({
@@ -72,6 +84,9 @@ export function StatementUpload({
     processingMethod: 'auto',
     jobId: null,
   });
+  const resultOutcome = uploadState.result
+    ? getStatementImportOutcome(uploadState.result)
+    : undefined;
 
   // Use job status hook to poll background job
   const { status: jobStatus, progress } = useJobStatus({
@@ -82,18 +97,7 @@ export function StatementUpload({
     pollInterval: 2000,
     onCompleted: (result) => {
       setUploadState((prev) => ({ ...prev, status: 'success', result: result.result }));
-      const outcome = getStatementImportOutcome(result.result);
-
-      toast({
-        title: outcome.reviewRequired
-          ? 'Statement Needs Review'
-          : 'Statement Processed Successfully',
-        description: outcome.reviewRequired
-          ? outcome.errorMessage ||
-            'The statement was processed, but the extracted data needs review.'
-          : `Imported ${outcome.importedCount} transactions`,
-        variant: outcome.reviewRequired ? 'destructive' : 'default',
-      });
+      notifyStatementOutcome(result.result);
 
       // Invalidate related queries
       queryClient.invalidateQueries({ queryKey: ['accounts', accountId] });
@@ -111,10 +115,8 @@ export function StatementUpload({
         error: { message: reason },
       }));
 
-      toast({
-        title: 'Processing Failed',
+      toast.error('Processing Failed', {
         description: reason || 'Failed to process statement',
-        variant: 'destructive',
       });
     },
   });
@@ -141,8 +143,7 @@ export function StatementUpload({
           jobId: result.jobId,
         }));
 
-        toast({
-          title: 'Statement Queued for Processing',
+        toast.success('Statement Queued for Processing', {
           description: 'Your statement is being processed in the background...',
         });
 
@@ -153,18 +154,7 @@ export function StatementUpload({
       } else {
         // Legacy synchronous response (fallback)
         setUploadState((prev) => ({ ...prev, status: 'success', result }));
-        const outcome = getStatementImportOutcome(result);
-
-        toast({
-          title: outcome.reviewRequired
-            ? 'Statement Needs Review'
-            : 'Statement Processed Successfully',
-          description: outcome.reviewRequired
-            ? outcome.errorMessage ||
-              'The statement was processed, but the extracted data needs review.'
-            : `Imported ${outcome.importedCount} transactions`,
-          variant: outcome.reviewRequired ? 'destructive' : 'default',
-        });
+        notifyStatementOutcome(result);
 
         // Invalidate related queries
         queryClient.invalidateQueries({ queryKey: ['accounts', accountId] });
@@ -190,10 +180,8 @@ export function StatementUpload({
             message: 'PDF is password-protected. Please enter the password above.',
           },
         }));
-        toast({
-          title: 'Password Required',
+        toast.error('Password Required', {
           description: 'This PDF is password-protected. Please enter the password and try again.',
-          variant: 'destructive',
         });
         return;
       }
@@ -210,12 +198,10 @@ export function StatementUpload({
               : 'Auto-generated passwords failed. Please enter the password manually.',
           },
         }));
-        toast({
-          title: 'Invalid Password',
+        toast.error('Invalid Password', {
           description: uploadState.password
             ? 'The password you entered is incorrect. Please check and try again.'
             : 'Could not unlock PDF with auto-generated passwords. Please enter the correct password.',
-          variant: 'destructive',
         });
         return;
       }
@@ -237,48 +223,35 @@ export function StatementUpload({
         error: errorData,
       }));
 
-      toast({
-        title: 'Upload Failed',
+      toast.error('Upload Failed', {
         description: errorData.message || 'Failed to process statement',
-        variant: 'destructive',
       });
     },
   });
 
-  const handleFileSelect = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      const file = event.target.files?.[0];
-      if (!file) return;
+  const handleFileSelect = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
 
-      // Validate file type
-      if (file.type !== 'application/pdf') {
-        toast({
-          title: 'Invalid File Type',
-          description: 'Please select a PDF file',
-          variant: 'destructive',
-        });
-        return;
-      }
+    // Validate file type
+    if (file.type !== 'application/pdf') {
+      toast.error('Invalid File Type', { description: 'Please select a PDF file' });
+      return;
+    }
 
-      // Validate file size (10MB limit)
-      if (file.size > 10 * 1024 * 1024) {
-        toast({
-          title: 'File Too Large',
-          description: 'Please select a file smaller than 10MB',
-          variant: 'destructive',
-        });
-        return;
-      }
+    // Validate file size (10MB limit)
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error('File Too Large', { description: 'Please select a file smaller than 10MB' });
+      return;
+    }
 
-      setUploadState((prev) => ({
-        ...prev,
-        file,
-        status: 'idle',
-        error: undefined, // Clear any previous errors
-      }));
-    },
-    [toast],
-  );
+    setUploadState((prev) => ({
+      ...prev,
+      file,
+      status: 'idle',
+      error: undefined, // Clear any previous errors
+    }));
+  }, []);
 
   const handleUpload = useCallback(
     (overridePassword?: string, overrideRememberPassword?: boolean) => {
@@ -327,11 +300,7 @@ export function StatementUpload({
   const handleOverrideWrongAccount = useCallback(() => {
     // Re-upload with override flag to bypass wrong account check
     if (!uploadState.file) {
-      toast({
-        title: 'No File Selected',
-        description: 'Please select a file to upload',
-        variant: 'destructive',
-      });
+      toast.error('No File Selected', { description: 'Please select a file to upload' });
       return;
     }
 
@@ -358,11 +327,10 @@ export function StatementUpload({
 
     uploadMutation.mutate(formData);
 
-    toast({
-      title: 'Uploading Statement',
+    toast.success('Uploading Statement', {
       description: 'Processing statement with account override...',
     });
-  }, [uploadState, accountId, uploadMutation, toast]);
+  }, [uploadState, accountId, uploadMutation]);
 
   const handleReset = useCallback(() => {
     setUploadState({
@@ -615,16 +583,16 @@ export function StatementUpload({
           )}
 
           {/* Success */}
-          {uploadState.status === 'success' && uploadState.result && (
+          {uploadState.status === 'success' && resultOutcome && (
             <Alert className="border-success bg-success">
-              {getStatementImportOutcome(uploadState.result).reviewRequired ? (
+              {resultOutcome.reviewRequired ? (
                 <AlertTriangle className="h-4 w-4 text-warning" />
               ) : (
                 <CheckCircle2 className="h-4 w-4 text-success" />
               )}
               <AlertDescription className="space-y-2">
                 <p className="font-semibold text-success">
-                  {getStatementImportOutcome(uploadState.result).reviewRequired
+                  {resultOutcome.reviewRequired
                     ? 'Statement Processed, Review Required'
                     : 'Statement Processed Successfully!'}
                 </p>
@@ -632,24 +600,17 @@ export function StatementUpload({
                   <div className={cn('flex items-center gap-2')}>
                     <TrendingUp className="h-4 w-4" />
                     <span>
-                      <strong>{getStatementImportOutcome(uploadState.result).importedCount}</strong>{' '}
-                      transactions imported
+                      <strong>{resultOutcome.importedCount}</strong> transactions imported
                     </span>
                   </div>
-                  {getStatementImportOutcome(uploadState.result).errorMessage && (
-                    <p className="text-warning">
-                      {getStatementImportOutcome(uploadState.result).errorMessage}
-                    </p>
+                  {resultOutcome.errorMessage && (
+                    <p className="text-warning">{resultOutcome.errorMessage}</p>
                   )}
                   <p>
-                    Method:{' '}
-                    <Badge variant="outline">
-                      {getStatementImportOutcome(uploadState.result).method}
-                    </Badge>
+                    Method: <Badge variant="outline">{resultOutcome.method}</Badge>
                   </p>
                   <p>
-                    Confidence:{' '}
-                    <strong>{getStatementImportOutcome(uploadState.result).confidence}%</strong>
+                    Confidence: <strong>{resultOutcome.confidence}%</strong>
                   </p>
                 </div>
                 <Button size="sm" onClick={handleReset} className="mt-2">

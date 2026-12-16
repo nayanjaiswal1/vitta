@@ -2,7 +2,7 @@ import { invalidateTransactionData } from '@config/queryClient';
 import { useMemo, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { TrendingUp } from 'lucide-react';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import Modal from '@/components/ui/Modal';
 import { Button, Checkbox, selectClassName } from '@/design-system';
 import { useCurrency } from '@/hooks/useCurrency';

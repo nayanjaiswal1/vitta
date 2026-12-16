@@ -1,7 +1,14 @@
-import React from 'react';
-import { cn } from '@/lib/utils';
+import { cn, fieldControlClassName, fieldErrorClassName } from '@/lib/utils';
 
-// Canonical native-<select> styling, shared by every select in the app so they all
+export {
+  Select,
+  SelectValue,
+  SelectTrigger,
+  SelectContent,
+  SelectItem,
+} from '@nayanjaiswal1/kit/ui/select';
+
+// Canonical native-<select> styling, shared by every native select in the app so they all
 // match the Input component's look (bg-input-background, not the page bg-background).
 export function selectClassName({
   size = 'default',
@@ -18,102 +25,10 @@ export function selectClassName({
     field: 'px-4 py-2.5',
   };
   return cn(
-    'rounded-input border bg-input-background text-sm text-input-foreground transition-colors cursor-pointer',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-    'disabled:cursor-not-allowed disabled:bg-input-disabled disabled:opacity-60',
+    fieldControlClassName,
+    'text-sm cursor-pointer',
     sizeClasses[size],
-    error ? 'border-input-error focus-visible:ring-input-error' : 'border-input-border',
+    error && fieldErrorClassName,
     className,
   );
 }
-
-interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
-  children: React.ReactNode;
-  value?: string;
-  onValueChange?: (value: string) => void;
-  error?: boolean;
-  fullWidth?: boolean;
-}
-
-export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
-  ({ children, value, onValueChange, error, fullWidth, className = '', ...props }, ref) => {
-    return (
-      // Chevron comes from the global select rule in index.css.
-      <select
-        ref={ref}
-        value={value}
-        onChange={(e) => onValueChange?.(e.target.value)}
-        className={selectClassName({ error, className: cn(fullWidth && 'w-full', className) })}
-        {...props}
-      >
-        {children}
-      </select>
-    );
-  },
-);
-
-Select.displayName = 'Select';
-
-export const SelectGroup = ({ children }: { children: React.ReactNode }) => <>{children}</>;
-SelectGroup.displayName = 'SelectGroup';
-
-export const SelectLabel = ({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) => (
-  <div className={`px-2 py-1.5 text-xs font-semibold text-muted-foreground ${className ?? ''}`}>
-    {children}
-  </div>
-);
-SelectLabel.displayName = 'SelectLabel';
-
-export const SelectSeparator = ({ className }: { className?: string }) => (
-  <hr className={`-mx-1 my-1 border-border ${className ?? ''}`} />
-);
-SelectSeparator.displayName = 'SelectSeparator';
-
-export const SelectScrollUpButton = () => null;
-SelectScrollUpButton.displayName = 'SelectScrollUpButton';
-
-export const SelectScrollDownButton = () => null;
-SelectScrollDownButton.displayName = 'SelectScrollDownButton';
-
-export const SelectTrigger = ({
-  children,
-  id: _id,
-  className: _className,
-}: {
-  children: React.ReactNode;
-  id?: string;
-  className?: string;
-}) => <>{children}</>;
-export const SelectValue = ({ placeholder }: { placeholder?: string }) => (
-  <option value="" disabled>
-    {placeholder}
-  </option>
-);
-export const SelectContent = ({
-  children,
-  id: _id,
-  className: _className,
-}: {
-  children: React.ReactNode;
-  id?: string;
-  className?: string;
-}) => <>{children}</>;
-export const SelectItem = ({
-  value,
-  children,
-  disabled,
-}: {
-  value: string;
-  children: React.ReactNode;
-  disabled?: boolean;
-}) => (
-  <option value={value} className="py-2 px-3" disabled={disabled}>
-    {children}
-  </option>
-);

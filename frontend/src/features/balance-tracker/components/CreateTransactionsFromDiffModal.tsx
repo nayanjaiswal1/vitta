@@ -5,7 +5,7 @@ import { Button } from '@/design-system';
 import Modal from '@/components/ui/Modal';
 import { categoriesApi } from '@services/api';
 import { useCurrency } from '@/hooks/useCurrency';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { extractArrayData } from '@/utils/response';
 import { useCreateTransaction } from '@/features/transactions/hooks/useTransactionMutations';
 

@@ -1,4 +1,4 @@
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { getAxiosErrorMessage } from '@/utils/response';
 
 export function handleMutationError(error: unknown, fallbackMessage: string): void {

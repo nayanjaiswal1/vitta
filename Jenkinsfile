@@ -2,6 +2,7 @@
 // Runs on the k3s box itself. Needs on the agent: docker, `sudo -n k3s` (or root), curl.
 // helm/kubectl are downloaded into the workspace on first run.
 // Jenkins credentials (Secret text): fms-neon-url, fms-encryption-key; optional: fms-gemini-key, fms-openai-key, fms-google-client-secret.
+// Jenkins credential (SSH private key): kit-deploy-key (read-only access to the private shared kit used to build the frontend image).
 // Re-running is safe: the import is skipped once the in-cluster DB exists.
 
 def HELM_VERSION = 'v3.16.3'
@@ -33,6 +34,7 @@ pipeline {
         RELEASE = 'fms'
         CHART = 'deploy/helm/fms'
         PATH = "${WORKSPACE}/.bin:${PATH}"
+        DOCKER_BUILDKIT = '1'
         KUBECONFIG = "${WORKSPACE}/.kubeconfig"
         PUBLIC_DOMAIN = 'vitta.sadhaklab.in' // Cloudflare tunnel hostname
         GOOGLE_CLIENT_ID = '159337187376-09bergo0q7cjvlg0jsvbc0q9bc6utiiq.apps.googleusercontent.com' // public, not a secret
@@ -80,8 +82,13 @@ pipeline {
                 retry(3) {
                     sh """
                         docker build -t fms-backend:${TAG} -f backend/Dockerfile.k3s .
-                        docker build -t fms-frontend:${TAG} -f frontend/Dockerfile.prod .
                     """
+                    // Private shared kit: frontend build mounts the deploy key as the BuildKit secret kit_deploy_key.
+                    withCredentials([sshUserPrivateKey(credentialsId: 'kit-deploy-key', keyFileVariable: 'KIT_DEPLOY_KEY_FILE')]) {
+                        sh '''
+                            docker build --secret id=kit_deploy_key,src="$KIT_DEPLOY_KEY_FILE" -t fms-frontend:$TAG -f frontend/Dockerfile.prod .
+                        '''
+                    }
                 }
             }
         }

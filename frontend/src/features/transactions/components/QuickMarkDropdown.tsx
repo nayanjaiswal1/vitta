@@ -12,7 +12,7 @@ import {
   ArrowRightLeft,
 } from 'lucide-react';
 import { categoriesApi, groupsApi } from '@services/api';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { useUpdateTransaction } from '../hooks/useTransactionMutations';
 import { useGroups } from '@/features/groups/hooks/useGroups';
 import { Button } from '@/design-system';

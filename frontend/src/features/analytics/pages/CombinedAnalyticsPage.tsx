@@ -4,7 +4,7 @@ import { BarChart3, Lightbulb, FileText, Download } from 'lucide-react';
 import { useUrlParams } from '@hooks/useUrlParams';
 import { useUrlTab } from '@hooks/useUrlTab';
 import { exportApi } from '@services/api';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import {
   Button,
   DropdownMenu,

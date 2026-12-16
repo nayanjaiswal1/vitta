@@ -53,7 +53,7 @@ describe('Button', () => {
     it('should render with outline variant', () => {
       render(<Button variant="outline">Outline</Button>);
       const button = screen.getByRole('button');
-      expect(button).toHaveClass('border', 'border-border-strong');
+      expect(button).toHaveClass('border', 'border-border');
     });
 
     it('should render with secondary variant', () => {
@@ -65,7 +65,7 @@ describe('Button', () => {
     it('should render with ghost variant', () => {
       render(<Button variant="ghost">Ghost</Button>);
       const button = screen.getByRole('button');
-      expect(button).toHaveClass('hover:bg-secondary');
+      expect(button).toHaveClass('hover:bg-accent');
     });
 
     it('should render with link variant', () => {
@@ -79,13 +79,13 @@ describe('Button', () => {
     it('should render with default size', () => {
       render(<Button>Default Size</Button>);
       const button = screen.getByRole('button');
-      expect(button).toHaveClass('h-9');
+      expect(button).toHaveClass('h-11', 'lg:h-10');
     });
 
     it('should render with small size', () => {
       render(<Button size="sm">Small</Button>);
       const button = screen.getByRole('button');
-      expect(button).toHaveClass('h-8');
+      expect(button).toHaveClass('h-11', 'lg:h-9');
     });
 
     it('should render with large size', () => {
@@ -97,7 +97,7 @@ describe('Button', () => {
     it('should render with icon size', () => {
       render(<Button size="icon">Icon</Button>);
       const button = screen.getByRole('button');
-      expect(button).toHaveClass('h-9', 'w-9');
+      expect(button).toHaveClass('size-11', 'lg:size-10');
     });
 
     it('should space an icon away from the label', () => {

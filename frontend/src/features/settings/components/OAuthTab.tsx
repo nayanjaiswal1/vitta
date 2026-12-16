@@ -1,11 +1,11 @@
 import { useState, useRef, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { API_CONFIG } from '@config/api.config';
-import { Chrome, CheckCircle, ExternalLink, Info } from 'lucide-react';
+import { Globe, CheckCircle, ExternalLink, Info } from 'lucide-react';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { oauthApi } from '@services/oauth.api';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { Button } from '@/design-system';
 
 export default function OAuthTab() {
@@ -139,7 +139,7 @@ export default function OAuthTab() {
         <div className="flex items-start justify-between">
           <div className="flex items-start gap-4">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
-              <Chrome className="h-6 w-6 text-destructive" />
+              <Globe className="h-6 w-6 text-destructive" />
             </div>
             <div>
               <h4 className="font-semibold text-foreground">Google Account</h4>

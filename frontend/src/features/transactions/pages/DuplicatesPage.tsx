@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { aiApi, transactionsApi } from '@services/api';
 import { AlertTriangle, RefreshCw, CheckCircle } from 'lucide-react';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import MergeConfirmModal from '../components/MergeConfirmModal';
 import { Button } from '@/design-system';
 import { QueryBoundary } from '@/design-system';

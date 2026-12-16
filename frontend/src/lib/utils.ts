@@ -16,6 +16,14 @@ export function cn(...inputs: ClassValue[]) {
 export const accentInteractive =
   'hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground';
 
+export const fieldControlClassName = cn(
+  'rounded-input border border-input-border bg-input-background text-input-foreground transition-colors',
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+  'disabled:cursor-not-allowed disabled:bg-input-disabled disabled:opacity-60',
+);
+
+export const fieldErrorClassName = 'border-input-error focus-visible:ring-input-error';
+
 // A list page is "genuinely empty" (not just filtered to nothing) when the
 // unfiltered/default fetch itself came back with zero rows. Reused by list
 // pages to decide whether to hide their search/filter/add toolbar in favor

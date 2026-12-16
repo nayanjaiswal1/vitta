@@ -24,7 +24,7 @@ export function FieldWrapper({
   const errorId = useId();
 
   // Pass aria-describedby to children if they accept it
-  const childrenWithAria = isValidElement(children)
+  const childrenWithAria = isValidElement<Record<string, unknown>>(children)
     ? cloneElement(children, {
         'aria-describedby': createAriaDescribedBy(
           description ? descriptionId : undefined,

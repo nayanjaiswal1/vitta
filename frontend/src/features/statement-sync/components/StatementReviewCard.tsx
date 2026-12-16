@@ -12,7 +12,6 @@ import {
   Button,
   Checkbox,
   Input,
-  Select,
   selectClassName,
   Table,
   TableBody,
@@ -114,9 +113,10 @@ export function StatementReviewCard({
           </p>
           <div className="flex flex-wrap items-center gap-3">
             {!noAccounts && (
-              <Select
+              <select
                 value={account?.id ?? (newAccount ? NEW_ACCOUNT : '')}
-                onValueChange={(id) => {
+                onChange={(e) => {
+                  const id = e.target.value;
                   if (isBusy) return;
                   if (id === NEW_ACCOUNT) {
                     onChoicesChange({ ...choices, newAccount: newAccountDraft(statement) });
@@ -125,9 +125,12 @@ export function StatementReviewCard({
                     onAccountChange(id);
                   }
                 }}
-                error={!target}
                 aria-label={`Account for ${sourceLabel}`}
-                className="h-8 min-w-[12rem] px-2.5 font-medium"
+                aria-invalid={!target || undefined}
+                className={selectClassName({
+                  error: !target,
+                  className: 'h-8 min-w-[12rem] px-2.5 font-medium',
+                })}
               >
                 {!account && !newAccount && <option value="">Choose account…</option>}
                 {!account && <option value={NEW_ACCOUNT}>+ Create as a new account</option>}
@@ -136,7 +139,7 @@ export function StatementReviewCard({
                     {a.name}
                   </option>
                 ))}
-              </Select>
+              </select>
             )}
             {!account && newAccount && (
               <>
@@ -155,15 +158,15 @@ export function StatementReviewCard({
                     })
                   }
                 />
-                <Select
+                <select
                   value={newAccount.type}
                   disabled={isBusy}
                   aria-label="New account type"
-                  className="h-8 min-w-[9rem] px-2.5"
-                  onValueChange={(type) =>
+                  className={selectClassName({ className: 'h-8 min-w-[9rem] px-2.5' })}
+                  onChange={(e) =>
                     onChoicesChange({
                       ...choices,
-                      newAccount: { ...newAccount, type: type as NewAccountType },
+                      newAccount: { ...newAccount, type: e.target.value as NewAccountType },
                     })
                   }
                 >
@@ -172,7 +175,7 @@ export function StatementReviewCard({
                       {NEW_ACCOUNT_TYPE_LABEL[t]}
                     </option>
                   ))}
-                </Select>
+                </select>
               </>
             )}
             {statement.matchReason && (

@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { ReactNode, useRef } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -49,11 +49,22 @@ export default function Modal({
   closeOnOverlayClick = true,
   onBeforeClose,
 }: ModalProps) {
+  const closingRef = useRef(false);
+  const handleOpenChange = async (open: boolean) => {
+    if (open || closingRef.current) return;
+    closingRef.current = true;
+    try {
+      if (onBeforeClose && !(await onBeforeClose())) return;
+      onClose();
+    } finally {
+      closingRef.current = false;
+    }
+  };
+
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogContent
         className={`${sizeClasses[size]} max-h-[90vh] overflow-hidden flex flex-col gap-0 p-0`}
-        onBeforeClose={onBeforeClose}
         onPointerDownOutside={(e) => {
           if (!closeOnOverlayClick) {
             e.preventDefault();

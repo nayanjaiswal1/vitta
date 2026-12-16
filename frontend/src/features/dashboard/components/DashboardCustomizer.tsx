@@ -1,6 +1,6 @@
 ﻿import { useState, useEffect } from 'react';
 import { Settings, Plus, RotateCcw, Save, X, GripVertical, Eye } from 'lucide-react';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { useWidgetPreferences } from '../hooks/useWidgetPreferences';
 import { WidgetGallery } from './WidgetGallery';
 import { Button } from '@/design-system';

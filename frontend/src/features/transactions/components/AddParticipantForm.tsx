@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Plus, UserPlus } from 'lucide-react';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { Button } from '@/design-system';
 
 interface AddParticipantFormProps {

@@ -5,7 +5,7 @@ import { RefreshCw, Trash2, CheckCircle, XCircle, KeyRound } from 'lucide-react'
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Button, Badge } from '@/design-system';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 
 /**
  * Splitwise connection card, next to the email connections list in this tab. Offers two
@@ -15,7 +15,6 @@ import { useToast } from '@/hooks/use-toast';
 export default function SplitwiseCard() {
   const queryClient = useQueryClient();
   const { confirmState, confirm, closeConfirm } = useConfirm();
-  const { toast } = useToast();
   const [apiKey, setApiKey] = useState('');
 
   const { data: status, isLoading } = useQuery({
@@ -29,10 +28,7 @@ export default function SplitwiseCard() {
       window.location.href = data.url;
     },
     onError: (error: any) => {
-      toast({
-        title: error?.response?.data?.message || 'Failed to start Splitwise connection',
-        variant: 'destructive',
-      });
+      toast.error(error?.response?.data?.message || 'Failed to start Splitwise connection');
     },
   });
 
@@ -41,13 +37,10 @@ export default function SplitwiseCard() {
     onSuccess: () => {
       setApiKey('');
       queryClient.invalidateQueries({ queryKey: ['splitwise-status'] });
-      toast({ title: 'Splitwise connected' });
+      toast.success('Splitwise connected');
     },
     onError: (error: any) => {
-      toast({
-        title: error?.response?.data?.message || 'Invalid Splitwise API key',
-        variant: 'destructive',
-      });
+      toast.error(error?.response?.data?.message || 'Invalid Splitwise API key');
     },
   });
 
@@ -61,7 +54,7 @@ export default function SplitwiseCard() {
   const syncMutation = useMutation({
     mutationFn: splitwiseApi.sync,
     onSuccess: () => {
-      toast({ title: 'Splitwise sync started' });
+      toast.success('Splitwise sync started');
       queryClient.invalidateQueries({ queryKey: ['splitwise-status'] });
       queryClient.invalidateQueries({ queryKey: ['groups'] });
     },

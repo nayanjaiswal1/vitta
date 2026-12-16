@@ -26,7 +26,7 @@ import { extractArrayData } from '@/utils/response';
 import { TransactionSuggestions } from './TransactionSuggestions';
 import { Checkbox } from '@components/ui/checkbox';
 import { Label } from '@components/ui/label';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { Upload, Mail, ExternalLink, Tag, Wallet, ArrowRight } from 'lucide-react';
 import { Tabs } from '@components/tabs';
 import { format } from 'date-fns';

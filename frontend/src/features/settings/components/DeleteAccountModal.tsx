@@ -6,7 +6,7 @@ import { AlertTriangle } from 'lucide-react';
 import { gdprApi } from '@/services/api';
 import { useAuthStore } from '@/stores/authStore';
 import { useQueryClient } from '@tanstack/react-query';
-import toast from 'react-hot-toast';
+import { toast } from 'sonner';
 import { Button } from '@/design-system';
 import Modal from '@/components/ui/Modal';
 import { FormInput } from '@/components/ui/form-input';

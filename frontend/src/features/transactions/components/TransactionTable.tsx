@@ -1,7 +1,7 @@
 import { invalidateTransactionData } from '@config/queryClient';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { Check, Save, X } from 'lucide-react';
 import '@/components/notion-table/notion-table.js';
 import { NOTION_TABLE_THEME } from '@/components/notion-table/react';

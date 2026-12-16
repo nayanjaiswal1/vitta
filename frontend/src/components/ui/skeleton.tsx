@@ -1,4 +1,5 @@
-import { memo, CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
+import { Skeleton as KitSkeleton } from '@nayanjaiswal1/kit/ui/skeleton';
 import { cn } from '@/lib/utils';
 
 interface SkeletonProps {
@@ -9,41 +10,29 @@ interface SkeletonProps {
   animation?: 'pulse' | 'none';
 }
 
-/**
- * Base skeleton primitive for building custom skeletons
- * Highly optimized with CSS-only animations
- * Uses design system tokens for colors
- */
-export const Skeleton = memo(
-  ({
-    width = '100%',
-    height = '1rem',
-    variant = 'text',
-    className,
-    animation = 'pulse',
-  }: SkeletonProps) => {
-    const variantClass = {
-      text: 'rounded',
-      rectangular: 'rounded',
-      circular: 'rounded-full',
-    }[variant];
+export function Skeleton({
+  width = '100%',
+  height = '1rem',
+  variant = 'text',
+  className,
+  animation = 'pulse',
+}: SkeletonProps) {
+  const style: CSSProperties = {
+    width: typeof width === 'number' ? `${width}px` : width,
+    height: typeof height === 'number' ? `${height}px` : height,
+  };
 
-    const animationClass = animation === 'pulse' ? 'animate-pulse' : '';
-
-    const style: CSSProperties = {
-      width: typeof width === 'number' ? `${width}px` : width,
-      height: typeof height === 'number' ? `${height}px` : height,
-    };
-
-    return (
-      <div
-        className={cn('bg-muted', variantClass, animationClass, className)}
-        style={style}
-        aria-busy="true"
-        aria-live="polite"
-      />
-    );
-  },
-);
-
-Skeleton.displayName = 'Skeleton';
+  return (
+    <KitSkeleton
+      className={cn(
+        variant === 'circular' && 'rounded-full',
+        animation === 'pulse' && 'animate-pulse',
+        animation === 'none' && '[animation:none]',
+        className,
+      )}
+      style={style}
+      aria-busy="true"
+      aria-live="polite"
+    />
+  );
+}

@@ -14,7 +14,7 @@ import {
 } from '@/design-system';
 import { DatePicker } from '@/components/ui/date-picker';
 import Modal from '@/components/ui/Modal';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useGroups } from '@/features/groups/hooks/useGroups';
 import { useInvestments } from '@/features/investments/hooks/useInvestments';

@@ -122,6 +122,8 @@ services:
     build:
       context: .
       dockerfile: frontend/Dockerfile.prod
+      secrets:
+        - kit_deploy_key
     container_name: fms-frontend-prod
     restart: always
     environment:
@@ -173,3 +175,8 @@ volumes:
     driver: local
   redis_data:
     driver: local
+
+# Read-only deploy key for the private shared kit (used only while building the frontend image).
+secrets:
+  kit_deploy_key:
+    file: ${KIT_DEPLOY_KEY_FILE:?Set KIT_DEPLOY_KEY_FILE to the kit deploy key file}

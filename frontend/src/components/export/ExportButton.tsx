@@ -9,7 +9,7 @@ import {
   Tooltip,
 } from '@mui/material';
 import { FileDownload, Description, TableChart, PictureAsPdf } from '@mui/icons-material';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { getErrorMessage } from '@/utils/response';
 import { Button } from '@/design-system';
 import { HStack } from '@/components/ui/Stack';

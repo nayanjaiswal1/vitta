@@ -1,21 +1,20 @@
-import React from 'react';
+import type { ComponentProps } from 'react';
+import { Label as KitLabel } from '@nayanjaiswal1/kit/ui/label';
 import { cn } from '@/lib/utils';
 
-export interface LabelProps extends React.LabelHTMLAttributes<HTMLLabelElement> {
+export type LabelProps = ComponentProps<typeof KitLabel> & {
   required?: boolean;
-}
+};
 
-export const Label = React.forwardRef<HTMLLabelElement, LabelProps>(
-  ({ className, required, ...props }, ref) => (
-    <label
-      ref={ref}
+export function Label({ className, required, ...props }: LabelProps) {
+  return (
+    <KitLabel
       className={cn(
-        'text-sm font-medium leading-none text-foreground peer-disabled:cursor-not-allowed peer-disabled:opacity-70',
+        'text-foreground',
         required && "after:content-['*'] after:ml-0.5 after:text-destructive",
         className,
       )}
       {...props}
     />
-  ),
-);
-Label.displayName = 'Label';
+  );
+}

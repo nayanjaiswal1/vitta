@@ -1,6 +1,6 @@
 import ThemeToggle from '@/components/theme/ThemeToggle';
 import { useTheme } from '@/contexts/ThemeContext';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { SUPPORTED_CURRENCIES, usePreferencesStore } from '@/stores/preferencesStore';
 import { useUpdateUserSettings, useUserSettings } from '@/hooks/useUserSettings';
 import { DatePicker } from '@/components/ui/date-picker';

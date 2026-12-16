@@ -24,7 +24,7 @@ import { ConfigDrivenMenu, MenuActionItem } from '@/components/shared/ConfigDriv
 import { useCurrency } from '@/hooks/useCurrency';
 import type { CurrencyCode } from '@/utils/currency';
 import { Helmet } from 'react-helmet-async';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
 import { isCashAccount } from '../config/account-type-config';
 import { AccountIcon } from '../components/AccountIcon';

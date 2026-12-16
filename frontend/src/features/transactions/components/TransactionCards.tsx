@@ -50,7 +50,7 @@ export default function TransactionCards({
 }: TransactionCardsProps) {
   const { formatLocale } = useCurrency();
   // ponytail: plain timer long-press; the click that follows a long-press is swallowed.
-  const pressTimer = useRef<ReturnType<typeof setTimeout>>();
+  const pressTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const longPressed = useRef(false);
   const selecting = selectedIds.length > 0;
   const cancelPress = () => clearTimeout(pressTimer.current);

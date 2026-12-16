@@ -8,7 +8,7 @@ import { Users, Check, Percent, Hash, Equal, Calculator } from 'lucide-react';
 import { memberName } from '../utils/groupMembers';
 import { useCurrency } from '@/hooks/useCurrency';
 import Modal from '@components/ui/Modal';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { ActionButtons } from '@/components/shared';
 import { FormInput } from '@/components/ui/form-input';
 import { Button } from '@/design-system';

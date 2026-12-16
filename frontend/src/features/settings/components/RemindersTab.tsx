@@ -11,7 +11,7 @@ import { Button } from '@/design-system';
 import { QueryBoundary } from '@/design-system';
 import { SettingsSection, SettingsListItem } from './SettingsSection';
 import { useQueryArray } from '@/hooks/useQueryArray';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { getAxiosErrorMessage } from '@/utils/response';
 
 export default function RemindersTab() {

@@ -31,7 +31,7 @@ export function SearchForm<T extends Record<string, any> = any>({
   compact = false,
 }: SearchFormProps<T>) {
   const [query, setQuery] = useState('');
-  const debounceRef = useRef<NodeJS.Timeout>();
+  const debounceRef = useRef<NodeJS.Timeout | undefined>(undefined);
 
   const form = useForm<T>({
     resolver: zodResolver(config.schema),

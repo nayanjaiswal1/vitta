@@ -8,7 +8,7 @@
  * plus a second, diverging copy of Card/Badge/Alert, so the same `<Badge>`
  * rendered two different styles depending on which path a file imported.
  * Design tokens are not here either — they are CSS variables in
- * `src/styles/index.css`, surfaced through `tailwind.config.js`.
+ * `src/styles/index.css`, surfaced to Tailwind CSS 4 through `@theme inline`.
  */
 
 export * from '@components/ui/alert';

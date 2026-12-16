@@ -86,6 +86,11 @@ jobs:
       - name: Guard against stray pnpm lockfile (breaks Render's npm build)
         run: test ! -e frontend/pnpm-lock.yaml
 
+      # Private shared kit (@nayanjaiswal1/kit): read-only deploy key for npm's git dependency.
+      - uses: nayanjaiswal1/kit/.github/actions/access@c783446abed46ca4e18f78ea793b9e448a15ba85 # main
+        with:
+          deploy-key: ${{ secrets.KIT_DEPLOY_KEY }}
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:

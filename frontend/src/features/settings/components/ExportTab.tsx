@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Mail, Check } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { toast } from 'sonner';
 import { exportApi } from '@services/api';
 import { useAuthStore } from '@stores/authStore';
 import { Button, LoadingSpinner, Switch, cn } from '@/design-system';

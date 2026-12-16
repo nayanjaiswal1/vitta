@@ -2,7 +2,7 @@ import { invalidateTransactionData } from '@config/queryClient';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, Check, ChevronDown, Copy, HelpCircle, Loader2, Sparkles } from 'lucide-react';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { Button, Checkbox, Input, Textarea } from '@/design-system';
 import { accountsApi, aiApi, groupsApi, transactionsApi } from '@services/api';
 import { useAuthStore } from '@/stores/authStore';

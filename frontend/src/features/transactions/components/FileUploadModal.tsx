@@ -15,7 +15,7 @@ import {
   CheckCircle2,
   Clock,
 } from 'lucide-react';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { transactionsApi } from '@services/api';
 import Modal from '@/components/ui/Modal';
 import { DatePicker } from '@/components/ui/date-picker';

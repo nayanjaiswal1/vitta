@@ -78,7 +78,7 @@ import { TradingModal } from '../components/TradingModal';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useUrlParams } from '@/hooks/useUrlParams';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import { UsageLimitBanner } from '@/components/feature-gate';
 import { StatusBar, StatusBarItem } from '@/components/ui/StatusBar';

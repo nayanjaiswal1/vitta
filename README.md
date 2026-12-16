@@ -98,9 +98,10 @@ cd ../backend && npm run start:dev
 
 ### Frontend
 
-- React 18 with TypeScript
-- Vite 5
-- Tailwind CSS 3
+- React 19 with TypeScript
+- Vite 7
+- Tailwind CSS 4
+- Shared design system `@nayanjaiswal1/kit`
 - TanStack Query 5
 
 ## Development

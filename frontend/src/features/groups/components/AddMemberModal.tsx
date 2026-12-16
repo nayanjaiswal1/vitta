@@ -4,7 +4,7 @@ import { groupsApi } from '@services/api';
 import { userSearchService, UserSearchResult } from '@services/userSearch.service';
 import { Search, Loader2, X, AlertCircle, UserPlus } from 'lucide-react';
 import Modal from '@components/ui/Modal';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { useDebounce } from '@hooks/useDebounce';
 import { UserRow, ActionButtons } from '@/components/shared';
 import { FormInput } from '@/components/ui/form-input';

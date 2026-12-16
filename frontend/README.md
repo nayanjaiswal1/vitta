@@ -4,20 +4,20 @@
 Modern, responsive React-based frontend for a comprehensive Finance Management System with AI-powered features, real-time updates, and extensive financial tracking capabilities.
 
 ## Tech Stack
-- **Framework**: React 18.2.0 with TypeScript 5.3.3
-- **Build Tool**: Vite 5.1.3
-- **Styling**: Tailwind CSS 3.4.1
+- **Framework**: React 19 with TypeScript 5
+- **Build Tool**: Vite 7
+- **Styling**: Tailwind CSS 4
 - **UI Components**:
-  - Radix UI (primitives)
+  - Shared design system `@nayanjaiswal1/kit` (Radix UI primitives, sonner toasts)
   - Material UI (@mui/material)
-  - Custom component library (shadcn/ui pattern)
+  - App-specific wrappers in `src/components/ui` exposed through `src/design-system`
 - **State Management**:
-  - Zustand 4.5.1 (global state)
-  - TanStack Query 5.22.2 (server state)
-- **Routing**: React Router 6.22.1
-- **Forms**: React Hook Form 7.66.0 + Zod validation
+  - Zustand 4 (global state)
+  - TanStack Query 5 (server state)
+- **Routing**: React Router 7
+- **Forms**: React Hook Form 7 + Zod 4 validation
 - **Charts**: Recharts 2.12.0
-- **Internationalization**: i18next 25.6.2
+- **Internationalization**: i18next 25
 - **PWA**: vite-plugin-pwa with Workbox
 
 ## Project Structure
@@ -129,7 +129,7 @@ frontend/
 │
 ├── package.json
 ├── vite.config.ts
-├── tailwind.config.js
+├── .npmrc                           # npm config for the kit's peer ranges
 ├── tsconfig.json
 └── README.md                      # This file
 ```
@@ -183,6 +183,11 @@ npm install
 cp .env.example .env
 # Edit .env with your configuration
 ```
+
+The app depends on the private shared kit (`@nayanjaiswal1/kit`, fetched by git over SSH). Local
+`npm ci` needs SSH access to `nayanjaiswal1/kit`; Docker builds mount a read-only deploy key as the
+BuildKit secret `kit_deploy_key` (set `KIT_DEPLOY_KEY_FILE` for Compose), and CI/Jenkins use the
+`KIT_DEPLOY_KEY` / `kit-deploy-key` credentials.
 
 ### Environment Variables
 ```env
@@ -442,21 +447,19 @@ Utility-first CSS framework with custom configuration:
 ```
 
 ### Theme Customization
-Located in `tailwind.config.js`:
+Design tokens are CSS variables in `src/styles/index.css`, exposed to Tailwind CSS 4 through
+`@theme inline` (the shared kit's component styles are imported from `@nayanjaiswal1/kit/styles/components.css`):
 
-```javascript
-theme: {
-  extend: {
-    colors: {
-      primary: {...},
-      secondary: {...},
-      success: {...},
-      warning: {...},
-      error: {...}
-    }
-  }
+```css
+@theme inline {
+  --color-primary: hsl(var(--primary));
+  --color-secondary: hsl(var(--secondary));
+  --radius-card: 0.75rem;
+  --shadow-card: 0 1px 2px hsl(var(--foreground) / 0.06);
 }
 ```
+
+Light, dark and legacy theme values override the raw variables on `:root` / `.dark` / `.legacy-theme`.
 
 ### Dark Mode
 System-aware with manual toggle:
@@ -623,8 +626,8 @@ npm run preview
 
 ### Docker
 ```bash
-docker build -t fms-frontend .
-docker run -p 5173:5173 fms-frontend
+docker build --secret id=kit_deploy_key,src="$HOME/.ssh/kit_deploy_key" -t fms-frontend .
+docker run -p 8080:80 fms-frontend
 ```
 
 ### Static Hosting

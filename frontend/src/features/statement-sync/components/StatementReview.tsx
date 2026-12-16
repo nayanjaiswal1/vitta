@@ -12,7 +12,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { api, categoriesApi, groupsApi } from '@services/api';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Button, Card } from '@/design-system';
 import { Tabs } from '@components/tabs';

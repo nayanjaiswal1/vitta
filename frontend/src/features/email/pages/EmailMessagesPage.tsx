@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button, selectClassName, Card, QueryBoundary } from '@/design-system';
 import { Badge } from '@/design-system';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import api from '@/services/api';
 import { Link } from 'react-router-dom';
 import { PageTitle } from '@/components/ui/PageTitle';

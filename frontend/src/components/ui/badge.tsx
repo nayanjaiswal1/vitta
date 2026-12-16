@@ -1,41 +1,37 @@
-import React from 'react';
-import { cva, type VariantProps } from 'class-variance-authority';
+import type { ComponentProps } from 'react';
+import { Badge as KitBadge } from '@nayanjaiswal1/kit/ui/badge';
 import { cn } from '@/lib/utils';
 
-/**
- * Single badge implementation for the app.
- *
- * Status variants are soft tints rather than solid fills: badges mostly appear
- * inside dense tables, and a column of saturated green/red pills fights the
- * numbers for attention. Solid fills are reserved for `default`, where the
- * badge is the emphasis.
- */
-const badgeVariants = cva(
-  'inline-flex items-center gap-1 rounded-badge border px-2 py-0.5 text-xs font-medium transition-colors',
-  {
-    variants: {
-      variant: {
-        default: 'border-transparent bg-primary text-primary-foreground',
-        secondary: 'border-border bg-secondary text-secondary-foreground',
-        outline: 'border-border text-foreground',
-        muted: 'border-transparent bg-muted text-muted-foreground',
+type BadgeVariant =
+  | 'default'
+  | 'secondary'
+  | 'outline'
+  | 'muted'
+  | 'success'
+  | 'warning'
+  | 'info'
+  | 'error'
+  | 'destructive';
 
-        success: 'border-success/25 bg-success/10 text-success',
-        warning: 'border-warning/25 bg-warning/10 text-warning',
-        info: 'border-info/25 bg-info/10 text-info',
-        error: 'border-error/25 bg-error/10 text-error',
-        destructive: 'border-destructive/25 bg-destructive/10 text-destructive',
-      },
-    },
-    defaultVariants: {
-      variant: 'default',
-    },
-  },
-);
+export interface BadgeProps extends Omit<ComponentProps<typeof KitBadge>, 'variant'> {
+  variant?: BadgeVariant;
+}
 
-export interface BadgeProps
-  extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof badgeVariants> {}
+const variantClasses: Record<BadgeVariant, string> = {
+  default: '',
+  secondary: '',
+  outline: '',
+  muted: 'border-transparent bg-muted text-muted-foreground',
+  success: 'border-success/25 bg-success/10 text-success',
+  warning: 'border-warning/25 bg-warning/10 text-warning',
+  info: 'border-info/25 bg-info/10 text-info',
+  error: 'border-error/25 bg-error/10 text-error',
+  destructive: 'border-destructive/25 bg-destructive/10 text-destructive',
+};
 
-export const Badge = ({ className, variant, ...props }: BadgeProps) => (
-  <div className={cn(badgeVariants({ variant }), className)} {...props} />
-);
+export function Badge({ className, variant = 'default', ...props }: BadgeProps) {
+  const kitVariant = variant === 'default' || variant === 'secondary' ? variant : 'outline';
+  return (
+    <KitBadge variant={kitVariant} className={cn(variantClasses[variant], className)} {...props} />
+  );
+}

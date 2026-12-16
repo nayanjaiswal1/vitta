@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Download, Trash2 } from 'lucide-react';
 import { gdprApi } from '@/services/api';
-import toast from 'react-hot-toast';
+import { toast } from 'sonner';
 import DeleteAccountModal from './DeleteAccountModal';
 import { Button } from '@/design-system';
 import ExportTab from './ExportTab';

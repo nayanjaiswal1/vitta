@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Search, Plus, Check } from 'lucide-react';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { getAllWidgets, WidgetCategory, WidgetDefinition } from '../config/widgetRegistry';
 import { useWidgetPreferences } from '../hooks/useWidgetPreferences';
 import { WidgetConfig } from '../api/dashboard-preferences.api';

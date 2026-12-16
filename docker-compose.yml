@@ -73,6 +73,8 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile.dev
+      secrets:
+        - kit_deploy_key
     container_name: fms-frontend
     environment:
       VITE_API_URL: http://localhost:3000/api
@@ -94,3 +96,8 @@ volumes:
   redis_data:
   uploads:
   backend_node_modules:
+
+# Read-only deploy key for the private shared kit (used only while building the frontend image).
+secrets:
+  kit_deploy_key:
+    file: ${KIT_DEPLOY_KEY_FILE:?Set KIT_DEPLOY_KEY_FILE to the kit deploy key file}

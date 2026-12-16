@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { jobsApi } from '../api/jobs.api';
 import { JobQuery, QueueAction } from '../types';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { AxiosError } from 'axios';
 import { ApiError } from '@/types/entities';
 

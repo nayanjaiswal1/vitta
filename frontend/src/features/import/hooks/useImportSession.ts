@@ -2,7 +2,7 @@ import { invalidateTransactionData } from '@config/queryClient';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { importApi } from '@services/api';
 import { v4 as uuidv4 } from 'uuid';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 
 export interface FileSession {
   id: string;
