@@ -245,7 +245,7 @@ async function bootstrap() {
   if (enableSwagger) {
     // Swagger documentation
     const config = new DocumentBuilder()
-      .setTitle('Finance Management System API')
+      .setTitle('Vitta API')
       .setDescription('Comprehensive API for managing personal and group finances')
       .setVersion('1.0')
       .addBearerAuth()

@@ -50,12 +50,12 @@ export class SmsService {
   }
 
   async sendVerificationCode(phone: string, code: string): Promise<boolean> {
-    const message = `Your FMS verification code is: ${code}. This code expires in 10 minutes.`;
+    const message = `Your Vitta verification code is: ${code}. This code expires in 10 minutes.`;
     return this.sendSms(phone, message);
   }
 
   async sendLoginCode(phone: string, code: string): Promise<boolean> {
-    const message = `Your FMS login code is: ${code}. This code expires in 10 minutes. Don't share this code with anyone.`;
+    const message = `Your Vitta login code is: ${code}. This code expires in 10 minutes. Don't share this code with anyone.`;
     return this.sendSms(phone, message);
   }
 

@@ -64,7 +64,7 @@ export class ExportService {
     const transactions = await this.getFilteredTransactions(userId, filters);
 
     const workbook = new ExcelJS.Workbook();
-    workbook.creator = 'AI-Based FMS';
+    workbook.creator = 'Vitta';
     workbook.created = new Date();
 
     // Transactions Sheet
@@ -315,7 +315,7 @@ export class ExportService {
     const budgets = await this.getFilteredBudgets(userId, filters);
 
     const workbook = new ExcelJS.Workbook();
-    workbook.creator = 'AI-Based FMS';
+    workbook.creator = 'Vitta';
     workbook.created = new Date();
 
     const sheet = workbook.addWorksheet('Budgets');
