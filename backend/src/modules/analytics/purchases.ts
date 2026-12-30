@@ -36,6 +36,10 @@ export const itemKey = (description: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
+/** Bill charges by name, for items saved before the AI marked them `repeat: 'charge'`. */
+const CHARGE_NAME =
+  /(^| )(handling|delivery|platform|packaging|packing|convenience|shipping|surge|small cart|service|processing) (fees?|charges?)$|^([csi]|ut)?gst$|^tax(es)?( other charges)?$/;
+
 const median = (values: number[]) => {
   const sorted = [...values].sort((a, b) => a - b);
   const mid = sorted.length >> 1;
@@ -62,7 +66,7 @@ export function buildPurchases(lines: PurchaseLine[], today: string): Purchase[]
   for (const line of lines) {
     if (line.repeat === 'charge') continue;
     const key = itemKey(line.product || line.description);
-    if (!key) continue;
+    if (!key || CHARGE_NAME.test(key)) continue;
     byItem.set(key, [...(byItem.get(key) ?? []), line]);
   }
 
