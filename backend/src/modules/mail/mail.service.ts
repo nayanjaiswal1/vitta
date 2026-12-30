@@ -14,7 +14,7 @@ export class MailService {
 
   private initializeTransporter() {
     const mailHost = this.configService.get<string>('MAIL_HOST');
-    const mailPort = this.configService.get<number>('MAIL_PORT');
+    const mailPort = Number(this.configService.get('MAIL_PORT')) || 587; // env values are strings
     const mailUser = this.configService.get<string>('MAIL_USER');
     const mailPassword = this.configService.get<string>('MAIL_PASSWORD');
 
