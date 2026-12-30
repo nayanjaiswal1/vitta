@@ -1,12 +1,4 @@
-import { ChevronDown, Check } from 'lucide-react';
-import {
-  Button,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/design-system';
+import { FilterChip, type FilterChipOption as Option } from '@/components/filters/FilterChip';
 import { FILTER_TYPE_OPTIONS } from '@/config/select-options.config';
 import {
   TRANSACTION_DATE_PRESETS,
@@ -16,58 +8,6 @@ import {
 
 /** URL filter params changed by a chip; `null` removes the param. */
 export type FilterPatch = Record<string, string | null>;
-
-interface Option {
-  value: string;
-  label: string;
-}
-
-interface ChipProps {
-  label: string;
-  /** Label of the selected option, or undefined when the chip isn't filtering. */
-  selected?: string;
-  options: Option[];
-  isSelected: (value: string) => boolean;
-  onSelect: (value: string | null) => void;
-  /** Keep the menu open after a pick, for multi-select chips. */
-  keepOpen?: boolean;
-}
-
-function FilterChip({ label, selected, options, isSelected, onSelect, keepOpen }: ChipProps) {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant={selected ? 'secondary' : 'outline'}
-          size="sm"
-          className="h-7 rounded-full px-3 text-xs"
-        >
-          <span className="max-w-[140px] truncate">{selected ?? label}</span>
-          <ChevronDown className="h-3 w-3" aria-hidden="true" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="max-h-72 overflow-y-auto">
-        <DropdownMenuItem onSelect={() => onSelect(null)}>All</DropdownMenuItem>
-        <DropdownMenuSeparator />
-        {options.map((o) => (
-          <DropdownMenuItem
-            key={o.value}
-            onSelect={(e) => {
-              if (keepOpen) e.preventDefault();
-              onSelect(o.value);
-            }}
-          >
-            <Check
-              className={`mr-2 h-3 w-3 ${isSelected(o.value) ? 'opacity-100' : 'opacity-0'}`}
-              aria-hidden="true"
-            />
-            {o.label}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
 
 interface QuickFilterChipsProps {
   filters: Record<string, string | undefined>;

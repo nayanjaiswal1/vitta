@@ -1,28 +1,50 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import {
-  ChevronDown,
-  MapPin,
-  Plus,
-  ShoppingBasket,
-  Trash2,
-  TrendingDown,
-  TrendingUp,
-} from 'lucide-react';
+import { Plus, Search, ShoppingBasket, Trash2, TrendingDown, TrendingUp } from 'lucide-react';
 import type { Purchase } from '@shared/types/purchases';
 import { analyticsApi, type PriceNoteInput } from '@services/api/analytics.api';
 import { queryKeys } from '@/lib/queryKeys';
 import { getMerchantLogo } from '@/lib/brand-logos';
 import { useSetPageTitle } from '@/contexts/PageTitleContext';
 import { useCurrency } from '@/hooks/useCurrency';
-import { PageTitle } from '@/components/ui/PageTitle';
+import { useUrlTab } from '@/hooks/useUrlTab';
+import { useUrlParams } from '@/hooks/useUrlParams';
+import { Tabs } from '@/components/tabs';
+import { FilterChip } from '@/components/filters/FilterChip';
 import { DynamicIcon } from '@/components/ui/DynamicIcon';
 import { BrandLogo } from '@/components/ui/BrandLogo';
-import { Button, Card, Input, Label, Modal, QueryBoundary, cn } from '@/design-system';
+import { Button, Card, EmptyState, Input, Label, Modal, QueryBoundary, cn } from '@/design-system';
 
-type Filter = 'all' | 'due';
-const ALL = '';
+const TABS = ['all', 'due'] as const;
+
+/** URL params of the filter chips. */
+const CHIP_KEYS = ['shop', 'category', 'bought', 'price', 'sort'];
+/** Between several picked values; shop and category names may hold commas. */
+const SEP = '|';
+
+const BOUGHT = [
+  { value: '7', label: 'Last 7 days' },
+  { value: '30', label: 'Last 30 days' },
+  { value: '90', label: 'Last 90 days' },
+];
+const PRICE = [
+  { value: 'up', label: 'Price went up' },
+  { value: 'down', label: 'Price went down' },
+];
+const SORTS: Record<string, { label: string; compare: (a: Purchase, b: Purchase) => number }> = {
+  recent: { label: 'Newest first', compare: (a, b) => b.lastDate.localeCompare(a.lastDate) },
+  often: { label: 'Bought most often', compare: (a, b) => b.timesBought - a.timesBought },
+  high: { label: 'Highest price', compare: (a, b) => b.lastPrice - a.lastPrice },
+  low: { label: 'Lowest price', compare: (a, b) => a.lastPrice - b.lastPrice },
+  name: { label: 'Name A to Z', compare: (a, b) => a.name.localeCompare(b.name) },
+};
+const SORT_OPTIONS = Object.entries(SORTS).map(([value, { label }]) => ({ value, label }));
+
+const uniqueSorted = (values: (string | null)[]) =>
+  [...new Set(values.filter((v): v is string => !!v))].sort((a, b) => a.localeCompare(b));
+
+const daysSince = (iso: string) => (Date.now() - Date.parse(`${iso}T00:00:00`)) / 86_400_000;
 
 const shortDate = (iso: string) =>
   new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
@@ -30,32 +52,63 @@ const shortDate = (iso: string) =>
 const place = (merchant: string | null, location: string | null) =>
   [merchant, location].filter(Boolean).join(' · ');
 
-/** Only when it matters: overdue or due within a week. */
-const dueChip = (item: Purchase) => {
-  if (!item.due || item.due.status === 'later') return null;
-  const n = Math.abs(item.due.daysUntil);
+/** Only when it matters: overdue or due within a week. A nudge, never an error, so it isn't red. */
+const dueText = ({ due }: Purchase) => {
+  if (!due || due.status === 'later') return null;
+  if (due.daysUntil === 0) return 'Due today';
+  const n = Math.abs(due.daysUntil);
   const days = `${n} day${n === 1 ? '' : 's'}`;
-  return {
-    text:
-      item.due.daysUntil < 0
-        ? `Overdue ${days}`
-        : item.due.daysUntil === 0
-          ? 'Due today'
-          : `Due in ${days}`,
-    style:
-      item.due.status === 'overdue'
-        ? 'bg-destructive/10 text-destructive'
-        : 'bg-warning/10 text-warning',
-  };
+  return due.daysUntil < 0 ? `Overdue ${days}` : `Due in ${days}`;
 };
+const isDue = (item: Purchase) => dueText(item) !== null;
+
+/** The item's own icon, else the shop's logo, else a plain bag. */
+function ItemIcon({ item }: { item: Purchase }) {
+  const tile = (
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+      <DynamicIcon
+        name={item.icon ?? 'ShoppingBag'}
+        fallback="ShoppingBag"
+        className="h-4 w-4"
+        aria-hidden="true"
+      />
+    </span>
+  );
+  if (item.icon) return tile;
+  return (
+    <BrandLogo
+      logo={getMerchantLogo(item.history[0].merchant)}
+      className="h-9 w-9 p-1.5"
+      fallback={tile}
+    />
+  );
+}
+
+/** Last price against the average of the earlier ones. */
+function PriceChange({ pct }: { pct: number }) {
+  const rounded = Math.round(Math.abs(pct));
+  if (rounded === 0) return null;
+  const up = pct > 0;
+  const Trend = up ? TrendingUp : TrendingDown;
+  return (
+    <span
+      title="Compared with your earlier average"
+      className={cn('flex items-center gap-1 text-xs', up ? 'text-destructive' : 'text-success')}
+    >
+      <Trend className="h-3 w-3" aria-hidden="true" />
+      <span className="sr-only">{up ? 'Up' : 'Down'}</span>
+      {rounded}%
+    </span>
+  );
+}
 
 /** Everything bought (and prices noted), across shops and places. */
 export default function PurchasesPage() {
   useSetPageTitle('Purchases');
   const { format } = useCurrency();
   const queryClient = useQueryClient();
-  const [filter, setFilter] = useState<Filter>('all');
-  const [category, setCategory] = useState(ALL);
+  const [filter, setFilter] = useUrlTab(TABS);
+  const { getParam, setParam, setParams } = useUrlParams();
   const [search, setSearch] = useState('');
   const [open, setOpen] = useState<string | null>(null);
   const [noting, setNoting] = useState<Partial<PriceNoteInput> | null>(null);
@@ -74,80 +127,152 @@ export default function PurchasesPage() {
     onError: () => toast.error('Could not remove the price'),
   });
 
-  const categories = useMemo(
-    () => [...new Set(all.map((i) => i.category).filter((c): c is string => !!c))].sort(),
+  const categories = useMemo(() => uniqueSorted(all.map((i) => i.category)), [all]);
+  const shops = useMemo(
+    () => uniqueSorted(all.flatMap((i) => i.history.map((h) => h.merchant))),
     [all],
   );
-  const isDue = (i: Purchase) => !!dueChip(i);
+
+  const shop = getParam('shop');
+  const category = getParam('category');
+  const bought = getParam('bought');
+  const price = getParam('price');
+  const sort = getParam('sort');
+
   const items = useMemo(() => {
     const term = search.trim().toLowerCase();
-    return all.filter(
-      (i) =>
+    const inShops = shop.split(SEP).filter(Boolean);
+    const inCategories = category.split(SEP).filter(Boolean);
+    const matching = all.filter((i) => {
+      const change = Math.round(i.priceChangePct);
+      return (
         (filter === 'all' || isDue(i)) &&
-        (category === ALL || i.category === category) &&
+        (!inShops.length || i.history.some((h) => h.merchant && inShops.includes(h.merchant))) &&
+        (!inCategories.length || (i.category !== null && inCategories.includes(i.category))) &&
+        (!Number(bought) || daysSince(i.lastDate) <= Number(bought)) &&
+        (price !== 'up' || change > 0) &&
+        (price !== 'down' || change < 0) &&
         (!term ||
-          [i.name, i.merchant, ...i.history.map((h) => h.location)]
+          [i.name, i.merchant, ...i.history.flatMap((h) => [h.merchant, h.location])]
             .join(' ')
             .toLowerCase()
-            .includes(term)),
-    );
-  }, [all, filter, category, search]);
+            .includes(term))
+      );
+    });
+    return SORTS[sort] ? matching.sort(SORTS[sort].compare) : matching;
+  }, [all, filter, shop, category, bought, price, sort, search]);
   const dueCount = all.filter(isDue).length;
+  const opened = all.find((i) => i.key === open);
+  const dueItems = items.filter(isDue);
+  // A chosen sort order runs over the whole list, so it isn't split into sections.
+  const sections = (
+    SORTS[sort]
+      ? [{ id: 'all', title: SORTS[sort].label, items }]
+      : [
+          { id: 'due', title: 'Time to buy again', items: dueItems },
+          {
+            id: 'rest',
+            title: dueItems.length ? 'Everything else' : 'All items',
+            items: items.filter((i) => !isDue(i)),
+          },
+        ]
+  ).filter((section) => section.items.length > 0);
+
+  const hasChips = CHIP_KEYS.some((key) => getParam(key));
+  const clearFilters = () => {
+    setParams({}, { removeKeys: ['tab', ...CHIP_KEYS] });
+    setSearch('');
+  };
+  const single = (key: string, label: string, options: typeof BOUGHT, resetLabel?: string) => {
+    const value = getParam(key);
+    return (
+      <FilterChip
+        label={label}
+        selected={options.find((o) => o.value === value)?.label}
+        options={options}
+        isSelected={(v) => v === value}
+        onSelect={(v) => setParam(key, v)}
+        resetLabel={resetLabel}
+      />
+    );
+  };
+  const multi = (key: string, label: string, plural: string, names: string[]) => {
+    const picked = getParam(key).split(SEP).filter(Boolean);
+    if (!names.length) return null;
+    return (
+      <FilterChip
+        label={label}
+        selected={picked.length > 1 ? `${picked.length} ${plural}` : picked[0]}
+        options={names.map((name) => ({ value: name, label: name }))}
+        isSelected={(v) => picked.includes(v)}
+        onSelect={(v) =>
+          setParam(
+            key,
+            v && (picked.includes(v) ? picked.filter((x) => x !== v) : [...picked, v]).join(SEP),
+          )
+        }
+        keepOpen
+      />
+    );
+  };
 
   return (
     <div className="space-y-4">
-      <PageTitle
-        title="Purchases"
-        description="What you buy, where, and for how much"
-        actions={
-          <Button size="sm" onClick={() => setNoting({})}>
-            <Plus className="h-4 w-4" /> Note a price
-          </Button>
-        }
-      />
-
       <div className="flex flex-wrap items-center gap-2">
-        {(
-          [
-            ['all', 'All'],
-            ['due', 'Due soon'],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setFilter(id)}
-            className={cn(
-              'rounded-full border px-3 py-1 text-sm',
-              filter === id ? 'border-primary bg-primary/10 text-primary' : 'border-border',
-            )}
-          >
-            {label}
-            {id === 'due' && dueCount > 0 && <span className="ml-1.5 opacity-70">{dueCount}</span>}
-          </button>
-        ))}
-        {categories.length > 0 && (
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            aria-label="Category"
-            className="h-9 rounded-md border border-border bg-background px-2 text-sm"
-          >
-            <option value={ALL}>All categories</option>
-            {categories.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        )}
-        <Input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search items, shops or places"
-          className="w-full sm:ml-auto sm:w-64"
+        <Tabs
+          variant="pills"
+          tabs={[
+            { id: 'all', label: 'All' },
+            { id: 'due', label: 'Buy again', count: dueCount || undefined },
+          ]}
+          activeTab={filter}
+          onTabChange={setFilter}
         />
+        <Button
+          className="ml-auto px-3 sm:px-4 md:order-last md:ml-0"
+          onClick={() => setNoting({})}
+        >
+          <Plus className="h-4 w-4" aria-hidden="true" /> Note a price
+        </Button>
+        <div className="relative w-full sm:w-auto sm:flex-1 md:ml-auto md:max-w-xs">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <Input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label="Search purchases"
+            placeholder="Search items, shops or places…"
+            className="w-full pl-9"
+          />
+        </div>
       </div>
+
+      {all.length > 0 && (
+        <div
+          role="group"
+          aria-label="Filters"
+          className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&>*]:shrink-0"
+        >
+          {multi('shop', 'Shop', 'shops', shops)}
+          {multi('category', 'Category', 'categories', categories)}
+          {single('bought', 'Last bought', BOUGHT, 'Any time')}
+          {single('price', 'Price change', PRICE)}
+          {single('sort', 'Sort', SORT_OPTIONS, 'Due first')}
+          {hasChips && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 rounded-full px-3 text-xs"
+              onClick={clearFilters}
+            >
+              Clear all
+            </Button>
+          )}
+        </div>
+      )}
 
       <QueryBoundary
         isLoading={query.isLoading}
@@ -165,182 +290,97 @@ export default function PurchasesPage() {
         }}
       >
         {items.length === 0 ? (
-          <p className="py-10 text-center text-sm text-muted-foreground">Nothing matches.</p>
+          <EmptyState
+            size="sm"
+            icon={Search}
+            title="No matching purchases"
+            description="Try another search or remove a filter."
+            action={{ label: 'Clear filters', onClick: clearFilters, variant: 'outline' }}
+          />
         ) : (
-          <div className="space-y-2">
-            {items.map((item) => {
-              const expanded = open === item.key;
-              const last = item.history[0];
-              const chip = dueChip(item);
-              const Trend = item.priceChangePct < 0 ? TrendingDown : TrendingUp;
-              return (
-                <Card key={item.key} className="p-0">
-                  <button
-                    type="button"
-                    onClick={() => setOpen(expanded ? null : item.key)}
-                    className="flex w-full items-center gap-3 p-3 text-left sm:p-4"
-                    aria-expanded={expanded}
-                  >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                      <DynamicIcon
-                        name={item.icon ?? 'ShoppingBag'}
-                        fallback="ShoppingBag"
-                        className="h-4 w-4"
-                      />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium text-foreground">
-                        {item.name}
-                        {item.unit && (
-                          <span className="ml-1.5 text-xs font-normal text-muted-foreground">
-                            {item.unit}
-                          </span>
-                        )}
-                      </span>
-                      <span className="flex items-center gap-1.5 truncate text-xs text-muted-foreground">
-                        {last.merchant && (
-                          <BrandLogo
-                            logo={getMerchantLogo(last.merchant)}
-                            className="h-4 w-4 p-px"
-                            fallback={null}
-                          />
-                        )}
-                        <span className="truncate">
-                          {place(last.merchant, last.location) || 'Unknown shop'} ·{' '}
-                          {shortDate(last.date)}
-                          {item.timesBought > 1 && ` · ${item.timesBought}×`}
-                        </span>
-                      </span>
-                    </span>
-                    <span className="text-right">
-                      <span className="block text-sm font-medium">{format(item.lastPrice)}</span>
-                      {item.priceChangePct !== 0 && (
-                        <span
-                          className={cn(
-                            'flex items-center justify-end gap-1 text-xs',
-                            item.priceChangePct > 0 ? 'text-destructive' : 'text-success',
-                          )}
+          <div className="space-y-6">
+            {sections.map((section) => (
+              <section key={section.id} aria-labelledby={`purchases-${section.id}`}>
+                <h2
+                  id={`purchases-${section.id}`}
+                  className="mb-3 text-sm font-semibold text-foreground"
+                >
+                  {section.title}
+                  <span className="ml-2 font-normal text-muted-foreground">
+                    {section.items.length}
+                  </span>
+                </h2>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+                  {section.items.map((item) => {
+                    const last = item.history[0];
+                    const due = dueText(item);
+                    const where = place(last.merchant, last.location) || 'Unknown shop';
+                    const when = `${shortDate(last.date)}${item.timesBought > 1 ? `, ${item.timesBought} times` : ''}`;
+                    return (
+                      <Card
+                        key={item.key}
+                        className="flex flex-col overflow-hidden transition-colors hover:border-border-strong hover:bg-card-hover"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setOpen(item.key)}
+                          className="flex w-full flex-1 cursor-pointer flex-col gap-4 rounded-card p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                          aria-haspopup="dialog"
                         >
-                          <Trend className="h-3 w-3" />
-                          {Math.abs(item.priceChangePct)}%
-                        </span>
-                      )}
-                    </span>
-                    {chip && (
-                      <span
-                        className={cn(
-                          'hidden shrink-0 rounded-full px-2.5 py-1 text-xs font-medium sm:inline',
-                          chip.style,
-                        )}
-                      >
-                        {chip.text}
-                      </span>
-                    )}
-                    <ChevronDown
-                      className={cn(
-                        'h-4 w-4 shrink-0 transition-transform',
-                        expanded && 'rotate-180',
-                      )}
-                    />
-                  </button>
-
-                  {expanded && (
-                    <div className="border-t border-border px-3 py-3 text-sm sm:px-4">
-                      <p className="mb-2 text-xs text-muted-foreground">
-                        {[
-                          chip?.text,
-                          item.category,
-                          `average ${format(item.avgPrice)}`,
-                          item.due &&
-                            `every ~${item.due.everyDays} days, next ${shortDate(item.due.nextDate)}`,
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </p>
-                      <table className="w-full text-left">
-                        <thead className="text-xs text-muted-foreground">
-                          <tr>
-                            <th className="py-1 font-normal">Date</th>
-                            <th className="py-1 font-normal">Where</th>
-                            <th className="py-1 text-right font-normal">Qty</th>
-                            <th className="py-1 text-right font-normal">Each</th>
-                            <th className="w-8" />
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {item.history.map((h, i) => {
-                            const cheapest =
-                              item.cheapest &&
-                              h.unitPrice === item.cheapest.unitPrice &&
-                              h.date === item.cheapest.date;
-                            return (
-                              <tr
-                                key={h.noteId ?? `${h.date}-${i}`}
-                                className={cn(cheapest && 'text-success')}
-                              >
-                                <td className="py-1 whitespace-nowrap">{shortDate(h.date)}</td>
-                                <td className="py-1">
-                                  <span className="flex items-center gap-1">
-                                    {h.location && (
-                                      <MapPin className="h-3 w-3 shrink-0 opacity-60" />
-                                    )}
-                                    <span className="truncate">
-                                      {place(h.merchant, h.location) || '—'}
-                                    </span>
-                                    {h.seen && (
-                                      <span className="rounded bg-muted px-1.5 text-[10px] text-muted-foreground">
-                                        noted
-                                      </span>
-                                    )}
-                                    {cheapest && (
-                                      <span className="text-[10px] font-medium">cheapest</span>
-                                    )}
+                          <span className="flex w-full items-start gap-3">
+                            <ItemIcon item={item} />
+                            <span className="min-w-0 flex-1">
+                              <span className="line-clamp-2 text-sm font-medium text-foreground">
+                                {item.name}
+                                {item.unit && (
+                                  <span className="ml-1.5 text-xs font-normal text-muted-foreground">
+                                    {item.unit}
                                   </span>
-                                </td>
-                                <td className="py-1 text-right">{h.seen ? '' : h.quantity}</td>
-                                <td className="py-1 text-right font-medium">
-                                  {format(h.unitPrice)}
-                                </td>
-                                <td className="py-1 text-right">
-                                  {h.noteId && (
-                                    <button
-                                      type="button"
-                                      aria-label="Remove noted price"
-                                      onClick={() => removeNote.mutate(h.noteId!)}
-                                      className="text-muted-foreground hover:text-destructive"
-                                    >
-                                      <Trash2 className="h-3.5 w-3.5" />
-                                    </button>
-                                  )}
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="mt-2"
-                        onClick={() =>
-                          setNoting({
-                            product: item.name,
-                            unit: item.unit ?? undefined,
-                            category: item.category ?? undefined,
-                            icon: item.icon ?? undefined,
-                          })
-                        }
-                      >
-                        <Plus className="h-3.5 w-3.5" /> Note a price for this
-                      </Button>
-                    </div>
-                  )}
-                </Card>
-              );
-            })}
+                                )}
+                              </span>
+                              <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                                {where}, {when}
+                              </span>
+                            </span>
+                          </span>
+                          <span className="mt-auto flex w-full items-center gap-2">
+                            <span className="text-lg font-semibold tabular-nums text-foreground">
+                              {format(item.lastPrice)}
+                            </span>
+                            <PriceChange pct={item.priceChangePct} />
+                            {due && (
+                              <span className="ml-auto whitespace-nowrap rounded-full bg-warning/10 px-2.5 py-1 text-xs font-medium text-warning">
+                                {due}
+                              </span>
+                            )}
+                          </span>
+                        </button>
+                      </Card>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
           </div>
         )}
       </QueryBoundary>
+
+      {opened && (
+        <PurchaseModal
+          item={opened}
+          onClose={() => setOpen(null)}
+          onRemoveNote={(id) => removeNote.mutate(id)}
+          onNote={() => {
+            setOpen(null);
+            setNoting({
+              product: opened.name,
+              unit: opened.unit ?? undefined,
+              category: opened.category ?? undefined,
+              icon: opened.icon ?? undefined,
+            });
+          }}
+        />
+      )}
 
       {noting && (
         <PriceNoteModal
@@ -355,6 +395,115 @@ export default function PurchasesPage() {
         />
       )}
     </div>
+  );
+}
+
+/** One item's numbers and every price paid or noted for it. */
+function PurchaseModal({
+  item,
+  onClose,
+  onNote,
+  onRemoveNote,
+}: {
+  item: Purchase;
+  onClose: () => void;
+  onNote: () => void;
+  onRemoveNote: (id: string) => void;
+}) {
+  const { format } = useCurrency();
+  const due = dueText(item);
+  const stats = [
+    { label: 'Last price', value: format(item.lastPrice) },
+    { label: 'Average', value: format(item.avgPrice) },
+    ...(item.cheapest ? [{ label: 'Cheapest', value: format(item.cheapest.unitPrice) }] : []),
+    ...(item.due
+      ? [
+          {
+            label: 'You buy it every',
+            value: `${item.due.everyDays} day${item.due.everyDays === 1 ? '' : 's'}`,
+          },
+        ]
+      : []),
+  ];
+
+  return (
+    <Modal
+      isOpen
+      onClose={onClose}
+      title={item.name}
+      description={[item.unit, item.category].filter(Boolean).join(', ') || undefined}
+      size="lg"
+    >
+      <div className="space-y-5">
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+          {stats.map((stat) => (
+            <div key={stat.label}>
+              <dt className="text-xs text-muted-foreground">{stat.label}</dt>
+              <dd className="mt-0.5 text-base font-semibold tabular-nums text-foreground">
+                {stat.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        {due && item.due && (
+          <p className="rounded-lg bg-warning/10 px-3 py-2 text-sm text-warning">
+            {due}. Expected around {shortDate(item.due.nextDate)}.
+          </p>
+        )}
+        <section aria-labelledby="purchase-history">
+          <h3 id="purchase-history" className="mb-1 text-sm font-semibold text-foreground">
+            Price history
+          </h3>
+          <ul className="max-h-80 divide-y divide-border overflow-y-auto overscroll-contain">
+            {item.history.map((h, i) => {
+              const cheapest =
+                item.cheapest &&
+                h.unitPrice === item.cheapest.unitPrice &&
+                h.date === item.cheapest.date;
+              return (
+                <li
+                  key={h.noteId ?? `${h.date}-${i}`}
+                  className="flex min-h-14 items-center gap-3 py-2"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm text-foreground">
+                      {place(h.merchant, h.location) || 'Unknown shop'}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {shortDate(h.date)}
+                      {h.seen ? ', price noted' : h.quantity !== 1 && `, quantity ${h.quantity}`}
+                    </p>
+                  </div>
+                  {cheapest && (
+                    <span className="rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success">
+                      Cheapest
+                    </span>
+                  )}
+                  <span className="text-sm font-semibold tabular-nums text-foreground">
+                    {format(h.unitPrice)}
+                  </span>
+                  {h.noteId && (
+                    <button
+                      type="button"
+                      aria-label={`Remove price noted on ${shortDate(h.date)}`}
+                      onClick={() => onRemoveNote(h.noteId!)}
+                      className="-mr-2 rounded-md p-2.5 text-muted-foreground hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+        <div className="flex justify-end">
+          <Button variant="outline" onClick={onNote}>
+            <Plus className="h-4 w-4" aria-hidden="true" /> Note a price for this
+          </Button>
+        </div>
+      </div>
+    </Modal>
   );
 }
 
