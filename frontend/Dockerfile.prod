@@ -4,7 +4,7 @@
 # The private shared kit is fetched with the BuildKit secret kit_deploy_key
 # (docker build --secret id=kit_deploy_key,src=<key file> -f frontend/Dockerfile.prod .).
 
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
 # this network drops long npm downloads (ECONNRESET): retry hard instead of failing the build
 ENV npm_config_fetch_retries=6 npm_config_fetch_retry_mintimeout=20000 npm_config_fetch_retry_maxtimeout=120000
 
