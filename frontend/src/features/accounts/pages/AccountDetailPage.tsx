@@ -202,7 +202,7 @@ export default function AccountDetailPage() {
       {account && (
         <div className="max-w-7xl mx-auto space-y-6 pb-10 animate-in fade-in duration-500">
           <Helmet>
-            <title>{account.name} – Finance Management System</title>
+            <title>{account.name} – Vitta</title>
           </Helmet>
 
           {/* Account Overview Card */}

@@ -154,7 +154,7 @@ export default function MobileNav({ isOpen, onClose }: MobileNavProps) {
 
         {/* Footer (optional) */}
         <div className="border-t p-4 flex-shrink-0">
-          <p className="text-xs text-muted-foreground text-center">Finance Management System</p>
+          <p className="text-xs text-muted-foreground text-center">Vitta</p>
         </div>
       </div>
     </>

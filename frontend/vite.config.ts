@@ -13,9 +13,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'robots.txt', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Finance Management System',
-        short_name: 'FMS',
-        description: 'AI-powered Finance Management System',
+        name: 'Vitta',
+        short_name: 'Vitta',
+        description: 'AI-powered personal finance',
         theme_color: '#185951',
         background_color: '#ffffff',
         display: 'standalone',

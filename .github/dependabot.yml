@@ -15,13 +15,6 @@ updates:
     rebase-strategy: auto
     groups:
       security: { applies-to: security-updates, patterns: ["*"] }
-  - package-ecosystem: gradle
-    directories: ["/frontend/android/app", "/frontend/android"]
-    schedule: { interval: weekly }
-    open-pull-requests-limit: 0 # no version-update PRs
-    rebase-strategy: auto
-    groups:
-      security: { applies-to: security-updates, patterns: ["*"] }
   - package-ecosystem: npm
     directories: ["/backend", "/frontend", "/", "/packages/flagforge-backend"]
     schedule: { interval: weekly }

@@ -1,5 +1,5 @@
 {
-  "appName": "Finance Management System",
+  "appName": "Vitta",
   "navigation": {
     "dashboard": "Dashboard",
     "transactions": "Transactions",
@@ -162,7 +162,7 @@
     "noItems": "No items to display"
   },
   "footer": {
-    "copyright": "© {{year}} Finance Management System. All rights reserved.",
+    "copyright": "© {{year}} Vitta. All rights reserved.",
     "privacy": "Privacy Policy",
     "terms": "Terms of Service",
     "contact": "Contact Us",
