@@ -83,9 +83,9 @@ export class MailService {
     const mailOptions = {
       from,
       to,
-      subject: 'Password Reset Request - FMS',
+      subject: 'Password Reset Request - Vitta',
       html: this.getPasswordResetTemplate(firstName, resetUrl),
-      text: `Hello ${firstName},\n\nYou requested a password reset. Click the link below to reset your passwordHash:\n\n${resetUrl}\n\nThis link will expire in 1 hour.\n\nIf you didn't request this, please ignore this email.\n\nBest regards,\nFMS Team`,
+      text: `Hello ${firstName},\n\nYou requested a password reset. Click the link below to reset your password:\n\n${resetUrl}\n\nThis link will expire in 1 hour.\n\nIf you didn't request this, please ignore this email.\n\nBest regards,\nFMS Team`,
     };
 
     try {
@@ -112,9 +112,9 @@ export class MailService {
     const mailOptions = {
       from,
       to,
-      subject: 'Welcome to FMS!',
+      subject: 'Welcome to Vitta!',
       html: this.getWelcomeTemplate(firstName),
-      text: `Hello ${firstName},\n\nWelcome to FMS! We're excited to have you on board.\n\nBest regards,\nFMS Team`,
+      text: `Hello ${firstName},\n\nWelcome to Vitta! We're excited to have you on board.\n\nBest regards,\nFMS Team`,
     };
 
     try {
@@ -141,9 +141,9 @@ export class MailService {
     const mailOptions = {
       from,
       to,
-      subject: 'Verify Your Email Address - FMS',
+      subject: 'Verify Your Email Address - Vitta',
       html: this.getEmailVerificationTemplate(firstName, verificationUrl),
-      text: `Hello ${firstName},\n\nThank you for registering with FMS! Please verify your email address by clicking the link below:\n\n${verificationUrl}\n\nThis link will expire in 24 hours.\n\nIf you didn't create an account, please ignore this email.\n\nBest regards,\nFMS Team`,
+      text: `Hello ${firstName},\n\nThank you for registering with Vitta! Please verify your email address by clicking the link below:\n\n${verificationUrl}\n\nThis link will expire in 24 hours.\n\nIf you didn't create an account, please ignore this email.\n\nBest regards,\nFMS Team`,
     };
 
     try {
@@ -195,17 +195,17 @@ export class MailService {
     </div>
     <div class="content">
       <p>Hello ${firstName},</p>
-      <p>Thank you for creating an account with FMS! To get started, please verify your email address by clicking the button below:</p>
+      <p>Thank you for creating an account with Vitta! To get started, please verify your email address by clicking the button below:</p>
       <div style="text-align: center;">
         <a href="${verificationUrl}" class="button">Verify Email Address</a>
       </div>
       <p>Or copy and paste this link into your browser:</p>
       <p style="word-break: break-all; color: #4F46E5;">${verificationUrl}</p>
       <p class="warning">⚠️ This link will expire in 24 hours.</p>
-      <p>If you didn't create an account with FMS, please ignore this email.</p>
+      <p>If you didn't create an account with Vitta, please ignore this email.</p>
     </div>
     <div class="footer">
-      <p>&copy; ${new Date().getFullYear()} FMS. All rights reserved.</p>
+      <p>&copy; ${new Date().getFullYear()} Vitta. All rights reserved.</p>
       <p>This is an automated email. Please do not reply.</p>
     </div>
   </div>
@@ -244,7 +244,7 @@ export class MailService {
     </div>
     <div class="content">
       <p>Hello ${firstName},</p>
-      <p>You requested a password reset for your FMS account. Click the button below to reset your passwordHash:</p>
+      <p>You requested a password reset for your Vitta account. Click the button below to reset your password:</p>
       <div style="text-align: center;">
         <a href="${resetUrl}" class="button">Reset Password</a>
       </div>
@@ -254,7 +254,7 @@ export class MailService {
       <p>If you didn't request this password reset, please ignore this email or contact support if you have concerns.</p>
     </div>
     <div class="footer">
-      <p>&copy; ${new Date().getFullYear()} FMS. All rights reserved.</p>
+      <p>&copy; ${new Date().getFullYear()} Vitta. All rights reserved.</p>
       <p>This is an automated email. Please do not reply.</p>
     </div>
   </div>
@@ -293,12 +293,12 @@ export class MailService {
 <body>
   <div class="container">
     <div class="header">
-      <h1>Welcome to FMS!</h1>
+      <h1>Welcome to Vitta!</h1>
     </div>
     <div class="content">
       <p>Hello ${firstName},</p>
       <p>Welcome to your Financial Management System! We're excited to help you take control of your finances.</p>
-      <p>Here's what you can do with FMS:</p>
+      <p>Here's what you can do with Vitta:</p>
       <ul class="feature-list">
         <li>Track transactions across multiple accounts</li>
         <li>Set and monitor budgets</li>
@@ -311,7 +311,7 @@ export class MailService {
       </div>
     </div>
     <div class="footer">
-      <p>&copy; ${new Date().getFullYear()} FMS. All rights reserved.</p>
+      <p>&copy; ${new Date().getFullYear()} Vitta. All rights reserved.</p>
     </div>
   </div>
 </body>
@@ -371,9 +371,9 @@ export class MailService {
     const mailOptions = {
       from,
       to,
-      subject: `You're invited to join ${invitationDetails.groupName || 'FMS'}`,
+      subject: `You're invited to join ${invitationDetails.groupName || 'Vitta'}`,
       html: this.getInvitationTemplate(inviterName, invitationUrl, invitationDetails),
-      text: `Hello,\n\n${inviterName} has invited you to join ${invitationDetails.groupName || 'FMS'}.\n\nClick the link below to accept:\n\n${invitationUrl}\n\nThis invitation will expire on ${invitationDetails.expiresAt.toLocaleString()}.\n\nBest regards,\nFMS Team`,
+      text: `Hello,\n\n${inviterName} has invited you to join ${invitationDetails.groupName || 'Vitta'}.\n\nClick the link below to accept:\n\n${invitationUrl}\n\nThis invitation will expire on ${invitationDetails.expiresAt.toLocaleString()}.\n\nBest regards,\nFMS Team`,
     };
 
     try {
@@ -460,7 +460,7 @@ export class MailService {
       }
     </div>
     <div class="footer">
-      <p>&copy; ${new Date().getFullYear()} FMS. All rights reserved.</p>
+      <p>&copy; ${new Date().getFullYear()} Vitta. All rights reserved.</p>
       <p>You're receiving this email because you subscribed to scheduled reports.</p>
     </div>
   </div>
@@ -519,7 +519,7 @@ export class MailService {
       <div class="invitation-box">
         <p class="inviter">${inviterName}</p>
         <p>has invited you to join</p>
-        <h2 style="margin: 10px 0; color: #4F46E5;">${invitationDetails.groupName || 'FMS'}</h2>
+        <h2 style="margin: 10px 0; color: #4F46E5;">${invitationDetails.groupName || 'Vitta'}</h2>
       </div>
       <p>Accept this invitation to start collaborating on ${invitationDetails.invitationType}.</p>
       <div style="text-align: center;">
@@ -532,7 +532,7 @@ export class MailService {
       <p class="expires">⏰ This invitation expires on ${invitationDetails.expiresAt.toLocaleString()}</p>
     </div>
     <div class="footer">
-      <p>&copy; ${new Date().getFullYear()} FMS. All rights reserved.</p>
+      <p>&copy; ${new Date().getFullYear()} Vitta. All rights reserved.</p>
       <p>If you weren't expecting this invitation, you can safely ignore this email.</p>
     </div>
   </div>

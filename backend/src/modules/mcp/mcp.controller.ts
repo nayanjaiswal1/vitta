@@ -91,6 +91,6 @@ export class McpController {
   @ApiOperation({ summary: 'Check MCP service health' })
   @ApiResponse({ status: 200, description: 'Service is healthy' })
   healthCheck() {
-    return { status: 'ok', server: 'FMS AI Agent', version: '1.0.0', transport: 'http' };
+    return { status: 'ok', server: 'Vitta', version: '1.0.0', transport: 'http' };
   }
 }

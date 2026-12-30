@@ -1436,7 +1436,7 @@ export class AuthService {
 
     // Generate secret
     const secret = speakeasy.generateSecret({
-      name: `FMS (${user.email})`,
+      name: `Vitta (${user.email})`,
       length: 32,
     });
 

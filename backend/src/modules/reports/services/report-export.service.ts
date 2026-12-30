@@ -147,7 +147,7 @@ export class ReportExportService {
   ): Promise<void> {
     const moneyNumFmt = money.excelNumFmt;
     const workbook = new ExcelJS.Workbook();
-    workbook.creator = 'FMS';
+    workbook.creator = 'Vitta';
     workbook.created = new Date();
 
     // Summary: title, period, then one figure per row.
