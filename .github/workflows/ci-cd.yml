@@ -83,7 +83,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Guard against stray pnpm lockfile (breaks Render's npm build)
+      - name: Guard against stray pnpm lockfile (the image builds use npm)
         run: test ! -e frontend/pnpm-lock.yaml
 
       # Private shared kit (@nayanjaiswal1/kit): read-only deploy key for npm's git dependency.

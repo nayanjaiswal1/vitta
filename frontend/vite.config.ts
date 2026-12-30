@@ -128,7 +128,7 @@ export default defineConfig({
     proxy: {
       '/api': {
         // ponytail: VITE_PROXY_TARGET lets a dev point locally at the deployed backend
-        // (e.g. Render) without touching its CORS allowlist. Proxying server-side
+        // (e.g. the prod host) without touching its CORS allowlist. Proxying server-side
         // sidesteps browser CORS entirely, but the target's auth cookies are still set
         // as Secure + SameSite=None (required for its own cross-site prod setup), which
         // browsers silently drop on a plain http://localhost response — so strip that

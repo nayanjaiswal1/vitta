@@ -250,7 +250,7 @@ Token-first, theme-agnostic design system in `frontend/src/design-system/` (sema
 **Jenkins setup (done once, on the ideapad)**
 
 - Secret-text credentials: `fms-neon-url`, `fms-encryption-key`, `fms-gemini-key` (optional `fms-openai-key`). DB/Redis/JWT secrets are generated on first install and kept (`helm.sh/resource-policy: keep` + `lookup`).
-- `fms-encryption-key` must be **Render's** `ENCRYPTION_KEY`, not `backend/.env` or the old `k8s/secrets.env` (neither decrypts Neon's data). A wrong key doesn't error: `encryptedTransformer` returns null, silently dropping OAuth tokens, statement passwords and 2FA secrets. Check a candidate key by decrypting a real Neon ciphertext (sha256(key), AES-256-GCM, AAD `fms-encrypted-column`) before deploying.
+- `fms-encryption-key` must be the **old Render deployment's** `ENCRYPTION_KEY`, not `backend/.env` or the old `k8s/secrets.env` (neither decrypts Neon's data). A wrong key doesn't error: `encryptedTransformer` returns null, silently dropping OAuth tokens, statement passwords and 2FA secrets. Check a candidate key by decrypting a real Neon ciphertext (sha256(key), AES-256-GCM, AAD `fms-encrypted-column`) before deploying.
 - Repo is private: job `fms` clones over SSH with read-only deploy key `fms-deploy-key` (GitHub repo deploy key `jenkins-ideapad`); github.com is in `/var/lib/jenkins/.ssh/known_hosts`.
 - The Jenkinsfile pins `agent { label 'built-in' }`: the controller is the k3s box (docker group, `sudo -n k3s`); the `laptop` agent has neither.
 

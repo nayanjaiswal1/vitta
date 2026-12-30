@@ -3,8 +3,8 @@
 # Dump the production database and load it into the local docker postgres,
 # then (re)start the local stack. Run by /fms-up on every start.
 #
-# Prod URL: $PROD_DATABASE_URL, else the secrets file below (Render → fms db →
-# "External Database URL").
+# Prod URL: $PROD_DATABASE_URL, else the secrets file below (prod runs on the k3s box;
+# the connection string of its Postgres).
 #
 # Usage:
 #   ./scripts/sync-prod-db.sh             # fresh dump from prod, load, start stack

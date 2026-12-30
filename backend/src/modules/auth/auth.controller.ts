@@ -48,7 +48,7 @@ export class AuthController {
     const isProduction = process.env.NODE_ENV === 'production';
 
     // Frontend and backend are deployed as separate cross-site origins (e.g. two
-    // Render services), so the cookie must be SameSite=None to be sent on API
+    // separate services), so the cookie must be SameSite=None to be sent on API
     // requests at all. None requires Secure, which is only valid over HTTPS.
     const sameSite: 'none' | 'lax' = isProduction ? 'none' : 'lax';
 
