@@ -23,7 +23,7 @@ updates:
     groups:
       security: { applies-to: security-updates, patterns: ["*"] }
   - package-ecosystem: npm
-    directories: ["/backend", "/frontend", "/mobile", "/", "/packages/flagforge-backend"]
+    directories: ["/backend", "/frontend", "/", "/packages/flagforge-backend"]
     schedule: { interval: weekly }
     open-pull-requests-limit: 0 # no version-update PRs
     rebase-strategy: auto

@@ -215,14 +215,12 @@ export class AuthController {
   ) {
     const userAgent = req.headers['user-agent'] || 'Unknown';
     const ipAddress = req.ip || req.connection.remoteAddress || 'Unknown';
-    const acceptTokens = req.headers['x-return-tokens'] === 'true';
 
     this.logger.log('Google OAuth request received', {
       hasCode: !!googleOAuthDto.code,
       codeLength: googleOAuthDto.code?.length,
       userAgent,
       ipAddress,
-      acceptTokens,
     });
 
     const result = await this.authService.googleOAuth(
@@ -233,17 +231,9 @@ export class AuthController {
       googleOAuthDto.redirectUri,
     );
 
-    if (!acceptTokens) {
-      this.setAuthCookies(res, result.accessToken, result.refreshToken);
-      return {
-        user: result.user,
-      };
-    }
-
+    this.setAuthCookies(res, result.accessToken, result.refreshToken);
     return {
       user: result.user,
-      accessToken: result.accessToken,
-      refreshToken: result.refreshToken,
     };
   }
 

@@ -181,7 +181,6 @@ Full documentation at: `http://localhost:3000/api/docs`
 ai-based-fms/
 ├── backend/          # NestJS backend API
 ├── frontend/         # React frontend application
-├── mobile/           # Mobile app (Capacitor)
 ├── shared/           # Shared TypeScript types
 ├── packages/         # Additional packages (flagforge-backend)
 ├── scripts/          # Utility scripts
