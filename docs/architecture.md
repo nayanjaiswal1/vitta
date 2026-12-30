@@ -251,6 +251,7 @@ Token-first, theme-agnostic design system in `frontend/src/design-system/` (sema
 
 - `secrets.neonUrl`, `secrets.encryptionKey` and `secrets.geminiApiKey` live in the Helm release values and are reused by every deploy. DB/Redis/JWT secrets are generated on first install and kept (`helm.sh/resource-policy: keep` + `lookup`).
 - `secrets.encryptionKey` must be the **old Render deployment's** `ENCRYPTION_KEY`, not `backend/.env` or the old `k8s/secrets.env` (neither decrypts Neon's data). A wrong key doesn't error: `encryptedTransformer` returns null, silently dropping OAuth tokens, statement passwords and 2FA secrets. Check a candidate key by decrypting a real Neon ciphertext (sha256(key), AES-256-GCM, AAD `fms-encrypted-column`) before deploying.
+- Email (password reset, verification) is off until `./scripts/set-mail.sh you@gmail.com` stores an SMTP login in the `fms-mail` secret, which Helm does not manage. Re-run it to change the account.
 - The frontend image needs the read-only kit deploy key; the script pipes it to the box for the build and deletes it.
 
 **Gotchas that caused failed builds**

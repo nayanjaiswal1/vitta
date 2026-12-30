@@ -59,6 +59,7 @@ spec:
           envFrom:
             - configMapRef: { name: fms-config }
             - secretRef: { name: fms-secrets }
+            - secretRef: { name: fms-mail, optional: true } # set by scripts/set-mail.sh; without it email is off
           startupProbe:
             httpGet: { path: /api/health/live, port: 3000 }
             periodSeconds: 5
