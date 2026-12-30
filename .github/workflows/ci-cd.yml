@@ -86,10 +86,8 @@ jobs:
       - name: Guard against stray pnpm lockfile (the image builds use npm)
         run: test ! -e frontend/pnpm-lock.yaml
 
-      # Private shared kit (@nayanjaiswal1/kit): read-only deploy key for npm's git dependency.
-      - uses: nayanjaiswal1/kit/.github/actions/access@c783446abed46ca4e18f78ea793b9e448a15ba85 # main
-        with:
-          deploy-key: ${{ secrets.KIT_DEPLOY_KEY }}
+      # The lockfile names the public kit repo over ssh; fetch it over https, so no key is needed.
+      - run: git config --global url."https://github.com/".insteadOf "ssh://git@github.com/"
 
       - name: Setup Node.js
         uses: actions/setup-node@v4

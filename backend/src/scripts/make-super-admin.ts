@@ -6,7 +6,11 @@ dotenv.config({ path: resolve(__dirname, '../../.env') });
 import { DataSource } from 'typeorm';
 import { dataSourceOptions } from '../config/database.config';
 
-const EMAIL = '219388445+nayanjaiswal1@users.noreply.github.com';
+const EMAIL = process.argv[2];
+if (!EMAIL) {
+  console.error('Usage: ts-node src/scripts/make-super-admin.ts <email>');
+  process.exit(1);
+}
 
 async function makeSuperAdmin() {
   console.log('\n🔐 Making Super Admin...\n');

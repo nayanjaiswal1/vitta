@@ -27,7 +27,7 @@ Vitta helps individuals and groups manage their financial lives through:
 ```bash
 # Clone the repository
 git clone <repository-url>
-cd ai-based-fms
+cd vitta
 
 # Start Docker services
 docker-compose up -d

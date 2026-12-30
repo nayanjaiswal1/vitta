@@ -5,10 +5,14 @@ import { User, Subscription, SubscriptionTier, SubscriptionStatus } from '../dat
 
 /**
  * Script to grant premium subscription to a specific user
- * Usage: ts-node src/scripts/grant-all-plans.ts 219388445+nayanjaiswal1@users.noreply.github.com
+ * Usage: ts-node src/scripts/grant-all-plans.ts <email>
  */
 async function grantPremiumSubscription() {
-  const email = process.argv[2] || '219388445+nayanjaiswal1@users.noreply.github.com';
+  const email = process.argv[2];
+  if (!email) {
+    console.error('Usage: ts-node src/scripts/grant-all-plans.ts <email>');
+    process.exit(1);
+  }
 
   console.log(`\n🚀 Granting premium subscription to ${email}...\n`);
 
