@@ -5,7 +5,6 @@ import { accountLabel, isInflow, netAmount, transactionKind } from '../utils/tra
 import { VirtualCardList } from '@/components/virtual';
 import { useCurrency } from '@/hooks/useCurrency';
 import { TransactionIcon } from './TransactionIcon';
-import { EmptyState } from '@/design-system';
 import { cn } from '@/lib/utils';
 import type { Transaction } from '@/types/entities';
 
@@ -18,8 +17,6 @@ interface TransactionCardsProps {
   /** Long-press a row to start selecting; while anything is selected, a tap toggles. */
   selectedIds: string[];
   onToggleSelect: (id: string) => void;
-  onAddFirst?: () => void;
-  fullPageEmptyState?: boolean;
 }
 
 const dayKey = (t: Transaction) => format(new Date(t.date), 'yyyy-MM-dd');
@@ -45,8 +42,6 @@ export default function TransactionCards({
   onRowClick,
   selectedIds,
   onToggleSelect,
-  onAddFirst,
-  fullPageEmptyState,
 }: TransactionCardsProps) {
   const { formatLocale } = useCurrency();
   // ponytail: plain timer long-press; the click that follows a long-press is swallowed.
@@ -54,20 +49,6 @@ export default function TransactionCards({
   const longPressed = useRef(false);
   const selecting = selectedIds.length > 0;
   const cancelPress = () => clearTimeout(pressTimer.current);
-
-  if (transactions.length === 0) {
-    return (
-      <EmptyState
-        size="sm"
-        title="No transactions found"
-        description="Add your first transaction to get started."
-        action={
-          onAddFirst ? { label: 'Add Your First Transaction', onClick: onAddFirst } : undefined
-        }
-        fullPage={fullPageEmptyState}
-      />
-    );
-  }
 
   const renderRow = (transaction: Transaction, index: number) => {
     const kind = transactionKind(transaction);

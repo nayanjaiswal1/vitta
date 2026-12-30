@@ -6,6 +6,7 @@ import {
   IsDate,
   IsOptional,
   Max,
+  MaxDate,
   Min,
   NotEquals,
   MaxLength,
@@ -27,6 +28,10 @@ import { ITEM_ICON_VOCABULARY } from '../../ai/dto/ai.dto';
 import { REPEAT_KINDS, type RepeatKind } from '../line-items';
 
 export { TransactionType };
+
+// One day of slack: "today" for a user east of the server can already be tomorrow in UTC.
+const latestTransactionDate = () => new Date(Date.now() + 24 * 60 * 60 * 1000);
+const FUTURE_DATE = { message: 'Date cannot be in the future' };
 
 export enum TransactionStatus {
   DRAFT = 'draft',
@@ -123,6 +128,7 @@ export class CreateTransactionDto {
 
   @ApiProperty({ description: 'Transaction date' })
   @IsDate({ message: 'Date must be a valid date' })
+  @MaxDate(latestTransactionDate, FUTURE_DATE)
   @Type(() => Date)
   date: Date;
 
@@ -323,6 +329,8 @@ export class UpdateTransactionDto {
 
   @ApiPropertyOptional({ description: 'Transaction date' })
   @IsOptional()
+  @IsDate({ message: 'Date must be a valid date' })
+  @MaxDate(latestTransactionDate, FUTURE_DATE)
   @Type(() => Date)
   date?: Date;
 

@@ -15,6 +15,7 @@ import {
 } from '@database/entities';
 import { DateRangeQueryDto, DateRangePreset, CreatePriceNoteDto } from './dto/analytics.dto';
 import { balanceEffects } from '../transactions/balance-effects';
+import { monthOf, monthWindow } from './month-window';
 import { addCategorySpend, type CategorySpend } from './category-spend';
 import { buildSalaryFlow, defaultSalaryMonth } from './salary-flow';
 import { buildPurchases, type PurchaseLine } from './purchases';
@@ -505,9 +506,8 @@ export class AnalyticsService {
    * Get monthly trends for the past N months
    */
   async getMonthlyTrends(userId: string, months: number = 12) {
-    const endDate = new Date();
-    const startDate = new Date();
-    startDate.setMonth(startDate.getMonth() - months);
+    const window = monthWindow(months);
+    const { startDate, endDate } = window;
 
     const transactions = await findCounted(this.transactionRepository, {
       where: {
@@ -518,17 +518,12 @@ export class AnalyticsService {
     });
 
     // LedgerGroup by month
-    const monthlyData = new Map<string, { income: number; expenses: number }>();
+    // Every month in the window, so months without transactions still show as 0.
+    const monthlyData = new Map(window.keys.map((key) => [key, { income: 0, expenses: 0 }]));
 
     for (const transaction of transactions) {
-      const date = new Date(transaction.date);
-      const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-
-      if (!monthlyData.has(monthKey)) {
-        monthlyData.set(monthKey, { income: 0, expenses: 0 });
-      }
-
-      const month = monthlyData.get(monthKey);
+      const month = monthlyData.get(monthOf(transaction.date));
+      if (!month) continue;
       if (transaction.type === TransactionType.INCOME) {
         month.income += Number(transaction.amount);
       } else if (transaction.type === TransactionType.EXPENSE) {
@@ -551,8 +546,8 @@ export class AnalyticsService {
 
     return {
       period: {
-        months,
-        startDate: startDate.toISOString().split('T')[0],
+        months: window.months,
+        startDate: `${window.keys[0]}-01`,
         endDate: endDate.toISOString().split('T')[0],
       },
       trends,
@@ -563,9 +558,8 @@ export class AnalyticsService {
    * Get spending trends by category over time
    */
   async getCategoryTrends(userId: string, categoryId: string, months: number = 6) {
-    const endDate = new Date();
-    const startDate = new Date();
-    startDate.setMonth(startDate.getMonth() - months);
+    const window = monthWindow(months);
+    const { startDate, endDate } = window;
 
     // Filtered in-memory (not via a `categoryId` WHERE) so a transaction whose own categoryId
     // differs but that has a matching line item still counts — for its matching portion only.
@@ -579,20 +573,14 @@ export class AnalyticsService {
       order: { date: 'ASC' },
     });
 
-    const monthlyData = new Map<string, { amount: number; count: number }>();
+    const monthlyData = new Map(window.keys.map((key) => [key, { amount: 0, count: 0 }]));
 
     for (const transaction of transactions) {
       const amount = this.categoryAmountForTransaction(transaction, categoryId);
       if (amount <= 0) continue;
 
-      const date = new Date(transaction.date);
-      const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-
-      if (!monthlyData.has(monthKey)) {
-        monthlyData.set(monthKey, { amount: 0, count: 0 });
-      }
-
-      const month = monthlyData.get(monthKey)!;
+      const month = monthlyData.get(monthOf(transaction.date));
+      if (!month) continue;
       month.amount += amount;
       month.count += 1;
     }
@@ -609,8 +597,8 @@ export class AnalyticsService {
     return {
       categoryId,
       period: {
-        months,
-        startDate: startDate.toISOString().split('T')[0],
+        months: window.months,
+        startDate: `${window.keys[0]}-01`,
         endDate: endDate.toISOString().split('T')[0],
       },
       trends,
@@ -621,9 +609,8 @@ export class AnalyticsService {
    * Get account balance trends
    */
   async getAccountTrends(userId: string, accountId: string, months: number = 12) {
-    const endDate = new Date();
-    const startDate = new Date();
-    startDate.setMonth(startDate.getMonth() - months);
+    const window = monthWindow(months);
+    const { startDate, endDate } = window;
 
     // Incoming transfers (this account as the destination) move its balance too.
     const transactions = await findCounted(this.transactionRepository, {
@@ -655,8 +642,7 @@ export class AnalyticsService {
     );
 
     for (const transaction of sortedTransactions) {
-      const date = new Date(transaction.date);
-      const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+      const monthKey = monthOf(transaction.date);
 
       // Reverse the transaction effect to get historical balance
       runningBalance -= deltaFor(transaction);
@@ -671,11 +657,7 @@ export class AnalyticsService {
     for (const [month] of Array.from(monthlyBalances.entries()).sort((a, b) =>
       a[0].localeCompare(b[0]),
     )) {
-      const monthTransactions = transactions.filter((t) => {
-        const tDate = new Date(t.date);
-        const tMonth = `${tDate.getFullYear()}-${String(tDate.getMonth() + 1).padStart(2, '0')}`;
-        return tMonth === month;
-      });
+      const monthTransactions = transactions.filter((t) => monthOf(t.date) === month);
 
       for (const t of monthTransactions) {
         balance += deltaFor(t);
@@ -692,8 +674,8 @@ export class AnalyticsService {
       accountName: account.name,
       currentBalance: Math.round(account.balance * 100) / 100,
       period: {
-        months,
-        startDate: startDate.toISOString().split('T')[0],
+        months: window.months,
+        startDate: `${window.keys[0]}-01`,
         endDate: endDate.toISOString().split('T')[0],
       },
       trends,
@@ -795,9 +777,8 @@ export class AnalyticsService {
    * Get net worth over time (assets - liabilities)
    */
   async getNetWorth(userId: string, months: number = 12) {
-    const endDate = new Date();
-    const startDate = new Date();
-    startDate.setMonth(startDate.getMonth() - months);
+    const window = monthWindow(months);
+    const { startDate, endDate } = window;
 
     // 1. Fetch all current state data
     // Investment accounts already hold their balance, so lots are not added on top (double count).
@@ -859,10 +840,6 @@ export class AnalyticsService {
 
     const trends = [];
 
-    // Helper to get month key
-    const getMonthKey = (date: Date) =>
-      `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-
     // Initialize running values with current state
     let runningAssets = currentAssets;
     let runningLiabilities = currentLiabilities;
@@ -872,21 +849,13 @@ export class AnalyticsService {
     // LedgerGroup transactions by month
     const transactionsByMonth = new Map<string, Transaction[]>();
     for (const t of transactions) {
-      const key = getMonthKey(new Date(t.date));
+      const key = monthOf(t.date);
       if (!transactionsByMonth.has(key)) transactionsByMonth.set(key, []);
       transactionsByMonth.get(key)?.push(t);
     }
 
-    // Generate list of months to return (newest to oldest)
-    const monthsList = [];
-    for (let i = 0; i < months; i++) {
-      const d = new Date();
-      d.setMonth(d.getMonth() - i);
-      monthsList.push(getMonthKey(d));
-    }
-
     // Iterate months from newest to oldest
-    for (const monthKey of monthsList) {
+    for (const monthKey of [...window.keys].reverse()) {
       // 1. Record the state at the END of this month
       trends.push({
         month: monthKey,

@@ -174,6 +174,8 @@ export function SplitTransactionModal({
 
   const canSubmit =
     !!transaction &&
+    Number.isFinite(amount) &&
+    amount !== 0 &&
     participants.length >= 2 &&
     (mode === 'existing' ? !!selectedGroupId : true) &&
     (isSettlement

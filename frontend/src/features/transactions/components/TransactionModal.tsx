@@ -283,6 +283,7 @@ function TransactionQuickFields({
             {...register('amount', { valueAsNumber: true })}
             type="number"
             step="0.01"
+            min="0.01"
             placeholder="0.00"
             className="w-full border-0 border-b border-border bg-transparent pb-2 pl-6 text-2xl placeholder:text-muted-foreground focus:outline-none focus:border-primary [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           />
@@ -383,7 +384,10 @@ export default function TransactionModal({
     }
     setPaidBy({ mode: 'me' });
     setAmountValue(Math.abs(Number(transaction?.amount)) || 0);
-    if (isOpen && !transaction && prefill) setFormValues(prefill);
+    setDescriptionInput('');
+    setShowSuggestions(false);
+    // Reset on every open and close, so a cancelled form never reopens pre-filled.
+    setFormValues(isOpen && !transaction && prefill ? prefill : {});
     // eslint-disable-next-line react-hooks/exhaustive-deps -- prefill is read once per open
   }, [transaction, isOpen]);
 
@@ -474,7 +478,8 @@ export default function TransactionModal({
   // Track description changes for suggestions
   const handleDescriptionChange = (value: string) => {
     setDescriptionInput(value);
-    setShowSuggestions(value.length >= 2 && !transaction); // Only show for new transactions
+    // Only for new transactions, and not for the text a suggestion or prefill just filled in.
+    setShowSuggestions(value.length >= 2 && !transaction && value !== formValues.description);
   };
 
   // Validate line items
@@ -484,8 +489,13 @@ export default function TransactionModal({
       return false;
     }
 
-    if (isMultiItem && lineItems.some((item) => !item.categoryId || !item.amount)) {
-      toast.error('All items must have a category and amount');
+    if (isMultiItem && lineItems.some((item) => !item.categoryId)) {
+      toast.error('Choose a category for every item');
+      return false;
+    }
+
+    if (isMultiItem && lineItems.some((item) => !(item.amount > 0))) {
+      toast.error('Enter an amount greater than 0 for every item');
       return false;
     }
 

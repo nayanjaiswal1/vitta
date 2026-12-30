@@ -98,6 +98,7 @@ export function MultiItemTransactionForm({
                 <Input
                   type="number"
                   step="0.01"
+                  min="0.01"
                   placeholder="0.00"
                   value={item.amount || ''}
                   onChange={(e) =>

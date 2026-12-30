@@ -1,4 +1,4 @@
-import { useForm, FieldValues, FormProvider } from 'react-hook-form';
+import { useForm, FieldValues, FormProvider, Path, PathValue } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { FormConfig } from '@/types/form.types';
@@ -10,6 +10,8 @@ import { cn } from '../../lib/utils';
 
 interface ConfigurableFormProps<TFieldValues extends FieldValues> {
   config: FormConfig<TFieldValues>;
+  /** Values written over the current ones whenever this object changes (prefill, suggestion). */
+  initialValues?: Partial<TFieldValues>;
   onSubmit: (data: TFieldValues) => Promise<void> | void;
   isLoading?: boolean;
   submitLabel?: string;
@@ -55,6 +57,7 @@ interface ConfigurableFormProps<TFieldValues extends FieldValues> {
 
 export function ConfigurableForm<TFieldValues extends FieldValues>({
   config,
+  initialValues,
   onSubmit,
   isLoading = false,
   submitLabel = 'Submit',
@@ -80,6 +83,7 @@ export function ConfigurableForm<TFieldValues extends FieldValues>({
   const {
     handleSubmit,
     formState: { isDirty },
+    setValue,
     watch,
   } = form;
 
@@ -108,6 +112,12 @@ export function ConfigurableForm<TFieldValues extends FieldValues>({
     });
     return () => subscription.unsubscribe();
   }, [watch, onFieldChange]);
+
+  useEffect(() => {
+    for (const [name, value] of Object.entries(initialValues ?? {})) {
+      setValue(name as Path<TFieldValues>, value as PathValue<TFieldValues, Path<TFieldValues>>);
+    }
+  }, [initialValues, setValue]);
 
   const onFormSubmit = handleSubmit(async (data: any) => {
     try {

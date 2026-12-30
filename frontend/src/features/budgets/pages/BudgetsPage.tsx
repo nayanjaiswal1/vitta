@@ -19,6 +19,10 @@ import { Button, QueryBoundary } from '@/design-system';
 import { hasNoDataYet } from '@/lib/utils';
 import { MONTH_NAMES, monthIndexToSlug } from '../config/budgets.config';
 
+// Same range the database accepts for a usage period.
+const MIN_YEAR = 2000;
+const MAX_YEAR = 2200;
+
 export default function BudgetsPage() {
   useSetPageTitle('Budgets');
   const { symbol } = useCurrency();
@@ -53,8 +57,8 @@ export default function BudgetsPage() {
     navigate(`/budgets/${selectedYear}/${monthIndexToSlug(month)}`);
   };
 
-  const nextYear = () => setSelectedYear((prev) => prev + 1);
-  const prevYear = () => setSelectedYear((prev) => prev - 1);
+  const nextYear = () => setSelectedYear((prev) => Math.min(prev + 1, MAX_YEAR));
+  const prevYear = () => setSelectedYear((prev) => Math.max(prev - 1, MIN_YEAR));
 
   const months = MONTH_NAMES.map((name) => name.charAt(0).toUpperCase() + name.slice(1));
 
@@ -71,6 +75,8 @@ export default function BudgetsPage() {
               variant="ghost"
               size="icon"
               onClick={prevYear}
+              disabled={selectedYear <= MIN_YEAR}
+              aria-label="Previous year"
               className="rounded-l-lg rounded-r-none h-9 w-9"
             >
               <ChevronLeft className="w-4 h-4 text-muted-foreground" />
@@ -82,6 +88,8 @@ export default function BudgetsPage() {
               variant="ghost"
               size="icon"
               onClick={nextYear}
+              disabled={selectedYear >= MAX_YEAR}
+              aria-label="Next year"
               className="rounded-r-lg rounded-l-none h-9 w-9"
             >
               <ChevronRight className="w-4 h-4 text-muted-foreground" />

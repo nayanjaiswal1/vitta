@@ -31,6 +31,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
   Button,
+  EmptyState,
 } from '@/design-system';
 import TransactionModal from '../components/TransactionModal';
 import type { TransactionFormData } from '@/types/transaction.types';
@@ -482,11 +483,9 @@ export default function TransactionsPage() {
       } satisfies AiSyncState,
     });
 
-  const hasNoTransactions = hasNoDataYet(
-    isLoading,
-    Boolean(searchTerm) || activeFiltersCount > 0 || hideBelow > 0,
-    transactionData.length,
-  );
+  const canClearFilters = Boolean(searchTerm) || activeFiltersCount > 0;
+  const isFiltered = canClearFilters || hideBelow > 0;
+  const hasNoTransactions = hasNoDataYet(isLoading, isFiltered, transactionData.length);
   const unverifiedCount = transactionData.filter((t) => t.reviewRequired).length;
 
   // The one budget (if any) covering the filtered category *right now* — a budget list can
@@ -774,7 +773,42 @@ export default function TransactionsPage() {
       )}
 
       {/* Transactions - Switch between Inline Table (desktop) and Cards (mobile) */}
-      {isMobile ? (
+      {!isLoading && transactionData.length === 0 && !isTableEditing ? (
+        isFiltered ? (
+          <EmptyState
+            size="sm"
+            title="No matching transactions"
+            description={
+              canClearFilters
+                ? 'Nothing matches your search or filters.'
+                : 'Small amounts are hidden. Change that in Filters.'
+            }
+            action={
+              canClearFilters
+                ? {
+                    label: 'Clear search and filters',
+                    onClick: () => removeParams([...FILTER_KEYS, 'search']),
+                    variant: 'outline',
+                  }
+                : { label: 'Open filters', onClick: handleOpenFilterModal, variant: 'outline' }
+            }
+          />
+        ) : (
+          <EmptyState
+            size="sm"
+            title="No transactions yet"
+            description="Add your first transaction to get started."
+            action={{
+              label: 'Add Your First Transaction',
+              onClick: () =>
+                navigate(`/transactions/new${filterSearch}`, {
+                  state: singleAccountId ? { defaultAccountId: singleAccountId } : undefined,
+                }),
+            }}
+            fullPage={isMobile}
+          />
+        )
+      ) : isMobile ? (
         <TransactionCards
           transactions={transactions || []}
           getCategoryName={getCategoryName}
@@ -782,12 +816,6 @@ export default function TransactionsPage() {
           onRowClick={handleRowClick}
           selectedIds={selectedIds}
           onToggleSelect={handleSelectOne}
-          onAddFirst={() =>
-            navigate(`/transactions/new${filterSearch}`, {
-              state: singleAccountId ? { defaultAccountId: singleAccountId } : undefined,
-            })
-          }
-          fullPageEmptyState={hasNoTransactions}
         />
       ) : (
         <TransactionTable

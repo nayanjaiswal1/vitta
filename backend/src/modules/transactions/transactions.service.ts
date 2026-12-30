@@ -415,6 +415,11 @@ export class TransactionsService {
       .where('transaction.userId = :userId', { userId })
       .andWhere('transaction.deletedAt IS NULL');
 
+    for (const key of ['startDate', 'endDate'] as const) {
+      if (filters?.[key] && isNaN(Date.parse(filters[key]))) {
+        throw new BadRequestException(`${key} must be a valid date`);
+      }
+    }
     if (filters?.startDate) {
       queryBuilder.andWhere('transaction.date >= :startDate', {
         startDate: new Date(filters.startDate),

@@ -289,6 +289,12 @@ export function parseAiBulkResponse(text: string, transactions: AiBulkSource[]):
     }
   }
 
+  // Number('') and Number(null) are 0, which would read as "my share is nothing".
+  const toShare = (value: unknown) => {
+    const share = value === null || String(value ?? '').trim() === '' ? NaN : Number(value);
+    return Number.isFinite(share) ? share : undefined;
+  };
+
   const splits: AiSplit[] = [];
   for (const entry of Array.isArray(parsed.split) ? parsed.split : []) {
     const source = byRef(entry?.ref);
@@ -296,13 +302,11 @@ export function parseAiBulkResponse(text: string, transactions: AiBulkSource[]):
       .map((name: unknown) => String(name ?? '').trim())
       .filter(Boolean);
     if (!source || people.length === 0) continue;
-    const myShare =
-      entry.myShare === undefined || entry.myShare === null ? NaN : Number(entry.myShare);
     splits.push({
       source,
       with: people,
       group: entry.group ? String(entry.group).trim() : undefined,
-      myShare: Number.isFinite(myShare) ? myShare : undefined,
+      myShare: toShare(entry.myShare),
     });
   }
 
@@ -310,7 +314,6 @@ export function parseAiBulkResponse(text: string, transactions: AiBulkSource[]):
   for (const entry of Array.isArray(parsed.theyPaid) ? parsed.theyPaid : []) {
     const paidBy = String(entry?.paidBy ?? '').trim();
     const amount = Number(entry?.amount);
-    const myShare = Number(entry?.myShare);
     if (!paidBy || !(amount > 0) || !entry?.date) continue;
     theyPaid.push({
       paidBy,
@@ -318,7 +321,7 @@ export function parseAiBulkResponse(text: string, transactions: AiBulkSource[]):
       name: String(entry.name ?? '').trim() || 'Paid for me',
       amount,
       date: String(entry.date).slice(0, 10),
-      myShare: Number.isFinite(myShare) ? myShare : undefined,
+      myShare: toShare(entry.myShare),
     });
   }
 
