@@ -14,7 +14,7 @@ concurrency:
 jobs:
   test-backend:
     name: Test Backend
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
 
     services:
       postgres:
@@ -24,7 +24,7 @@ jobs:
           POSTGRES_USER: test_user
           POSTGRES_PASSWORD: test_password
         ports:
-          - 5432:5432
+          - 5433:5432
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
@@ -34,7 +34,7 @@ jobs:
       redis:
         image: redis:7-alpine
         ports:
-          - 6379:6379
+          - 6380:6379
         options: >-
           --health-cmd "redis-cli ping"
           --health-interval 10s
@@ -65,12 +65,12 @@ jobs:
         run: ENCRYPTION_KEY=$(openssl rand -hex 16) npm run test
         env:
           DATABASE_HOST: localhost
-          DATABASE_PORT: 5432
+          DATABASE_PORT: 5433
           DATABASE_NAME: fms_test
           DATABASE_USER: test_user
           DATABASE_PASSWORD: test_password
           REDIS_HOST: localhost
-          REDIS_PORT: 6379
+          REDIS_PORT: 6380
 
       - name: Build
         working-directory: ./backend
@@ -78,7 +78,7 @@ jobs:
 
   test-frontend:
     name: Test Frontend
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
 
     steps:
       - uses: actions/checkout@v4
