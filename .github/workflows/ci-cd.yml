@@ -1,6 +1,6 @@
 name: CI
 
-# ponytail: deploys are handled by Jenkins on the ideapad (polls main, helm upgrade into k3s); CI only gates quality.
+# ponytail: deploys are manual (scripts/deploy.sh); CI only gates quality.
 on:
   push:
     branches: [main, develop]
@@ -105,6 +105,10 @@ jobs:
       - name: Run linter
         working-directory: ./frontend
         run: npm run lint
+
+      - name: Typecheck
+        working-directory: ./frontend
+        run: npm run typecheck
 
       - name: Build
         working-directory: ./frontend

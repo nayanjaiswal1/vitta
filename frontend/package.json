@@ -28,7 +28,7 @@
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@headlessui/react": "^1.7.18",
-    "@hookform/resolvers": "^3.10.0",
+    "@hookform/resolvers": "^5.9.2",
     "@mui/icons-material": "^7.3.5",
     "@mui/material": "^7.3.5",
     "@nayanjaiswal1/kit": "git+ssh://git@github.com/nayanjaiswal1/kit.git#v0.4.0",
@@ -115,5 +115,11 @@
     "typescript": "^5.3.3",
     "vite": "^7.3.8",
     "vitest": "^5.1.0"
+  },
+  "overrides": {
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^9.0.9"
+    },
+    "serialize-javascript": "^7.1.3"
   }
 }

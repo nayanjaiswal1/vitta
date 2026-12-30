@@ -1,6 +1,0 @@
-allowBuilds:
-  '@nestjs/core': true
-  msgpackr-extract: true
-
-overrides:
-  google-auth-library: ^10.9.1

@@ -4,7 +4,7 @@ import { FormConfig } from '@/types/form.types';
 export const categorySchema = z.object({
   name: z.string().min(1, 'Category name is required').max(100),
   type: z.enum(['expense', 'income', 'both'], {
-    required_error: 'Category type is required',
+    error: 'Category type is required',
   }),
   color: z.string().regex(/^#[0-9A-F]{6}$/i, 'Invalid color format'),
   icon: z.string().optional(),

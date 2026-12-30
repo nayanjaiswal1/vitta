@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { FieldValues } from 'react-hook-form';
 
-interface EntityApi<TData, TResponse = TData> {
+interface EntityApi<TData, TResponse = unknown> {
   create: (data: TData) => Promise<TResponse>;
   update: (id: string | number, data: TData) => Promise<TResponse>;
 }

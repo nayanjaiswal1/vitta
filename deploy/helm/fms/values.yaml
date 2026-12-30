@@ -1,5 +1,5 @@
-# Everything has a working default; Jenkins only supplies domain, image tag and secrets.
-domain: ""            # required (Jenkinsfile derives fms.<hostname>.local)
+# Everything has a working default; the release only supplies domain, image tag and secrets.
+domain: ""            # required (production uses fms.<hostname>.local)
 # Public hostname behind a Cloudflare tunnel (TLS ends at Cloudflare, so plain HTTP here).
 # When set, the app's own URLs (CORS, OAuth redirects) use it instead of domain.
 publicDomain: ""
@@ -24,7 +24,7 @@ postgres:
   backupSchedule: "0 3 * * *"
   backupKeep: 7
 
-# Supplied by Jenkins (--set-file). Others are generated once and kept across upgrades.
+# Supplied once with --set-file; scripts/deploy.sh reuses the stored values. Others are generated once and kept across upgrades.
 secrets:
   encryptionKey: ""  # must equal the key the Neon data was encrypted with (32 chars)
   neonUrl: ""        # source for the one-time import

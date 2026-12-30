@@ -39,7 +39,7 @@ interface ExtractedData {
 
 const reviewFormSchema = z.object({
   merchantName: z.string().optional(),
-  amount: z.number({ invalid_type_error: 'Amount must be a number' }),
+  amount: z.number({ error: 'Amount must be a number' }),
   date: z.string().optional(),
   category: z.string().optional(),
   description: z.string().optional(),

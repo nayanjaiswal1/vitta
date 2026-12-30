@@ -18,7 +18,7 @@ export const investmentSchema = z.object({
       'other',
     ],
     {
-      required_error: 'Type is required',
+      error: 'Type is required',
     },
   ),
   symbol: z.string().optional(),

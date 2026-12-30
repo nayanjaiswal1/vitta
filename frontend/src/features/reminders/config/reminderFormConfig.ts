@@ -8,7 +8,7 @@ export const reminderSchema = z.object({
   amount: z.number().positive().optional(),
   reminderDate: z.string().min(1, 'Reminder date is required'),
   frequency: z.enum(['once', 'daily', 'weekly', 'monthly', 'yearly'], {
-    required_error: 'Frequency is required',
+    error: 'Frequency is required',
   }),
   notes: z.string().optional(),
 });

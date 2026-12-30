@@ -106,7 +106,7 @@ export interface FormConfig<TFieldValues extends Record<string, any> = any> {
   title?: string;
   description?: string;
   sections: FormSection<TFieldValues>[];
-  schema: z.ZodSchema<TFieldValues>;
+  schema: z.ZodType<TFieldValues, TFieldValues>;
   defaultValues?: Partial<TFieldValues>;
   mode?: 'create' | 'edit' | 'filter' | 'search';
 }

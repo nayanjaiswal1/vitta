@@ -65,7 +65,7 @@ export const validators = {
 
   optional: () => z.string().optional(),
 
-  number: (message = 'Must be a valid number') => z.number({ invalid_type_error: message }),
+  number: (message = 'Must be a valid number') => z.number({ error: message }),
 
   positiveNumber: (message = 'Must be a positive number') => z.number().positive(message),
 
@@ -90,7 +90,7 @@ export const validators = {
 
   oneOf: (choices: readonly [string, ...string[]], message?: string) =>
     z.enum(choices, {
-      errorMap: () => ({ message: message || `Must be one of: ${choices.join(', ')}` }),
+      error: message || `Must be one of: ${choices.join(', ')}`,
     }),
 };
 
@@ -363,7 +363,7 @@ export class FormBuilder<T extends z.ZodType> {
   };
 
   constructor(private schema: T) {
-    this.config.schema = schema;
+    this.config.schema = schema as unknown as FormConfig<z.infer<T>>['schema'];
   }
 
   id(id: string): this {
@@ -532,7 +532,7 @@ export class FilterFormBuilder<T extends z.ZodType> {
       title: 'Filters',
       description: 'Apply filters to narrow down results',
       sections: this.sections,
-      schema: this.schema,
+      schema: this.schema as unknown as FilterConfig<z.infer<T>>['schema'],
       defaultValues: this._defaultValues as z.infer<T>,
       mode: 'filter',
       onClear: this._onClear,
@@ -632,7 +632,7 @@ export class SearchFormBuilder<T extends z.ZodType> {
     return {
       title: 'Search',
       sections: this.sections,
-      schema: this.schema,
+      schema: this.schema as unknown as SearchConfig<z.infer<T>>['schema'],
       defaultValues: this._defaultValues as z.infer<T>,
       mode: 'search',
       debounceMs: this._debounceMs,

@@ -77,7 +77,10 @@ backend/run-with-neon.sh
 frontend/pnpm-lock.yaml
 frontend/pnpm-workspace.yaml
 
-# Jenkins workspace scratch
+# Workspace scratch
 .bin/
 .secrets/
 .kubeconfig
+
+# TLS certificates and keys never belong in git
+nginx/ssl/*.pem

@@ -12,7 +12,7 @@ export type PrefetchVariant = 'none' | 'hover' | 'mount';
 
 export interface PrefetchLinkProps extends Omit<
   RouterLinkProps,
-  'onClick' | 'onMouseEnter' | 'onMouseLeave'
+  'onClick' | 'onMouseEnter' | 'onMouseLeave' | 'prefetch'
 > {
   prefetch?: PrefetchVariant;
   prefetchQueryFn?: () => Promise<unknown>;

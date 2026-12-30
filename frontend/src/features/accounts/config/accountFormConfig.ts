@@ -20,11 +20,11 @@ export const accountSchema = z.object({
     .min(1, 'Account name is required')
     .max(100, 'Name must be less than 100 characters'),
   type: z.enum(['bank', 'wallet', 'cash', 'card', 'investment', 'other'], {
-    required_error: 'Account type is required',
+    error: 'Account type is required',
   }),
   balance: z.number({
-    required_error: 'Initial balance is required',
-    invalid_type_error: 'Balance must be a number',
+    error: (issue) =>
+      issue.input === undefined ? 'Initial balance is required' : 'Balance must be a number',
   }),
   currency: z.string().min(3).max(3).optional(),
   description: z.string().optional(),

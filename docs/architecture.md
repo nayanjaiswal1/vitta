@@ -241,23 +241,23 @@ Splitwise.
 
 Token-first, theme-agnostic design system in `frontend/src/design-system/` (semantic color tokens, variant APIs, spacing scale); see its README.
 
-## Deployment (k3s + Jenkins)
+## Deployment (k3s, manual)
 
-`Jenkinsfile` (job `fms` on the ideapad, polls `main` every 5 min) → build both images → `ctr images import` into k3s → `helm upgrade --install deploy/helm/fms` → `helm test`. Merging to `main` redeploys; nothing else is manual. Chart: Postgres 18 StatefulSet (PVC), Redis, backend, frontend, Gateway/HTTPRoutes (`fms.<hostname>.local`, self-signed cert), nightly `pg_dump` CronJob (7 kept, `postgres-backups` PVC binds at the first run), NetworkPolicy (only `fms/db-client` pods reach Postgres/Redis). Replaces the old `k8s/` kustomize files and `scripts/deploy-k3s.sh`.
+`./scripts/deploy.sh [commit]` (default `origin/main`), run from a machine with SSH to the ideapad → sends the source → builds both images there → `ctr images import` into k3s → database backup → `helm upgrade` with the stored values → `helm test`. Merging to `main` deploys nothing. Undo with `helm -n fms rollback fms`. Chart: Postgres 18 StatefulSet (PVC), Redis, backend, frontend, Gateway/HTTPRoutes (`fms.<hostname>.local`, self-signed cert), nightly `pg_dump` CronJob (7 kept, `postgres-backups` PVC binds at the first run), NetworkPolicy (only `fms/db-client` pods reach Postgres/Redis). Replaces the old `k8s/` kustomize files and `scripts/deploy-k3s.sh`.
 
 **Neon → k3s import** runs once, as the backend's `import-neon` init container (`files/import.sh`): skipped when `typeorm_migrations` exists; refuses to start on a blank DB with no Neon URL; one-transaction restore; per-table row counts compared with Neon (mismatch → target reset, pod retries). Neon is only read. The `migrate` init container then applies newer migrations. It is a snapshot: writes to Neon after the first deploy are not carried over (Render keeps writing to Neon until switched).
 
-**Jenkins setup (done once, on the ideapad)**
+**Release secrets**
 
-- Secret-text credentials: `fms-neon-url`, `fms-encryption-key`, `fms-gemini-key` (optional `fms-openai-key`). DB/Redis/JWT secrets are generated on first install and kept (`helm.sh/resource-policy: keep` + `lookup`).
-- `fms-encryption-key` must be the **old Render deployment's** `ENCRYPTION_KEY`, not `backend/.env` or the old `k8s/secrets.env` (neither decrypts Neon's data). A wrong key doesn't error: `encryptedTransformer` returns null, silently dropping OAuth tokens, statement passwords and 2FA secrets. Check a candidate key by decrypting a real Neon ciphertext (sha256(key), AES-256-GCM, AAD `fms-encrypted-column`) before deploying.
-- Repo is private: job `fms` clones over SSH with read-only deploy key `fms-deploy-key` (GitHub repo deploy key `jenkins-ideapad`); github.com is in `/var/lib/jenkins/.ssh/known_hosts`.
-- The Jenkinsfile pins `agent { label 'built-in' }`: the controller is the k3s box (docker group, `sudo -n k3s`); the `laptop` agent has neither.
+- `secrets.neonUrl`, `secrets.encryptionKey` and `secrets.geminiApiKey` live in the Helm release values and are reused by every deploy. DB/Redis/JWT secrets are generated on first install and kept (`helm.sh/resource-policy: keep` + `lookup`).
+- `secrets.encryptionKey` must be the **old Render deployment's** `ENCRYPTION_KEY`, not `backend/.env` or the old `k8s/secrets.env` (neither decrypts Neon's data). A wrong key doesn't error: `encryptedTransformer` returns null, silently dropping OAuth tokens, statement passwords and 2FA secrets. Check a candidate key by decrypting a real Neon ciphertext (sha256(key), AES-256-GCM, AAD `fms-encrypted-column`) before deploying.
+- The frontend image needs the read-only kit deploy key; the script pipes it to the box for the build and deletes it.
 
 **Gotchas that caused failed builds**
 
-- Image builds hit `ECONNRESET` on this network: both Dockerfiles set npm fetch retries and the pipeline wraps the builds in `retry(3)`.
+- Image builds hit `ECONNRESET` on this network: both Dockerfiles set npm fetch retries and the deploy script tries each build three times.
 - The frontend imports `../shared`, so `frontend/Dockerfile.prod` builds from the repo root (`docker build -f frontend/Dockerfile.prod .`, also in `docker-compose.prod.yml`); root `.dockerignore` must not exclude `frontend`.
 - Neon is PostgreSQL 18 and `pg_dump` refuses a newer server: keep `images.postgres` at 18 or higher. Changing the major version on an existing volume needs the volume dropped (fine only while empty).
 - `helm --wait` waits for every PVC to bind, but `postgres-backups` (WaitForFirstConsumer) binds only at the first backup run, so it timed out after 30 min with all pods Ready: the deploy uses `kubectl rollout status` instead. New pods are rejected by the network policy for a few seconds, so `backup.sh` waits for `pg_isready` before dumping.
-- Jenkins writes a provisional `<result>SUCCESS` into `build.xml` while a Pipeline is still running; wait on `<building>false`.
+- `helm --atomic` is not used: a failed first install would regenerate the DB password while the Postgres volume keeps the old one.
+- Lockfiles must be written with npm 10 (`npx -y npm@10 install --package-lock-only`): npm 11 drops optional peers and `npm ci` in the images rejects the result.

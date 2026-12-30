@@ -1,4 +1,4 @@
-import { z, ZodType, ZodTypeDef } from 'zod';
+import { z, ZodType } from 'zod';
 import { FormConfig } from '@/types/form.types';
 import { format } from 'date-fns';
 import { TRANSACTION_SCOPE_OPTIONS } from '../../../config/select-options.config';
@@ -14,14 +14,14 @@ const CURRENCY_OPTIONS = Object.values(SUPPORTED_CURRENCIES).map((c) => ({
 export const transactionSchema = z
   .object({
     type: z.enum(['expense', 'income', 'transfer', 'refund', 'settlement'], {
-      required_error: 'Transaction type is required',
+      error: 'Transaction type is required',
     }),
     transferToAccountId: z.string().optional(),
     refundOfTransactionId: z.string().optional(),
     amount: z
       .number({
-        required_error: 'Amount is required',
-        invalid_type_error: 'Amount must be a number',
+        error: (issue) =>
+          issue.input === undefined ? 'Amount is required' : 'Amount must be a number',
       })
       .positive('Amount must be positive')
       .optional(),
@@ -180,11 +180,7 @@ export function getTransactionFormConfig(
           ] as FormConfig<TransactionFormData>['sections'])
         : []),
     ],
-    schema: transactionSchema as unknown as ZodType<
-      TransactionFormData,
-      ZodTypeDef,
-      TransactionFormData
-    >,
+    schema: transactionSchema as unknown as ZodType<TransactionFormData, TransactionFormData>,
     defaultValues: {
       // The form edits a positive amount; a refund's sign lives in its type.
       type: transaction ? transactionKind(transaction) : 'expense',

@@ -186,8 +186,8 @@ cp .env.example .env
 
 The app depends on the private shared kit (`@nayanjaiswal1/kit`, fetched by git over SSH). Local
 `npm ci` needs SSH access to `nayanjaiswal1/kit`; Docker builds mount a read-only deploy key as the
-BuildKit secret `kit_deploy_key` (set `KIT_DEPLOY_KEY_FILE` for Compose), and CI/Jenkins use the
-`KIT_DEPLOY_KEY` / `kit-deploy-key` credentials.
+BuildKit secret `kit_deploy_key` (set `KIT_DEPLOY_KEY_FILE` for Compose), `scripts/deploy.sh` uses
+`~/.ssh/kit_deploy_key`, and CI uses the `KIT_DEPLOY_KEY` secret.
 
 ### Environment Variables
 ```env
