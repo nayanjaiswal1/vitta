@@ -70,6 +70,8 @@ describe('buildPurchases', () => {
     const items = buildPurchases(
       [
         line('GST', '2026-11-01', 50, 1, { repeat: 'charge' }),
+        line('Handling fee', '2026-11-01', 12), // saved without the 'charge' mark
+        line('Tax & other charges', '2026-11-01', 5),
         line('Headphones', '2026-10-01', 9000, 1, { repeat: 'once' }),
         line('Headphones', '2026-11-01', 9000, 1, { repeat: 'once' }),
         line('Lamp', '2026-11-02'),
