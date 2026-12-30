@@ -1,3 +1,4 @@
+import type { StringValue } from 'ms';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { JwtModule } from '@nestjs/jwt';
@@ -51,7 +52,7 @@ import { AUTH_JOBS_QUEUE } from './auth-jobs.processor';
       useFactory: async (configService: ConfigService) => ({
         secret: configService.get<string>('jwt.secret'),
         signOptions: {
-          expiresIn: configService.get<string>('jwt.expiresIn'),
+          expiresIn: configService.get<StringValue>('jwt.expiresIn'),
         },
       }),
       inject: [ConfigService],

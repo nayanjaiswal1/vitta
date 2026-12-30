@@ -185,7 +185,7 @@ export class ReportGeneratorService {
       }),
       this.budgetRepository.find({
         where: { userId, isActive: true, period: RecurrencePeriod.MONTHLY },
-        relations: ['category'],
+        relations: { category: true },
       }),
     ]);
 
@@ -485,7 +485,7 @@ export class ReportGeneratorService {
   ): Promise<ReportData> {
     const budgets = await this.budgetRepository.find({
       where: { userId, isActive: true },
-      relations: ['category'],
+      relations: { category: true },
     });
 
     const transactions = await this.getTransactions(userId, config, dateRange);
@@ -656,7 +656,7 @@ export class ReportGeneratorService {
   ): Promise<ReportData> {
     const entries = await this.groupTransactionRepository.find({
       where: { createdByUserId: userId, date: Between(dateRange.start, dateRange.end) },
-      relations: ['group', 'paidByMember'],
+      relations: { group: true, paidByMember: true },
       order: { date: 'DESC' },
     });
 

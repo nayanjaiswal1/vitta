@@ -153,7 +153,7 @@ export class UserSearchService {
         { userIdLow: userId, status: UserConnectionStatus.ACCEPTED },
         { userIdHigh: userId, status: UserConnectionStatus.ACCEPTED },
       ],
-      relations: ['userLow', 'userHigh'],
+      relations: { userLow: true, userHigh: true },
     });
 
     const connectedUsers = connections.map((conn) =>

@@ -152,7 +152,7 @@ export class CategoriesService {
   async findByType(userId: string, type: CategoryKind) {
     return this.categoryRepository.find({
       where: { userId, kind: type },
-      relations: ['parent', 'children'],
+      relations: { parent: true, children: true },
       order: { name: 'ASC' },
     });
   }
@@ -160,7 +160,7 @@ export class CategoriesService {
   async findOne(id: string, userId: string) {
     const category = await this.categoryRepository.findOne({
       where: { id },
-      relations: ['parent', 'children'],
+      relations: { parent: true, children: true },
     });
 
     if (!category) {
@@ -255,7 +255,7 @@ export class CategoriesService {
       if (currentId === categoryId) return true;
       const current = await this.categoryRepository.findOne({
         where: { id: currentId },
-        select: ['id', 'parentId'],
+        select: { id: true, parentId: true },
       });
       currentId = current?.parentId ?? null;
       hops++;
@@ -565,7 +565,7 @@ export class CategoriesService {
   async getArchived(userId: string) {
     return this.categoryRepository.find({
       where: { userId, isArchived: true },
-      relations: ['parent', 'children'],
+      relations: { parent: true, children: true },
       order: { name: 'ASC' },
     });
   }
@@ -624,7 +624,7 @@ export class CategoriesService {
   async getHiddenCategories(userId: string) {
     const preferences = await this.userCategoryPreferenceRepository.find({
       where: { userId, isHidden: true },
-      relations: ['category'],
+      relations: { category: true },
     });
 
     return preferences.map((p) => p.category);

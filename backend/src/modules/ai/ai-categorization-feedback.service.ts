@@ -42,7 +42,7 @@ export class AiCategorizationFeedbackService {
   async getUserFeedback(userId: string, limit: number = 100) {
     return this.feedbackRepository.find({
       where: { userId },
-      relations: ['suggestedCategory', 'acceptedCategory'],
+      relations: { suggestedCategory: true, acceptedCategory: true },
       order: { createdAt: 'DESC' },
       take: limit,
     });
@@ -99,7 +99,7 @@ export class AiCategorizationFeedbackService {
   async getCategorizationPatterns(userId: string) {
     const feedback = await this.feedbackRepository.find({
       where: { userId },
-      relations: ['acceptedCategory', 'transaction'],
+      relations: { acceptedCategory: true, transaction: true },
     });
 
     // Build patterns: description keywords -> category

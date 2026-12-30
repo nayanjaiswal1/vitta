@@ -57,7 +57,14 @@ export class AiProviderService {
           },
         },
       });
-      config = await this.aiConfigRepository.save(config);
+      // Parallel first requests race here; the loser reads the winner's row.
+      await this.aiConfigRepository
+        .createQueryBuilder()
+        .insert()
+        .values(config)
+        .orIgnore()
+        .execute();
+      config = await this.aiConfigRepository.findOne({ where: { userId } });
     }
 
     return config;

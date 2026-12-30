@@ -121,7 +121,7 @@ export class StatementUploadsService {
         this.userRepository.findOne({ where: { id: userId } }),
         this.accountRepository.find({
           where: { userId, statementPassword: Not(IsNull()) },
-          select: ['id', 'statementPassword'],
+          select: { id: true, statementPassword: true },
         }),
       ]);
       const saved = accounts.flatMap((a) => {

@@ -22,7 +22,7 @@ function usable(manager: EntityManager, userId: string): Promise<Row[]> {
       { userId, isArchived: false },
       { userId: IsNull(), isArchived: false },
     ],
-    select: ['id', 'name', 'userId', 'parentId'],
+    select: { id: true, name: true, userId: true, parentId: true },
   });
 }
 

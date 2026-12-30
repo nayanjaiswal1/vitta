@@ -98,17 +98,17 @@ export class GdprService {
       this.accountRepository.find({ where: { user: { id: userId } } }),
       this.transactionRepository.find({
         where: { user: { id: userId } },
-        relations: ['account', 'category'],
+        relations: { account: true, category: true },
       }),
       this.categoryRepository.find({ where: { user: { id: userId } } }),
       this.tagRepository.find({ where: { user: { id: userId } } }),
       this.budgetRepository.find({
         where: { user: { id: userId } },
-        relations: ['category'],
+        relations: { category: true },
       }),
       this.groupMemberRepository.find({
         where: { user: { id: userId } },
-        relations: ['group'],
+        relations: { group: true },
       }),
       this.investmentRepository.find({ where: { user: { id: userId } } }),
       this.notificationRepository.find({ where: { userId } }),
@@ -122,7 +122,7 @@ export class GdprService {
     // Transaction has no tags relation; tags live in the transaction_tags join table.
     const transactionTags = await this.dataSource.getRepository(TransactionTag).find({
       where: { transaction: { userId } },
-      relations: ['tag'],
+      relations: { tag: true },
     });
     const tagsByTransaction = new Map<string, { id: string; name: string }[]>();
     for (const tt of transactionTags) {
@@ -367,7 +367,7 @@ export class GdprService {
       // Get groups where user is the owner
       const groupMemberships = await queryRunner.manager.find(LedgerGroupMember, {
         where: { user: { id: userId } },
-        relations: ['group'],
+        relations: { group: true },
       });
 
       const ownedGroups = groupMemberships.filter((gm) => gm.role === LedgerMemberRole.ADMIN);
@@ -380,7 +380,7 @@ export class GdprService {
         // Count other members
         const otherMembers = await queryRunner.manager.find(LedgerGroupMember, {
           where: { group: { id: groupId } },
-          relations: ['user'],
+          relations: { user: true },
         });
 
         if (otherMembers.length > 1) {

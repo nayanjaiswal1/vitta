@@ -100,7 +100,7 @@ export async function setBalanceAsOf(
   const repo = manager.getRepository(Account);
   const account = await repo.findOne({
     where: { id: accountId, userId },
-    select: ['id', 'balance'],
+    select: { id: true, balance: true },
   });
   if (!account) return null;
   const before = Number(account.balance);

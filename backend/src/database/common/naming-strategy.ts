@@ -64,11 +64,11 @@ export class SnakeNamingStrategy extends DefaultNamingStrategy implements Naming
 
   checkConstraintName(tableOrName: Table | string, expression: string, isEnum?: boolean): string {
     const table = typeof tableOrName === 'string' ? tableOrName : tableOrName.name;
-    const hash = Math.abs(this.hash(expression)).toString(36).slice(0, 6);
+    const hash = Math.abs(this.checkHash(expression)).toString(36).slice(0, 6);
     return `${isEnum ? 'enum_' : 'ck_'}${table}__${hash}`;
   }
 
-  private hash(s: string): number {
+  private checkHash(s: string): number {
     let h = 0;
     for (let i = 0; i < s.length; i++) {
       h = (h << 5) - h + s.charCodeAt(i);

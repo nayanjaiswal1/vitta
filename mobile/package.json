@@ -3,39 +3,45 @@
   "version": "1.0.0",
   "main": "index.ts",
   "scripts": {
-    "start": "expo start --tunnel",
+    "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web"
   },
   "dependencies": {
-    "@expo/ngrok": "^4.1.0",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-navigation/bottom-tabs": "^7.15.3",
     "@react-navigation/native": "^7.1.31",
     "@react-navigation/stack": "^7.8.2",
     "@tanstack/react-query": "^5.90.21",
-    "axios": "^1.21.1",
+    "axios": "^1.23.0",
     "expo": "~58.0.23",
-    "expo-auth-session": "~55.0.7",
-    "expo-constants": "~55.0.7",
-    "expo-linking": "~55.0.7",
-    "expo-status-bar": "~55.0.4",
-    "expo-web-browser": "~55.0.9",
-    "react": "19.2.0",
-    "react-native": "0.83.2",
+    "expo-auth-session": "~58.0.19",
+    "expo-constants": "~58.0.16",
+    "expo-linking": "~58.0.17",
+    "expo-status-bar": "~58.0.5",
+    "expo-web-browser": "~58.1.0",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
     "react-native-chart-kit": "^6.12.0",
-    "react-native-gesture-handler": "~2.30.0",
+    "react-native-gesture-handler": "~3.3.0",
     "react-native-paper": "^5.15.0",
-    "react-native-safe-area-context": "~5.6.2",
-    "react-native-screens": "~4.23.0",
-    "react-native-svg": "15.15.3",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.30.1",
+    "react-native-svg": "15.16.0",
     "react-native-vector-icons": "^10.3.0",
     "zustand": "^5.0.11"
   },
   "devDependencies": {
-    "@types/react": "~19.0.10",
+    "@types/react": "~19.3.0",
     "typescript": "~5.8.3"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "css-select": "^7.0.0",
+    "node-forge": "^1.5.0",
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.31"
+    }
+  }
 }

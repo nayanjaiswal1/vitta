@@ -281,7 +281,7 @@ export class DocumentProcessingService {
     // Fetch original request
     const originalRequest = await this.requestRepository.findOne({
       where: { id: originalRequestId },
-      relations: ['responses'],
+      relations: { responses: true },
     });
 
     if (!originalRequest) {
@@ -472,7 +472,7 @@ export class DocumentProcessingService {
 
     const response = await this.responseRepository.findOne({
       where: { id: responseId },
-      relations: ['request'],
+      relations: { request: true },
     });
 
     if (!response) {
@@ -516,7 +516,7 @@ export class DocumentProcessingService {
     // Find the original request
     const request = await this.requestRepository.findOne({
       where: { id: requestId },
-      relations: ['originalRequest', 'retryAttempts', 'responses'],
+      relations: { originalRequest: true, retryAttempts: true, responses: true },
     });
 
     if (!request) {
@@ -534,7 +534,7 @@ export class DocumentProcessingService {
     // Fetch all retry attempts
     const allAttempts = await this.requestRepository.find({
       where: [{ id: rootRequest.id }, { originalRequestId: rootRequest.id }],
-      relations: ['responses'],
+      relations: { responses: true },
       order: { createdAt: 'ASC' },
     });
 
@@ -562,7 +562,7 @@ export class DocumentProcessingService {
   }> {
     const responses = await this.responseRepository.find({
       where: responseIds.map((id) => ({ id })),
-      relations: ['request'],
+      relations: { request: true },
     });
 
     // Verify all responses exist and user owns them
@@ -832,7 +832,7 @@ export class DocumentProcessingService {
 
     const requests = await this.requestRepository.find({
       where: where as FindOptionsWhere<DocumentProcessingRequest>,
-      relations: ['responses'],
+      relations: { responses: true },
       select: {
         id: true,
         fileName: true,
@@ -880,7 +880,7 @@ export class DocumentProcessingService {
   async getRequest(userId: string, requestId: string): Promise<DocumentProcessingRequest> {
     const request = await this.requestRepository.findOne({
       where: { id: requestId },
-      relations: ['responses'],
+      relations: { responses: true },
     });
 
     if (!request) {
@@ -1478,7 +1478,7 @@ export class DocumentProcessingService {
     const status = options?.status || DocumentReviewStatus.PENDING;
     return this.reviewRepository.find({
       where: { userId, status },
-      relations: ['request', 'response'],
+      relations: { request: true, response: true },
       order: { createdAt: 'DESC' },
       skip: options?.offset || 0,
       take: options?.limit || 50,
@@ -1492,7 +1492,7 @@ export class DocumentProcessingService {
   ): Promise<DocumentProcessingReview> {
     const review = await this.reviewRepository.findOne({
       where: { id: reviewId },
-      relations: ['response'],
+      relations: { response: true },
     });
 
     if (!review) {

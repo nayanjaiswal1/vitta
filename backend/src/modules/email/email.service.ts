@@ -972,7 +972,7 @@ export class EmailService {
   async getEmail(userId: string, emailId: string) {
     const email = await this.emailMessageRepository.findOne({
       where: { id: emailId, userId },
-      relations: ['connection'],
+      relations: { connection: true },
     });
 
     if (!email) {
@@ -988,7 +988,7 @@ export class EmailService {
   async reparseEmail(userId: string, emailId: string) {
     const emailMessage = await this.emailMessageRepository.findOne({
       where: { id: emailId, userId },
-      relations: ['connection'],
+      relations: { connection: true },
     });
 
     if (!emailMessage) {

@@ -232,6 +232,25 @@ export class DocumentProcessingController {
    * Get specific processing request
    * GET /api/document-processing/:id
    */
+  @Get('review-queue')
+  async getReviewQueue(
+    @GetUser('id') userId: string,
+    @Query('status') status?: string,
+    @Query('limit') limit?: string,
+    @Query('offset') offset?: string,
+  ) {
+    const queue = await this.documentProcessingService.getReviewQueue(userId, {
+      status: status as any,
+      limit: limit ? parseInt(limit, 10) : undefined,
+      offset: offset ? parseInt(offset, 10) : undefined,
+    });
+
+    return {
+      success: true,
+      data: queue,
+    };
+  }
+
   @Get(':id')
   async getRequest(@GetUser('id') userId: string, @Param('id') requestId: string) {
     const request = await this.documentProcessingService.getRequest(userId, requestId);
@@ -600,25 +619,6 @@ export class DocumentProcessingController {
     return {
       success: true,
       data: result,
-    };
-  }
-
-  @Get('review-queue')
-  async getReviewQueue(
-    @GetUser('id') userId: string,
-    @Query('status') status?: string,
-    @Query('limit') limit?: string,
-    @Query('offset') offset?: string,
-  ) {
-    const queue = await this.documentProcessingService.getReviewQueue(userId, {
-      status: status as any,
-      limit: limit ? parseInt(limit, 10) : undefined,
-      offset: offset ? parseInt(offset, 10) : undefined,
-    });
-
-    return {
-      success: true,
-      data: queue,
     };
   }
 

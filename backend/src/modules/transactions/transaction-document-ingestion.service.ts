@@ -349,7 +349,7 @@ export class TransactionDocumentIngestionService {
     const where = responseId ? { id: responseId, requestId } : { requestId };
     const response = await this.responseRepository.findOne({
       where,
-      relations: ['request'],
+      relations: { request: true },
       order: { createdAt: 'DESC' },
     });
 

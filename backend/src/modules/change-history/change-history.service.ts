@@ -99,7 +99,7 @@ export class ChangeHistoryService {
       if (action === 'create') {
         const live = await this.transactionRepository.findOne({
           where: { id, userId },
-          select: ['id', 'ledgerEntryId'],
+          select: { id: true, ledgerEntryId: true },
         });
         // A row recorded with a person takes its ledger entry with it, or their balance keeps it.
         if (live?.ledgerEntryId) await this.groupsService.deleteSplit(userId, id);
@@ -113,7 +113,7 @@ export class ChangeHistoryService {
     }
 
     if (action === 'create') {
-      const inUse = await this.transactionRepository.exist({
+      const inUse = await this.transactionRepository.exists({
         where: [
           { userId, accountId: id },
           { userId, transferToAccountId: id },

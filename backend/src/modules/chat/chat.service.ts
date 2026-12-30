@@ -319,7 +319,7 @@ export class ChatService {
     // Simplified - would need to join with accounts
     const transactions = await this.transactionRepository.find({
       where: accountId ? { userId, accountId } : { userId },
-      select: ['amount', 'type'],
+      select: { amount: true, type: true },
     });
 
     const balance = transactions.reduce((sum, t) => {

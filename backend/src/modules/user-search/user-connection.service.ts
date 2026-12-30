@@ -69,7 +69,7 @@ export class UserConnectionService {
   async acceptConnection(connectionId: string, userId: string): Promise<UserConnection> {
     const connection = await this.userConnectionRepository.findOne({
       where: { id: connectionId },
-      relations: ['userLow', 'userHigh'],
+      relations: { userLow: true, userHigh: true },
     });
 
     if (!connection || (connection.userIdLow !== userId && connection.userIdHigh !== userId)) {
@@ -146,7 +146,7 @@ export class UserConnectionService {
         { userIdHigh: userId, status: ConnectionStatus.PENDING },
         { userIdLow: userId, status: ConnectionStatus.PENDING },
       ],
-      relations: ['userLow', 'userHigh'],
+      relations: { userLow: true, userHigh: true },
       order: { createdAt: 'DESC' },
     });
   }
@@ -157,7 +157,7 @@ export class UserConnectionService {
         { userIdLow: userId, initiatedByUserId: userId, status: ConnectionStatus.PENDING },
         { userIdHigh: userId, initiatedByUserId: userId, status: ConnectionStatus.PENDING },
       ],
-      relations: ['userLow', 'userHigh'],
+      relations: { userLow: true, userHigh: true },
       order: { createdAt: 'DESC' },
     });
   }
@@ -168,7 +168,7 @@ export class UserConnectionService {
         { userIdLow: userId, status: ConnectionStatus.ACCEPTED },
         { userIdHigh: userId, status: ConnectionStatus.ACCEPTED },
       ],
-      relations: ['userLow', 'userHigh'],
+      relations: { userLow: true, userHigh: true },
       order: { acceptedAt: 'DESC' },
     });
   }

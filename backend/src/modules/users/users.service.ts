@@ -16,7 +16,7 @@ export class UsersService {
   async findById(id: string): Promise<User | null> {
     return this.userRepository.findOne({
       where: { id },
-      select: ['id', 'email', 'firstName', 'lastName', 'createdAt'],
+      select: { id: true, email: true, firstName: true, lastName: true, createdAt: true },
     });
   }
 

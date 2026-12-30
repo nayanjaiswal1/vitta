@@ -25,7 +25,7 @@ const day = (date: Date | string) => new Date(date).toISOString().slice(0, 10);
 export async function loadDateWindow(manager: EntityManager, userId: string): Promise<DateWindow> {
   const settings = await manager.getRepository(UserSetting).findOne({
     where: { userId },
-    select: ['id', 'preferences'],
+    select: { id: true, preferences: true },
   });
   const prefs = (settings?.preferences ?? {}) as DateWindow;
   return { trackingStartDate: prefs.trackingStartDate, lockedUntil: prefs.lockedUntil };

@@ -364,7 +364,7 @@ Return ONLY the JSON object.`;
           AND t2.deleted_at IS NULL
           AND t2.merged_into_id IS NULL
           AND ABS(t1.amount - t2.amount) < t1.amount * 0.01
-          AND ABS(EXTRACT(DAY FROM t1.date - t2.date)) <= :timeWindow
+          AND ABS(t1.date - t2.date) <= :timeWindow
         )
       `,
       )
@@ -559,7 +559,7 @@ Return ONLY the JSON object.`;
           userId,
           date: Between(startDate, endDate),
         },
-        relations: ['category'],
+        relations: { category: true },
         take: AI_CONSTANTS.MAX_TRANSACTIONS_FOR_INSIGHTS,
         order: { date: 'DESC' },
       }),
@@ -686,7 +686,7 @@ Keep insights concise, actionable, and personalized.`;
       where: { userId },
       order: { date: 'DESC' },
       take: 100,
-      relations: ['category'],
+      relations: { category: true },
     });
 
     const categories = await this.categoryRepository.find({
@@ -767,7 +767,7 @@ Provide a clear, concise answer to the user's question. If you need to calculate
           userId,
           date: Between(threeMonthsAgo, new Date()),
         },
-        relations: ['category'],
+        relations: { category: true },
         take: AI_CONSTANTS.MAX_TRANSACTIONS_FOR_INSIGHTS,
         order: { date: 'DESC' },
       }),

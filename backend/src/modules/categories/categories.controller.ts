@@ -70,6 +70,12 @@ export class CategoriesController {
     return this.categoriesService.findByType(userId, type);
   }
 
+  @Get('stats/usage')
+  @ApiOperation({ summary: 'Get category usage statistics' })
+  getUsageStats(@CurrentUser('id') userId: string) {
+    return this.categoriesService.getUsageStats(userId);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get a category by ID' })
   findOne(@Param('id') id: string, @CurrentUser('id') userId: string) {
@@ -209,13 +215,6 @@ export class CategoriesController {
   @ApiOperation({ summary: 'Unarchive a category' })
   unarchive(@Param('id') id: string, @CurrentUser('id') userId: string) {
     return this.categoriesService.unarchive(id, userId);
-  }
-
-  // NEW: Get usage statistics
-  @Get('stats/usage')
-  @ApiOperation({ summary: 'Get category usage statistics' })
-  getUsageStats(@CurrentUser('id') userId: string) {
-    return this.categoriesService.getUsageStats(userId);
   }
 
   // NEW: Get archived categories

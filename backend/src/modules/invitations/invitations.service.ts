@@ -67,7 +67,7 @@ export class InvitationsService {
         email: email.toLowerCase(),
         status: InvitationStatus.PENDING,
       },
-      relations: ['invitedByUser'],
+      relations: { invitedByUser: true },
     });
   }
 

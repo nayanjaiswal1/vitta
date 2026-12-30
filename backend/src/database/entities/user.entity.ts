@@ -148,4 +148,19 @@ export class User extends SoftDeletableEntity {
       this.currency = this.currency.toUpperCase();
     }
   }
+
+  /** Runs whenever a user is put in a response, however it was loaded: credentials never go out. */
+  toJSON() {
+    const {
+      passwordHash: _passwordHash,
+      twoFactorSecret: _twoFactorSecret,
+      emailVerificationToken: _emailVerificationToken,
+      emailVerificationExpiresAt: _emailVerificationExpiresAt,
+      passwordResetToken: _passwordResetToken,
+      passwordResetExpiresAt: _passwordResetExpiresAt,
+      stripeCustomerId: _stripeCustomerId,
+      ...safe
+    } = this;
+    return safe;
+  }
 }

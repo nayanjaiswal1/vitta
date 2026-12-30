@@ -1,4 +1,4 @@
-import { Controller, Get, Put, Post, Body, Query, UseGuards } from '@nestjs/common';
+import { ParseIntPipe, Controller, Get, Put, Post, Body, Query, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { BalanceSnapshotsService } from './balance-snapshots.service';
 import {
@@ -21,10 +21,10 @@ export class BalanceSnapshotsController {
   @ApiResponse({ status: 200, description: 'Monthly matrix retrieved' })
   getMonthlyMatrix(
     @CurrentUser('id') userId: string,
-    @Query('year') year: number,
-    @Query('month') month: number,
+    @Query('year', ParseIntPipe) year: number,
+    @Query('month', ParseIntPipe) month: number,
   ) {
-    return this.service.getMonthlyMatrix(userId, +year, +month);
+    return this.service.getMonthlyMatrix(userId, year, month);
   }
 
   @Put()

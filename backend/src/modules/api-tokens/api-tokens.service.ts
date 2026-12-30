@@ -289,7 +289,7 @@ export class ApiTokensService {
   async validateToken(tokenString: string): Promise<ApiToken | null> {
     const token = await this.apiTokenRepository.findOne({
       where: { tokenHash: hashToken(tokenString) },
-      relations: ['user'],
+      relations: { user: true },
     });
 
     if (!token) {

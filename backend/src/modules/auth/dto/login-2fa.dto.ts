@@ -1,4 +1,4 @@
-import { IsEmail, IsString, IsNotEmpty, Length } from 'class-validator';
+import { IsEmail, IsString, IsNotEmpty, Matches } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class Login2FADto {
@@ -10,9 +10,14 @@ export class Login2FADto {
   @IsString()
   password: string;
 
-  @ApiProperty({ example: '123456', description: '6-digit TOTP code' })
+  @ApiProperty({
+    example: '123456',
+    description: '6-digit TOTP code, or an 8-character backup code',
+  })
   @IsString()
   @IsNotEmpty()
-  @Length(6, 6, { message: '2FA code must be exactly 6 digits' })
+  @Matches(/^\s*(\d{6}|[0-9a-f]{8})\s*$/i, {
+    message: 'Enter a 6-digit code or an 8-character backup code',
+  })
   twoFactorCode: string;
 }

@@ -20,6 +20,7 @@ import {
   Transaction,
   TransactionLineItem,
   TransactionType,
+  User,
 } from '@database/entities';
 import { CreateGroupDto, UpdateGroupDto, AddMemberDto } from './dto/group.dto';
 import {
@@ -32,6 +33,16 @@ import { NotificationsGateway } from '../notifications/notifications.gateway';
 import { TransactionCollaborationService } from '../transactions/transaction-collaboration.service';
 import { assertGroupNotSplitwiseSynced } from '@common/utils/assert-group-not-splitwise-synced.util';
 import { applyOffsetPagination } from '@common/utils/pagination';
+
+/** Members see each other's name, email and photo, not the phone, birth date or settings. */
+const withPublicUsers = (group: LedgerGroup | null) => {
+  for (const member of group?.members ?? []) {
+    if (!member.user) continue;
+    const { id, email, firstName, lastName, photoUrl } = member.user;
+    member.user = { id, email, firstName, lastName, photoUrl } as User;
+  }
+  return group;
+};
 
 @Injectable()
 export class GroupsService {
@@ -157,17 +168,17 @@ export class GroupsService {
 
     const loaded = await this.groupRepository.find({
       where: { id: In(groups.map((g) => g.id)) },
-      relations: ['members', 'members.user'],
+      relations: { members: { user: true } },
     });
     // Keep findAll's order (e.g. most recently used first).
-    const byId = new Map(loaded.map((g) => [g.id, g]));
+    const byId = new Map(loaded.map((g) => [g.id, withPublicUsers(g)]));
     return groups.map((g) => byId.get(g.id)).filter((g): g is LedgerGroup => !!g);
   }
 
   async findOne(id: string, userId: string) {
     const member = await this.memberRepository.findOne({
       where: { groupId: id, userId },
-      relations: ['group'],
+      relations: { group: true },
     });
 
     if (!member) {
@@ -176,10 +187,10 @@ export class GroupsService {
 
     const group = await this.groupRepository.findOne({
       where: { id },
-      relations: ['members', 'members.user'],
+      relations: { members: { user: true } },
     });
 
-    return group;
+    return withPublicUsers(group);
   }
 
   async update(id: string, userId: string, updateDto: UpdateGroupDto) {
@@ -303,7 +314,7 @@ export class GroupsService {
 
     return this.memberRepository.find({
       where: { groupId },
-      relations: ['user'],
+      relations: { user: true },
     });
   }
 
@@ -549,7 +560,7 @@ export class GroupsService {
 
     const members = await this.memberRepository.find({
       where: { groupId },
-      relations: ['user'],
+      relations: { user: true },
     });
     const aggregate = await this.buildGroupLedger(groupId, members);
 
@@ -570,7 +581,7 @@ export class GroupsService {
     await this.checkMemberAccess(groupId, userId);
     const members = await this.memberRepository.find({
       where: { groupId },
-      relations: ['user'],
+      relations: { user: true },
     });
     const aggregate = await this.buildGroupLedger(groupId, members);
 
@@ -606,7 +617,7 @@ export class GroupsService {
   private async assertGroupEditable(groupId: string): Promise<void> {
     const group = await this.groupRepository.findOne({
       where: { id: groupId },
-      select: ['id', 'splitwiseId'],
+      select: { id: true, splitwiseId: true },
     });
     if (!group) {
       throw new NotFoundException('LedgerGroup not found');
@@ -633,7 +644,7 @@ export class GroupsService {
   async splitTransaction(userId: string, transactionId: string, dto: SplitTransactionDto) {
     const transaction = await this.sourceTransactionRepository.findOne({
       where: { id: transactionId, userId },
-      relations: ['lineItems'],
+      relations: { lineItems: true },
     });
     if (!transaction) {
       throw new NotFoundException('Transaction not found');
@@ -981,7 +992,7 @@ export class GroupsService {
     // Get all groups where user is a member
     const memberships = await this.memberRepository.find({
       where: { userId, isActive: true },
-      relations: ['group', 'group.members'],
+      relations: { group: { members: true } },
     });
 
     // Membership already proves access and carries the group's members, so skip the
@@ -1024,7 +1035,7 @@ export class GroupsService {
   async recalculateMemberBalances(groupId: string) {
     const members = await this.memberRepository.find({
       where: { groupId },
-      relations: ['user'],
+      relations: { user: true },
     });
     const aggregate = await this.buildGroupLedger(groupId, members);
 
@@ -1043,7 +1054,7 @@ export class GroupsService {
   private async buildGroupLedger(groupId: string, members: LedgerGroupMember[]) {
     const transactions = await this.transactionRepository.find({
       where: { groupId },
-      relations: ['splits'],
+      relations: { splits: true },
       order: { date: 'ASC', createdAt: 'ASC' },
     });
 

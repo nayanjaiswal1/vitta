@@ -373,7 +373,7 @@ export class AccountsService {
   async getStatementPassword(accountId: string, userId: string): Promise<string | null> {
     const account = await this.accountRepository.findOne({
       where: { id: accountId, userId },
-      select: ['id', 'statementPassword'],
+      select: { id: true, statementPassword: true },
     });
 
     if (!account || !account.statementPassword) return null;

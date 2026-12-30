@@ -1,4 +1,5 @@
 import {
+  ParseIntPipe,
   Controller,
   Get,
   Post,
@@ -64,8 +65,8 @@ export class BudgetsController {
   @ApiOperation({ summary: 'Get budgets for a specific month' })
   getBudgetsByMonth(
     @CurrentUser('id') userId: string,
-    @Query('year') year: number,
-    @Query('month') month: number,
+    @Query('year', ParseIntPipe) year: number,
+    @Query('month', ParseIntPipe) month: number,
   ) {
     return this.budgetsService.getBudgetsByMonth(userId, year, month);
   }
@@ -78,7 +79,7 @@ export class BudgetsController {
 
   @Get('by-year')
   @ApiOperation({ summary: 'Get all budgets for a specific year' })
-  getBudgetsByYear(@CurrentUser('id') userId: string, @Query('year') year: number) {
+  getBudgetsByYear(@CurrentUser('id') userId: string, @Query('year', ParseIntPipe) year: number) {
     return this.budgetsService.getBudgetsByYear(userId, year);
   }
 

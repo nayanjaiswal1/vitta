@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { AiProviderService } from '@modules/ai/ai-provider.service';
-import * as cheerio from 'cheerio';
+import { decodeHTML } from 'entities';
 
 export interface ParsedTransaction {
   description: string;
@@ -38,6 +38,43 @@ export interface ParsedOrder {
     subject: string;
     extractedAt: string;
   };
+}
+
+/** Tags that sit inside words and amounts (₹<b>500</b>); any other tag separates them. */
+const INLINE_TAG = /^(a|abbr|b|em|font|i|small|span|strong|sub|sup|u)$/i;
+
+/**
+ * Drops tags, comments, scripts and styles. For matching and the AI, never rendered, so this isn't
+ * a sanitizer. One pass, because a sender controls the input and could stall a backtracking regex.
+ */
+function stripTags(html: string): string {
+  const tag = /<(?:\/?([a-z][a-z0-9]*)|[!?])/iy;
+  let text = '';
+  let at = 0;
+  for (;;) {
+    const lt = html.indexOf('<', at);
+    if (lt === -1) return text + html.slice(at);
+    text += html.slice(at, lt);
+    tag.lastIndex = lt;
+    const match = tag.exec(html);
+    if (!match) {
+      text += '<';
+      at = lt + 1;
+      continue;
+    }
+    const name = match[1];
+    let from = lt;
+    if (name && html[lt + 1] !== '/' && /^(script|style)$/i.test(name)) {
+      const close = new RegExp(`</${name}`, 'gi');
+      close.lastIndex = tag.lastIndex;
+      from = close.exec(html)?.index ?? -1;
+    }
+    const end = html.startsWith('<!--', lt) ? '-->' : '>';
+    const stop = from === -1 ? -1 : html.indexOf(end, from);
+    if (stop === -1) return text;
+    if (!name || !INLINE_TAG.test(name)) text += ' ';
+    at = stop + end.length;
+  }
 }
 
 @Injectable()
@@ -140,14 +177,8 @@ export class EmailParserService {
   private extractTextFromHtml(html: string): string {
     if (!html) return '';
 
-    try {
-      const $ = cheerio.load(html);
-      // Remove script and style elements
-      $('script, style').remove();
-      return $.text().replace(/\s+/g, ' ').trim();
-    } catch (error) {
-      return html;
-    }
+    const text = stripTags(html);
+    return decodeHTML(text).replace(/\s+/g, ' ').trim();
   }
 
   /**

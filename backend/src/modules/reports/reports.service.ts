@@ -283,7 +283,7 @@ export class ReportsService {
   async getGeneratedReport(id: string, userId: string): Promise<GeneratedReport> {
     const generatedReport = await this.generatedReportRepository.findOne({
       where: { id },
-      relations: ['report'],
+      relations: { report: true },
     });
 
     if (!generatedReport) {

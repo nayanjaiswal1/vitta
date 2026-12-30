@@ -197,7 +197,7 @@ export class StatementSyncService {
       (
         await this.accountRepository.find({
           where: { userId, id: In([...createsByAccount.keys()]) },
-          select: ['id', 'type'],
+          select: { id: true, type: true },
         })
       ).map((a) => [a.id, a.type]),
     );
@@ -243,7 +243,14 @@ export class StatementSyncService {
       try {
         const row = await this.transactionRepository.findOne({
           where: { id: c.moveTransactionId, userId, accountId: Not(c.accountId) },
-          select: ['id', 'type', 'amount', 'date', 'accountId', 'transferToAccountId'],
+          select: {
+            id: true,
+            type: true,
+            amount: true,
+            date: true,
+            accountId: true,
+            transferToAccountId: true,
+          },
         });
         if (!row) throw new BadRequestException('The transaction to move no longer exists');
         await this.transactionsService.update(row.id, userId, { accountId: c.accountId });
@@ -283,7 +290,14 @@ export class StatementSyncService {
       (dto.updates.length
         ? await this.transactionRepository.find({
             where: { userId, id: In(dto.updates.map((u) => u.transactionId)) },
-            select: ['id', 'type', 'amount', 'date', 'accountId', 'transferToAccountId'],
+            select: {
+              id: true,
+              type: true,
+              amount: true,
+              date: true,
+              accountId: true,
+              transferToAccountId: true,
+            },
           })
         : []
       ).map((t) => [t.id, t]),
@@ -366,7 +380,7 @@ export class StatementSyncService {
     if (dto.reconciledAccountIds.length && failures.length === 0) {
       const accounts = await this.accountRepository.find({
         where: { id: In(dto.reconciledAccountIds), userId },
-        select: ['id', 'reconciliationStatus', 'lastReconciledAt'],
+        select: { id: true, reconciliationStatus: true, lastReconciledAt: true },
       });
       await this.accountRepository.update(
         { id: In(accounts.map((a) => a.id)), userId },
@@ -438,13 +452,13 @@ export class StatementSyncService {
     const existing = await this.accountRepository.find({
       where: { userId },
       withDeleted: true,
-      select: ['name', 'currency', 'isActive'],
+      select: { name: true, currency: true, isActive: true },
     });
     const taken = new Set(existing.map((a) => a.name.trim().toLowerCase()));
     // AI-detected currency first, then the user's profile currency, then their first account's.
     const settings = await this.userSettingRepository.findOne({
       where: { userId },
-      select: ['currency'],
+      select: { currency: true },
     });
     const defaultCurrency =
       settings?.currency || existing.find((a) => a.isActive)?.currency || 'USD';
@@ -544,20 +558,20 @@ export class StatementSyncService {
         { userId, accountId: account.id, mergedIntoId: IsNull(), date },
         { userId, transferToAccountId: account.id, mergedIntoId: IsNull(), date },
       ],
-      select: [
-        'id',
-        'date',
-        'time',
-        'name',
-        'amount',
-        'type',
-        'accountId',
-        'transferToAccountId',
-        'referenceNumber',
-        'sourceKind',
-        'documentRequestId',
-        'metadata',
-      ],
+      select: {
+        id: true,
+        date: true,
+        time: true,
+        name: true,
+        amount: true,
+        type: true,
+        accountId: true,
+        transferToAccountId: true,
+        referenceNumber: true,
+        sourceKind: true,
+        documentRequestId: true,
+        metadata: true,
+      },
       order: { date: 'ASC' },
     });
 
@@ -633,7 +647,15 @@ export class StatementSyncService {
           shiftDay(days[days.length - 1], MATCH_WINDOW_DAYS),
         ) as unknown as Date,
       },
-      select: ['id', 'date', 'name', 'metadata', 'amount', 'type', 'accountId'],
+      select: {
+        id: true,
+        date: true,
+        name: true,
+        metadata: true,
+        amount: true,
+        type: true,
+        accountId: true,
+      },
     });
     const used = new Set<string>();
     for (const o of rest) {
@@ -736,14 +758,22 @@ export class StatementSyncService {
           shiftDay(days[days.length - 1], MATCH_WINDOW_DAYS),
         ) as unknown as Date,
       },
-      select: ['id', 'date', 'name', 'metadata', 'amount', 'type', 'accountId'],
+      select: {
+        id: true,
+        date: true,
+        name: true,
+        metadata: true,
+        amount: true,
+        type: true,
+        accountId: true,
+      },
     });
     if (!candidates.length) return;
     const names = new Map(
       (
         await this.accountRepository.find({
           where: { userId, id: In([...new Set(candidates.map((t) => t.accountId))]) },
-          select: ['id', 'name'],
+          select: { id: true, name: true },
         })
       ).map((a) => [a.id, a.name]),
     );
@@ -785,7 +815,7 @@ export class StatementSyncService {
     const last = await this.transactionRepository.findOne({
       where: { userId, type: TransactionType.TRANSFER, transferToAccountId: cardId },
       order: { date: 'DESC' },
-      select: ['id', 'accountId'],
+      select: { id: true, accountId: true },
     });
     const banks = accounts.filter((a) => a.type === AccountType.BANK);
     return accounts.find((a) => a.id === last?.accountId) ?? (banks.length === 1 ? banks[0] : null);
@@ -800,7 +830,7 @@ export class StatementSyncService {
       : await this.transactionRepository.findOne({
           where: { userId, type: TransactionType.TRANSFER, accountId: bankId },
           order: { date: 'DESC' },
-          select: ['id', 'transferToAccountId'],
+          select: { id: true, transferToAccountId: true },
         });
     return (
       cards.find((a) => a.id === last?.transferToAccountId) ??
@@ -825,7 +855,14 @@ export class StatementSyncService {
     if (c.existingTransactionId) {
       const existing = await this.transactionRepository.findOne({
         where: { id: c.existingTransactionId, userId, accountId: other },
-        select: ['id', 'type', 'amount', 'date', 'accountId', 'transferToAccountId'],
+        select: {
+          id: true,
+          type: true,
+          amount: true,
+          date: true,
+          accountId: true,
+          transferToAccountId: true,
+        },
       });
       if (!existing) throw new BadRequestException('The matching transaction no longer exists');
       await this.transactionsService.update(existing.id, userId, transfer);

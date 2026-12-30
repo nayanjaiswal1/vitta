@@ -172,6 +172,6 @@ function usableCategories(manager: EntityManager, userId: string) {
       { userId, isArchived: false },
       { userId: IsNull(), isArchived: false },
     ],
-    select: ['id', 'name', 'userId'],
+    select: { id: true, name: true, userId: true },
   });
 }

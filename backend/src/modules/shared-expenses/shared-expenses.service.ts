@@ -194,7 +194,7 @@ export class SharedExpensesService {
 
     const group = await this.groupRepository.findOne({
       where: { id: groupId },
-      relations: ['members', 'entries'],
+      relations: { members: true, entries: true },
     });
 
     if (!group) {
@@ -329,13 +329,13 @@ export class SharedExpensesService {
   async getConsolidatedDebts(userId: string): Promise<any[]> {
     const memberships = await this.participantRepository.find({
       where: { userId } as any,
-      select: ['groupId'] as any,
+      select: { groupId: true },
     });
     if (memberships.length === 0) return [];
 
     const groups = await this.groupRepository.find({
       where: { id: In(memberships.map((m: any) => m.groupId)) },
-      relations: ['members'],
+      relations: { members: true },
     });
 
     const consolidated = new Map<string, any>();

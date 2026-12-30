@@ -134,7 +134,7 @@ export class AiBulkApplyService {
     if (!ids.length) return new Map<string, string>();
     const rows = await this.transactionRepository.find({
       where: { id: In(ids) },
-      select: ['id', 'type'],
+      select: { id: true, type: true },
     });
     return new Map(rows.map((t) => [t.id, t.type as string]));
   }
@@ -195,7 +195,7 @@ export class AiBulkApplyService {
     const rows = splits.length
       ? await this.transactionRepository.find({
           where: { userId, id: In(splits.map((s) => s.transactionId)) },
-          select: ['id', 'type', 'amount'],
+          select: { id: true, type: true, amount: true },
         })
       : [];
     const byId = new Map(rows.map((t) => [t.id, t]));
@@ -215,7 +215,7 @@ export class AiBulkApplyService {
     if (theyPaid.length) {
       const { currency } = await this.transactionRepository.manager.findOneOrFail(User, {
         where: { id: userId },
-        select: ['id', 'currency'],
+        select: { id: true, currency: true },
       });
       for (const [index, entry] of theyPaid.entries()) {
         await run(`theyPaid:${index}`, [entry.paidBy], entry.group, ({ base, refs }) => {

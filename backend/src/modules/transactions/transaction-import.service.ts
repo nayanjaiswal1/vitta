@@ -269,7 +269,7 @@ export class TransactionImportService {
     // Get all user's accounts
     const userAccounts = await this.accountRepository.find({
       where: { userId },
-      select: ['id', 'name', 'accountNumberLast4'],
+      select: { id: true, name: true, accountNumberLast4: true },
     });
 
     // LedgerGroup transactions by date and amount

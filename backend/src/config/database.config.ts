@@ -17,6 +17,8 @@ const baseOptions = (): DataSourceOptions => ({
   migrationsRun: false,
   migrationsTableName: 'typeorm_migrations',
   synchronize: false,
+  // null in a where means IS NULL (it used to be dropped, matching every row); undefined = no filter.
+  invalidWhereValuesBehavior: { null: 'sql-null', undefined: 'ignore' },
   logging:
     process.env.NODE_ENV === 'development' ? ['error', 'warn', 'migration', 'schema'] : ['error'],
   namingStrategy: new SnakeNamingStrategy(),

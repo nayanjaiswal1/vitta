@@ -1,3 +1,4 @@
+import type { StringValue } from 'ms';
 import { statementMeta } from '@database/entities/transaction.entity';
 import {
   Injectable,
@@ -167,7 +168,7 @@ export class AuthService {
         isDemo: true,
         lastLoginAt: LessThan(twoHoursAgo),
       },
-      select: ['id', 'email'],
+      select: { id: true, email: true },
     });
 
     for (const user of expiredDemoUsers) {
@@ -1015,7 +1016,7 @@ export class AuthService {
         { sub: user.id, email: user.email, sid: session.id, tokenVersion: newTokenVersion },
         {
           secret: this.configService.get<string>('jwt.refreshSecret'),
-          expiresIn: this.configService.get<string>('jwt.refreshExpiresIn'),
+          expiresIn: this.configService.get<StringValue>('jwt.refreshExpiresIn'),
         },
       );
 
@@ -1035,7 +1036,7 @@ export class AuthService {
 
       const accessToken = this.jwtService.sign(accessTokenPayload, {
         secret: this.configService.get<string>('jwt.secret'),
-        expiresIn: this.configService.get<string>('jwt.expiresIn'),
+        expiresIn: this.configService.get<StringValue>('jwt.expiresIn'),
       });
 
       return {
@@ -1385,7 +1386,7 @@ export class AuthService {
     };
     const refreshToken = this.jwtService.sign(refreshTokenPayload, {
       secret: this.configService.get<string>('jwt.refreshSecret'),
-      expiresIn: this.configService.get<string>('jwt.refreshExpiresIn'),
+      expiresIn: this.configService.get<StringValue>('jwt.refreshExpiresIn'),
     });
 
     // Update session with the actual refresh token
@@ -1402,7 +1403,7 @@ export class AuthService {
 
     const accessToken = this.jwtService.sign(accessTokenPayload, {
       secret: this.configService.get<string>('jwt.secret'),
-      expiresIn: this.configService.get<string>('jwt.expiresIn'),
+      expiresIn: this.configService.get<StringValue>('jwt.expiresIn'),
     });
 
     // Refresh token is stored in the Session entity (not on User)
@@ -1821,7 +1822,7 @@ export class AuthService {
   async deleteDemoUser(userId: string): Promise<void> {
     const user = await this.userRepository.findOne({
       where: { id: userId, isDemo: true },
-      select: ['id', 'email'],
+      select: { id: true, email: true },
     });
 
     if (!user) {
@@ -1860,7 +1861,7 @@ export class AuthService {
           isDemo: true,
           createdAt: LessThan(oneDayAgo),
         },
-        select: ['id', 'email', 'createdAt'],
+        select: { id: true, email: true, createdAt: true },
       });
 
       // Criterion 2: Delete demo users inactive for more than 2 hours
@@ -1871,7 +1872,7 @@ export class AuthService {
           isDemo: true,
           lastLoginAt: LessThan(twoHoursAgo),
         },
-        select: ['id', 'email', 'lastLoginAt'],
+        select: { id: true, email: true, lastLoginAt: true },
       });
 
       // Criterion 3: Demo users with expired sessions (inactive > 2 hours)
@@ -1884,7 +1885,7 @@ export class AuthService {
         usersWithExpiredSessions.length > 0
           ? await this.userRepository.find({
               where: usersWithExpiredSessions.map((userId) => ({ id: userId, isDemo: true })),
-              select: ['id', 'email'],
+              select: { id: true, email: true },
             })
           : [];
 

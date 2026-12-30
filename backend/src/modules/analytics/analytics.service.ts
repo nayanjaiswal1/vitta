@@ -179,7 +179,7 @@ export class AnalyticsService {
     const [currentTransactions, previousTransactions] = await Promise.all([
       findCounted(this.transactionRepository, {
         where: { userId, date: Between(currentStart, currentEnd) },
-        relations: ['category', 'lineItems', 'lineItems.category'],
+        relations: { category: true, lineItems: { category: true } },
       }),
       findCounted(this.transactionRepository, {
         where: { userId, date: Between(previousStart, previousEnd) },
@@ -316,7 +316,7 @@ export class AnalyticsService {
           userId,
           date: Between(startDate, endDate),
         },
-        relations: ['lineItems'],
+        relations: { lineItems: true },
       }),
       this.budgetRepository.find({ where: { userId } }),
       this.accountRepository.find({ where: { userId } }),
@@ -569,7 +569,7 @@ export class AnalyticsService {
         date: Between(startDate, endDate),
         type: TransactionType.EXPENSE,
       },
-      relations: ['lineItems'],
+      relations: { lineItems: true },
       order: { date: 'ASC' },
     });
 
@@ -833,7 +833,14 @@ export class AnalyticsService {
             userId,
             date: Between(startDate, endDate),
           },
-          select: ['id', 'date', 'type', 'amount', 'accountId', 'transferToAccountId'], // only what balanceEffects reads
+          select: {
+            id: true,
+            date: true,
+            type: true,
+            amount: true,
+            accountId: true,
+            transferToAccountId: true,
+          }, // only what balanceEffects reads
           order: { date: 'DESC' }, // Reverse order for backtracking
         })
       : [];

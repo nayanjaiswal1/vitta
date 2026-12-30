@@ -28,7 +28,15 @@ export class AdminService {
 
   async getAllUsers(page: number = 1, limit: number = 50) {
     const [users, total] = await this.userRepository.findAndCount({
-      select: ['id', 'email', 'firstName', 'lastName', 'role', 'createdAt', 'updatedAt'],
+      select: {
+        id: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        role: true,
+        createdAt: true,
+        updatedAt: true,
+      },
       skip: (page - 1) * limit,
       take: limit,
       order: { createdAt: 'DESC' },
@@ -45,7 +53,15 @@ export class AdminService {
   async getUserDetails(userId: string) {
     const user = await this.userRepository.findOne({
       where: { id: userId },
-      select: ['id', 'email', 'firstName', 'lastName', 'role', 'createdAt', 'updatedAt'],
+      select: {
+        id: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        role: true,
+        createdAt: true,
+        updatedAt: true,
+      },
     });
 
     if (!user) {
@@ -201,7 +217,7 @@ export class AdminService {
     const activities = await this.transactionRepository.find({
       take: limit,
       order: { createdAt: 'DESC' },
-      select: ['id', 'name', 'amount', 'type', 'userId', 'createdAt'],
+      select: { id: true, name: true, amount: true, type: true, userId: true, createdAt: true },
     });
 
     return {

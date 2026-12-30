@@ -51,7 +51,7 @@ export class TransactionJobsProcessor {
 
       const transaction = await this.transactionRepository.findOne({
         where: { id: transactionId },
-        relations: ['tags', 'category', 'account'],
+        relations: { category: true, account: true },
       });
 
       if (!transaction) {

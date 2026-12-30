@@ -5,7 +5,7 @@
 # Sends the source, builds both images on the box, imports them into k3s, backs up the database, runs helm.
 # Release values and secrets already in the cluster are reused, so none are needed here.
 # The frontend build needs the read-only kit key (KIT_DEPLOY_KEY_FILE, default ~/.ssh/kit_deploy_key).
-# Undo: ssh to the box, then `helm -n fms rollback fms`.
+# A failed rollout is rolled back. Manual undo: ssh to the box, then `helm -n fms rollback fms`.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -35,6 +35,11 @@ build -t "fms-backend:$TAG" -f backend/Dockerfile.k3s
 build -t "fms-frontend:$TAG" -f frontend/Dockerfile.prod --secret id=kit_deploy_key,src=.kit_key
 rm -f .kit_key
 
+# Load the whole app from the new image before touching production: the backend uses Recreate, so a
+# build that crashes on import would mean downtime.
+docker run --rm --network none -e ENCRYPTION_KEY=0123456789abcdef0123456789abcdef "fms-backend:$TAG" \
+    node -e "require('./dist/backend/src/app.module'); process.exit(0)" >/dev/null
+
 for img in "fms-backend:$TAG" "fms-frontend:$TAG"; do
     docker save "$img" | sudo -n k3s ctr images import - >/dev/null
     # Pinned: under disk pressure the kubelet deletes images no pod uses yet, and there is no registry to pull from.
@@ -50,9 +55,12 @@ helm upgrade fms deploy/helm/fms -n fms --reset-then-reuse-values --set images.t
 if ! k rollout status deploy/backend --timeout=10m || ! k rollout status deploy/frontend --timeout=5m; then
     k get pods | grep -v Completed
     for c in migrate backend; do k logs deploy/backend -c "$c" --tail=60 || true; done
-    echo "Rollout failed. The old pods keep serving; undo with: helm -n fms rollback fms" >&2
+    echo "Rollout failed, rolling back to the previous release (database backup: job $job)" >&2
+    helm -n fms rollback fms && k rollout status deploy/backend --timeout=5m
     exit 1
 fi
+[ "$(k get deploy backend -o jsonpath='{.spec.template.spec.containers[0].image}')" = "fms-backend:$TAG" ] ||
+    { echo "Another release replaced $TAG during the rollout" >&2; exit 1; }
 helm test fms -n fms --timeout 3m | grep -E 'Phase|STATUS'
 
 # Unpin and drop older builds; the previous one stays in Docker for a quick look back.

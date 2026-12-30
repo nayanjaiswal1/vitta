@@ -40,6 +40,8 @@ async function bootstrap() {
   // internal http. Without this, every URL the MCP OAuth endpoints advertise in
   // .well-known metadata comes out as http://, which OAuth 2.1 / MCP clients reject.
   app.getHttpAdapter().getInstance().set('trust proxy', 1);
+  // Express 5 defaults to 'simple', which drops ?a[]=1 and ?a[b]=1.
+  app.getHttpAdapter().getInstance().set('query parser', 'extended');
 
   const configService = app.get(ConfigService) as ConfigService;
   const logger = new Logger('Bootstrap');
@@ -204,7 +206,7 @@ async function bootstrap() {
             for (const repo of fileOwnerRepos) {
               const match = await repo.findOne({
                 where: { filePath: Like(pattern) },
-                select: ['userId'],
+                select: { userId: true },
               });
               if (match) {
                 existsForAnyone = true;

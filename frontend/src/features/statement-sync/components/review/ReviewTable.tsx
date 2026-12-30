@@ -349,7 +349,8 @@ export function ReviewTable({
         for (const i of idx) {
           const it = items[i];
           const d = 'tx' in it ? it.tx : null;
-          if (d) d.type === 'income' ? (inn += d.amount) : (out += d.amount);
+          if (d?.type === 'income') inn += d.amount;
+          else if (d) out += d.amount;
         }
         return [
           {

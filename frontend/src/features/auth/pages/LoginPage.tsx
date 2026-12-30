@@ -4,7 +4,7 @@ import { ConfigurableForm } from '@components/form/ConfigurableForm';
 import { loginFormConfig, LoginFormData } from '../config/authFormConfigs';
 import { AlertCircle, Loader2, CheckCircle2, ShieldCheck } from 'lucide-react';
 import TwoFactorInput from '@components/2fa/TwoFactorInput';
-import { Button } from '@/design-system';
+import { Button, Input, Label } from '@/design-system';
 import { AuthLayout } from '../components/AuthLayout';
 import { SocialAuth } from '../components/SocialAuth';
 import { useAuth2FA } from '../hooks/useAuth2FA';
@@ -15,6 +15,7 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
   const [twoFactorCode, setTwoFactorCode] = useState('');
+  const [useBackupCode, setUseBackupCode] = useState(false);
   const { require2FA, loginMutation, verify2FAMutation, handleLogin, handle2FAVerification } =
     useAuth2FA();
 
@@ -30,7 +31,8 @@ export default function LoginPage() {
   };
 
   const handle2FASubmit = (code: string) => {
-    handle2FAVerification(code);
+    // The failure is shown below the input.
+    handle2FAVerification(code).catch(() => setTwoFactorCode(''));
   };
 
   if (require2FA) {
@@ -42,17 +44,63 @@ export default function LoginPage() {
               Two-Factor Authentication
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Enter the code from your authenticator app
+              {useBackupCode
+                ? 'Enter one of the backup codes you saved. Each works once.'
+                : 'Enter the code from your authenticator app'}
             </p>
           </div>
 
           <div className="bg-card border border-border rounded-xl p-8 shadow-card">
-            <TwoFactorInput
-              value={twoFactorCode}
-              onChange={setTwoFactorCode}
-              onComplete={handle2FASubmit}
-              disabled={verify2FAMutation.isPending}
-            />
+            {useBackupCode ? (
+              <form
+                className="space-y-3"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handle2FASubmit(twoFactorCode.trim());
+                }}
+              >
+                <Label htmlFor="backup-code">Backup code</Label>
+                <Input
+                  id="backup-code"
+                  value={twoFactorCode}
+                  onChange={(e) => setTwoFactorCode(e.target.value)}
+                  autoComplete="off"
+                  spellCheck={false}
+                  pattern="\s*[0-9a-fA-F]{8}\s*"
+                  title="8 characters, 0-9 and A-F"
+                  placeholder="1A2B3C4D"
+                  required
+                />
+                <Button type="submit" className="w-full" disabled={verify2FAMutation.isPending}>
+                  Sign in
+                </Button>
+              </form>
+            ) : (
+              <TwoFactorInput
+                value={twoFactorCode}
+                onChange={setTwoFactorCode}
+                onComplete={handle2FASubmit}
+                disabled={verify2FAMutation.isPending}
+              />
+            )}
+            {verify2FAMutation.error && (
+              <p role="alert" className="mt-4 text-center text-sm text-destructive">
+                {(verify2FAMutation.error as any)?.response?.data?.error?.message ||
+                  'That code did not work. Try again.'}
+              </p>
+            )}
+            <Button
+              variant="link"
+              size="sm"
+              className="mt-4 w-full"
+              onClick={() => {
+                setUseBackupCode(!useBackupCode);
+                setTwoFactorCode('');
+                verify2FAMutation.reset();
+              }}
+            >
+              {useBackupCode ? 'Use your authenticator app' : 'Use a backup code'}
+            </Button>
           </div>
         </div>
       </div>

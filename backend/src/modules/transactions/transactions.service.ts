@@ -603,7 +603,7 @@ export class TransactionsService {
       purchaseIds.length
         ? this.transactionRepository.find({
             where: { id: In(purchaseIds), userId },
-            select: ['id', 'name'],
+            select: { id: true, name: true },
           })
         : [],
     ]);
@@ -682,20 +682,13 @@ export class TransactionsService {
   async findOne(id: string, userId: string) {
     const transaction = await this.transactionRepository.findOne({
       where: { id, userId },
-      relations: [
-        'account',
-        'category',
-        'tagLinks',
-        'tagLinks.tag',
-        'lineItems',
-        'lineItems.category',
-        'ledgerEntry',
-        'ledgerEntry.paidByMember',
-        'ledgerEntry.paidByMember.user',
-        'ledgerEntry.splits',
-        'ledgerEntry.splits.member',
-        'ledgerEntry.splits.member.user',
-      ],
+      relations: {
+        account: true,
+        category: true,
+        tagLinks: { tag: true },
+        lineItems: { category: true },
+        ledgerEntry: { paidByMember: { user: true }, splits: { member: { user: true } } },
+      },
     });
     if (!transaction) throw new NotFoundException('Transaction not found');
 
@@ -762,7 +755,7 @@ export class TransactionsService {
 
       const transaction = (await transactionRepo.findOne({
         where: { id: lockedRow.id },
-        relations: ['account', 'category', 'tagLinks', 'tagLinks.tag'],
+        relations: { account: true, category: true, tagLinks: { tag: true } },
       })) as Transaction;
 
       this.assertVersionCompatibility(transaction, updateDto.version);
@@ -1012,7 +1005,7 @@ export class TransactionsService {
 
       const transaction = (await transactionRepo.findOne({
         where: { id: lockedRow.id },
-        relations: ['account', 'category', 'tagLinks', 'tagLinks.tag'],
+        relations: { account: true, category: true, tagLinks: { tag: true } },
       })) as Transaction;
 
       await assertDatesEditable(manager, userId, transaction.date);
@@ -1114,19 +1107,19 @@ export class TransactionsService {
       (updates.length
         ? await this.transactionRepository.find({
             where: { userId, id: In(updates.map((u) => u.id)) },
-            select: [
-              'id',
-              'name',
-              'metadata',
-              'notes',
-              'categoryId',
-              'date',
-              'amount',
-              'type',
-              'accountId',
-              'transferToAccountId',
-              'merchantName',
-            ],
+            select: {
+              id: true,
+              name: true,
+              metadata: true,
+              notes: true,
+              categoryId: true,
+              date: true,
+              amount: true,
+              type: true,
+              accountId: true,
+              transferToAccountId: true,
+              merchantName: true,
+            },
           })
         : []
       ).map((t) => [
@@ -1205,12 +1198,20 @@ export class TransactionsService {
   ) {
     const trading = await this.dataSource
       .getRepository(Account)
-      .findOne({ where: { id: tradingAccountId, userId }, select: ['id', 'name'] });
+      .findOne({ where: { id: tradingAccountId, userId }, select: { id: true, name: true } });
     if (!trading) throw new NotFoundException('Trading account not found');
 
     const rows = await this.transactionRepository.find({
       where: { userId, id: In(transactionIds), mergedIntoId: IsNull() },
-      select: ['id', 'type', 'amount', 'date', 'accountId', 'transferToAccountId', 'categoryId'],
+      select: {
+        id: true,
+        type: true,
+        amount: true,
+        date: true,
+        accountId: true,
+        transferToAccountId: true,
+        categoryId: true,
+      },
     });
     const invalid = rows.find(
       (t) => t.type === TransactionType.TRANSFER || t.accountId === tradingAccountId,
@@ -1501,7 +1502,7 @@ export class TransactionsService {
 
       const transaction = (await transactionRepo.findOne({
         where: { id: lockedRow.id },
-        relations: ['account', 'category', 'tagLinks'],
+        relations: { account: true, category: true, tagLinks: true },
       })) as Transaction;
 
       const oldValues = this.serializeTransaction(transaction);
@@ -1729,7 +1730,7 @@ export class TransactionsService {
         userId,
         mergedIntoId: primaryTransactionId,
       },
-      relations: ['account', 'category'],
+      relations: { account: true, category: true },
     });
 
     return Promise.all(
@@ -1796,7 +1797,7 @@ export class TransactionsService {
     }
     const purchase = await manager.getRepository(Transaction).findOne({
       where: { id: purchaseId, userId },
-      select: ['id', 'type', 'amount'],
+      select: { id: true, type: true, amount: true },
     });
     if (!purchase || purchase.type !== TransactionType.EXPENSE || Number(purchase.amount) <= 0) {
       throw new BadRequestException('The linked purchase must be one of your expenses');
@@ -1914,14 +1915,12 @@ export class TransactionsService {
         id: In(uniqueIds),
         userId,
       },
-      relations: [
-        'account',
-        'category',
-        'tagLinks',
-        'tagLinks.tag',
-        'lineItems',
-        'lineItems.category',
-      ],
+      relations: {
+        account: true,
+        category: true,
+        tagLinks: { tag: true },
+        lineItems: { category: true },
+      },
     });
 
     const byId = new Map(transactions.map((transaction) => [transaction.id, transaction]));

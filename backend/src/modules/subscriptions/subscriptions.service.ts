@@ -448,7 +448,7 @@ export class SubscriptionsService {
   async getInvoice(userId: string, invoiceId: string): Promise<Invoice> {
     const invoice = await this.invoiceRepository.findOne({
       where: { id: invoiceId },
-      relations: ['user', 'subscription'],
+      relations: { lineItems: true },
     });
 
     if (!invoice) {

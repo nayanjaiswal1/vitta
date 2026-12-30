@@ -123,7 +123,7 @@ export class StripeWebhookController {
     if (metadata.addonId) {
       const addon = await this.addonRepository.findOne({
         where: { id: metadata.addonId },
-        relations: ['user'],
+        relations: { user: true },
       });
 
       if (addon) {
@@ -267,7 +267,7 @@ export class StripeWebhookController {
     // Find subscription by Stripe ID
     const subscriptionRecord = await this.subscriptionRepository.findOne({
       where: { stripeSubscriptionId: subscription.id },
-      relations: ['user'],
+      relations: { user: true },
     });
 
     if (!subscriptionRecord) {
@@ -318,7 +318,7 @@ export class StripeWebhookController {
     // Find subscription by Stripe ID
     const subscriptionRecord = await this.subscriptionRepository.findOne({
       where: { stripeSubscriptionId: subscription.id },
-      relations: ['user'],
+      relations: { user: true },
     });
 
     if (!subscriptionRecord) {

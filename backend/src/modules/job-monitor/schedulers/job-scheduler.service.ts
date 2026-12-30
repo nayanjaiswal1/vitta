@@ -34,7 +34,7 @@ export class JobSchedulerService {
 
     try {
       const users = await this.userRepository.find({
-        select: ['id'],
+        select: { id: true },
       });
 
       let scheduledCount = 0;
@@ -69,7 +69,7 @@ export class JobSchedulerService {
         where: {
           status: EmailConnectionStatus.CONNECTED,
         },
-        select: ['id', 'userId', 'email', 'preferences'],
+        select: { id: true, userId: true, email: true, preferences: true },
       });
 
       if (connections.length === 0) {
@@ -143,7 +143,7 @@ export class JobSchedulerService {
         where: {
           status: EmailConnectionStatus.CONNECTED,
         },
-        select: ['id', 'userId', 'email', 'preferences'],
+        select: { id: true, userId: true, email: true, preferences: true },
       });
 
       if (connections.length === 0) {
@@ -221,7 +221,7 @@ export class JobSchedulerService {
 
     try {
       const users = await this.userRepository.find({
-        select: ['id'],
+        select: { id: true },
       });
 
       let scheduledCount = 0;
@@ -266,7 +266,7 @@ export class JobSchedulerService {
 
     try {
       const users = await this.userRepository.find({
-        select: ['id'],
+        select: { id: true },
       });
 
       let scheduledCount = 0;
@@ -334,7 +334,7 @@ export class JobSchedulerService {
 
     try {
       const users = await this.userRepository.find({
-        select: ['id'],
+        select: { id: true },
       });
 
       let scheduledCount = 0;

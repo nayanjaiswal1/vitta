@@ -81,11 +81,12 @@ import { GroupsModule } from '../groups/groups.module';
     forwardRef(() => GroupsModule),
   ],
   controllers: [
+    // Before TransactionsController, whose :id route would catch transactions/patterns.
+    TransactionPatternsController,
     TransactionsController,
     StatementProcessingController,
     BulkImportController,
     FileUploadController,
-    TransactionPatternsController,
     TransactionSuggestionsController,
   ],
   providers: [

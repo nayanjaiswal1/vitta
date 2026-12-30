@@ -62,7 +62,7 @@ export class InsightsService {
     // Insight text has amounts formatted in the user's currency, so a currency change needs new text.
     const settings = await this.userSettingsRepository.findOne({
       where: { userId },
-      select: ['currency'],
+      select: { currency: true },
     });
     const cacheKey = `${CACHE_PREFIX}${userId}:${settings?.currency}:${JSON.stringify(options)}`;
     const cached = await this.cacheManager.get<InsightsResponseDto>(cacheKey);
@@ -179,7 +179,7 @@ export class InsightsService {
         type: TransactionType.EXPENSE,
         date: Between(startDate, endDate),
       },
-      relations: ['category'],
+      relations: { category: true },
     });
 
     if (transactions.length === 0) {
@@ -197,7 +197,7 @@ export class InsightsService {
         type: TransactionType.EXPENSE,
         date: Between(prevStartDate, prevEndDate),
       },
-      relations: ['category'],
+      relations: { category: true },
     });
 
     // Category comparison
@@ -401,7 +401,7 @@ export class InsightsService {
         type: TransactionType.EXPENSE,
         date: Between(startDate, endDate),
       },
-      relations: ['category'],
+      relations: { category: true },
     });
 
     const income = await findCounted(this.transactionRepository, {
@@ -479,7 +479,7 @@ export class InsightsService {
         type: TransactionType.EXPENSE,
         date: Between(startDate, endDate),
       },
-      relations: ['category'],
+      relations: { category: true },
     });
 
     // Get historical data for comparison (last 3 months)
@@ -492,7 +492,7 @@ export class InsightsService {
         type: TransactionType.EXPENSE,
         date: Between(historicalStartDate, startDate),
       },
-      relations: ['category'],
+      relations: { category: true },
     });
 
     // Calculate category averages and standard deviations
@@ -744,7 +744,7 @@ export class InsightsService {
         type: TransactionType.EXPENSE,
         date: Between(startDate, endDate),
       },
-      relations: ['category'],
+      relations: { category: true },
     });
 
     const byCategory = this.groupByCategory(transactions);
@@ -847,7 +847,7 @@ export class InsightsService {
         type: TransactionType.EXPENSE,
         date: MoreThanOrEqual(startOfMonth(subMonths(now, 2))),
       },
-      relations: ['category'],
+      relations: { category: true },
     });
 
     const categories = [
@@ -907,7 +907,7 @@ export class InsightsService {
         userId,
         date: Between(threeMonthsAgo, now),
       },
-      relations: ['category'],
+      relations: { category: true },
     });
 
     const expenses = transactions.filter((t) => t.type === 'expense');
@@ -986,7 +986,7 @@ export class InsightsService {
             userId,
             date: Between(startDate, endDate),
           },
-          relations: ['category'],
+          relations: { category: true },
         }),
         this.currentBudgets(userId),
       ]);
@@ -1242,7 +1242,7 @@ Focus on unique insights not covered in existing analysis. Be specific and actio
   private async moneyFormatter(userId: string): Promise<(amount: number) => string> {
     const settings = await this.userSettingsRepository.findOne({
       where: { userId },
-      select: ['currency'],
+      select: { currency: true },
     });
     const currency = settings?.currency || DEFAULT_CURRENCY;
     const format = new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : 'en-US', {

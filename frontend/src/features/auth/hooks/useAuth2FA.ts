@@ -37,10 +37,9 @@ export function useAuth2FA() {
   const loginMutation = useMutation({
     mutationFn: authApi.login,
     onSuccess: (data: any) => {
-      if (data.require2FA) {
+      if (data?.data?.requires2FA || data?.requires2FA) {
         update2FAState({
           require2FA: true,
-          tempToken: data.tempToken,
         });
       } else if (data?.data?.user || data?.user) {
         const user = data?.data?.user || data?.user;
@@ -92,7 +91,7 @@ export function useAuth2FA() {
     await verify2FAMutation.mutateAsync({
       email: state.email,
       password: state.password,
-      code,
+      twoFactorCode: code,
     });
   };
 

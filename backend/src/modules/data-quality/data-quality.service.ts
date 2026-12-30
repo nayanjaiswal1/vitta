@@ -69,7 +69,7 @@ export class DataQualityService {
     // Get all transactions with categories for this user
     const transactions = await this.transactionRepository.find({
       where: { userId },
-      relations: ['category'],
+      relations: { category: true },
     });
 
     const categorizedTransactions = transactions.filter((t) => t.categoryId);
@@ -191,7 +191,7 @@ export class DataQualityService {
   async getMetricsByCategory(userId: string): Promise<CategoryMetrics[]> {
     const transactions = await this.transactionRepository.find({
       where: { userId },
-      relations: ['category'],
+      relations: { category: true },
     });
 
     const feedback = await this.feedbackRepository.find({
@@ -295,7 +295,7 @@ export class DataQualityService {
       };
     }
 
-    const errors = result.error.errors.map((err) => {
+    const errors = result.error.issues.map((err) => {
       const path = err.path.join('.');
       return `${path ? path + ': ' : ''}${err.message}`;
     });

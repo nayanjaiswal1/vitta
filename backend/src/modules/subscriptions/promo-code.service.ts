@@ -204,7 +204,7 @@ export class PromoCodeService {
 
     const usages = await this.promoCodeUsageRepository.find({
       where: { promoCodeId: id },
-      relations: ['user'],
+      relations: { user: true },
       order: { createdAt: 'DESC' },
     });
 

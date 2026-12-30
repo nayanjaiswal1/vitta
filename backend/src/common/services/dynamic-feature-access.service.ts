@@ -61,7 +61,7 @@ export class DynamicFeatureAccessService {
     try {
       const features = await this.featureFlagRepository.find({
         where: { isActive: true },
-        relations: ['tierAccess'],
+        relations: { tierAccess: true },
       });
 
       this.featureCache.clear();
@@ -101,7 +101,7 @@ export class DynamicFeatureAccessService {
     // Get user's subscription tier
     const user = await this.userRepository.findOne({
       where: { id: userId },
-      select: ['id'],
+      select: { id: true },
     });
 
     if (!user) {
@@ -140,7 +140,7 @@ export class DynamicFeatureAccessService {
   async getUserFeatures(userId: string): Promise<string[]> {
     const user = await this.userRepository.findOne({
       where: { id: userId },
-      select: ['id'],
+      select: { id: true },
     });
 
     if (!user) {
@@ -216,7 +216,7 @@ export class DynamicFeatureAccessService {
    */
   async getAllFeatures(): Promise<FeatureFlag[]> {
     return this.featureFlagRepository.find({
-      relations: ['tierAccess'],
+      relations: { tierAccess: true },
       order: { category: 'ASC', name: 'ASC' },
     });
   }
@@ -227,7 +227,7 @@ export class DynamicFeatureAccessService {
   async getFeaturesByCategory(category: string): Promise<FeatureFlag[]> {
     return this.featureFlagRepository.find({
       where: { category, isActive: true },
-      relations: ['tierAccess'],
+      relations: { tierAccess: true },
       order: { name: 'ASC' },
     });
   }
@@ -237,7 +237,7 @@ export class DynamicFeatureAccessService {
    */
   async getCategories(): Promise<string[]> {
     const features = await this.featureFlagRepository.find({
-      select: ['category'],
+      select: { category: true },
     });
 
     const categories = new Set(features.map((f) => f.category).filter((c) => c));
@@ -298,7 +298,7 @@ export class DynamicFeatureAccessService {
   ): Promise<FeatureFlag> {
     const feature = await this.featureFlagRepository.findOne({
       where: { id },
-      relations: ['tierAccess'],
+      relations: { tierAccess: true },
     });
 
     if (!feature) {
@@ -335,7 +335,7 @@ export class DynamicFeatureAccessService {
 
     return this.featureFlagRepository.findOne({
       where: { id },
-      relations: ['tierAccess'],
+      relations: { tierAccess: true },
     })!;
   }
 
@@ -435,7 +435,7 @@ export class DynamicFeatureAccessService {
   async getUserOverrides(userId: string): Promise<UserFeatureOverride[]> {
     return this.userOverrideRepository.find({
       where: { userId },
-      relations: ['featureFlag'],
+      relations: { featureFlag: true },
     });
   }
 

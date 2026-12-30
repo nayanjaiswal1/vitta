@@ -49,7 +49,7 @@ export class FlagForgeService {
   async refreshCache(): Promise<void> {
     const features = await this.featureFlagRepository.find({
       where: { isActive: true },
-      relations: ['tierAccess'],
+      relations: { tierAccess: true },
     });
 
     this.featureCache.clear();
@@ -81,7 +81,7 @@ export class FlagForgeService {
 
     const user = await this.userRepository.findOne({
       where: { id: userId },
-      select: ['id', 'subscriptionTier'],
+      select: { id: true, subscriptionTier: true },
     });
 
     if (!user) {
@@ -103,7 +103,7 @@ export class FlagForgeService {
 
     const user = await this.userRepository.findOne({
       where: { id: userId },
-      select: ['id', 'subscriptionTier'],
+      select: { id: true, subscriptionTier: true },
     });
 
     if (!user) {

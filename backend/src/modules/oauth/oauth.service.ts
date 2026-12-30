@@ -44,7 +44,14 @@ export class OAuthService {
     return this.oauthConnectionRepository.find({
       where: { userId, provider: Not(OAuthProvider.SPLITWISE) },
       order: { createdAt: 'DESC' },
-      select: ['id', 'provider', 'email', 'isActive', 'lastSyncedAt', 'createdAt'],
+      select: {
+        id: true,
+        provider: true,
+        email: true,
+        isActive: true,
+        lastSyncedAt: true,
+        createdAt: true,
+      },
     });
   }
 

@@ -8,6 +8,12 @@ type GroupComment = LedgerComment;
 import { CreateGroupCommentDto, UpdateGroupCommentDto } from './dto/group-comment.dto';
 import { NotificationsGateway } from '../notifications/notifications.gateway';
 
+/** Loads the author's name and photo only, never the rest of their account. */
+const WITH_AUTHOR = {
+  relations: { authorUser: true, parentComment: true },
+  select: { authorUser: { id: true, firstName: true, lastName: true, photoUrl: true } },
+} as const;
+
 @Injectable()
 export class GroupCommentsService {
   constructor(
@@ -21,7 +27,7 @@ export class GroupCommentsService {
   // Helper method to safely broadcast events when WebSocket is enabled
   private async broadcastGroupEvent(groupId: string, event: string, data: any) {
     if (this.notificationsGateway) {
-      await this.broadcastGroupEvent(groupId, event, data);
+      await this.notificationsGateway.broadcastGroupEvent(groupId, event, data);
     }
   }
 
@@ -52,14 +58,9 @@ export class GroupCommentsService {
   async findAll(groupId: string, userId: string, transactionId?: string) {
     await this.checkMemberAccess(groupId, userId);
 
-    const where: any = { groupId };
-    if (transactionId) {
-      where.transactionId = transactionId;
-    }
-
     return this.commentRepository.find({
-      where,
-      relations: ['user', 'parentComment'],
+      where: { groupId, entryId: transactionId },
+      ...WITH_AUTHOR,
       order: { createdAt: 'ASC' },
     });
   }
@@ -67,7 +68,7 @@ export class GroupCommentsService {
   async findOne(id: string) {
     const comment = await this.commentRepository.findOne({
       where: { id },
-      relations: ['user', 'parentComment'],
+      ...WITH_AUTHOR,
     });
 
     if (!comment) {
