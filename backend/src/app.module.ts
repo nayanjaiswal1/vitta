@@ -88,18 +88,25 @@ import { SplitwiseModule } from '@modules/splitwise/splitwise.module';
     }),
 
     // Rate limiting - tiered limits for better protection
-    ThrottlerModule.forRoot([
-      {
-        name: 'short',
-        ttl: 10000,
-        limit: 20,
-      },
-      {
-        name: 'medium',
-        ttl: 60000,
-        limit: 100,
-      },
-    ]),
+    ThrottlerModule.forRoot({
+      throttlers: [
+        {
+          name: 'short',
+          ttl: 10000,
+          limit: 20,
+        },
+        {
+          // Named 'default' so the many @Throttle({ default: ... }) overrides apply:
+          // throttler v5 only applies an override to a throttler of the same name.
+          name: 'default',
+          ttl: 60000,
+          limit: 100,
+        },
+      ],
+      // Behind Cloudflare -> tunnel -> traefik every request shares one proxy req.ip, so
+      // per-IP limits were global. Cloudflare sets CF-Connecting-IP to the real client.
+      getTracker: (req: Record<string, any>) => req.headers?.['cf-connecting-ip'] || req.ip,
+    }),
 
     // Caching
     CacheModule.register({

@@ -19,6 +19,7 @@ import { McpOAuthClient, McpAuthCode } from '@database/entities';
 import { ApiTokensService, OAuthTokenPair } from '@modules/api-tokens/api-tokens.service';
 import { Public } from '@common/decorators/public.decorator';
 import { CurrentUser } from '@common/decorators/current-user.decorator';
+import { Throttle } from '@nestjs/throttler';
 import { buildAgentSetupDoc } from './agent-setup';
 
 const AUTH_CODE_TTL_MS = 2 * 60 * 1000;
@@ -180,6 +181,8 @@ export class McpOAuthController {
   // Some clients (observed: Claude's connector) POST to the bare `/register` path instead of
   // following `registration_endpoint` from the metadata.
   @Post(['oauth/register', 'register'])
+  // Anyone can register a client, so cap it per IP like lms (10/h).
+  @Throttle({ default: { ttl: 3600000, limit: 10 } })
   @HttpCode(HttpStatus.CREATED)
   async register(@Body() body: { client_name?: unknown; redirect_uris?: unknown }) {
     const name = typeof body.client_name === 'string' ? body.client_name.trim() : '';

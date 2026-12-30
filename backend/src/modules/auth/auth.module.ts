@@ -3,8 +3,6 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
-import { APP_GUARD } from '@nestjs/core';
 import { BullModule } from '@nestjs/bull';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
@@ -58,18 +56,6 @@ import { AUTH_JOBS_QUEUE } from './auth-jobs.processor';
       }),
       inject: [ConfigService],
     }),
-    ThrottlerModule.forRoot([
-      {
-        name: 'short',
-        ttl: 1000,
-        limit: 3,
-      },
-      {
-        name: 'medium',
-        ttl: 60000,
-        limit: 20,
-      },
-    ]),
     BullModule.registerQueue({
       name: AUTH_JOBS_QUEUE,
     }),
@@ -78,15 +64,7 @@ import { AUTH_JOBS_QUEUE } from './auth-jobs.processor';
     SmsModule,
   ],
   controllers: [AuthController],
-  providers: [
-    AuthService,
-    AuthJobsProcessor,
-    JwtStrategy,
-    {
-      provide: APP_GUARD,
-      useClass: ThrottlerGuard,
-    },
-  ],
+  providers: [AuthService, AuthJobsProcessor, JwtStrategy],
   exports: [AuthService, JwtStrategy],
 })
 export class AuthModule {}
