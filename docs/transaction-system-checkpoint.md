@@ -7,7 +7,6 @@ This document is the working checkpoint for the end-to-end implementation of the
 - Backend API
 - Shared domain models
 - React web app
-- Expo React Native mobile app
 
 It is the execution source of truth for architecture decisions, work status, and implementation sequencing.
 
@@ -62,7 +61,6 @@ These decisions are owned by implementation unless explicitly changed later.
 
 - NestJS backend with transaction, chat, document-processing, groups, lend-borrow, and households modules.
 - React web app with transaction CRUD and an existing chatbot UI.
-- Expo React Native mobile app with transaction list/detail/add/edit screens.
 - Existing persisted chat conversation/message entities.
 - Existing document-processing and statement-processing infrastructure.
 
