@@ -75,8 +75,8 @@ REMOTE
 
 # From here the box owns the deploy; its files are removed only once it has finished.
 trap - EXIT
-ssh "$HOST" "cd $DIR && DIR=$DIR/src TAG=$TAG setsid nohup sh -c \
-    'flock -n -E 75 /tmp/fms-deploy.lock bash run.sh > log 2>&1; echo \$? > exit' < /dev/null > /dev/null 2>&1 &"
+ssh "$HOST" "cd $DIR; DIR=$DIR/src TAG=$TAG setsid nohup sh -c \
+    'flock -n -E 75 /tmp/fms-deploy.lock bash run.sh > log 2>&1; echo \$? > exit' < /dev/null > /dev/null 2>&1 &" || true
 echo "Running on $HOST, log: $DIR/log"
 rc=
 for _ in $(seq 240); do
