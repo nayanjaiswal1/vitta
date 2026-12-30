@@ -1771,6 +1771,9 @@ export class AuthService {
     matchedUser.passwordResetExpiresAt = null;
     await this.userRepository.save(matchedUser);
 
+    // Whoever signed in with the old password is signed out on their next request.
+    await this.sessionsService.revokeAllSessions(matchedUser.id);
+
     return {
       message: 'Password successfully reset',
     };

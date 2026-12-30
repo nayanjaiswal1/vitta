@@ -108,7 +108,7 @@ export default function ResetPasswordPage() {
             <h2 className="text-3xl font-bold tracking-tight text-foreground">Set new password</h2>
             <p className="text-sm text-muted-foreground">
               {isSuccess
-                ? 'Your password has been successfully reset'
+                ? 'Your password is reset, and all your devices are signed out'
                 : 'Create a strong password for your account'}
             </p>
           </div>
