@@ -5,6 +5,7 @@
 # Sends the source, builds both images on the box, imports them into k3s, backs up the database, runs helm.
 # Release values and secrets already in the cluster are reused, so none are needed here.
 # The frontend build needs the read-only kit key (KIT_DEPLOY_KEY_FILE, default ~/.ssh/kit_deploy_key).
+# It runs detached on the box, so a dropped connection (or Ctrl-C) here does not stop it.
 # A failed rollout is rolled back. Manual undo: ssh to the box, then `helm -n fms rollback fms`.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -20,10 +21,10 @@ echo "Deploying $(git log -1 --format='%h %s' "$SHA") to $HOST"
 
 DIR="$(ssh "$HOST" 'mktemp -d /tmp/fms-deploy.XXXXXX')"
 trap 'ssh "$HOST" "rm -rf $DIR"' EXIT
-git archive "$SHA" | ssh "$HOST" "tar -x -C $DIR"
-ssh "$HOST" "umask 077; cat > $DIR/.kit_key" < "$KEY"
+git archive "$SHA" | ssh "$HOST" "mkdir $DIR/src && tar -x -C $DIR/src"
+ssh "$HOST" "umask 077; cat > $DIR/src/.kit_key" < "$KEY"
 
-ssh "$HOST" "DIR=$DIR TAG=$TAG bash -s" <<'REMOTE'
+ssh "$HOST" "cat > $DIR/run.sh" <<'REMOTE'
 set -euo pipefail
 cd "$DIR"
 export KUBECONFIG="$HOME/.kube/config" DOCKER_BUILDKIT=1
@@ -71,3 +72,19 @@ for r in fms-backend fms-frontend; do
 done
 echo "Deployed $TAG"
 REMOTE
+
+# From here the box owns the deploy; its files are removed only once it has finished.
+trap - EXIT
+ssh "$HOST" "cd $DIR; DIR=$DIR/src TAG=$TAG setsid nohup sh -c \
+    'flock -n -E 75 /tmp/fms-deploy.lock bash run.sh > log 2>&1; echo \$? > exit' < /dev/null > /dev/null 2>&1 &" || true
+echo "Running on $HOST, log: $DIR/log"
+rc=
+for _ in $(seq 240); do
+    sleep 10
+    rc="$(ssh "$HOST" "cat $DIR/exit 2>/dev/null" || true)"
+    [ -z "$rc" ] || break
+done
+[ -n "$rc" ] || { echo "Not finished after 40 minutes, see $DIR/log on $HOST" >&2; exit 1; }
+ssh "$HOST" "cat $DIR/log && rm -rf $DIR" || true
+[ "$rc" != 75 ] || echo "Another deploy is already running" >&2
+exit "$rc"
