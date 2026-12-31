@@ -5,7 +5,7 @@ interface LogoProps {
   showText?: boolean;
 }
 
-// "Sorted Row": an F built from ledger rows plus one accent row being slotted in.
+// A V with one accent piece being slotted in. public/logo.svg and the PNG/ICO icons use the same shape.
 export const Logo: React.FC<LogoProps> = ({ className = 'h-10 w-10', showText = true }) => {
   return (
     <div className="flex items-center gap-2.5 select-none">
@@ -17,11 +17,8 @@ export const Logo: React.FC<LogoProps> = ({ className = 'h-10 w-10', showText = 
         role="img"
         aria-label="Vitta"
       >
-        <path
-          fill="currentColor"
-          d="M15 11h34a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H22v6h17a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H22v13a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V14a3 3 0 0 1 3-3z"
-        />
-        <rect x="30" y="43" width="22" height="10" rx="3" fill="var(--logo-accent, currentColor)" />
+        <path fill="currentColor" d="M7 11h14l11 27 4.9-12H51L38.5 53h-13z" />
+        <path fill="var(--logo-accent, currentColor)" d="M43 11h14l-4 9.5H39.1z" />
       </svg>
 
       {showText && (
