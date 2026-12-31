@@ -4,12 +4,15 @@ import { IsNull, MoreThanOrEqual, Repository } from 'typeorm';
 import { Account, ChangeRecord, ChangeSet, Transaction } from '@database/entities';
 import { TransactionsService } from '../transactions/transactions.service';
 import { GroupsService } from '../groups/groups.service';
+import { restoreMarks } from './verification-marks';
 
 /** Page size of `list`; the frontend treats a full page as "there may be older changes". */
 const LIST_LIMIT = 50;
 
 export interface RevertResult {
   reverted: string[];
+  /** What the reverted sets had done, added up. */
+  summary: Record<string, number>;
   failures: { changeSetId: string; entity: string; id: string; message: string }[];
 }
 
@@ -67,7 +70,7 @@ export class ChangeHistoryService {
       order: { createdAt: 'DESC' },
     });
 
-    const result: RevertResult = { reverted: [], failures: [] };
+    const result: RevertResult = { reverted: [], summary: {}, failures: [] };
     for (const set of toRevert) {
       const failures = await this.revertOne(userId, set);
       if (failures.length) {
@@ -78,6 +81,9 @@ export class ChangeHistoryService {
       }
       await this.changeSetRepository.update(set.id, { revertedAt: new Date() });
       result.reverted.push(set.id);
+      for (const [key, n] of Object.entries(set.summary ?? {})) {
+        result.summary[key] = (result.summary[key] ?? 0) + n;
+      }
     }
     return result;
   }
@@ -95,6 +101,10 @@ export class ChangeHistoryService {
   }
 
   private async undo(userId: string, { entity, id, action, before }: ChangeRecord) {
+    if (entity === 'verification') {
+      await restoreMarks(this.transactionRepository, userId, { id, before });
+      return;
+    }
     if (entity === 'transaction') {
       if (action === 'create') {
         const live = await this.transactionRepository.findOne({

@@ -12,6 +12,7 @@ function setup(sets: any[], ledgered: Record<string, string> = {}) {
   const transactionRepository = {
     exist: jest.fn(async () => true),
     findOne: jest.fn(async ({ where }) => ({ id: where.id, ledgerEntryId: ledgered[where.id] })),
+    query: jest.fn(),
   };
   const accountRepository = { softDelete: jest.fn(), update: jest.fn(), restore: jest.fn() };
   const calls: string[] = [];
@@ -38,16 +39,25 @@ describe('ChangeHistoryService.revert', () => {
     const { service, calls, changeSetRepository } = setup([
       {
         ...OLD,
+        summary: { created: 1, updated: 1 },
         changes: [
           { entity: 'transaction', id: 't1', action: 'create' },
           { entity: 'transaction', id: 't2', action: 'update', before: { amount: 5 } },
         ],
       },
-      { ...NEW, changes: [{ entity: 'transaction', id: 't1', action: 'delete' }] },
+      {
+        ...NEW,
+        summary: { deleted: 1 },
+        changes: [{ entity: 'transaction', id: 't1', action: 'delete' }],
+      },
     ]);
     const result = await service.revert('user', 'old');
     expect(calls).toEqual(['restore t1', 'update t2', 'remove t1']);
-    expect(result).toEqual({ reverted: ['new', 'old'], failures: [] });
+    expect(result).toEqual({
+      reverted: ['new', 'old'],
+      summary: { created: 1, updated: 1, deleted: 1 },
+      failures: [],
+    });
     expect(changeSetRepository.update).toHaveBeenCalledTimes(2);
   });
 
@@ -70,6 +80,19 @@ describe('ChangeHistoryService.revert', () => {
     );
     await service.revert('user', 'old');
     expect(calls).toEqual(['unsplit t1', 'remove t1']);
+  });
+
+  it('puts back the "verified by statement" marks', async () => {
+    const before = { t1: null };
+    const { service, transactionRepository } = setup([
+      { ...OLD, changes: [{ entity: 'verification', id: 'at', action: 'update', before }] },
+    ]);
+    await service.revert('user', 'old');
+    expect(transactionRepository.query).toHaveBeenCalledWith(expect.any(String), [
+      JSON.stringify(before),
+      'user',
+      'at',
+    ]);
   });
 
   it('refuses a set that is already reverted', async () => {

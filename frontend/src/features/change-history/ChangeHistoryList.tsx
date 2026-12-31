@@ -13,6 +13,7 @@ const SUMMARY_LABEL: Record<string, string> = {
   updated: 'changed',
   deleted: 'deleted',
   accountsCreated: 'new accounts',
+  verified: 'verified',
 };
 
 function summaryText(summary: Record<string, number>): string {
@@ -51,9 +52,7 @@ export function ChangeHistoryList({ source, title = 'History' }: ChangeHistoryLi
     mutationFn: changeHistoryApi.revert,
     onSuccess: (result) => {
       if (result.reverted.length) {
-        toast.success(
-          `Reverted ${result.reverted.length} change${result.reverted.length > 1 ? 's' : ''}`,
-        );
+        toast.success(`Reverted: ${summaryText(result.summary)}`);
       }
       if (result.failures.length) {
         toast.error(`Stopped: ${result.failures[0].message}. Fix it and try again.`, {

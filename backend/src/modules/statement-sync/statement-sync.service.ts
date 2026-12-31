@@ -22,6 +22,7 @@ import { ensureCategoryPath, resolveCategoryPaths } from './category-tree';
 import { balanceOn, setBalanceAsOf } from '../transactions/balance-effects';
 import { MONEY_RULES_TEXT } from '../transactions/money-rules';
 import { ChangeHistoryService } from '../change-history/change-history.service';
+import { markVerified } from '../change-history/verification-marks';
 import { transactionSnapshot } from '../change-history/snapshot';
 import {
   buildPrompt,
@@ -75,18 +76,6 @@ export class StatementSyncService {
     private readonly changeHistoryService: ChangeHistoryService,
     private readonly groupsService: GroupsService,
   ) {}
-
-  private async markVerified(userId: string, ids: string[], label: string) {
-    if (!ids.length) return;
-    const stamp = { statementVerification: { at: new Date().toISOString(), label } };
-    await this.transactionRepository
-      .createQueryBuilder()
-      .update(Transaction)
-      .set({ metadata: () => `COALESCE(metadata, '{}'::jsonb) || :stamp::jsonb` })
-      .where('id IN (:...ids) AND user_id = :userId', { ids, userId })
-      .setParameter('stamp', JSON.stringify(stamp))
-      .execute();
-  }
 
   async getKit(userId: string) {
     return {
@@ -404,8 +393,8 @@ export class StatementSyncService {
 
     // Everything now in line with the statement — matched, fixed or added from it — is marked
     // "verified by statement" (shown on the transaction's detail page).
-    // ponytail: a revert doesn't clear the mark; track it in `before` if that ever matters.
-    await this.markVerified(
+    const marks = await markVerified(
+      this.transactionRepository,
       userId,
       [
         ...(dto.verifiedIds ?? []),
@@ -414,12 +403,20 @@ export class StatementSyncService {
       dto.label || 'Statement sync',
     );
 
+    if (marks) changes.push(marks);
+
     const changeSet = await this.changeHistoryService.record(
       userId,
       CHANGE_SOURCE,
       dto.label || 'Statement sync',
       changes,
-      { created, updated, deleted, accountsCreated: newAccountIds.size },
+      {
+        created,
+        updated,
+        deleted,
+        accountsCreated: newAccountIds.size,
+        verified: Object.keys(marks?.before ?? {}).length,
+      },
     );
 
     return {
