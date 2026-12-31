@@ -282,13 +282,14 @@ export const ActivityLogPage: React.FC = () => {
 
           {/* Actions */}
           <div className="flex items-center gap-2 pb-2">
-            <Button variant="outline" size="icon" onClick={() => refresh()}>
+            <Button variant="outline" size="icon" aria-label="Refresh" onClick={() => refresh()}>
               <RefreshCw className="w-4 h-4" />
             </Button>
             {activeTab === 'logs' && (
               <Button
                 variant="outline"
                 size="icon"
+                aria-label="Export as CSV"
                 onClick={exportToCSV}
                 disabled={logs.length === 0}
               >
@@ -317,6 +318,7 @@ export const ActivityLogPage: React.FC = () => {
                       setSearchQuery(e.target.value);
                       setPage(1);
                     }}
+                    aria-label="Search activity"
                     placeholder="Search..."
                     className="w-full pl-9 pr-3 py-2 text-sm bg-input text-foreground border border-border rounded focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
                   />
@@ -332,10 +334,11 @@ export const ActivityLogPage: React.FC = () => {
 
               {/* Filters */}
               {showFilters && (
-                <div className="grid grid-cols-4 gap-3 mt-3 pt-3 border-t border-border">
+                <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 mt-3 pt-3 border-t border-border">
                   <div>
                     <label className="block text-xs font-medium text-foreground mb-1">Action</label>
                     <select
+                      aria-label="Action"
                       value={selectedAction}
                       onChange={(e) => {
                         setSelectedAction(e.target.value);
@@ -358,6 +361,7 @@ export const ActivityLogPage: React.FC = () => {
                       Entity Type
                     </label>
                     <select
+                      aria-label="Entity type"
                       value={selectedEntityType}
                       onChange={(e) => {
                         setSelectedEntityType(e.target.value);

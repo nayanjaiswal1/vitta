@@ -203,7 +203,12 @@ export default function GroupDetailPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" onClick={() => navigate(basePath)}>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Back to people and groups"
+            onClick={() => navigate(basePath)}
+          >
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div>
@@ -222,7 +227,7 @@ export default function GroupDetailPage() {
             onClick={() => setIsEditModalOpen(true)}
             variant="outline"
             disabled={isSplitwiseSynced}
-            title={isSplitwiseSynced ? 'Synced from Splitwise — edit it there instead' : undefined}
+            title={isSplitwiseSynced ? 'Synced from Splitwise. Edit it there instead' : undefined}
           >
             <Settings className="h-4 w-4" />
             {isPerson ? 'Edit' : 'Settings'}
@@ -249,7 +254,7 @@ export default function GroupDetailPage() {
             onClick={() => setIsAddExpenseModalOpen(true)}
             variant="default"
             disabled={isSplitwiseSynced}
-            title={isSplitwiseSynced ? 'Synced from Splitwise — edit it there instead' : undefined}
+            title={isSplitwiseSynced ? 'Synced from Splitwise. Edit it there instead' : undefined}
           >
             <Plus className="h-4 w-4" />
             Add Expense
@@ -259,7 +264,7 @@ export default function GroupDetailPage() {
 
       {isSplitwiseSynced && (
         <div className="rounded-lg border border-info/20 bg-info/10 p-3 text-sm text-info">
-          This group is synced from Splitwise and is read-only here. Make changes in Splitwise —
+          This group is synced from Splitwise and is read-only here. Make changes in Splitwise;
           they'll appear on the next sync.
         </div>
       )}
@@ -386,7 +391,7 @@ export default function GroupDetailPage() {
                 variant="default"
                 disabled={isSplitwiseSynced}
                 title={
-                  isSplitwiseSynced ? 'Synced from Splitwise — edit it there instead' : undefined
+                  isSplitwiseSynced ? 'Synced from Splitwise. Edit it there instead' : undefined
                 }
               >
                 <Plus className="h-4 w-4" />

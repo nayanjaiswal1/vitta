@@ -129,7 +129,6 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
   --animate-fade-in: fadeIn 150ms ease-out;
-  --animate-float: float 6s ease-in-out infinite;
   --animate-scale-in: scaleIn 150ms ease-out;
 
   @keyframes fadeIn {
@@ -138,15 +137,6 @@
     }
     to {
       opacity: 1;
-    }
-  }
-  @keyframes float {
-    0%,
-    100% {
-      translate: 0 0;
-    }
-    50% {
-      translate: 0 -8px;
     }
   }
   @keyframes scaleIn {
@@ -176,8 +166,8 @@
   }
 
   /* ============================================================
-     FMS palette — warm paper canvas, deep-teal primary, amber accent.
-     One identity, light + dark. Dark mode via `.dark` on <html>.
+     Vitta palette: cool paper canvas, indigo primary, amber accent.
+     One identity for landing and app, light + dark. Dark mode via `.dark` on <html>.
      Every surface/text pair here is >= 4.5:1 (>= 3:1 for borders).
      ============================================================ */
   :root {
@@ -446,7 +436,7 @@
   }
 
   @media (min-width: 40rem) {
-    html:not(.legacy-theme) {
+    html {
       font-size: 87.5%;
     }
   }
@@ -541,6 +531,20 @@
 
   :disabled {
     cursor: not-allowed;
+  }
+
+  /* Phones: every control is at least 44px, whatever height its component sets. */
+  @media (max-width: 39.99rem) {
+    button:not([role='switch'], [role='checkbox'], [role='radio']),
+    select,
+    [role='tab'],
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='hidden']) {
+      min-height: 44px;
+    }
+
+    button:not([role='switch'], [role='checkbox'], [role='radio']):has(> svg:only-child) {
+      min-width: 44px;
+    }
   }
 
   /* Monospace, tabular figures for anything that has to line up in a column. */
@@ -707,6 +711,14 @@
 }
 
 @layer utilities {
+  /* Makes a whole card clickable through the one real link inside it. The card needs
+     `relative`; other controls in the card need `relative z-10`. */
+  .stretched-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
   .scrollbar-hide {
     -ms-overflow-style: none;
     scrollbar-width: none;
@@ -773,300 +785,4 @@
 
 .recharts-cartesian-axis-tick-value {
   fill: hsl(var(--muted-foreground));
-}
-
-/* ============================================================================
-   Frozen pre-shiplog theme. Applied to <html> only while the public landing page
-   is on screen (see LegacyThemeGate in App.tsx), so the landing page renders
-   exactly as before while the rest of the app uses the shiplog tokens above.
-   Do not edit these values; they are a snapshot.
-   ============================================================================ */
-html.legacy-theme {
-  color-scheme: light;
-
-  /* Single radius source. Tailwind's whole ramp derives from this. */
-  --radius: 0.625rem;
-
-  --font-body: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-
-  /* Shadows live here rather than in the Tailwind theme so the dark theme can
-       redefine them. A black shadow over a near-black page renders as nothing,
-       which is why dark UIs look flat when the scale is shared. */
-  --shadow-sm: 0 1px 2px 0 hsl(214 30% 12% / 0.06);
-  --shadow: 0 1px 3px 0 hsl(214 30% 12% / 0.08), 0 1px 2px -1px hsl(214 30% 12% / 0.06);
-  --shadow-md: 0 4px 8px -2px hsl(214 30% 12% / 0.09), 0 2px 4px -2px hsl(214 30% 12% / 0.05);
-  --shadow-lg: 0 12px 20px -6px hsl(214 30% 12% / 0.11), 0 4px 8px -4px hsl(214 30% 12% / 0.06);
-  --shadow-xl: 0 20px 32px -10px hsl(214 30% 12% / 0.15);
-  --shadow-2xl: 0 28px 48px -14px hsl(214 30% 12% / 0.19);
-  --shadow-card: 0 1px 2px 0 hsl(214 30% 12% / 0.05);
-  --shadow-card-hover:
-    0 4px 8px -2px hsl(214 30% 12% / 0.09), 0 2px 4px -2px hsl(214 30% 12% / 0.05);
-  --shadow-button: 0 1px 2px 0 hsl(214 30% 12% / 0.05);
-  --shadow-inner: inset 0 1px 2px 0 hsl(214 30% 12% / 0.06);
-
-  --background: 48 12% 96%;
-  --foreground: 210 18% 13%;
-  --card: 0 0% 100%;
-  --card-foreground: 210 18% 13%;
-  --card-hover: 48 10% 98%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 210 18% 13%;
-
-  --primary: 173 58% 22%;
-  --primary-foreground: 0 0% 100%;
-  --primary-hover: 173 58% 27%;
-  --primary-active: 173 55% 32%;
-
-  --secondary: 48 10% 92%;
-  --secondary-foreground: 210 18% 15%;
-  --secondary-hover: 48 10% 88%;
-  --secondary-active: 48 10% 85%;
-
-  --muted: 48 8% 93%;
-  --muted-foreground: 30 6% 42%;
-
-  /* `accent` is the neutral hover/active surface (menu items, rows, nav).
-       It is deliberately NOT the brand colour — `hover:bg-accent` fires on
-       almost every interactive row in the app and must stay quiet. */
-  --accent: 48 10% 90%;
-  --accent-foreground: 210 18% 13%;
-  --accent-hover: 48 10% 86%;
-
-  /* `brand` is the amber highlight, for tinted chips and emphasis only. */
-  --brand: 30 92% 33%;
-  --brand-foreground: 0 0% 100%;
-
-  --destructive: 0 72% 42%;
-  --destructive-foreground: 0 0% 100%;
-  --destructive-hover: 0 72% 37%;
-  --destructive-active: 0 72% 32%;
-
-  --success: 142 72% 29%;
-  --success-foreground: 0 0% 100%;
-  --success-hover: 142 72% 24%;
-  --success-active: 142 72% 20%;
-
-  --warning: 30 92% 33%;
-  --warning-foreground: 0 0% 100%;
-  --warning-hover: 30 92% 28%;
-  --warning-active: 30 92% 24%;
-
-  --error: 0 72% 42%;
-  --error-foreground: 0 0% 100%;
-  --error-hover: 0 72% 37%;
-  --error-active: 0 72% 32%;
-
-  --info: 173 58% 32%;
-  --info-foreground: 0 0% 100%;
-  --info-hover: 173 58% 27%;
-  --info-active: 173 55% 23%;
-
-  --ai: 193 82% 31%;
-  --ai-foreground: 0 0% 100%;
-
-  --border: 36 10% 86%;
-  --border-strong: 30 8% 60%;
-  --border-subtle: 48 10% 92%;
-  --divider: 36 10% 86%;
-
-  --input: 36 8% 72%;
-  --input-background: 0 0% 100%;
-  --input-foreground: 210 18% 13%;
-  --input-border: 36 8% 72%;
-  --input-focus: 173 58% 22%;
-  --input-disabled: 48 10% 93%;
-  --input-error: 0 72% 42%;
-
-  --ring: 173 58% 22%;
-  --modal: 0 0% 100%;
-  --modal-foreground: 210 18% 13%;
-  --modal-overlay: 210 18% 13%;
-  --overlay: 210 18% 13%;
-
-  --scrollbar-thumb: 213 12% 75%;
-  --scrollbar-thumb-hover: 213 12% 62%;
-
-  /* Categorical series, for account colours and charts. Anchored on the
-       teal/amber brand and spaced far enough apart to stay tellable at small
-       sizes. Use these instead of picking a Tailwind hue per component. */
-  --series-1: 173 55% 34%;
-  --series-2: 30 92% 36%;
-  --series-3: 168 55% 32%;
-  --series-4: 262 42% 52%;
-  --series-5: 348 58% 48%;
-  --series-6: 95 40% 36%;
-  /* Series colours are used as solid tiles with text on them (account
-       cards) as well as chart marks. One paired foreground works because all
-       six sit in the same lightness band within a theme. */
-  --series-foreground: 0 0% 100%;
-
-  /* The auth marketing panel is deliberately dark in both modes, so it does
-       not follow the theme. Declared once here rather than hardcoded inline. */
-  --sidebar: 0 0% 100%;
-  --sidebar-border: 36 10% 89%;
-
-  --panel: 213 55% 11%;
-  --panel-foreground: 210 30% 96%;
-  --panel-muted: 213 18% 62%;
-  --panel-border: 213 30% 20%;
-  --radius-sm: calc(0.625rem - 2px);
-  --radius-md: 0.625rem;
-  --radius-lg: 0.625rem;
-  --radius-xl: calc(0.625rem + 2px);
-  --radius-2xl: calc(0.625rem + 6px);
-  --radius-3xl: calc(0.625rem + 10px);
-  --radius-card: 0.625rem;
-  --radius-modal: calc(0.625rem + 2px);
-}
-html.dark.legacy-theme {
-  color-scheme: dark;
-
-  /* Surface ramp. Shadows are nearly invisible on a dark ground, so depth
-       comes from stepping lightness per layer instead: page -> card ->
-       popover -> hover. Steps are wide enough to read (>= 1.25:1 card/page),
-       and the base is a soft near-black, not #000, to avoid halation. */
-  --background: 220 20% 7%;
-  --foreground: 213 20% 94%;
-  --card: 220 16% 12%;
-  --card-foreground: 213 20% 94%;
-  --card-hover: 220 15% 16%;
-  --popover: 220 15% 15%;
-  --popover-foreground: 213 20% 94%;
-
-  /* Accents are desaturated relative to light mode; full-chroma hues
-       vibrate against a dark ground. */
-  --primary: 172 45% 58%;
-  --primary-foreground: 172 60% 8%;
-  --primary-hover: 172 45% 64%;
-  --primary-active: 172 45% 70%;
-
-  --secondary: 220 14% 18%;
-  --secondary-foreground: 213 20% 94%;
-  --secondary-hover: 220 14% 22%;
-  --secondary-active: 220 14% 26%;
-
-  --muted: 220 14% 18%;
-  --muted-foreground: 218 12% 70%;
-
-  --accent: 220 14% 20%;
-  --accent-foreground: 213 20% 94%;
-  --accent-hover: 220 14% 24%;
-
-  --brand: 32 80% 62%;
-  --brand-foreground: 222 45% 9%;
-
-  --destructive: 0 62% 64%;
-  --destructive-foreground: 222 45% 9%;
-  --destructive-hover: 0 62% 70%;
-  --destructive-active: 0 62% 76%;
-
-  --success: 142 52% 52%;
-  --success-foreground: 222 45% 9%;
-  --success-hover: 142 52% 58%;
-  --success-active: 142 52% 64%;
-
-  --warning: 32 80% 60%;
-  --warning-foreground: 222 45% 9%;
-  --warning-hover: 32 80% 66%;
-  --warning-active: 32 80% 72%;
-
-  --error: 0 62% 64%;
-  --error-foreground: 222 45% 9%;
-  --error-hover: 0 62% 70%;
-  --error-active: 0 62% 76%;
-
-  --info: 172 45% 58%;
-  --info-foreground: 172 60% 8%;
-  --info-hover: 172 45% 64%;
-  --info-active: 172 45% 70%;
-
-  --ai: 187 85% 53%;
-  --ai-foreground: 0 0% 0%;
-
-  /* A dark card's edge is what separates it from the page, so borders are
-       lighter here than the light-theme equivalents, not darker. */
-  --border: 218 12% 24%;
-  --border-strong: 216 12% 44%;
-  --border-subtle: 220 14% 17%;
-  --divider: 218 12% 24%;
-
-  --input: 216 12% 42%;
-  --input-background: 220 16% 10%;
-  --input-foreground: 213 20% 94%;
-  --input-border: 216 12% 42%;
-  --input-focus: 172 45% 58%;
-  --input-disabled: 220 14% 14%;
-  --input-error: 0 62% 64%;
-
-  --ring: 172 55% 60%;
-  --modal: 220 15% 15%;
-  --modal-foreground: 213 20% 94%;
-  --modal-overlay: 220 30% 3%;
-  --overlay: 220 30% 3%;
-
-  --scrollbar-thumb: 218 12% 30%;
-  --scrollbar-thumb-hover: 218 12% 42%;
-
-  --series-1: 172 45% 60%;
-  --series-2: 32 78% 60%;
-  --series-3: 168 46% 52%;
-  --series-4: 262 50% 70%;
-  --series-5: 348 58% 66%;
-  --series-6: 95 38% 56%;
-  --series-foreground: 222 45% 9%;
-
-  --sidebar: 220 16% 10%;
-  --sidebar-border: 218 12% 20%;
-
-  /* Deeper, wider shadows plus a 1px top highlight: on a dark ground the
-       highlight is what actually reads as "this surface is raised", the
-       shadow only grounds it. */
-  --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.4);
-  --shadow: 0 1px 3px 0 hsl(0 0% 0% / 0.5), inset 0 1px 0 0 hsl(210 40% 100% / 0.04);
-  --shadow-md: 0 6px 12px -3px hsl(0 0% 0% / 0.55), inset 0 1px 0 0 hsl(210 40% 100% / 0.05);
-  --shadow-lg: 0 16px 28px -8px hsl(0 0% 0% / 0.6), inset 0 1px 0 0 hsl(210 40% 100% / 0.06);
-  --shadow-xl: 0 24px 44px -12px hsl(0 0% 0% / 0.7);
-  --shadow-2xl: 0 32px 60px -16px hsl(0 0% 0% / 0.8);
-  --shadow-card: 0 1px 2px 0 hsl(0 0% 0% / 0.4);
-  --shadow-card-hover:
-    0 6px 12px -3px hsl(0 0% 0% / 0.55), inset 0 1px 0 0 hsl(210 40% 100% / 0.05);
-  --shadow-button: 0 1px 2px 0 hsl(0 0% 0% / 0.45);
-  --shadow-inner: inset 0 1px 2px 0 hsl(0 0% 0% / 0.45);
-}
-html.legacy-theme h1 {
-  font-size: 1.5rem;
-  line-height: 2rem;
-  letter-spacing: -0.011em;
-  text-wrap: wrap;
-}
-html.legacy-theme h2 {
-  font-size: 1.25rem;
-  line-height: 1.75rem;
-  letter-spacing: -0.011em;
-  text-wrap: wrap;
-}
-html.legacy-theme h3 {
-  font-size: 1.125rem;
-  line-height: 1.75rem;
-}
-html.legacy-theme h4 {
-  font-size: 1rem;
-  line-height: 1.5rem;
-}
-html.legacy-theme h5,
-html.legacy-theme h6 {
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-}
-html.legacy-theme p {
-  text-wrap: wrap;
-}
-html.legacy-theme body {
-  scrollbar-gutter: auto;
-  touch-action: auto;
-}
-html.legacy-theme {
-  -webkit-text-size-adjust: auto;
-  text-size-adjust: auto;
 }

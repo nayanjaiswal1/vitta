@@ -1,18 +1,16 @@
-import { AlertTriangle, TrendingUp } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { useSubscriptionStatus } from '@/hooks/useFeatureAccess';
 import { TierLimits } from '@/types/settings.types';
-import { Button } from '@/design-system';
 
 interface UsageLimitBannerProps {
   resource: keyof TierLimits;
-  onUpgrade?: () => void;
 }
 
 /**
  * UsageLimitBanner Component
  * Shows usage warnings when approaching limits
  */
-export function UsageLimitBanner({ resource, onUpgrade }: UsageLimitBannerProps) {
+export function UsageLimitBanner({ resource }: UsageLimitBannerProps) {
   const { limitStatus } = useSubscriptionStatus();
 
   const status = limitStatus[resource];
@@ -69,20 +67,14 @@ export function UsageLimitBanner({ resource, onUpgrade }: UsageLimitBannerProps)
           <h4 className="font-semibold text-foreground mb-1">
             {isAtLimit ? 'Limit Reached' : 'Approaching Limit'}
           </h4>
-          <p className="text-sm text-muted-foreground mb-3">
+          <p className="text-sm text-muted-foreground">
             {isAtLimit
               ? `You've reached your ${resourceName} limit of ${limit}.`
               : `You've used ${current} of ${limit} ${resourceName} (${percentage.toFixed(0)}%). `}
             {remaining && remaining > 0
               ? `You have ${remaining} remaining.`
-              : 'Upgrade your plan to add more.'}
+              : 'You cannot add more for now.'}
           </p>
-          {isAtLimit && (
-            <Button size="sm" onClick={onUpgrade || (() => (window.location.href = '/settings'))}>
-              <TrendingUp className="mr-2 h-4 w-4" />
-              Upgrade Plan
-            </Button>
-          )}
         </div>
       </div>
 

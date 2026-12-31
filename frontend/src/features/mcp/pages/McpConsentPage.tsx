@@ -2,7 +2,7 @@ import { Button, Checkbox } from '@/design-system';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Loader2, XCircle, Bot } from 'lucide-react';
+import { Loader2, XCircle, Plug } from 'lucide-react';
 import { mcpOAuthApi } from '@services/api';
 import { useAuthStore } from '@stores/authStore';
 import { rememberReturnPath } from '@/features/auth/lib/return-path';
@@ -126,7 +126,7 @@ export default function McpConsentPage() {
       <>
         <div className="text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-            <Bot className="h-7 w-7 text-primary" />
+            <Plug className="h-7 w-7 text-primary" />
           </div>
           <h2 className="mt-4 break-words text-xl font-semibold text-foreground">{clientName}</h2>
           <p className="mt-1 text-sm text-muted-foreground">

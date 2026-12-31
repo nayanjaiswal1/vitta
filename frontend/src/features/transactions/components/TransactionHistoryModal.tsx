@@ -16,7 +16,7 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
   isOpen,
   onClose,
 }) => {
-  const { symbol } = useCurrency();
+  const { formatLocale } = useCurrency();
   if (!isOpen) return null;
 
   return (
@@ -49,8 +49,7 @@ export const TransactionHistoryModal: React.FC<TransactionHistoryModalProps> = (
           <div>
             <p className="text-xs text-muted-foreground mb-1">Current Amount</p>
             <p className="text-lg font-semibold text-foreground">
-              {symbol()}
-              {transaction.amount.toFixed(2)}
+              {formatLocale(Number(transaction.amount))}
             </p>
           </div>
           <div>

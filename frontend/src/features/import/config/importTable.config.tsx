@@ -1,5 +1,5 @@
 import { ColumnConfig } from '@components/table';
-import { getCurrencySymbol } from '@/stores/preferencesStore';
+import { formatCurrencyWithPreference } from '@/stores/preferencesStore';
 
 export const getImportPreviewColumns = (): ColumnConfig[] => [
   {
@@ -20,10 +20,7 @@ export const getImportPreviewColumns = (): ColumnConfig[] => [
     sortable: true,
     align: 'right',
     render: (value) => (
-      <span className="text-sm text-foreground">
-        {getCurrencySymbol()}
-        {Number(value).toFixed(2)}
-      </span>
+      <span className="text-sm text-foreground">{formatCurrencyWithPreference(Number(value))}</span>
     ),
   },
   {

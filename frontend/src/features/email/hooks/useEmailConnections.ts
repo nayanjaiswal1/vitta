@@ -59,16 +59,16 @@ export function useEmailConnectionsManagement() {
             ? `Found ${transactionsSaved} new transaction${transactionsSaved > 1 ? 's' : ''} from ${emailsProcessed} email${emailsProcessed > 1 ? 's' : ''} across ${connectionsProcessed} account${connectionsProcessed > 1 ? 's' : ''}`
             : `Found ${transactionsSaved} new transaction${transactionsSaved > 1 ? 's' : ''} from ${emailsProcessed} email${emailsProcessed > 1 ? 's' : ''}`;
 
-        toast.success(`Email Sync Complete — ${detail}`, {
+        toast.success(`Email Sync complete: ${detail}`, {
           duration: 5000,
         });
       } else if (emailsProcessed > 0) {
         toast(
-          `Email Sync Complete — Scanned ${emailsProcessed} email${emailsProcessed > 1 ? 's' : ''}, but no new transactions found`,
+          `Email Sync complete: Scanned ${emailsProcessed} email${emailsProcessed > 1 ? 's' : ''}, but no new transactions found`,
         );
       } else {
         toast(
-          `Email Sync Complete — ${
+          `Email Sync complete: ${
             connectionsProcessed > 0
               ? `No new emails to process in ${connectionsProcessed} account${connectionsProcessed > 1 ? 's' : ''}`
               : 'No new emails to process'
@@ -78,7 +78,7 @@ export function useEmailConnectionsManagement() {
     },
     onError: (error: any) => {
       toast.error(
-        `Email Sync Failed — ${error?.response?.data?.message || 'Failed to sync emails. Please try again.'}`,
+        `Email Sync failed: ${error?.response?.data?.message || 'Failed to sync emails. Please try again.'}`,
       );
     },
   });

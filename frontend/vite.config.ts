@@ -15,8 +15,8 @@ export default defineConfig({
       manifest: {
         name: 'Vitta',
         short_name: 'Vitta',
-        description: 'AI-powered personal finance',
-        theme_color: '#185951',
+        description: 'Track accounts, statements and shared costs in one place',
+        theme_color: '#2c3c68',
         background_color: '#ffffff',
         display: 'standalone',
         orientation: 'portrait',

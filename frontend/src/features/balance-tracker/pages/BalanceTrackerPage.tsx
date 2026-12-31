@@ -187,13 +187,25 @@ export default function BalanceTrackerPage() {
         actions={
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2 bg-card border border-border rounded-lg px-3 py-2">
-              <Button variant="ghost" size="icon" onClick={prevMonth} className="h-7 w-7">
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Previous month"
+                onClick={prevMonth}
+                className="h-7 w-7"
+              >
                 <ChevronLeft className="h-4 w-4" />
               </Button>
               <span className="font-medium text-sm min-w-[120px] text-center">
                 {monthName} {year}
               </span>
-              <Button variant="ghost" size="icon" onClick={nextMonth} className="h-7 w-7">
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Next month"
+                onClick={nextMonth}
+                className="h-7 w-7"
+              >
                 <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
@@ -288,6 +300,7 @@ export default function BalanceTrackerPage() {
                           <TableCell key={account.id} className="py-2 px-4 text-right">
                             {isEditing ? (
                               <Input
+                                aria-label={`Balance for ${account.name}`}
                                 ref={inputRef}
                                 type="number"
                                 step="0.01"
@@ -305,10 +318,10 @@ export default function BalanceTrackerPage() {
                                   className={`w-full text-right font-mono text-sm px-2 py-1 rounded cursor-pointer transition-colors ${
                                     balance !== null
                                       ? 'hover:bg-muted'
-                                      : 'text-muted-foreground/40 hover:bg-muted hover:text-muted-foreground'
+                                      : 'text-muted-foreground hover:bg-muted hover:text-muted-foreground'
                                   }`}
                                 >
-                                  {balance !== null ? formatCurrency(balance) : '—'}
+                                  {balance !== null ? formatCurrency(balance) : '-'}
                                 </button>
                                 {diff && (
                                   <div className="space-y-0.5">
@@ -341,7 +354,7 @@ export default function BalanceTrackerPage() {
                       })}
                       <TableCell className="py-2 px-4 text-right">
                         <span className="font-mono text-sm font-medium">
-                          {dayTotal !== null ? formatCurrency(dayTotal) : '—'}
+                          {dayTotal !== null ? formatCurrency(dayTotal) : '-'}
                         </span>
                       </TableCell>
                     </TableRow>

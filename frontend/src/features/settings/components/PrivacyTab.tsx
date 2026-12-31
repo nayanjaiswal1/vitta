@@ -58,7 +58,7 @@ export default function PrivacyTab() {
         description={
           lastExportTime
             ? `Everything in one JSON file. Last downloaded ${lastExportTime.toLocaleString()}.`
-            : 'Everything in one JSON file — profile, transactions, accounts, budgets, investments. Once per hour.'
+            : 'Everything in one JSON file: profile, transactions, accounts, budgets, investments. Once per hour.'
         }
         action={
           <Button onClick={handleExportData} disabled={isExporting} variant="outline" size="sm">
@@ -71,7 +71,7 @@ export default function PrivacyTab() {
       <SettingsSection
         tone="danger"
         title="Delete account"
-        description="Permanently removes your account, transactions, accounts, budgets, investments, groups, categories and tags. This can't be undone — download a backup first."
+        description="Permanently removes your account, transactions, accounts, budgets, investments, groups, categories and tags. This can't be undone. Download a backup first."
         action={
           <Button onClick={() => setIsDeleteModalOpen(true)} variant="destructive" size="sm">
             <Trash2 className="h-4 w-4" />

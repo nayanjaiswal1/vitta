@@ -44,6 +44,7 @@ export const UsersTab = ({
         <div className="flex-1 relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
+            aria-label="Search users"
             type="text"
             placeholder="Search users..."
             value={searchQuery}
@@ -150,6 +151,7 @@ export const UsersTab = ({
           <Button
             variant="ghost"
             size="icon"
+            aria-label="Previous page"
             onClick={() => onPageChange(Math.max(1, page - 1))}
             disabled={page === 1}
           >
@@ -161,6 +163,7 @@ export const UsersTab = ({
           <Button
             variant="ghost"
             size="icon"
+            aria-label="Next page"
             onClick={() => onPageChange(Math.min(totalPages, page + 1))}
             disabled={page === totalPages}
           >

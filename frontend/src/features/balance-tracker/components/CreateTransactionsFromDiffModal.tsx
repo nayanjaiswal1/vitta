@@ -182,6 +182,7 @@ export function CreateTransactionsFromDiffModal({
                 <div className="flex gap-2">
                   {/* Category */}
                   <select
+                    aria-label="Category"
                     value={row.categoryId}
                     onChange={(e) => updateRow(row.id, 'categoryId', e.target.value)}
                     className="flex-1 text-sm bg-background border border-border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50"
@@ -197,6 +198,7 @@ export function CreateTransactionsFromDiffModal({
 
                   {/* Amount */}
                   <input
+                    aria-label="Amount"
                     type="number"
                     step="0.01"
                     min="0"
@@ -209,6 +211,7 @@ export function CreateTransactionsFromDiffModal({
 
                 {/* Description */}
                 <input
+                  aria-label="Description (optional)"
                   type="text"
                   placeholder="Description (optional)"
                   value={row.description}
@@ -221,6 +224,7 @@ export function CreateTransactionsFromDiffModal({
               <Button
                 variant="ghost"
                 size="icon"
+                aria-label="Remove row"
                 onClick={() => removeRow(row.id)}
                 disabled={rows.length <= 1}
                 className="text-muted-foreground hover:text-destructive disabled:opacity-30 mt-1"

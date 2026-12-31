@@ -1,4 +1,4 @@
-import { Loader2, Sparkles } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import Modal from '@/components/ui/Modal';
 import { Button } from '@/design-system';
 
@@ -25,13 +25,6 @@ export function AIGenerateModal({
     <Modal isOpen={isOpen} onClose={onClose} title="AI Budget Generator" size="lg">
       <div>
         <div className="mb-8">
-          <div className="relative w-16 h-16 mb-5">
-            <div className="absolute inset-0 bg-gradient-to-br from-brand/20 to-primary/20 rounded-card blur-xl"></div>
-            <div className="relative w-full h-full bg-gradient-to-br from-brand/20 to-primary/10 rounded-card flex items-center justify-center">
-              <Sparkles className="h-8 w-8 text-brand" />
-            </div>
-          </div>
-
           <p className="text-sm text-muted-foreground leading-relaxed">
             Enter your monthly income and we'll create a balanced budget following the 50/30/20 rule
           </p>
@@ -79,10 +72,7 @@ export function AIGenerateModal({
                 Generating your budget...
               </>
             ) : (
-              <>
-                <Sparkles className="h-5 w-5" />
-                Generate Budget
-              </>
+              <>Generate Budget</>
             )}
           </Button>
         </div>

@@ -52,7 +52,7 @@ export function TrendCharts({ trends }: { trends: CategoryTrend[] }) {
                   }`}
                 >
                   {t.trend === 'stable'
-                    ? '—'
+                    ? '-'
                     : `${t.changePercentage > 0 ? '+' : ''}${t.changePercentage.toFixed(0)}%`}
                 </TableCell>
               </TableRow>

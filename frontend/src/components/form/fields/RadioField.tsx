@@ -21,6 +21,7 @@ export function RadioField<TFieldValues extends FieldValues>({
       error={error}
       required={field.required}
       description={field.description}
+      group
     >
       <div className="space-y-2">
         {field.options?.map((option) => (

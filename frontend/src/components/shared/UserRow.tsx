@@ -1,7 +1,8 @@
+import { formatCurrencyWithPreference } from '@/stores/preferencesStore';
 /**
  * UserRow Component
  * Reusable component for displaying user information in lists/dropdowns
- * Consolidates duplicate patterns from AddMemberModal and UserSearchDropdown
+ * Consolidates duplicate patterns from AddMemberModal
  */
 
 import { Check, User, Users, Mail, UserPlus, AlertCircle } from 'lucide-react';
@@ -205,7 +206,8 @@ export function UserRow({
         <p className="truncate text-sm text-muted-foreground">{email}</p>
         {sharedHistory && sharedHistory.totalExpenses > 0 && (
           <p className="mt-1 text-xs text-muted-foreground">
-            {sharedHistory.totalExpenses} shared expenses (${sharedHistory.totalAmount.toFixed(2)})
+            {sharedHistory.totalExpenses} shared expenses (
+            {formatCurrencyWithPreference(sharedHistory.totalAmount)})
           </p>
         )}
       </div>

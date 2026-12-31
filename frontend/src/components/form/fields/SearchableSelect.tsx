@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react';
+import type { ControlProps } from './FieldWrapper';
 import { Combobox, Transition } from '@headlessui/react';
 import { Check, ChevronDown, Plus, Search } from 'lucide-react';
 
@@ -8,7 +9,7 @@ export interface SearchableSelectOption {
   color?: string;
 }
 
-interface SearchableSelectProps {
+interface SearchableSelectProps extends Partial<ControlProps> {
   value: string;
   onChange: (value: string) => void;
   options: SearchableSelectOption[];
@@ -28,6 +29,7 @@ export function SearchableSelect({
   disabled = false,
   error,
   allowCreate = true,
+  ...control
 }: SearchableSelectProps) {
   const [query, setQuery] = useState('');
   const [isCreating, setIsCreating] = useState(false);
@@ -68,6 +70,7 @@ export function SearchableSelect({
       <div className="relative">
         <div className="relative w-full cursor-default overflow-hidden rounded-lg bg-background text-left">
           <Combobox.Input
+            {...control}
             className={`w-full border ${
               error
                 ? 'border-destructive/50 bg-destructive/10 focus:border-destructive focus:ring-destructive'

@@ -30,8 +30,8 @@ const EmailDetailPage: React.FC = () => {
   } = useQuery({
     queryKey: ['email-message', emailId],
     queryFn: async () => {
-      const response = await api.get(`/email/messages/${emailId}`);
-      return response.data;
+      const response: any = await api.get(`/email/messages/${emailId}`);
+      return response;
     },
     enabled: !!emailId,
   });
@@ -48,8 +48,8 @@ const EmailDetailPage: React.FC = () => {
   // Update parsed data mutation
   const updateMutation = useMutation({
     mutationFn: async (data: { transactions: ParsedEmailTransaction[] }) => {
-      const response = await api.patch(`/email/messages/${emailId}/parsed-data`, data);
-      return response.data;
+      const response: any = await api.patch(`/email/messages/${emailId}/parsed-data`, data);
+      return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['email-message', emailId] });
@@ -65,8 +65,8 @@ const EmailDetailPage: React.FC = () => {
   // Reparse mutation
   const reparseMutation = useMutation({
     mutationFn: async () => {
-      const response = await api.post(`/email/messages/${emailId}/reparse`);
-      return response.data;
+      const response: any = await api.post(`/email/messages/${emailId}/reparse`);
+      return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['email-message', emailId] });
@@ -257,11 +257,12 @@ const EmailDetailPage: React.FC = () => {
                             tx.type === 'expense' ? 'text-destructive' : 'text-success'
                           }`}
                         >
-                          {tx.type === 'expense' ? '-' : '+'}${tx.amount.toFixed(2)}
+                          {tx.type === 'expense' ? '-' : '+'}
+                          {Number(tx.amount).toLocaleString(undefined, {
+                            minimumFractionDigits: 2,
+                          })}{' '}
+                          {tx.currency}
                         </div>
-                        {tx.currency && tx.currency !== 'USD' && (
-                          <div className="text-sm text-muted-foreground">{tx.currency}</div>
-                        )}
                       </div>
                     </div>
                   </div>
@@ -281,6 +282,7 @@ const EmailDetailPage: React.FC = () => {
                     <div>
                       <label className="block text-sm font-medium mb-1">Description</label>
                       <input
+                        aria-label="Description"
                         type="text"
                         value={tx.description}
                         onChange={(e) =>
@@ -293,6 +295,7 @@ const EmailDetailPage: React.FC = () => {
                     <div>
                       <label className="block text-sm font-medium mb-1">Amount</label>
                       <input
+                        aria-label="Amount"
                         type="number"
                         step="0.01"
                         value={tx.amount}
@@ -316,6 +319,7 @@ const EmailDetailPage: React.FC = () => {
                     <div>
                       <label className="block text-sm font-medium mb-1">Type</label>
                       <select
+                        aria-label="Type"
                         value={tx.type}
                         onChange={(e) => handleUpdateTransaction(idx, 'type', e.target.value)}
                         className={selectClassName({ className: 'w-full' })}
@@ -328,6 +332,7 @@ const EmailDetailPage: React.FC = () => {
                     <div>
                       <label className="block text-sm font-medium mb-1">Merchant</label>
                       <input
+                        aria-label="Merchant"
                         type="text"
                         value={tx.merchant || ''}
                         onChange={(e) => handleUpdateTransaction(idx, 'merchant', e.target.value)}
@@ -338,6 +343,7 @@ const EmailDetailPage: React.FC = () => {
                     <div>
                       <label className="block text-sm font-medium mb-1">Confidence (0-1)</label>
                       <input
+                        aria-label="Confidence (0-1)"
                         type="number"
                         step="0.01"
                         min="0"

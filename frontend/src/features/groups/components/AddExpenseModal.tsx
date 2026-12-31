@@ -352,6 +352,8 @@ export function AddExpenseModal({
                     type="button"
                     variant={split.isParticipating ? 'default' : 'outline'}
                     size="icon"
+                    aria-label="Include in split"
+                    aria-pressed={split.isParticipating}
                     onClick={() => toggleParticipant(memberId)}
                     className="h-6 w-6 rounded-md border-2"
                   >
@@ -370,6 +372,7 @@ export function AddExpenseModal({
                             {symbol()}
                           </span>
                           <input
+                            aria-label="Share amount"
                             type="number"
                             step="0.01"
                             min="0"
@@ -388,6 +391,7 @@ export function AddExpenseModal({
                       {splitType === 'percentage' && (
                         <div className="relative w-20">
                           <input
+                            aria-label="Share percentage"
                             type="number"
                             step="0.1"
                             min="0"
@@ -421,6 +425,7 @@ export function AddExpenseModal({
                             variant="outline"
                             size="icon"
                             className="h-7 w-7"
+                            aria-label="Fewer shares"
                           >
                             -
                           </Button>
@@ -435,6 +440,7 @@ export function AddExpenseModal({
                             variant="outline"
                             size="icon"
                             className="h-7 w-7"
+                            aria-label="More shares"
                           >
                             +
                           </Button>

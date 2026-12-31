@@ -81,7 +81,10 @@ export function ToolRow({
       <code className="font-mono text-muted-foreground">{args}</code>
       <span className="ml-auto grid text-muted-foreground">
         <span className={swap(true)} style={delay(play, doneAt)}>
-          <Loader2 aria-hidden="true" className="h-3.5 w-3.5 motion-safe:animate-spin" />
+          <Loader2
+            aria-hidden="true"
+            className="h-3.5 w-3.5 motion-safe:animate-[spin_1s_linear_5]"
+          />
           {CONNECT.toolRunning}
         </span>
         <span className={swap(false)} style={delay(play, doneAt)}>

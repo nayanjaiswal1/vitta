@@ -237,7 +237,7 @@ export function StatementReviewCard({
       {statement.errors.length > 0 && (
         <details className="border-b border-border px-4 py-3 text-sm">
           <summary className="cursor-pointer font-medium text-warning">
-            {statement.errors.length} row{statement.errors.length > 1 ? 's' : ''} skipped — fix them
+            {statement.errors.length} row{statement.errors.length > 1 ? 's' : ''} skipped. Fix them
             in the file and upload again
           </summary>
           <ul className="mt-2 space-y-1 text-muted-foreground">
@@ -272,7 +272,7 @@ export function StatementReviewCard({
           {filter === 'action' ? (
             <>
               <CheckCircle2 className="h-4 w-4 text-success" />
-              Everything matches — nothing to review.
+              Everything matches. Nothing to review.
             </>
           ) : (
             'Nothing in this view.'

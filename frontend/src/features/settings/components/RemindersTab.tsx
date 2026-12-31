@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { remindersApi } from '@services/api';
-import { Plus, Edit, Trash2, Bell, Clock } from 'lucide-react';
-import { format } from 'date-fns';
+import { Plus, Edit, Trash2, Bell } from 'lucide-react';
+import { format, parseISO } from 'date-fns';
 import ReminderModal from './ReminderModal';
 import { useConfirm } from '@/hooks/useConfirm';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -15,7 +15,7 @@ import { toast } from 'sonner';
 import { getAxiosErrorMessage } from '@/utils/response';
 
 export default function RemindersTab() {
-  const { symbol } = useCurrency();
+  const { formatLocale } = useCurrency();
   const queryClient = useQueryClient();
   const { confirmState, confirm, closeConfirm } = useConfirm();
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -42,13 +42,15 @@ export default function RemindersTab() {
     },
   });
 
-  const dismissMutation = useMutation({
-    mutationFn: remindersApi.dismiss,
+  const completeMutation = useMutation({
+    mutationFn: remindersApi.complete,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['reminders'] });
     },
     onError: (error) => {
-      toast.error(getAxiosErrorMessage(error, 'Failed to dismiss reminder. Please try again.'));
+      toast.error(
+        getAxiosErrorMessage(error, 'Failed to mark the reminder as done. Please try again.'),
+      );
     },
   });
 
@@ -69,8 +71,8 @@ export default function RemindersTab() {
     });
   };
 
-  const handleDismiss = async (id: string) => {
-    await dismissMutation.mutateAsync(id);
+  const handleComplete = async (id: string) => {
+    await completeMutation.mutateAsync(id);
   };
 
   return (
@@ -107,31 +109,26 @@ export default function RemindersTab() {
                 <SettingsListItem key={reminder.id}>
                   <div className="flex min-w-0 items-center gap-3">
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
-                      {reminder.frequency === 'once' ? (
-                        <Bell className="h-4 w-4" />
-                      ) : (
-                        <Clock className="h-4 w-4" />
-                      )}
+                      <Bell className="h-4 w-4" aria-hidden="true" />
                     </div>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-foreground">
                         {reminder.title}
                       </p>
                       <p className="truncate text-xs text-muted-foreground">
-                        {format(new Date(reminder.reminderDate), 'MMM dd, yyyy')} ·{' '}
-                        <span className="capitalize">{reminder.frequency}</span>
-                        {reminder.amount && ` · ${symbol()}${Number(reminder.amount).toFixed(2)}`}
+                        {format(parseISO(reminder.dueDate), 'MMM dd, yyyy')}
+                        {reminder.amount && ` · ${formatLocale(Number(reminder.amount))}`}
                       </p>
                     </div>
                   </div>
                   <div className="flex gap-1">
                     {reminder.status === 'active' && (
                       <Button
-                        onClick={() => handleDismiss(reminder.id)}
+                        onClick={() => handleComplete(reminder.id)}
                         variant="outline"
                         size="sm"
                       >
-                        Dismiss
+                        Mark done
                       </Button>
                     )}
                     <Button

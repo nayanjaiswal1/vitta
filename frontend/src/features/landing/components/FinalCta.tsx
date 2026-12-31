@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import { buttonVariants } from '@/design-system';
-import { cn } from '@/lib/utils';
 import { FINAL, HERO, ROUTES } from '../content';
 import { LedgerLines } from './Decor';
 import { Reveal } from './Reveal';
@@ -19,10 +18,7 @@ export function FinalCta() {
           </h2>
           <p className="mt-5 text-lg text-panel-foreground">{FINAL.body}</p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <Link
-              to={ROUTES.register}
-              className={cn(buttonVariants({ size: 'lg' }), 'rounded-full')}
-            >
+            <Link to={ROUTES.register} className={buttonVariants({ size: 'lg' })}>
               {HERO.primary}
             </Link>
           </div>

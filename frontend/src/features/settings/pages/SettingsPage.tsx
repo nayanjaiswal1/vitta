@@ -46,7 +46,7 @@ export default function SettingsPage() {
       <div className="min-w-0 max-w-4xl space-y-4">
         {current && (
           <header>
-            <h1 className="text-lg font-semibold text-foreground">{current.label}</h1>
+            <h2 className="text-lg font-semibold text-foreground">{current.label}</h2>
             <p className="text-sm text-muted-foreground">{current.description}</p>
           </header>
         )}

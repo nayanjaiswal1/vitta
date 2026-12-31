@@ -69,6 +69,7 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
         <div className="relative flex-1 w-full sm:max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <input
+            aria-label="Search transactions"
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -79,6 +80,7 @@ export const TransactionsTab = ({ accountId }: TransactionsTabProps) => {
             <Button
               variant="ghost"
               size="icon"
+              aria-label="Clear search"
               onClick={() => setSearchTerm('')}
               className="absolute right-3 top-1/2 -translate-y-1/2 h-6 w-6"
             >

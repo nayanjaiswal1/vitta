@@ -8,8 +8,16 @@ import {
   Account,
   Subscription,
   SubscriptionStatus,
+  SubscriptionTier,
 } from '@database/entities';
 import { UpdateUserRoleDto, UpdateSubscriptionDto, SuspendUserDto } from './dto/admin.dto';
+
+/** At most one of these per user (unique index on subscriptions). */
+const LIVE_STATUSES = [
+  SubscriptionStatus.TRIALING,
+  SubscriptionStatus.ACTIVE,
+  SubscriptionStatus.PAST_DUE,
+];
 
 @Injectable()
 export class AdminService {
@@ -42,8 +50,17 @@ export class AdminService {
       order: { createdAt: 'DESC' },
     });
 
+    const subscriptions = await this.subscriptionRepository.find({
+      where: { userId: In(users.map((u) => u.id)), status: In(LIVE_STATUSES) },
+      select: { userId: true, tier: true },
+    });
+    const tierByUser = new Map(subscriptions.map((s) => [s.userId, s.tier]));
+
     return {
-      users: users.map((u) => this.sanitizeUser(u)),
+      users: users.map((u) => ({
+        ...this.sanitizeUser(u),
+        subscriptionTier: tierByUser.get(u.id) ?? SubscriptionTier.FREE,
+      })),
       total,
       page,
       pages: Math.ceil(total / limit),
@@ -114,11 +131,7 @@ export class AdminService {
     const subscription = await this.subscriptionRepository.findOne({
       where: {
         userId,
-        status: In([
-          SubscriptionStatus.TRIALING,
-          SubscriptionStatus.ACTIVE,
-          SubscriptionStatus.PAST_DUE,
-        ]),
+        status: In(LIVE_STATUSES),
       },
     });
 

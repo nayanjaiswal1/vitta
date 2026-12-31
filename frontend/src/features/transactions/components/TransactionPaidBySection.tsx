@@ -222,6 +222,7 @@ export function TransactionPaidBySection({
             <div className="relative">
               <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <input
+                aria-label="Search groups or people"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search groups or people…"
@@ -296,7 +297,7 @@ export function TransactionPaidBySection({
                   </button>
                   <span className="text-muted-foreground">
                     {excludedKeys.has(p.key)
-                      ? '—'
+                      ? '-'
                       : `${symbol ? symbol() : ''} ${(equalSplits[p.key] || 0).toFixed(2)}`}
                   </span>
                 </div>

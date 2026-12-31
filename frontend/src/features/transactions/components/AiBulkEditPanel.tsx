@@ -1,7 +1,7 @@
 import { invalidateTransactionData } from '@config/queryClient';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertCircle, Check, ChevronDown, Copy, HelpCircle, Loader2, Sparkles } from 'lucide-react';
+import { AlertCircle, Check, ChevronDown, Copy, HelpCircle, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button, Checkbox, Input, Textarea } from '@/design-system';
 import { accountsApi, aiApi, groupsApi, transactionsApi } from '@services/api';
@@ -350,7 +350,7 @@ export function AiBulkEditPanel({
         ];
         setApplied((prev) => new Set([...prev, ...keys.filter((k) => !failed[k])]));
         setFailures(failed);
-        toast.error(`${summary}. ${failedCount} could not be applied — see the review below.`);
+        toast.error(`${summary}. ${failedCount} could not be applied. See the review below.`);
         requestAnimationFrame(() =>
           reviewRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }),
         );
@@ -427,7 +427,7 @@ export function AiBulkEditPanel({
               onChange={(e) => setTo(e.target.value)}
               className="w-40"
             />
-            <span className="text-xs">(optional — leave empty to let the request decide)</span>
+            <span className="text-xs">(optional, leave empty to let the request decide)</span>
           </div>
         )}
         <div className="flex flex-wrap gap-2">
@@ -438,11 +438,7 @@ export function AiBulkEditPanel({
               (searchFirst ? !instruction.trim() : sources.length === 0) || runMutation.isPending
             }
           >
-            {runMutation.isPending ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Sparkles className="h-4 w-4" />
-            )}
+            {runMutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
             {runMutation.isPending ? 'AI is working…' : 'Run with AI'}
           </Button>
           {!compact && (
@@ -505,18 +501,14 @@ export function AiBulkEditPanel({
             rows={2}
             value={answers}
             onChange={(e) => setAnswers(e.target.value)}
-            placeholder="e.g. Yes, ref 3 is a SIP — create Zerodha as an investment account. Ref 5 is a personal expense."
+            placeholder="e.g. Yes, ref 3 is a SIP, create Zerodha as an investment account. Ref 5 is a personal expense."
           />
           <Button
             size="sm"
             onClick={() => runMutation.mutate(true)}
             disabled={!answers.trim() || runMutation.isPending}
           >
-            {runMutation.isPending ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Sparkles className="h-4 w-4" />
-            )}
+            {runMutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
             Run again with my answers
           </Button>
         </section>
@@ -525,10 +517,9 @@ export function AiBulkEditPanel({
       {plan && (
         <section ref={reviewRef} className="space-y-2">
           <h3 className="flex items-center gap-2 text-sm font-medium text-foreground">
-            <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
             {suggestedCount === 0
               ? 'Review'
-              : `Review — ${actionCount} of ${suggestedCount} change${suggestedCount === 1 ? '' : 's'} selected`}
+              : `Review: ${actionCount} of ${suggestedCount} change${suggestedCount === 1 ? '' : 's'} selected`}
           </h3>
           {suggestedCount === 0 ? (
             !questions.length && (

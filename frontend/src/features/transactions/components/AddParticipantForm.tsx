@@ -49,6 +49,7 @@ export function AddParticipantForm({ onAdd }: AddParticipantFormProps) {
   return (
     <div className="flex flex-wrap items-end gap-2 rounded-lg border border-border p-3">
       <input
+        aria-label="Name"
         value={name}
         onChange={(e) => setName(e.target.value)}
         placeholder="Name"
@@ -56,12 +57,14 @@ export function AddParticipantForm({ onAdd }: AddParticipantFormProps) {
         className="min-w-[120px] flex-1 rounded-md border border-border px-2 py-1.5 text-sm"
       />
       <input
+        aria-label="Email (optional)"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         placeholder="Email (optional)"
         className="min-w-[140px] flex-1 rounded-md border border-border px-2 py-1.5 text-sm"
       />
       <input
+        aria-label="Phone (optional)"
         value={phone}
         onChange={(e) => setPhone(e.target.value)}
         placeholder="Phone (optional)"

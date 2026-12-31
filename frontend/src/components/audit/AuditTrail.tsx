@@ -179,6 +179,7 @@ export const AuditTrail: React.FC<AuditTrailProps> = ({
                       onClick={() => toggleExpanded(log.id)}
                       variant="ghost"
                       size="icon"
+                      aria-label={expandedLogs.has(log.id) ? 'Hide details' : 'Show details'}
                       className="h-8 w-8 text-muted-foreground"
                     >
                       {expandedLogs.has(log.id) ? (

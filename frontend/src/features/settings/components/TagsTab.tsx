@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { tagsApi } from '@services/api';
 import { Plus, Edit, Trash2 } from 'lucide-react';
 import TagModal from './TagModal';
@@ -12,7 +12,6 @@ import { SettingsSection } from './SettingsSection';
 import { useQueryArray } from '@/hooks/useQueryArray';
 
 export default function TagsTab() {
-  const navigate = useNavigate();
   const { confirmState, confirm, closeConfirm } = useConfirm();
   const tagModal = useEntityModal<any>();
 
@@ -68,33 +67,35 @@ export default function TagsTab() {
               {list.map((tag: any) => (
                 <div
                   key={tag.id}
-                  onClick={() => navigate(`/transactions?tagId=${tag.id}`)}
-                  className="group relative flex cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
-                  style={{ backgroundColor: tag.color }}
+                  className="group relative flex items-center justify-between gap-2 rounded-md border border-border px-3 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/50"
                 >
-                  <span className="truncate flex-1">{tag.name}</span>
-                  <div className="flex items-center gap-1 group-reveal">
+                  <span
+                    className="h-3 w-3 shrink-0 rounded-sm"
+                    style={{ backgroundColor: tag.color }}
+                    aria-hidden="true"
+                  />
+                  <Link
+                    to={`/transactions?tagId=${tag.id}`}
+                    className="stretched-link min-w-0 flex-1 truncate"
+                  >
+                    {tag.name}
+                  </Link>
+                  <div className="relative z-10 flex items-center gap-1 group-reveal">
                     <Button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        tagModal.openEdit(tag);
-                      }}
+                      onClick={() => tagModal.openEdit(tag)}
                       variant="ghost"
                       size="icon"
-                      aria-label="Edit tag"
-                      className="h-6 w-6 hover:bg-white/20"
+                      aria-label={`Edit ${tag.name}`}
+                      className="h-6 w-6"
                     >
                       <Edit className="h-3.5 w-3.5" />
                     </Button>
                     <Button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDelete(tag.id, tag.name);
-                      }}
+                      onClick={() => handleDelete(tag.id, tag.name)}
                       variant="ghost"
                       size="icon"
-                      aria-label="Delete tag"
-                      className="h-6 w-6 hover:bg-white/20"
+                      aria-label={`Delete ${tag.name}`}
+                      className="h-6 w-6"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>

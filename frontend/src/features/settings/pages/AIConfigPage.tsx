@@ -19,34 +19,29 @@ const AIConfigPage: React.FC = () => {
   } = useQuery({
     queryKey: ['ai-config'],
     queryFn: async () => {
-      const response = await api.get<any>('/ai/config');
-      return response.data;
+      const response: any = await api.get<any>('/ai/config');
+      return response;
     },
   });
 
   const configWithDefaults: AIConfigFormData = {
-    provider: config?.provider || 'none',
-    model: config?.model || '',
-    apiKey: config?.apiKey || '',
-    apiEndpoint: config?.apiEndpoint || 'http://localhost:11434',
-    timeout: config?.timeout || 30000,
-    temperature: config?.modelParameters?.temperature || 0.7,
-    maxTokens: config?.modelParameters?.maxTokens || 500,
-    systemPrompt: config?.modelParameters?.systemPrompt || '',
-    emailParsing: config?.features?.emailParsing !== false,
-    categorization: config?.features?.categorization !== false,
-    insights: config?.features?.insights || false,
-    chat: config?.features?.chat || false,
-    isActive: config?.isActive !== false,
+    provider: config?.provider ?? 'none',
+    model: config?.model ?? '',
+    apiKey: '',
+    timeout: config?.timeout ?? 30000,
+    temperature: config?.modelParameters?.temperature ?? 0.7,
+    maxTokens: config?.modelParameters?.maxTokens ?? 500,
+    systemPrompt: config?.modelParameters?.systemPrompt ?? '',
+    emailParsing: config?.features.emailParsing ?? true,
+    isActive: config?.isActive ?? true,
   };
 
   const updateConfigMutation = useMutation({
     mutationFn: async (data: AIConfigFormData) => {
-      const response = await api.patch('/ai/config', {
+      const response: any = await api.patch('/ai/config', {
         provider: data.provider,
         model: data.model,
         apiKey: data.apiKey,
-        apiEndpoint: data.apiEndpoint,
         timeout: data.timeout,
         modelParameters: {
           temperature: data.temperature,
@@ -55,13 +50,10 @@ const AIConfigPage: React.FC = () => {
         },
         features: {
           emailParsing: data.emailParsing,
-          categorization: data.categorization,
-          insights: data.insights,
-          chat: data.chat,
         },
         isActive: data.isActive,
       });
-      return response.data;
+      return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['ai-config'] });
@@ -74,10 +66,12 @@ const AIConfigPage: React.FC = () => {
 
   const testConfigMutation = useMutation({
     mutationFn: async () => {
-      const response = await api.post<{ success: boolean; message: string; models?: string[] }>(
-        '/ai/config/test',
-      );
-      return response.data;
+      const response: any = await api.post<{
+        success: boolean;
+        message: string;
+        models?: string[];
+      }>('/ai/config/test');
+      return response;
     },
     onSuccess: (data) => {
       if (data.success) {
@@ -113,9 +107,9 @@ const AIConfigPage: React.FC = () => {
     >
       <div className="p-6 max-w-4xl mx-auto">
         <div className="mb-6">
-          <h1 className="text-3xl font-bold">AI Configuration</h1>
+          <h2 className="text-3xl font-bold">AI Configuration</h2>
           <p className="text-muted-foreground mt-2">
-            Configure your AI provider for email parsing, categorization, and insights
+            Choose which AI reads your imported emails, or turn it off
           </p>
         </div>
 
@@ -125,17 +119,12 @@ const AIConfigPage: React.FC = () => {
           submitLabel="Save Configuration"
           showCancel={false}
         >
-          <div className="flex space-x-4 pt-4">
-            <Button type="submit" disabled={updateConfigMutation.isPending} className="flex-1">
-              {updateConfigMutation.isPending ? 'Saving...' : 'Save Configuration'}
-            </Button>
-
+          <div className="pt-4">
             <Button
               type="button"
               onClick={() => testConfigMutation.mutate()}
               disabled={testConfigMutation.isPending}
               variant="outline"
-              className="flex-1"
             >
               {testConfigMutation.isPending ? 'Testing...' : 'Test Connection'}
             </Button>

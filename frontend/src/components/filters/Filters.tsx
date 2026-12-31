@@ -25,6 +25,7 @@ export function Filters({ filters, values, onChange, onClear, className = '' }: 
       case 'select':
         return (
           <select
+            aria-label={filter.label}
             value={(value as string) || ''}
             onChange={(e) => onChange(filter.key, e.target.value || undefined)}
             className={selectClassName({ className: 'block w-full' })}

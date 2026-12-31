@@ -1,12 +1,12 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { UserIcon, UsersIcon } from 'lucide-react';
 import { Card, CardContent } from '@/design-system';
 import { Badge } from '@/design-system';
 import { Avatar, AvatarFallback } from '@/design-system';
 import { useSharedExpenses } from '../hooks/useSharedExpenses';
 import { SharedExpenseDisplayData } from '../types';
-import { getCurrencySymbol } from '@/stores/preferencesStore';
+import { formatCurrencyWithPreference } from '@/stores/preferencesStore';
 import { QueryBoundary } from '@/design-system';
 
 interface SharedExpensesListProps {
@@ -21,8 +21,6 @@ const ICON_COLOR_CLASSES: Record<string, string> = {
 };
 
 export function SharedExpensesList({ filter = 'all' }: SharedExpensesListProps) {
-  const navigate = useNavigate();
-
   const filterParams =
     filter === 'debts'
       ? { isOneToOne: true }
@@ -31,10 +29,6 @@ export function SharedExpensesList({ filter = 'all' }: SharedExpensesListProps) 
         : undefined;
 
   const { expenses, isLoading, isFetching, isError, refetch } = useSharedExpenses(filterParams);
-
-  const handleClick = (expense: SharedExpenseDisplayData) => {
-    navigate(`/shared-expenses/${expense.id}`);
-  };
 
   return (
     <QueryBoundary
@@ -49,11 +43,7 @@ export function SharedExpensesList({ filter = 'all' }: SharedExpensesListProps) 
       {(list) => (
         <div className="space-y-2">
           {list.map((expense) => (
-            <Card
-              key={expense.id}
-              onClick={() => handleClick(expense)}
-              className="cursor-pointer hover:shadow-card transition-shadow"
-            >
+            <Card key={expense.id} className="relative hover:shadow-card transition-shadow">
               <CardContent className="flex items-center gap-4 p-4">
                 {/* Icon */}
                 <Avatar
@@ -70,7 +60,11 @@ export function SharedExpensesList({ filter = 'all' }: SharedExpensesListProps) 
 
                 {/* Name & Subtitle */}
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold truncate">{expense.displayName}</h3>
+                  <h3 className="font-semibold truncate">
+                    <Link to={`/shared-expenses/${expense.id}`} className="stretched-link">
+                      {expense.displayName}
+                    </Link>
+                  </h3>
                   <p className="text-sm text-muted-foreground truncate">
                     {expense.displaySubtitle}
                   </p>
@@ -122,5 +116,5 @@ function formatBalance(expense: SharedExpenseDisplayData): string {
 
   if (balance === 0) return 'Settled';
 
-  return `${getCurrencySymbol()}${absBalance.toFixed(2)}`;
+  return formatCurrencyWithPreference(absBalance);
 }

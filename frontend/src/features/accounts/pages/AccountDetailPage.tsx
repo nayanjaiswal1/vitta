@@ -23,7 +23,6 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { ConfigDrivenMenu, MenuActionItem } from '@/components/shared/ConfigDrivenMenu';
 import { useCurrency } from '@/hooks/useCurrency';
 import type { CurrencyCode } from '@/utils/currency';
-import { Helmet } from 'react-helmet-async';
 import { toast } from 'sonner';
 import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
 import { isCashAccount } from '../config/account-type-config';
@@ -105,7 +104,7 @@ export default function AccountDetailPage() {
   const archiveMutation = useMutation({
     mutationFn: () => accountsApi.delete(account.id),
     onSuccess: () => {
-      toast.success('Account archived — its transactions are kept, restore it anytime.');
+      toast.success('Account archived. Its transactions are kept, restore it anytime.');
       queryClient.invalidateQueries({ queryKey: ['account', account.id] });
       queryClient.invalidateQueries({ queryKey: ['accounts'] });
     },
@@ -201,15 +200,8 @@ export default function AccountDetailPage() {
     >
       {account && (
         <div className="max-w-7xl mx-auto space-y-6 pb-10 animate-in fade-in duration-500">
-          <Helmet>
-            <title>{account.name} – Vitta</title>
-          </Helmet>
-
           {/* Account Overview Card */}
           <div className="relative overflow-hidden rounded-card bg-primary text-primary-foreground shadow-xl">
-            <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-primary-foreground/5 blur-3xl pointer-events-none" />
-            <div className="absolute bottom-0 left-0 w-64 h-64 rounded-full bg-primary-foreground/10 blur-3xl pointer-events-none" />
-
             <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-5 py-4">
               {/* Left: Icon + Name + Badge + Subtitle */}
               <div className="flex items-center gap-4">
@@ -245,6 +237,7 @@ export default function AccountDetailPage() {
                 {isEditingBalance ? (
                   <div className="flex items-center gap-2 bg-primary-foreground/10 p-1 rounded-lg backdrop-blur-sm">
                     <Input
+                      aria-label="Current balance"
                       type="number"
                       step="0.01"
                       value={editedBalance}
@@ -256,6 +249,7 @@ export default function AccountDetailPage() {
                     <Button
                       variant="default"
                       size="icon"
+                      aria-label="Save balance"
                       onClick={handleSaveBalance}
                       disabled={updateBalanceMutation.isPending}
                       className="p-1.5 rounded transition-colors"
@@ -265,6 +259,7 @@ export default function AccountDetailPage() {
                     <Button
                       variant="ghost"
                       size="icon"
+                      aria-label="Cancel"
                       onClick={handleCancelEdit}
                       className="p-1.5 rounded transition-colors"
                     >
@@ -420,7 +415,7 @@ export default function AccountDetailPage() {
             onClose={() => setConfirmHardDelete(false)}
             onConfirm={() => hardDeleteMutation.mutateAsync()}
             title="Permanently delete this account?"
-            message={`"${account.name}" will be removed for good — this only works if it has zero transactions, and cannot be undone.`}
+            message={`"${account.name}" will be removed for good. This only works if it has zero transactions, and cannot be undone.`}
             confirmLabel="Delete Permanently"
             variant="danger"
             isLoading={hardDeleteMutation.isPending}

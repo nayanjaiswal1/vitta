@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Plus, Users, TrendingUp, ArrowRight } from 'lucide-react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import GroupModal from '../components/GroupModal';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Badge, QueryBoundary } from '@/design-system';
@@ -42,10 +42,6 @@ export default function GroupsPage() {
 
   const goToGroups = () => navigate(createGroupPath(location.pathname));
   const goToNewGroup = () => navigate(`${createGroupPath(location.pathname)}/new`);
-
-  const handleGroupClick = (groupId: string) => {
-    navigate(`${createGroupPath(location.pathname)}/${groupId}`);
-  };
 
   const handleCloseModal = () => goToGroups();
 
@@ -100,14 +96,20 @@ export default function GroupsPage() {
               return (
                 <div
                   key={group.id}
-                  onClick={() => handleGroupClick(group.id)}
-                  className="cursor-pointer rounded-lg bg-card border border-border p-6 shadow transition-all hover:shadow-card-hover hover:border-primary/50"
+                  className="relative rounded-lg bg-card border border-border p-6 shadow transition-all hover:shadow-card-hover hover:border-primary/50"
                 >
                   {/* Header */}
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
-                        <h3 className="text-lg font-semibold text-foreground">{group.name}</h3>
+                        <h3 className="text-lg font-semibold text-foreground">
+                          <Link
+                            to={`${createGroupPath(location.pathname)}/${group.id}`}
+                            className="stretched-link"
+                          >
+                            {group.name}
+                          </Link>
+                        </h3>
                         {group.splitwiseId && <Badge variant="info">Splitwise</Badge>}
                         {person && <Badge variant="info">Person</Badge>}
                       </div>
@@ -115,7 +117,7 @@ export default function GroupsPage() {
                         <p className="mt-1 text-sm text-muted-foreground">{group.description}</p>
                       )}
                     </div>
-                    <ArrowRight className="h-5 w-5 text-muted-foreground" />
+                    <ArrowRight className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
                   </div>
 
                   {/* Stats */}

@@ -179,6 +179,7 @@ export default function DuplicatesPage() {
             </label>
             <input
               type="range"
+              aria-label="Confidence threshold, percent"
               min="60"
               max="100"
               value={threshold}
@@ -196,6 +197,7 @@ export default function DuplicatesPage() {
             </label>
             <input
               type="range"
+              aria-label="Time window, days"
               min="1"
               max="7"
               value={timeWindow}

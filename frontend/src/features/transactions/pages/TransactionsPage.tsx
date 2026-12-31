@@ -21,7 +21,6 @@ import {
   ChevronDown,
   Filter,
   ShieldCheck,
-  Sparkles,
   PenLine,
   TrendingUp,
 } from 'lucide-react';
@@ -625,6 +624,7 @@ export default function TransactionsPage() {
                     <Button
                       variant="default"
                       size="sm"
+                      aria-label="More ways to add"
                       className="rounded-l-none border-l border-primary-foreground/20 px-2"
                     >
                       <ChevronDown className="h-4 w-4" />
@@ -638,7 +638,6 @@ export default function TransactionsPage() {
                       Import Invoice
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => openAiSync('files')}>
-                      <Sparkles className="mr-2 h-4 w-4" />
                       AI sync &amp; edit
                     </DropdownMenuItem>
                     {!isMobile && (

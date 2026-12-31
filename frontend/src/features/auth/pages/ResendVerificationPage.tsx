@@ -1,14 +1,16 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { api } from '@services/api';
 import { API_CONFIG } from '@config/api.config';
-import { Mail, ArrowLeft, CheckCircle2, AlertCircle } from 'lucide-react';
+import { CheckCircle2, AlertCircle } from 'lucide-react';
 import { ConfigurableForm } from '@/components/form/ConfigurableForm';
 import {
   resendVerificationConfig,
   ResendVerificationFormData,
 } from '@/form-config/resendVerification.config';
 import { Button } from '@/design-system';
+import { AuthLayout } from '../components/AuthLayout';
+import { BackToLogin } from '../components/BackToLogin';
 
 export function ResendVerificationPage() {
   const navigate = useNavigate();
@@ -21,117 +23,62 @@ export function ResendVerificationPage() {
       await api.post(API_CONFIG.endpoints.auth.resendVerification, { email: data.email });
       setIsSuccess(true);
     } catch (err: any) {
-      throw new Error(err?.response?.data?.message || 'Failed to send verification email');
+      setError(err?.response?.data?.message || 'Failed to send verification email');
     }
   };
 
   return (
-    <div className="flex min-h-screen bg-background">
-      {/* Left Side - Form */}
-      <div className="flex w-full flex-col justify-center px-4 py-12 sm:px-6 lg:flex-none lg:px-20 xl:px-24 bg-background border-r border-border/50">
-        <div className="mx-auto w-full max-w-sm lg:w-96 space-y-8">
-          {isSuccess ? (
-            <div className="space-y-6 animate-in fade-in slide-in-from-right duration-300">
-              <div className="text-center space-y-4">
-                <div className="flex justify-center">
-                  <div className="relative">
-                    <div className="absolute inset-0 bg-success/10/20 blur-2xl rounded-full" />
-                    <CheckCircle2 className="relative w-16 h-16 text-success mx-auto" />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <h2 className="text-2xl font-bold tracking-tight text-foreground">Email Sent!</h2>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    If an account with that email exists and is unverified, a verification email has
-                    been sent. Please check your inbox and spam folder.
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                <Button variant="default" onClick={() => navigate('/login')} className="w-full">
-                  Go to Login
-                </Button>
-
-                <div className="text-center">
-                  <Link
-                    to="/login"
-                    className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    Back to login
-                  </Link>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <>
-              <div className="space-y-2">
-                <h2 className="text-3xl font-bold tracking-tight text-foreground">
-                  Resend verification
-                </h2>
-                <p className="text-sm text-muted-foreground">
-                  Enter your email address and we'll send you a new verification link
-                </p>
-              </div>
-
-              <ConfigurableForm
-                config={resendVerificationConfig}
-                onSubmit={onSubmit}
-                submitLabel="Send Verification Email"
-                showCancel={false}
-              >
-                {error && (
-                  <div className="rounded-lg bg-destructive/10 border border-destructive/20 p-3 animate-in slide-in-from-top-1">
-                    <div className="flex items-center gap-2">
-                      <AlertCircle className="h-4 w-4 text-destructive flex-shrink-0" />
-                      <p className="text-xs text-destructive font-medium">{error}</p>
-                    </div>
-                  </div>
-                )}
-              </ConfigurableForm>
-
-              <div className="text-center">
-                <Link
-                  to="/login"
-                  className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  <ArrowLeft className="mr-2 h-4 w-4" />
-                  Back to login
-                </Link>
-              </div>
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* Right Side - Visual */}
-      <div className="relative hidden w-0 flex-1 lg:block">
-        <div className="absolute inset-0 bg-panel">
-          <div className="flex h-full items-center justify-center p-12">
-            <div className="max-w-lg text-center space-y-8">
-              <h1 className="text-3xl font-semibold tracking-tight text-panel-foreground">
-                Verify Your Email
-              </h1>
-              <p className="text-base text-panel-muted">
-                We'll send you a verification link to confirm your email address and activate your
-                account.
+    <AuthLayout
+      visualProps={{
+        title: 'One link, then you are in.',
+        description: 'Verifying your email activates your account.',
+      }}
+      title={isSuccess ? 'Check your email' : 'Resend verification'}
+      subtitle={
+        isSuccess
+          ? 'Open the link in the email to activate your account'
+          : "Enter your email address and we'll send you a new verification link"
+      }
+    >
+      {isSuccess ? (
+        <div className="space-y-6 animate-in fade-in slide-in-from-right duration-300">
+          <div className="text-center space-y-4">
+            <CheckCircle2 className="w-16 h-16 text-success mx-auto" aria-hidden="true" />
+            <div className="space-y-2">
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                If an account with that email exists and is unverified, a verification email has
+                been sent. Please check your inbox and spam folder.
               </p>
-
-              {/* Abstract Visual Element */}
-              <div className="relative mx-auto w-64 h-64 mt-12">
-                <div className="absolute inset-0 rounded-full border border-panel-border" />
-                <div className="absolute inset-12 rounded-full border border-panel-border" />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="w-24 h-24 bg-white/5 rounded-full backdrop-blur-xl border border-panel-border flex items-center justify-center">
-                    <Mail className="w-10 h-10 text-white/60" />
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
+
+          <div className="space-y-4">
+            <Button variant="default" onClick={() => navigate('/login')} className="w-full">
+              Go to Login
+            </Button>
+          </div>
         </div>
-      </div>
-    </div>
+      ) : (
+        <>
+          <ConfigurableForm
+            config={resendVerificationConfig}
+            onSubmit={onSubmit}
+            submitLabel="Send Verification Email"
+            showCancel={false}
+          >
+            {error && (
+              <div className="rounded-lg bg-destructive/10 border border-destructive/20 p-3 animate-in slide-in-from-top-1">
+                <div className="flex items-center gap-2">
+                  <AlertCircle className="h-4 w-4 text-destructive flex-shrink-0" />
+                  <p className="text-xs text-destructive font-medium">{error}</p>
+                </div>
+              </div>
+            )}
+          </ConfigurableForm>
+
+          <BackToLogin />
+        </>
+      )}
+    </AuthLayout>
   );
 }

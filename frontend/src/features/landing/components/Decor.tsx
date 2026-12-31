@@ -1,16 +1,9 @@
 import type { ReactNode } from 'react';
-import { BarChart3, FileSpreadsheet, FileText, Image, Sparkles, Wand2 } from 'lucide-react';
+import { BarChart3, FileSpreadsheet, FileText, Image } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Reveal } from './Reveal';
 
 /** Decorative SVG/icon pieces. All aria-hidden, static; entrance comes from Reveal. */
-
-/** Gentle float for decorative bits; `i` staggers duration and phase so items drift out of sync. */
-export const FLOAT = 'motion-safe:animate-float';
-export const floatStyle = (i: number) => ({
-  animationDuration: `${5 + (i % 4)}s`,
-  animationDelay: `-${i * 1.7}s`,
-});
 
 const chip = 'flex items-center justify-center rounded-2xl text-series-foreground shadow-md';
 
@@ -21,8 +14,7 @@ export function HeroArt() {
       <div aria-hidden="true" className="relative h-full w-full">
         <svg
           viewBox="0 0 96 112"
-          className="absolute -left-2 top-4 h-28 w-24 -rotate-6 motion-safe:animate-float lg:-left-10"
-          style={floatStyle(0)}
+          className="absolute -left-2 top-4 h-28 w-24 -rotate-6 lg:-left-10"
         >
           <rect x="14" y="6" width="68" height="92" rx="8" className="fill-series-3" />
           <rect x="8" y="12" width="68" height="92" rx="8" className="fill-series-2" />
@@ -40,8 +32,7 @@ export function HeroArt() {
         </svg>
         <svg
           viewBox="0 0 80 80"
-          className="absolute -right-2 top-10 h-20 w-20 rotate-6 motion-safe:animate-float lg:-right-8"
-          style={floatStyle(1)}
+          className="absolute -right-2 top-10 h-20 w-20 rotate-6 lg:-right-8"
         >
           <circle cx="40" cy="40" r="36" className="fill-series-1" />
           <circle
@@ -64,8 +55,7 @@ export function HeroArt() {
         </svg>
         <svg
           viewBox="0 0 64 64"
-          className="absolute -right-1 bottom-24 h-14 w-14 -rotate-6 motion-safe:animate-float lg:-right-6"
-          style={floatStyle(2)}
+          className="absolute -right-1 bottom-24 h-14 w-14 -rotate-6 lg:-right-6"
         >
           <path
             d="M32 4l7 6 9-1 3 9 8 5-3 9 3 9-8 5-3 9-9-1-7 6-7-6-9 1-3-9-8-5 3-9-3-9 8-5 3-9 9 1z"
@@ -98,39 +88,14 @@ function ImportArt() {
       {FILES.map(({ Icon, label, series }, i) => (
         <span
           key={label}
-          className={cn(chip, FLOAT, 'h-14 w-12 flex-col gap-0.5 text-xs font-semibold', series)}
-          style={{ transform: `rotate(${(i - 1.5) * 4}deg)`, ...floatStyle(i) }}
+          className={cn(chip, 'h-14 w-12 flex-col gap-0.5 text-xs font-semibold', series)}
+          style={{ transform: `rotate(${(i - 1.5) * 4}deg)` }}
         >
           <Icon className="h-5 w-5" />
           {label}
         </span>
       ))}
     </div>
-  );
-}
-
-function AiEditArt() {
-  return (
-    <>
-      <span
-        className={cn(chip, FLOAT, 'absolute -right-3 -top-5 h-12 w-12 rounded-full bg-series-1')}
-        style={floatStyle(0)}
-      >
-        <Wand2 className="h-6 w-6" />
-      </span>
-      <span
-        className={cn(chip, FLOAT, 'absolute -left-4 bottom-8 h-9 w-9 rounded-full bg-series-3')}
-        style={floatStyle(2)}
-      >
-        <Sparkles className="h-4 w-4" />
-      </span>
-      <span
-        className={cn(chip, FLOAT, 'absolute -right-5 bottom-2 h-7 w-7 rounded-full bg-series-2')}
-        style={floatStyle(3)}
-      >
-        <Sparkles className="h-3.5 w-3.5" />
-      </span>
-    </>
   );
 }
 
@@ -142,11 +107,7 @@ function PeopleArt() {
     { x: 60, y: 78, c: 'fill-series-4' },
   ];
   return (
-    <svg
-      viewBox="0 0 120 96"
-      className={cn(FLOAT, 'absolute -right-4 -top-10 h-24 w-32 sm:-right-8')}
-      style={floatStyle(1)}
-    >
+    <svg viewBox="0 0 120 96" className="absolute -right-4 -top-10 h-24 w-32 sm:-right-8">
       <path
         d="M14 46L56 12L100 50L60 78Z M56 12L60 78"
         fill="none"
@@ -176,13 +137,7 @@ function MonthArt() {
   ];
   let offset = 0;
   return (
-    <div
-      className={cn(
-        FLOAT,
-        'absolute -right-3 -top-8 flex items-center gap-2 rounded-2xl border border-border bg-card p-2 shadow-md sm:-right-6',
-      )}
-      style={floatStyle(2)}
-    >
+    <div className="absolute -right-3 -top-8 flex items-center gap-2 rounded-2xl border border-border bg-card p-2 shadow-md sm:-right-6">
       <svg viewBox="0 0 80 80" className="h-16 w-16 -rotate-90">
         {parts.map((p) => {
           const el = (
@@ -207,7 +162,7 @@ function MonthArt() {
   );
 }
 
-const ARTS = { import: ImportArt, aiEdit: AiEditArt, people: PeopleArt, month: MonthArt } as const;
+const ARTS = { import: ImportArt, people: PeopleArt, month: MonthArt } as const;
 
 /** Layers a scene illustration over its mock; art hides below sm so nothing overflows at 360px. */
 export function WithArt({ art, children }: { art: keyof typeof ARTS; children: ReactNode }) {

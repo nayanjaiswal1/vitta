@@ -64,7 +64,7 @@ export default function SplitwiseCard() {
     confirm({
       title: 'Disconnect Splitwise',
       message:
-        'Groups and expenses already imported from Splitwise will be kept — you can reconnect any time.',
+        'Groups and expenses already imported from Splitwise will be kept. You can reconnect any time.',
       variant: 'warning',
       confirmLabel: 'Disconnect',
       onConfirm: async () => {
@@ -129,6 +129,7 @@ export default function SplitwiseCard() {
                 type="password"
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
+                aria-label="Splitwise API key"
                 placeholder="Splitwise API key"
                 className="h-9 w-48 rounded-md border border-input bg-background px-3 text-sm"
               />

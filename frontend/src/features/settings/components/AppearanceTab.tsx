@@ -103,14 +103,14 @@ export default function AppearanceTab() {
           >
             {Object.values(SUPPORTED_CURRENCIES).map((c) => (
               <option key={c.code} value={c.code}>
-                {c.symbol} {c.code} — {c.name}
+                {c.symbol} {c.code}, {c.name}
               </option>
             ))}
           </select>
         </SettingRow>
         <SettingRow
           label={t('appearance.theme', 'Theme')}
-          hint={theme === 'system' ? `Follows your device — currently ${actualTheme}.` : undefined}
+          hint={theme === 'system' ? `Follows your device, currently ${actualTheme}.` : undefined}
         >
           <ThemeToggle />
         </SettingRow>

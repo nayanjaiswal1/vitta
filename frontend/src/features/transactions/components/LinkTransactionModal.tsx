@@ -39,7 +39,7 @@ interface LinkFormData {
 
 export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTransactionModalProps) {
   const navigate = useNavigate();
-  const { symbol } = useCurrency();
+  const { symbol, formatLocale } = useCurrency();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { register, handleSubmit, watch, setValue, reset } = useForm<LinkFormData>({
@@ -166,8 +166,7 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
           <p className="text-sm text-muted-foreground">Linking transaction:</p>
           <p className="font-medium">{transaction?.description || 'Unknown'}</p>
           <p className="text-sm text-muted-foreground">
-            {symbol()}
-            {Number(transaction?.amount || 0).toFixed(2)}
+            {formatLocale(Number(transaction?.amount || 0))}
           </p>
         </div>
 
@@ -209,7 +208,7 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
                 value={selectedGroupId}
                 onValueChange={(val) => setValue('selectedGroupId', val)}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Select Group">
                   <SelectValue placeholder="Choose a group" />
                 </SelectTrigger>
                 <SelectContent>
@@ -226,7 +225,7 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
             <div>
               <Label>Split Method</Label>
               <Select value={splitMethod} onValueChange={(val) => setValue('splitMethod', val)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Split Method">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -251,7 +250,7 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
                 value={selectedGroupId}
                 onValueChange={(val) => setValue('selectedGroupId', val)}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Select Group">
                   <SelectValue placeholder="Choose a group" />
                 </SelectTrigger>
                 <SelectContent>
@@ -278,7 +277,7 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
                 value={selectedInvestmentId}
                 onValueChange={(val) => setValue('selectedInvestmentId', val)}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Select Investment (optional - create new if none)">
                   <SelectValue placeholder="Choose existing or create new" />
                 </SelectTrigger>
                 <SelectContent>
@@ -295,7 +294,12 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
 
             <div>
               <Label>Amount to Add</Label>
-              <Input type="number" {...register('investmentAmount')} placeholder="0.00" />
+              <Input
+                aria-label="Amount to Add"
+                type="number"
+                {...register('investmentAmount')}
+                placeholder="0.00"
+              />
             </div>
           </div>
         )}
@@ -311,7 +315,7 @@ export function LinkTransactionModal({ isOpen, onClose, transaction }: LinkTrans
                 value={recurringFrequency}
                 onValueChange={(val) => setValue('recurringFrequency', val)}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Frequency">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

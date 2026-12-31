@@ -68,7 +68,7 @@ export function MultiItemTransactionForm({
                   value={item.categoryId}
                   onValueChange={(val) => handleUpdateItem(index, 'categoryId', val)}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Category">
                     <SelectValue placeholder="Select category" />
                   </SelectTrigger>
                   <SelectContent>
@@ -86,6 +86,7 @@ export function MultiItemTransactionForm({
               <div>
                 <Label className="text-xs">Description</Label>
                 <Input
+                  aria-label="Description"
                   placeholder="Item description"
                   value={item.description}
                   onChange={(e) => handleUpdateItem(index, 'description', e.target.value)}
@@ -96,6 +97,7 @@ export function MultiItemTransactionForm({
               <div>
                 <Label className="text-xs">Amount</Label>
                 <Input
+                  aria-label="Amount"
                   type="number"
                   step="0.01"
                   min="0.01"

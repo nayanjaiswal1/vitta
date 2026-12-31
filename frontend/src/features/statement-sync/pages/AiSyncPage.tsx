@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { ShieldCheck, Sparkles } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { Card } from '@/design-system';
 import { useBreadcrumbLabel } from '@/context/BreadcrumbContext';
 import { ChangeHistoryList } from '@/features/change-history/ChangeHistoryList';
@@ -24,13 +24,7 @@ export default function AiSyncPage() {
   return (
     <div className="mx-auto w-full max-w-[1280px] space-y-5">
       <header className="flex min-w-0 flex-wrap items-start gap-x-6 gap-y-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-          <Sparkles className="h-5 w-5" aria-hidden="true" />
-        </span>
         <div className="min-w-0 flex-1">
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">
-            AI sync &amp; edit
-          </h1>
           <p className="text-sm text-muted-foreground">
             Bring your accounts in line with files, or let an AI clean up your transactions.
           </p>

@@ -27,8 +27,6 @@ import {
   Lock,
   Loader2,
   TrendingUp,
-  Zap,
-  Brain,
   RefreshCw,
   Clock,
 } from 'lucide-react';
@@ -431,7 +429,6 @@ export function StatementUpload({
                         htmlFor="regex"
                         className="font-medium cursor-pointer flex items-center gap-2"
                       >
-                        <Zap className="h-4 w-4" />
                         Regex Only
                       </Label>
                       <p className="text-xs text-muted-foreground mt-1">
@@ -446,11 +443,10 @@ export function StatementUpload({
                         htmlFor="ai"
                         className="font-medium cursor-pointer flex items-center gap-2"
                       >
-                        <Brain className="h-4 w-4" />
                         AI Only
                       </Label>
                       <p className="text-xs text-muted-foreground mt-1">
-                        AI-powered parsing, best for complex or non-standard formats
+                        Reads the file with AI. Best for complex or non-standard formats
                       </p>
                     </div>
                   </div>
@@ -468,6 +464,7 @@ export function StatementUpload({
                 </p>
                 <div className="space-y-2">
                   <Input
+                    aria-label="PDF Password (Optional)"
                     type="password"
                     placeholder="Enter PDF password (if protected)"
                     value={uploadState.password}
@@ -641,9 +638,8 @@ export function StatementUpload({
             </p>
             <ul className="list-disc list-inside space-y-1 ml-2">
               <li>Automatic password unlock with common patterns</li>
-              <li>Intelligent account matching and validation</li>
-              <li>Hybrid parsing (regex + AI for best accuracy)</li>
-              <li>50+ metadata fields extraction</li>
+              <li>Matches the file to your account</li>
+              <li>Tries fixed patterns first, then AI</li>
             </ul>
           </div>
         </CardContent>

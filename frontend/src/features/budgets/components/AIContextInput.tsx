@@ -13,10 +13,11 @@ export function AIContextInput({ aiContext, setAiContext, monthlyIncome }: AICon
         Additional Context (Optional)
       </label>
       <input
+        aria-label="Additional Context (Optional)"
         type="text"
         value={aiContext}
         onChange={(e) => setAiContext(e.target.value)}
-        placeholder="e.g., Family of 4, saving for vacation, rent $1200"
+        placeholder="e.g., Family of 4, saving for vacation, rent 12000"
         className="w-full px-4 py-2.5 border-2 border-brand/30 bg-card rounded-lg focus:ring-2 focus:ring-brand focus:border-brand transition-all text-sm"
       />
       <p className="mt-2 text-xs text-muted-foreground">

@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react';
+import type { ControlProps } from './FieldWrapper';
 import { Combobox, Transition } from '@headlessui/react';
 import { Check, X, Plus, Search } from 'lucide-react';
 import { Button } from '@/design-system';
@@ -16,6 +17,7 @@ export function CreatableMultiSelect({
   disabled = false,
   error,
   allowCreate = true,
+  ...control
 }: CreatableMultiSelectProps) {
   const [query, setQuery] = useState('');
   const [isCreating, setIsCreating] = useState(false);
@@ -89,6 +91,7 @@ export function CreatableMultiSelect({
                 onClick={() => handleRemove(String(option.value))}
                 variant="ghost"
                 size="icon"
+                aria-label={`Remove ${option.label}`}
                 className="rounded-full p-0.5 h-auto w-auto"
                 disabled={disabled}
               >
@@ -104,6 +107,7 @@ export function CreatableMultiSelect({
         <div className="relative">
           <div className="relative w-full cursor-default overflow-hidden rounded-lg bg-background text-left">
             <Combobox.Input
+              {...control}
               className={`w-full border ${
                 error
                   ? 'border-destructive/50 bg-destructive/10 focus:border-destructive focus:ring-destructive'

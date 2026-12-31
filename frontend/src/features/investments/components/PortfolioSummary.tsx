@@ -45,7 +45,7 @@ interface PortfolioSummaryProps {
 }
 
 export function PortfolioSummary({ stats }: PortfolioSummaryProps) {
-  const { symbol } = useCurrency();
+  const { formatLocale } = useCurrency();
   const totalInvested = stats?.totalInvested ?? 0;
   const totalCurrentValue = stats?.totalCurrentValue ?? 0;
   const totalROI = stats?.totalROI ?? 0;
@@ -58,7 +58,7 @@ export function PortfolioSummary({ stats }: PortfolioSummaryProps) {
     <div className="grid gap-6 md:grid-cols-4">
       <StatCard
         label="Total Invested"
-        value={`${symbol()}${totalInvested.toFixed(2)}`}
+        value={formatLocale(totalInvested)}
         icon={DollarSign}
         bgColor="bg-primary/10"
         iconColor="text-primary"
@@ -66,7 +66,7 @@ export function PortfolioSummary({ stats }: PortfolioSummaryProps) {
 
       <StatCard
         label="Current Value"
-        value={`${symbol()}${totalCurrentValue.toFixed(2)}`}
+        value={formatLocale(totalCurrentValue)}
         icon={TrendingUp}
         bgColor="bg-success/10"
         iconColor="text-success"
@@ -74,7 +74,7 @@ export function PortfolioSummary({ stats }: PortfolioSummaryProps) {
 
       <StatCard
         label="Total Return"
-        value={`${isROIPositive ? '+' : ''}${symbol()}${totalROI.toFixed(2)}`}
+        value={`${isROIPositive ? '+' : ''}${formatLocale(totalROI)}`}
         icon={isROIPositive ? TrendingUp : TrendingDown}
         bgColor={isROIPositive ? 'bg-success/10' : 'bg-destructive/10'}
         iconColor={isROIPositive ? 'text-success' : 'text-destructive'}

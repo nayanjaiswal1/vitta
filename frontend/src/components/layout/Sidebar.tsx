@@ -43,14 +43,14 @@ function NavItem({ item }: NavItemProps) {
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
-            <div className="flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground/60 opacity-60 transition-colors hover:bg-muted">
+            <div className="flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground opacity-60 transition-colors hover:bg-muted">
               <Icon className="h-[18px] w-[18px] flex-shrink-0" />
               <span className="flex-1 truncate">{item.label}</span>
               <Lock className="h-3 w-3 flex-shrink-0" />
             </div>
           </TooltipTrigger>
           <TooltipContent side="right">
-            <p>Upgrade to unlock this feature</p>
+            <p>Not available on your account</p>
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
@@ -100,7 +100,7 @@ function CollapsibleMenuGroup({ group }: CollapsibleMenuGroupProps) {
 
   return (
     <Collapsible.Root open={isOpen} onOpenChange={setIsOpen}>
-      <Collapsible.Trigger className="flex w-full items-center justify-between px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground/80 transition-colors hover:text-foreground">
+      <Collapsible.Trigger className="flex w-full items-center justify-between px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground">
         <span>{group.label}</span>
         <ChevronDown
           className={`h-4 w-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
@@ -162,7 +162,7 @@ export default function Sidebar() {
         {hasAdminAccess && (
           <div className="mt-1">
             <div className="px-3 pb-1 pt-4">
-              <h3 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground/80">
+              <h3 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
                 Admin
               </h3>
             </div>

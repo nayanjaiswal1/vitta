@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { FieldValues, UseFormReturn } from 'react-hook-form';
 import { FieldConfig } from '@/types/form.types';
 import { Check } from 'lucide-react';
@@ -13,6 +14,7 @@ export function CheckboxField<TFieldValues extends FieldValues>({
   form,
   error,
 }: CheckboxFieldProps<TFieldValues>) {
+  const id = useId();
   const { register } = form;
 
   return (
@@ -26,6 +28,7 @@ export function CheckboxField<TFieldValues extends FieldValues>({
               }
             },
           })}
+          id={id}
           type="checkbox"
           disabled={field.disabled}
           className="peer h-5 w-5 cursor-pointer appearance-none rounded border-2 border-border bg-input transition-all checked:border-primary checked:bg-primary hover:border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-muted/10"
@@ -33,7 +36,7 @@ export function CheckboxField<TFieldValues extends FieldValues>({
         <Check className="pointer-events-none absolute left-0.5 h-4 w-4 text-primary-foreground opacity-0 transition-opacity peer-checked:opacity-100" />
       </div>
       <div className="flex-1">
-        <label className="block text-sm font-medium text-muted-foreground">
+        <label htmlFor={id} className="block text-sm font-medium text-muted-foreground">
           {field.label}
           {field.required && <span className="ml-1 text-destructive">*</span>}
         </label>

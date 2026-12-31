@@ -35,6 +35,7 @@ export class NlpParserService {
     dateYesterday: /\byesterday\b/i,
     dateTomorrow: /\btomorrow\b/i,
     dateLastWeek: /\blast\s+week\b/i,
+    dateThisMonth: /\bthis\s+month\b/i,
     dateLastMonth: /\blast\s+month\b/i,
     dateNextWeek: /\bnext\s+week\b/i,
     dateSpecific: /\bon\s+(\d{1,2})[-/](\d{1,2})(?:[-/](\d{2,4}))?\b/i,
@@ -273,6 +274,15 @@ export class NlpParserService {
         raw: message.match(this.patterns.dateTomorrow)[0],
         value: { date: tomorrow, expression: 'tomorrow' },
         confidence: 1.0,
+      };
+    }
+
+    if (this.patterns.dateThisMonth.test(message)) {
+      return {
+        type: 'date',
+        raw: message.match(this.patterns.dateThisMonth)[0],
+        value: { date: null, expression: 'this month' },
+        confidence: 0.9,
       };
     }
 

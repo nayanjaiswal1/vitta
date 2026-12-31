@@ -425,6 +425,7 @@ export default function CategoryList({
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            aria-label="Filter categories"
             placeholder="Filter categories..."
             inputSize="sm"
             className="w-44 pl-7 text-xs sm:w-56"

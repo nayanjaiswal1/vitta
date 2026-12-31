@@ -111,7 +111,6 @@ export function LoadingState({
     <div className={cn('flex flex-col items-center justify-center p-8 text-center', className)}>
       <div className="flex flex-col items-center gap-4">
         <div className="relative">
-          <div className="absolute inset-0 rounded-full bg-primary/20 blur-2xl animate-pulse" />
           <LoadingSpinner
             className="relative"
             size={size === 'sm' ? 'md' : size === 'lg' ? 'xl' : 'lg'}

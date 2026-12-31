@@ -9,7 +9,7 @@ import {
   Loader2,
   CheckCircle2,
   ShieldCheck,
-  Zap,
+  FileUp,
   ArrowRight,
   Info,
 } from 'lucide-react';
@@ -44,24 +44,24 @@ export default function RegisterPage() {
   };
 
   const visualProps = {
-    title: 'Start tracking in a couple of minutes.',
+    title: 'Start with one statement.',
     description:
       'Create an account, connect or import your transactions, and get a running view of your finances.',
     features: [
       {
         icon: <CheckCircle2 className="h-4 w-4" />,
-        title: 'Free, all features',
-        description: 'no tiers and no hidden fees',
+        title: 'Free to use',
+        description: 'no card, and paid plans are not on sale yet',
       },
       {
-        icon: <Zap className="h-4 w-4" />,
-        title: 'Quick setup',
-        description: 'under two minutes to your first import',
+        icon: <FileUp className="h-4 w-4" />,
+        title: 'No bank login',
+        description: 'you upload statements yourself',
       },
       {
         icon: <ShieldCheck className="h-4 w-4" />,
-        title: 'Privacy first',
-        description: 'encrypted, never shared with third parties',
+        title: 'You review first',
+        description: 'nothing from a file is saved until you apply it',
       },
     ],
   };
@@ -70,21 +70,15 @@ export default function RegisterPage() {
     <AuthLayout
       visualProps={visualProps}
       title={isDemoUser ? 'Upgrade from Demo' : 'Create an account'}
-      subtitle={
-        isDemoUser
-          ? 'Create your account to save your progress'
-          : 'Enter your details to get started'
-      }
+      subtitle={isDemoUser ? 'Create your account to save your progress' : 'Free, no card needed'}
     >
       {isDemoUser && (
-        <div className="rounded-lg bg-primary/10/10 border border-primary/20/20 p-4 mb-4">
+        <div className="rounded-lg bg-primary/10 border border-primary/20 p-4 mb-4">
           <div className="flex items-start gap-3">
             <Info className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
             <div className="space-y-1">
-              <p className="text-sm font-medium text-primary text-primary">
-                Upgrading from Demo Mode
-              </p>
-              <p className="text-xs text-primary text-primary">
+              <p className="text-sm font-medium text-primary">Upgrading from Demo Mode</p>
+              <p className="text-xs text-primary">
                 Your demo session will end once you create a real account. Demo data won't be
                 transferred.
               </p>

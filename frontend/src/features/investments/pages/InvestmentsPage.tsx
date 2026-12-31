@@ -184,6 +184,7 @@ export default function InvestmentsPage() {
                 Investment Type
               </label>
               <select
+                aria-label="Investment Type"
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
                 className={selectClassName({ className: 'w-full' })}

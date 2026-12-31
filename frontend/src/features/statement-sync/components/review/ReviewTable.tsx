@@ -698,7 +698,7 @@ function RowDetails({
         </Button>
       )}
       {item.kind === 'new' && item.billPayment && (
-        <p className="text-warning">Looks like a card bill — pick the card under Transfer.</p>
+        <p className="text-warning">Looks like a card bill. Pick the card under Transfer.</p>
       )}
       {item.kind === 'new' && item.transfer?.existingTransactionId && (
         <p>
@@ -708,7 +708,7 @@ function RowDetails({
       )}
       {item.kind === 'new' && item.transfer?.pair && (
         <p>
-          Same payment as a line in the {accountName(item.transfer.accountId)} statement — saved
+          Same payment as a line in the {accountName(item.transfer.accountId)} statement, saved
           once.
         </p>
       )}
@@ -717,7 +717,7 @@ function RowDetails({
           <Checkbox checked onCheckedChange={() => onMove(tx.row, false)} />
           <span>
             Already in <strong className="text-foreground">{item.elsewhere.accountName}</strong> (
-            {item.elsewhere.date}, “{item.elsewhere.description}”) — moved here instead of added.
+            {item.elsewhere.date}, “{item.elsewhere.description}”), moved here instead of added.
             Untick to add it as new.
           </span>
         </label>

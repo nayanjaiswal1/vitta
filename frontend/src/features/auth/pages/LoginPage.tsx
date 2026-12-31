@@ -119,8 +119,8 @@ export default function LoginPage() {
       },
       {
         icon: <ShieldCheck className="h-4 w-4" />,
-        title: 'Encrypted at rest',
-        description: 'your statements stay yours',
+        title: 'Your data is yours',
+        description: 'export everything or delete your account from Settings',
       },
     ],
   };
@@ -138,7 +138,7 @@ export default function LoginPage() {
         submitLabel="Sign in"
         hideButtons
         renderFieldExtra={(field) => {
-          if ((field as any).name === 'password') {
+          if (field === 'password') {
             return (
               <div className="flex justify-end mt-1.5">
                 <Link

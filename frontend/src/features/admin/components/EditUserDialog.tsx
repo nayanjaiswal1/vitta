@@ -45,6 +45,7 @@ export const EditUserDialog = ({
           <div>
             <label className="block text-sm font-medium text-foreground mb-1.5">Role</label>
             <select
+              aria-label="Role"
               value={role}
               onChange={(e) => onRoleChange(e.target.value)}
               className={selectClassName({ className: 'w-full' })}

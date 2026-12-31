@@ -6,7 +6,6 @@ import {
   FileText,
   CheckCircle,
   ChevronRight,
-  Sparkles,
   AlertCircle,
   X,
   Building2,
@@ -275,7 +274,6 @@ function FileSessionCard({
                   </span>
                   {data.method && data.method !== 'basic' && (
                     <span className="inline-flex items-center rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-accent-foreground">
-                      <Sparkles className="mr-1 h-3 w-3" />
                       {data.method === 'ai' ? 'AI Parsed' : 'AI Enhanced'}
                     </span>
                   )}
@@ -318,6 +316,7 @@ function FileSessionCard({
         <Button
           variant="ghost"
           size="icon"
+          aria-label="Remove file"
           onClick={onRemove}
           className="text-muted-foreground hover:text-foreground"
         >

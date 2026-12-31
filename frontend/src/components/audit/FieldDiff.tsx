@@ -1,6 +1,6 @@
 import React from 'react';
 import { format } from 'date-fns';
-import { getCurrencySymbol } from '@/stores/preferencesStore';
+import { formatCurrencyWithPreference } from '@/stores/preferencesStore';
 import { HStack } from '@/components/ui/Stack';
 import { FieldDiffProps } from '@/types/admin.types';
 
@@ -79,7 +79,7 @@ export const FieldDiff: React.FC<FieldDiffProps> = ({ fieldName, before, after, 
       >
         {typeof value === 'number'
           ? isCurrency
-            ? `${getCurrencySymbol()}${value.toFixed(2)}`
+            ? formatCurrencyWithPreference(value)
             : value
           : value}
       </span>

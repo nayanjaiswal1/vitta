@@ -109,6 +109,7 @@ export function SearchForm<T extends Record<string, any> = any>({
       <div className={cn('relative', className)}>
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <input
+          aria-label={placeholder}
           type="text"
           value={query}
           onChange={handleQueryChange}
@@ -118,6 +119,7 @@ export function SearchForm<T extends Record<string, any> = any>({
         {query && (
           <Button
             type="button"
+            aria-label="Clear search"
             onClick={() => setQuery('')}
             variant="ghost"
             size="icon"
@@ -138,6 +140,7 @@ export function SearchForm<T extends Record<string, any> = any>({
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
         <input
+          aria-label={placeholder}
           type="text"
           value={query}
           onChange={handleQueryChange}
@@ -146,7 +149,13 @@ export function SearchForm<T extends Record<string, any> = any>({
         />
         <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
           {query && (
-            <Button type="button" onClick={() => setQuery('')} variant="ghost" size="icon">
+            <Button
+              type="button"
+              aria-label="Clear search"
+              onClick={() => setQuery('')}
+              variant="ghost"
+              size="icon"
+            >
               <X className="h-4 w-4" />
             </Button>
           )}

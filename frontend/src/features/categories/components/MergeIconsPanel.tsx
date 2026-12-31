@@ -68,8 +68,8 @@ export default function MergeIconsPanel({ categories }: MergeIconsPanelProps) {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        Click a category's icon to change it instantly. Check two or more to merge them — pick which
-        one to keep and everything else (transactions, budgets, patterns) moves over. Default
+        Click a category's icon to change it instantly. Check two or more to merge them, then pick
+        which one to keep and everything else (transactions, budgets, patterns) moves over. Default
         categories can't be edited or merged here.
       </p>
 

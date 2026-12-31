@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bot, Plus, Copy, Trash2, Key, Ban, Sparkles } from 'lucide-react';
+import { Plus, Copy, Trash2, Key, Ban, Plug } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Badge, Button, Checkbox, Input, Label, Switch, QueryBoundary } from '@/design-system';
 import {
@@ -158,7 +158,7 @@ export default function ApiTokensTab() {
               size="sm"
               title="Copies a prompt to paste into Claude, ChatGPT, Codex or Cursor"
             >
-              <Sparkles className="h-4 w-4" />
+              <Plug className="h-4 w-4" />
               Connect your AI tool
             </Button>
             {selected.length > 0 && (
@@ -187,7 +187,7 @@ export default function ApiTokensTab() {
           onRetry={refetch}
           errorTitle="Failed to load API tokens"
           empty={{
-            icon: Bot,
+            icon: Plug,
             title: 'No API tokens',
             description: 'Create a token to connect an AI tool.',
           }}
@@ -321,7 +321,12 @@ export default function ApiTokensTab() {
               </p>
             </div>
             <div className="flex gap-2">
-              <Input value={createdToken} readOnly className="font-mono text-xs" />
+              <Input
+                aria-label="New token"
+                value={createdToken}
+                readOnly
+                className="font-mono text-xs"
+              />
               <Button
                 variant="outline"
                 size="sm"

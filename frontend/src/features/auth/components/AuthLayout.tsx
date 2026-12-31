@@ -1,4 +1,5 @@
 import { ReactNode } from 'react';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { AuthVisuals } from './AuthVisuals';
 import Logo from '@/components/layout/Logo';
 
@@ -18,12 +19,13 @@ interface AuthLayoutProps {
 }
 
 export function AuthLayout({ children, visualProps, title, subtitle }: AuthLayoutProps) {
+  useDocumentTitle(`${title} | Vitta`);
   return (
     <div className="flex h-screen overflow-hidden bg-background">
       <AuthVisuals {...visualProps} />
 
       {/* Right Side - Form */}
-      <div className="relative flex w-full flex-col justify-start lg:justify-center px-6 py-8 sm:px-8 lg:flex-none lg:w-1/2 lg:px-12 xl:px-20 overflow-y-auto h-full">
+      <main className="relative flex w-full flex-col justify-start lg:justify-center px-6 py-8 sm:px-8 lg:flex-none lg:w-1/2 lg:px-12 xl:px-20 overflow-y-auto h-full">
         <div className="relative z-10 mx-auto w-full max-w-[420px]">
           {/* Logo for mobile - shows on smaller screens */}
           <div className="lg:hidden flex items-center justify-center mb-8">
@@ -39,7 +41,7 @@ export function AuthLayout({ children, visualProps, title, subtitle }: AuthLayou
           {/* Form content */}
           <div className="space-y-6">{children}</div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

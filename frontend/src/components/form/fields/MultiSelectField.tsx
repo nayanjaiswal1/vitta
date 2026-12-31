@@ -36,6 +36,7 @@ export function MultiSelectField<TFieldValues extends FieldValues>({
       error={error}
       required={field.required}
       description={field.description}
+      group
     >
       <div className="space-y-2">
         <div className="flex flex-wrap gap-2">
@@ -48,6 +49,7 @@ export function MultiSelectField<TFieldValues extends FieldValues>({
                 variant={isSelected ? 'default' : 'ghost'}
                 onClick={() => toggleOption(option.value)}
                 disabled={field.disabled}
+                aria-pressed={isSelected}
                 className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium h-auto"
                 style={isSelected && option.color ? { backgroundColor: option.color } : undefined}
               >

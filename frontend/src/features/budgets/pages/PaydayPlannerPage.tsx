@@ -305,6 +305,7 @@ export default function PaydayPlannerPage() {
                       <Button
                         variant="ghost"
                         size="icon"
+                        aria-label="Remove card"
                         onClick={() => setCards(cards.filter((_, idx) => idx !== i))}
                         className="text-destructive"
                       >
@@ -361,6 +362,7 @@ export default function PaydayPlannerPage() {
                     <Button
                       variant="ghost"
                       size="icon"
+                      aria-label="Remove account"
                       onClick={() => setAccounts(accounts.filter((_, idx) => idx !== i))}
                       className="text-destructive"
                     >
@@ -399,6 +401,7 @@ export default function PaydayPlannerPage() {
                   </label>
                   {selectedCategories.has(cat) && (
                     <input
+                      aria-label={`Amount for ${cat}`}
                       type="number"
                       value={categoryAmounts[cat] ?? ''}
                       onChange={(e) =>
@@ -451,7 +454,7 @@ export default function PaydayPlannerPage() {
                             ?.category || 'variable expenses'
                         }.`
                       : savingsRate > 40
-                        ? "Great savings rate — you're set up well for investing more."
+                        ? "Great savings rate. You're set up well for investing more."
                         : "You're on track."}
                 </p>
               </div>
@@ -612,7 +615,7 @@ export default function PaydayPlannerPage() {
               <ol className="list-decimal list-inside space-y-1.5 text-sm">
                 {validCards.map((card, i) => (
                   <li key={i}>
-                    Pay {card.bank} credit card bill — {inr(card.amount)}
+                    Pay {card.bank} credit card bill: {inr(card.amount)}
                   </li>
                 ))}
                 <li>Transfer {inr(dailyTransfer)} to your daily expense account</li>

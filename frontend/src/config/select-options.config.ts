@@ -76,17 +76,6 @@ export const BUDGET_PERIOD_OPTIONS: SelectOption[] = [
 ];
 
 /**
- * Reminder Frequencies: how often a reminder repeats
- */
-export const REMINDER_FREQUENCY_OPTIONS: SelectOption[] = [
-  { value: 'once', label: 'Once' },
-  { value: 'daily', label: 'Daily' },
-  { value: 'weekly', label: 'Weekly' },
-  { value: 'monthly', label: 'Monthly' },
-  { value: 'yearly', label: 'Yearly' },
-];
-
-/**
  * Account Types: types of financial accounts
  */
 export const ACCOUNT_TYPE_OPTIONS: SelectOption[] = [
@@ -159,7 +148,6 @@ export function getSelectOptionsByCategory(category: string): SelectOption[] {
     'transaction-status': TRANSACTION_STATUS_OPTIONS,
     'budget-type': BUDGET_TYPE_OPTIONS,
     'budget-period': BUDGET_PERIOD_OPTIONS,
-    'reminder-frequency': REMINDER_FREQUENCY_OPTIONS,
     'account-type': ACCOUNT_TYPE_OPTIONS,
     'investment-type': INVESTMENT_TYPE_OPTIONS,
     'email-provider': EMAIL_PROVIDER_OPTIONS,
@@ -181,7 +169,6 @@ export const SELECT_OPTIONS = {
   transactionStatus: TRANSACTION_STATUS_OPTIONS,
   budgetType: BUDGET_TYPE_OPTIONS,
   budgetPeriod: BUDGET_PERIOD_OPTIONS,
-  reminderFrequency: REMINDER_FREQUENCY_OPTIONS,
   accountType: ACCOUNT_TYPE_OPTIONS,
   investmentType: INVESTMENT_TYPE_OPTIONS,
   emailProvider: EMAIL_PROVIDER_OPTIONS,

@@ -1,3 +1,4 @@
+import { formatCurrencyWithPreference } from '@/stores/preferencesStore';
 import { LoadingSpinner, Button } from '@/design-system';
 import { useState, useEffect, useRef } from 'react';
 import { transactionsApi } from '@services/api';
@@ -187,7 +188,7 @@ export function TransactionSuggestions({
                         <span className="flex items-center gap-1">
                           <TrendingUp className="h-3 w-3" />
                           <span className="font-semibold text-foreground">
-                            ${suggestion.amount.toFixed(2)}
+                            {formatCurrencyWithPreference(Number(suggestion.amount))}
                           </span>
                         </span>
                       )}
