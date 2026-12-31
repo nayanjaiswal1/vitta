@@ -2,7 +2,7 @@ import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../common/base.entity';
 import { User } from './user.entity';
 
-export type ChangeEntity = 'transaction' | 'account';
+export type ChangeEntity = 'transaction' | 'account' | 'verification';
 export type ChangeAction = 'create' | 'update' | 'delete';
 
 /** One row touched by a change set. `before` holds the fields an `update` overwrote. */

@@ -15,6 +15,8 @@ export interface ChangeSetSummary {
 
 export interface RevertResult {
   reverted: string[];
+  /** What the reverted sets had done, added up. */
+  summary: Record<string, number>;
   failures: { changeSetId: string; entity: string; id: string; message: string }[];
 }
 
