@@ -1,14 +1,18 @@
 import {
-  IsEnum,
+  IsIn,
   IsString,
   IsOptional,
   IsBoolean,
   IsNumber,
   ValidateNested,
+  Max,
   Min,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { AIProvider } from '@database/entities';
+
+/** The providers `AiProviderService` can call. */
+const SUPPORTED_PROVIDERS = [AIProvider.NONE, AIProvider.OLLAMA, AIProvider.OPENAI];
 
 export class ModelParametersDto {
   @IsOptional()
@@ -43,59 +47,11 @@ export class FeaturesDto {
   @IsOptional()
   @IsBoolean()
   emailParsing?: boolean;
-
-  @IsOptional()
-  @IsBoolean()
-  categorization?: boolean;
-
-  @IsOptional()
-  @IsBoolean()
-  insights?: boolean;
-
-  @IsOptional()
-  @IsBoolean()
-  chat?: boolean;
-}
-
-export class CreateAiConfigDto {
-  @IsEnum(AIProvider)
-  provider: AIProvider;
-
-  @IsOptional()
-  @IsString()
-  model?: string;
-
-  @IsOptional()
-  @IsString()
-  apiKey?: string;
-
-  @IsOptional()
-  @IsString()
-  apiEndpoint?: string;
-
-  @IsOptional()
-  @IsNumber()
-  @Min(1000)
-  timeout?: number;
-
-  @IsOptional()
-  @ValidateNested()
-  @Type(() => ModelParametersDto)
-  modelParameters?: ModelParametersDto;
-
-  @IsOptional()
-  @ValidateNested()
-  @Type(() => FeaturesDto)
-  features?: FeaturesDto;
-
-  @IsOptional()
-  @IsBoolean()
-  isActive?: boolean;
 }
 
 export class UpdateAiConfigDto {
   @IsOptional()
-  @IsEnum(AIProvider)
+  @IsIn(SUPPORTED_PROVIDERS)
   provider?: AIProvider;
 
   @IsOptional()
@@ -107,12 +63,9 @@ export class UpdateAiConfigDto {
   apiKey?: string;
 
   @IsOptional()
-  @IsString()
-  apiEndpoint?: string;
-
-  @IsOptional()
   @IsNumber()
   @Min(1000)
+  @Max(120000)
   timeout?: number;
 
   @IsOptional()

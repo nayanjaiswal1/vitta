@@ -33,6 +33,10 @@ function TextFieldComponent<TFieldValues extends FieldValues>({
           <input
             {...control}
             {...register(field.name, {
+              // Inputs give strings; a number field must hand the schema a number, or nothing when blank.
+              ...(field.type === 'number' && {
+                setValueAs: (v: unknown) => (v === '' || v == null ? undefined : Number(v)),
+              }),
               onChange: (e) => {
                 if (field.onChange) {
                   field.onChange(e.target.value, form);

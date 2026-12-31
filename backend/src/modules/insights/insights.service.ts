@@ -1,4 +1,5 @@
 import { Injectable, Inject, Logger } from '@nestjs/common';
+import { formatMoney } from '@common/utils/money';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between, MoreThanOrEqual, LessThanOrEqual } from 'typeorm';
 import { findCounted } from '../transactions/date-window';
@@ -1245,12 +1246,7 @@ Focus on unique insights not covered in existing analysis. Be specific and actio
       select: { currency: true },
     });
     const currency = settings?.currency || DEFAULT_CURRENCY;
-    const format = new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : 'en-US', {
-      style: 'currency',
-      currency,
-      maximumFractionDigits: 2,
-    });
-    return (amount: number) => format.format(amount);
+    return (amount: number) => formatMoney(amount, currency);
   }
 
   private async calculateBudgetSpent(budget: Budget, userId: string): Promise<number> {

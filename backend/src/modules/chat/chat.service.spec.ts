@@ -117,4 +117,53 @@ describe('ChatService', () => {
       }),
     );
   });
+
+  describe('questions', () => {
+    const rows = Array.from({ length: 25 }, (_, i) => ({
+      id: `${i}`,
+      amount: 10,
+      type: TransactionType.EXPENSE,
+      currency: 'INR',
+    }));
+    const find = jest.fn(async (o: any) => (o.take ? rows.slice(0, o.take) : rows));
+    const findAccounts = jest.fn();
+
+    beforeEach(() => {
+      (service as any).transactionRepository = {
+        find,
+        manager: { getRepository: () => ({ findOne: async () => null }) },
+      };
+      (service as any).accountRepository = { find: findAccounts };
+    });
+
+    const ask = (originalMessage: string, extra = {}) =>
+      (service as any).handleQuery('user-1', {
+        originalMessage,
+        accountId: 'default-account',
+        ...extra,
+      });
+
+    it('answers a balance question from the accounts, one total per currency', async () => {
+      findAccounts.mockResolvedValue([
+        { name: 'Bank', balance: 150000, currency: 'INR' },
+        { name: 'Card', balance: -5000, currency: 'INR' },
+        { name: 'US', balance: 20, currency: 'USD' },
+      ]);
+      const { message } = await ask('What is my total balance?');
+
+      expect(message).toBe('Your total balance is ₹1,45,000.00 + $20.00 across 3 accounts.');
+      expect(findAccounts.mock.calls[0][0].where).not.toHaveProperty('id');
+    });
+
+    it('totals every matching expense, not just the 20 rows it lists', async () => {
+      const result = await ask('How much did I spend this month?', {
+        dateExpression: 'this month',
+      });
+
+      expect(result.message).toBe('You spent ₹250.00 this month (25 transactions).');
+      expect(result.transactions).toHaveLength(20);
+      expect(find.mock.calls[0][0].where).toMatchObject({ type: TransactionType.EXPENSE });
+      expect(find.mock.calls[0][0].where).not.toHaveProperty('accountId');
+    });
+  });
 });

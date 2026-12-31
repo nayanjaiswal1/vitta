@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { subscriptionApi } from '@/services/subscriptionApi';
 import { queryKeys } from '@/lib/queryKeys';
 import { useSubscriptionStore } from '@/stores/subscriptionStore';
-import { SubscriptionTier, SubscriptionData } from '@/types/settings.types';
+import { SubscriptionData } from '@/types/settings.types';
 
 /**
  * Hook to sync subscription data with backend
@@ -11,7 +11,6 @@ import { SubscriptionTier, SubscriptionData } from '@/types/settings.types';
  */
 export function useSubscriptionSync() {
   const { setSubscription, setUsage } = useSubscriptionStore();
-  const queryClient = useQueryClient();
 
   // One request carries the subscription and its usage counts (backend: ?include=usage).
   const { data: subscriptionData, isLoading } = useQuery({
@@ -22,36 +21,6 @@ export function useSubscriptionSync() {
     refetchOnWindowFocus: true,
   });
   const usageData = subscriptionData?.usage;
-
-  // Upgrade mutation
-  const upgradeMutation = useMutation({
-    mutationFn: ({
-      tier,
-      billingCycle,
-    }: {
-      tier: SubscriptionTier;
-      billingCycle?: 'monthly' | 'yearly';
-    }) => subscriptionApi.upgrade(tier, billingCycle),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.subscription.current() });
-    },
-  });
-
-  // Downgrade mutation
-  const downgradeMutation = useMutation({
-    mutationFn: (tier: SubscriptionTier) => subscriptionApi.downgrade(tier),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.subscription.current() });
-    },
-  });
-
-  // Cancel mutation
-  const cancelMutation = useMutation({
-    mutationFn: subscriptionApi.cancel,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.subscription.current() });
-    },
-  });
 
   // Sync subscription data to store
   useEffect(() => {
@@ -91,52 +60,5 @@ export function useSubscriptionSync() {
     }
   }, [usageData, setUsage]);
 
-  return {
-    subscription: subscriptionData,
-    usage: usageData,
-    isLoading,
-    upgrade: upgradeMutation.mutate,
-    downgrade: downgradeMutation.mutate,
-    cancel: cancelMutation.mutate,
-    isUpgrading: upgradeMutation.isPending,
-    isDowngrading: downgradeMutation.isPending,
-    isCancelling: cancelMutation.isPending,
-  };
-}
-
-/**
- * Hook to manage addons
- */
-export function useAddons() {
-  const queryClient = useQueryClient();
-
-  const { data: addons, isLoading } = useQuery({
-    queryKey: queryKeys.subscription.addons(),
-    queryFn: subscriptionApi.getAddons,
-  });
-
-  const purchaseMutation = useMutation({
-    mutationFn: (addonId: string) => subscriptionApi.purchaseAddon(addonId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.subscription.current() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.subscription.addons() });
-    },
-  });
-
-  const removeMutation = useMutation({
-    mutationFn: (addonId: string) => subscriptionApi.removeAddon(addonId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.subscription.current() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.subscription.addons() });
-    },
-  });
-
-  return {
-    addons,
-    isLoading,
-    purchase: purchaseMutation.mutate,
-    remove: removeMutation.mutate,
-    isPurchasing: purchaseMutation.isPending,
-    isRemoving: removeMutation.isPending,
-  };
+  return { isLoading };
 }

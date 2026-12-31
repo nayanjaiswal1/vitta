@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AiConfig, AIProvider } from '@database/entities';
+import { ModelParametersDto, UpdateAiConfigDto } from './dto/ai-config.dto';
 import { OllamaService } from './ollama.service';
 import { redactPii } from '@common/utils/redact';
 import axios from 'axios';
@@ -49,12 +50,7 @@ export class AiProviderService {
         provider: AIProvider.NONE,
         apiKey: '',
         extraConfig: {
-          features: {
-            emailParsing: true,
-            categorization: true,
-            insights: false,
-            chat: false,
-          },
+          features: { emailParsing: true },
         },
       });
       // Parallel first requests race here; the loser reads the winner's row.
@@ -202,25 +198,24 @@ Return a JSON object with this structure:
       throw new Error('Ollama model not configured');
     }
 
-    // Configure Ollama client if custom endpoint is set (use extraConfig)
-    const apiEndpoint = (config.extraConfig as any)?.apiEndpoint as string | undefined;
-    const timeout = (config.extraConfig as any)?.timeout as number | undefined;
-    if (apiEndpoint) {
-      this.ollamaService.configureClient(apiEndpoint, timeout);
-    }
-
     const result = await this.ollamaService.extractTransactionData(
       config.modelOverride,
       emailContent,
+      { ...this.parameters(config), timeout: config.timeout ?? undefined },
     );
 
     return result;
+  }
+
+  private parameters(config: AiConfig): ModelParametersDto {
+    return (config.modelParameters ?? {}) as ModelParametersDto;
   }
 
   /**
    * Call OpenAI API with user's API key
    */
   private async callOpenAI(config: AiConfig, prompt: string): Promise<string> {
+    const { systemPrompt, temperature, maxTokens } = this.parameters(config);
     const response = await axios.post(
       'https://api.openai.com/v1/chat/completions',
       {
@@ -228,24 +223,22 @@ Return a JSON object with this structure:
         messages: [
           {
             role: 'system',
-            content:
-              (config.extraConfig as any)?.systemPrompt ||
-              'You are an expert at extracting financial data from emails.',
+            content: systemPrompt || 'You are an expert at extracting financial data from emails.',
           },
           {
             role: 'user',
             content: prompt,
           },
         ],
-        temperature: (config.extraConfig as any)?.temperature || 0.3,
-        max_tokens: (config.extraConfig as any)?.maxTokens || 500,
+        temperature: temperature ?? 0.3,
+        max_tokens: maxTokens ?? 500,
       },
       {
         headers: {
           Authorization: `Bearer ${config.apiKey}`,
           'Content-Type': 'application/json',
         },
-        timeout: (config.extraConfig as any)?.timeout || 30000,
+        timeout: config.timeout ?? 30000,
       },
     );
 
@@ -292,51 +285,38 @@ Return a JSON object with this structure:
     }
   }
 
-  /**
-   * Update user AI configuration
-   */
-  async updateConfig(userId: string, updates: Partial<AiConfig>): Promise<AiConfig> {
-    const config = await this.getOrCreateUserConfig(userId);
-
-    // Update fields
-    Object.assign(config, updates);
-
-    // Clear last error if config is being updated
-    if (config.extraConfig) {
-      const extra = { ...(config.extraConfig as Record<string, unknown>) };
-      delete extra.lastError;
-      config.extraConfig = extra;
-    }
-
-    return this.aiConfigRepository.save(config);
+  /** The settings as the browser may see them: the API key never leaves the server. */
+  async getSettings(userId: string) {
+    return this.toSettings(await this.getOrCreateUserConfig(userId));
   }
 
-  /**
-   * Get available models for user's configured provider
-   */
-  async getAvailableModels(userId: string): Promise<string[]> {
+  async updateSettings(userId: string, dto: UpdateAiConfigDto) {
     const config = await this.getOrCreateUserConfig(userId);
+    const { model, apiKey, features, ...columns } = dto;
 
-    switch (config.provider) {
-      case AIProvider.OLLAMA: {
-        const ep = (config.extraConfig as any)?.apiEndpoint as string | undefined;
-        const to = (config.extraConfig as any)?.timeout as number | undefined;
-        if (ep) {
-          this.ollamaService.configureClient(ep, to);
-        }
-        return this.ollamaService.listModels();
-      }
+    Object.assign(config, columns);
+    if (model !== undefined) config.modelOverride = model.trim() || null;
+    // Blank means "keep the saved key"; the form can't show it.
+    if (apiKey?.trim()) config.apiKey = apiKey.trim();
+    // Turning AI off is how a user removes their key.
+    if (dto.provider === AIProvider.NONE) config.apiKey = '';
 
-      case AIProvider.OPENAI:
-        // Return common OpenAI models
-        return ['gpt-4', 'gpt-4-turbo', 'gpt-3.5-turbo'];
+    const { lastError: _cleared, ...extra } = (config.extraConfig ?? {}) as Record<string, any>;
+    config.extraConfig = { ...extra, features: { ...extra.features, ...features } };
 
-      case AIProvider.ANTHROPIC:
-        return ['claude-3-opus', 'claude-3-sonnet', 'claude-3-haiku'];
+    return this.toSettings(await this.aiConfigRepository.save(config));
+  }
 
-      default:
-        return [];
-    }
+  private toSettings(config: AiConfig) {
+    return {
+      provider: config.provider,
+      model: config.modelOverride,
+      hasApiKey: !!config.apiKey,
+      timeout: config.timeout,
+      modelParameters: config.modelParameters,
+      features: { emailParsing: !!(config.extraConfig as any)?.features?.emailParsing },
+      isActive: config.isActive,
+    };
   }
 
   /**
@@ -356,18 +336,12 @@ Return a JSON object with this structure:
     try {
       switch (config.provider) {
         case AIProvider.OPENAI:
-          // Test OpenAI connection
+          if (!config.apiKey) return { success: false, message: 'Add an OpenAI API key first' };
           await this.callOpenAI(config, 'Test connection');
           return { success: true, message: 'OpenAI connection successful' };
 
         case AIProvider.OLLAMA: {
           // Test Ollama connection
-          const testEp = (config.extraConfig as any)?.apiEndpoint as string | undefined;
-          const testTo = (config.extraConfig as any)?.timeout as number | undefined;
-          if (testEp) {
-            this.ollamaService.configureClient(testEp, testTo);
-          }
-
           const isHealthy = await this.ollamaService.healthCheck();
           if (!isHealthy) {
             return { success: false, message: 'Ollama server is not responding' };

@@ -204,33 +204,16 @@ export class IntentClassifierService {
         break;
 
       case MessageIntent.QUERY:
-        suggestions.push('Show transactions from last week');
-        suggestions.push('What did I spend on food?');
-        suggestions.push('Show all expenses above ₹1000');
-        break;
-
       case MessageIntent.ANALYSIS:
-        suggestions.push('Show spending trends for this month');
-        suggestions.push('Compare spending with last month');
-        suggestions.push('Analyze my food expenses');
-        break;
-
-      case MessageIntent.GROUP_OPERATION:
-        suggestions.push('Show group balances');
-        suggestions.push('Settle up with @username');
-        suggestions.push('Show group expenses for @GroupName');
-        break;
-
-      case MessageIntent.HELP:
-        suggestions.push('How do I add an expense?');
-        suggestions.push('How do I split a bill?');
-        suggestions.push('What can you help me with?');
+        suggestions.push('How much did I spend this month?');
+        suggestions.push('How much did I spend last week?');
+        suggestions.push('What is my total balance?');
         break;
 
       default:
-        suggestions.push('Add an expense');
-        suggestions.push('Show recent transactions');
-        suggestions.push('Analyze my spending');
+        suggestions.push('Paid 250 for lunch');
+        suggestions.push('How much did I spend this month?');
+        suggestions.push('What is my total balance?');
     }
 
     return suggestions.slice(0, 3); // Return top 3 suggestions

@@ -2,18 +2,14 @@ import { z } from 'zod';
 import { FormConfig } from '@/types/form.types';
 
 export const aiConfigSchema = z.object({
-  provider: z.enum(['openai', 'ollama', 'anthropic', 'none']),
+  provider: z.enum(['openai', 'ollama', 'none'], { message: 'Choose a provider' }),
   model: z.string().optional(),
   apiKey: z.string().optional(),
-  apiEndpoint: z.string().optional(),
   timeout: z.number().min(1000).max(120000).optional(),
   temperature: z.number().min(0).max(1).optional(),
   maxTokens: z.number().min(1).optional(),
   systemPrompt: z.string().optional(),
   emailParsing: z.boolean().optional(),
-  categorization: z.boolean().optional(),
-  insights: z.boolean().optional(),
-  chat: z.boolean().optional(),
   isActive: z.boolean().optional(),
 });
 
@@ -23,7 +19,7 @@ export const aiConfigConfig: FormConfig<AIConfigFormData> = {
   sections: [
     {
       title: 'AI Provider',
-      description: 'Choose your AI provider for email parsing, categorization, and insights',
+      description: 'Choose what reads your imported emails',
       fields: [
         {
           name: 'provider',
@@ -31,10 +27,9 @@ export const aiConfigConfig: FormConfig<AIConfigFormData> = {
           type: 'select',
           required: true,
           options: [
-            { value: 'none', label: 'None (Pattern Matching Only)' },
-            { value: 'ollama', label: 'Ollama (Local, Free)' },
+            { value: 'none', label: 'None (built-in rules only)' },
+            { value: 'ollama', label: 'Ollama (on the Vitta server)' },
             { value: 'openai', label: 'OpenAI (Paid)' },
-            { value: 'anthropic', label: 'Anthropic Claude (Paid)' },
           ],
         },
       ],
@@ -51,20 +46,13 @@ export const aiConfigConfig: FormConfig<AIConfigFormData> = {
           placeholder: 'e.g., gpt-3.5-turbo or llama3.1',
         },
         {
-          name: 'apiEndpoint',
-          label: 'API Endpoint',
-          type: 'text',
-          placeholder: 'http://localhost:11434',
-          description: 'Ollama server endpoint. Default: http://localhost:11434',
-          condition: (values) => values.provider === 'ollama',
-        },
-        {
           name: 'apiKey',
           label: 'API Key',
           type: 'password',
           placeholder: 'sk-...',
-          description: 'Your API key is encrypted and stored securely',
-          condition: (values) => values.provider === 'openai' || values.provider === 'anthropic',
+          description:
+            'Stored encrypted and never shown again. Leave blank to keep the saved key; choose None as provider to delete it.',
+          condition: (values) => values.provider === 'openai',
         },
       ],
     },
@@ -76,7 +64,10 @@ export const aiConfigConfig: FormConfig<AIConfigFormData> = {
         {
           name: 'temperature',
           label: 'Temperature',
-          type: 'percentage',
+          type: 'number',
+          min: 0,
+          max: 1,
+          step: 0.1,
           description: 'Higher = more creative, Lower = more consistent',
         },
         {
@@ -102,26 +93,11 @@ export const aiConfigConfig: FormConfig<AIConfigFormData> = {
       ],
     },
     {
-      title: 'Enabled Features',
+      title: 'Features',
       fields: [
         {
           name: 'emailParsing',
-          label: 'Email Parsing',
-          type: 'checkbox',
-        },
-        {
-          name: 'categorization',
-          label: 'Transaction Categorization',
-          type: 'checkbox',
-        },
-        {
-          name: 'insights',
-          label: 'Financial Insights',
-          type: 'checkbox',
-        },
-        {
-          name: 'chat',
-          label: 'AI Chat Assistant',
+          label: 'Use AI to read emails',
           type: 'checkbox',
         },
       ],
@@ -142,15 +118,11 @@ export const aiConfigConfig: FormConfig<AIConfigFormData> = {
     provider: 'none',
     model: '',
     apiKey: '',
-    apiEndpoint: 'http://localhost:11434',
     timeout: 30000,
     temperature: 0.7,
     maxTokens: 500,
     systemPrompt: '',
     emailParsing: true,
-    categorization: true,
-    insights: false,
-    chat: false,
     isActive: true,
   },
 };

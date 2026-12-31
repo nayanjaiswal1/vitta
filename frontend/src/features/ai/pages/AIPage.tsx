@@ -31,7 +31,7 @@ export default function AIPage() {
     {
       role: 'assistant',
       content:
-        'I can work on your transactions by chat:\n\n• Add a transaction (e.g., "I spent 500 on groceries")\n• Answer questions about your balance, spending and budgets',
+        'I can work on your transactions by chat:\n\n• Add a transaction (e.g., "I spent 500 on groceries")\n• Answer questions about your balance and spending',
       timestamp: new Date(),
     },
   ]);

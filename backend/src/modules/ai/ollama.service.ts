@@ -1,4 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { ModelParametersDto } from './dto/ai-config.dto';
 import axios, { AxiosInstance } from 'axios';
 import { ExtractedTransactionData } from './ai-provider.service';
 
@@ -32,7 +34,8 @@ export interface OllamaChatRequest {
   model: string;
   messages: OllamaChatMessage[];
   temperature?: number;
-  stream?: boolean;
+  max_tokens?: number;
+  timeout?: number;
 }
 
 export interface OllamaChatResponse {
@@ -53,24 +56,14 @@ export class OllamaService {
   private readonly logger = new Logger(OllamaService.name);
   private client: AxiosInstance;
 
-  constructor() {
-    // Initialize with default local endpoint
-    this.client = axios.create({
-      baseURL: 'http://localhost:11434',
-      timeout: 60000,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
-  }
-
   /**
-   * Configure Ollama client with custom endpoint
+   * The server decides where Ollama runs. A per-user address would let any user point the server
+   * at internal hosts, and this client is shared by everyone.
    */
-  configureClient(baseURL: string, timeout: number = 60000) {
+  constructor(configService: ConfigService) {
     this.client = axios.create({
-      baseURL,
-      timeout,
+      baseURL: configService.get<string>('OLLAMA_URL') || 'http://localhost:11434',
+      timeout: 60000,
       headers: {
         'Content-Type': 'application/json',
       },
@@ -105,14 +98,19 @@ export class OllamaService {
    */
   async chat(request: OllamaChatRequest): Promise<string> {
     try {
-      const response = await this.client.post<OllamaChatResponse>('/api/chat', {
-        model: request.model,
-        messages: request.messages,
-        options: {
-          temperature: request.temperature || 0.7,
+      const response = await this.client.post<OllamaChatResponse>(
+        '/api/chat',
+        {
+          model: request.model,
+          messages: request.messages,
+          options: {
+            temperature: request.temperature ?? 0.7,
+            num_predict: request.max_tokens,
+          },
+          stream: false,
         },
-        stream: false,
-      });
+        { timeout: request.timeout ?? 60000 },
+      );
 
       return response.data.message.content;
     } catch (error) {
@@ -131,6 +129,7 @@ export class OllamaService {
       subject: string;
       body: string;
     },
+    options: ModelParametersDto & { timeout?: number } = {},
   ): Promise<ExtractedTransactionData> {
     const systemPrompt = `You are an expert at extracting financial transaction data from emails.
 Extract transaction information and return a JSON object with the following structure:
@@ -157,7 +156,9 @@ Extract transaction information and return a JSON object with the following stru
 }
 
 If no transaction or order data is found, return empty arrays.
-Only return valid JSON, no markdown or extra text.`;
+Only return valid JSON, no markdown or extra text.${
+      options.systemPrompt ? `\n\nAlso follow: ${options.systemPrompt}` : ''
+    }`;
 
     const userPrompt = `Extract transaction and order data from this email:
 
@@ -174,7 +175,9 @@ ${emailContent.body}`;
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userPrompt },
         ],
-        temperature: 0.3, // Lower temperature for more consistent JSON output
+        temperature: options.temperature ?? 0.3, // Low, for consistent JSON output
+        max_tokens: options.maxTokens,
+        timeout: options.timeout,
       });
 
       // Parse JSON response

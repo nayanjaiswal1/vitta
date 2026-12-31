@@ -29,6 +29,7 @@ import {
   TransactionsService,
   CanonicalTransactionCreateInput,
 } from '../transactions/transactions.service';
+import { formatMoney, formatTotals } from '@common/utils/money';
 import { TransactionScope, TransactionStatus } from '../transactions/dto/transaction.dto';
 
 export interface ChatMessageDto {
@@ -288,7 +289,6 @@ export class ChatService {
         { text: 'Add income', command: 'Add 500 income from freelance' },
         { text: 'Check my balance', command: 'What is my total balance?' },
         { text: 'Spending this month', command: 'How much did I spend this month?' },
-        { text: 'Budget status', command: 'Show my budget status' },
       ],
     };
   }
@@ -304,7 +304,7 @@ export class ChatService {
       return {
         success: true,
         transaction: saved,
-        message: `Transaction created: ${saved.description} - $${saved.amount}`,
+        message: `Transaction created: ${saved.description}, ${formatMoney(Number(saved.amount), saved.currency)}`,
       };
     } catch (error) {
       return {
@@ -315,20 +315,26 @@ export class ChatService {
     }
   }
 
+  /** What the accounts hold now: one account when asked for, else every active one. */
   private async getAccountBalance(userId: string, accountId?: string) {
-    // Simplified - would need to join with accounts
-    const transactions = await this.transactionRepository.find({
-      where: accountId ? { userId, accountId } : { userId },
-      select: { amount: true, type: true },
+    const accounts = await this.accountRepository.find({
+      where: {
+        userId,
+        isActive: true,
+        ...(accountId ? { id: accountId } : { includeInTotal: true }),
+      },
+      select: { id: true, name: true, balance: true, currency: true },
     });
+    if (!accounts.length) {
+      return { count: 0, message: 'You have no accounts yet. Add one to see your balance.' };
+    }
 
-    const balance = transactions.reduce((sum, t) => {
-      return t.type === TransactionType.INCOME ? sum + Number(t.amount) : sum - Number(t.amount);
-    }, 0);
-
+    const total = formatTotals(accounts.map((a) => ({ amount: a.balance, currency: a.currency })));
     return {
-      balance: Number(balance.toFixed(2)),
-      message: `Your balance is $${balance.toFixed(2)}`,
+      count: accounts.length,
+      message: accountId
+        ? `${accounts[0].name} has ${total}.`
+        : `Your total balance is ${total} across ${accounts.length} account${accounts.length === 1 ? '' : 's'}.`,
     };
   }
 
@@ -353,7 +359,9 @@ export class ChatService {
     return {
       total: Number(total.toFixed(2)),
       count: transactions.length,
-      message: `You spent $${total.toFixed(2)} (${transactions.length} transactions)`,
+      message: transactions.length
+        ? `You spent ${formatTotals(transactions)} (${transactions.length} transactions)`
+        : 'No spending found for those dates.',
     };
   }
 
@@ -444,55 +452,71 @@ export class ChatService {
   }
 
   private async handleQuery(userId: string, enriched: EnrichedMessageDto) {
-    // Handle simple queries based on parsed data
+    const text = enriched.originalMessage ?? '';
+    // The linker fills in the default account when none is named; a question that names no
+    // account is about all of them.
+    const accountId = enriched.accountReference ? enriched.accountId : undefined;
+
+    if (/\bbalance\b/i.test(text)) return this.getAccountBalance(userId, accountId);
+
     const where: any = { userId };
+    if (enriched.categoryId) where.categoryId = enriched.categoryId;
+    if (accountId) where.accountId = accountId;
 
-    if (enriched.categoryId) {
-      where.categoryId = enriched.categoryId;
+    const range = this.queryRange(enriched);
+    if (range) where.date = Between(...range);
+
+    let verb = '';
+    if (/\b(spen[dt]|spending|expenses?)\b/i.test(text)) {
+      where.type = TransactionType.EXPENSE;
+      verb = 'spent';
+    } else if (/\b(earn(ed)?|income|received)\b/i.test(text)) {
+      where.type = TransactionType.INCOME;
+      verb = 'received';
     }
 
-    if (enriched.accountId) {
-      where.accountId = enriched.accountId;
+    // Totals count every match; only the newest 20 go back as rows.
+    const [all, transactions] = await Promise.all([
+      findCounted(this.transactionRepository, {
+        where,
+        select: { id: true, amount: true, type: true, currency: true },
+      }),
+      findCounted(this.transactionRepository, { where, take: 20, order: { date: 'DESC' } }),
+    ]);
+
+    const when = range ? ` ${enriched.dateExpression}` : '';
+    const count = `${all.length} transaction${all.length === 1 ? '' : 's'}`;
+    let message = `Found ${count}${when}.`;
+    if (!all.length) message = `No matching transactions${when}.`;
+    else if (verb) message = `You ${verb} ${formatTotals(all)}${when} (${count}).`;
+
+    return { transactions, count: all.length, message };
+  }
+
+  /** The dates a question covers, as the user's words name them. */
+  private queryRange({ dateExpression, date }: EnrichedMessageDto): [Date, Date] | null {
+    const now = new Date();
+    const [y, m, d] = [now.getFullYear(), now.getMonth(), now.getDate()];
+    switch (dateExpression) {
+      case undefined:
+      case null:
+        return null;
+      case 'this month':
+        return [new Date(y, m, 1), new Date(y, m + 1, 0)];
+      case 'last month':
+        return [new Date(y, m - 1, 1), new Date(y, m, 0)];
+      case 'last week':
+        return [new Date(y, m, d - 7), new Date(y, m, d)];
+      default:
+        return date ? [new Date(date), new Date(date)] : null;
     }
-
-    if (enriched.dateExpression) {
-      // Handle date ranges
-      if (enriched.dateExpression === 'last month') {
-        const now = new Date();
-        const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-        const endOfLastMonth = new Date(now.getFullYear(), now.getMonth(), 0);
-        where.date = Between(startOfLastMonth, endOfLastMonth);
-      } else if (enriched.dateExpression === 'last week') {
-        const now = new Date();
-        const lastWeek = new Date(now.setDate(now.getDate() - 7));
-        where.date = Between(lastWeek, new Date());
-      }
-    }
-
-    const transactions = await findCounted(this.transactionRepository, {
-      where,
-      take: 20,
-      order: { date: 'DESC' },
-    });
-
-    const total = transactions.reduce((sum, t) => {
-      return t.type === TransactionType.INCOME ? sum + Number(t.amount) : sum - Number(t.amount);
-    }, 0);
-
-    return {
-      transactions,
-      count: transactions.length,
-      total: Number(total.toFixed(2)),
-      message: `Found ${transactions.length} transactions. Total: ${enriched.currency || '₹'}${Math.abs(total).toFixed(2)}`,
-    };
   }
 
   private async handleAnalysis(_userId: string, _enriched: EnrichedMessageDto) {
     // Simple analysis - could be enhanced with actual analytics service
     return {
       message:
-        'Analysis feature is being enhanced. For now, you can view your dashboard for detailed analytics.',
-      suggestion: 'Try asking "show my spending last month" for specific queries.',
+        'I can\'t analyse spending here. Open Analytics & Reports, or ask "How much did I spend last month?"',
     };
   }
 
@@ -504,8 +528,7 @@ export class ChatService {
     }
 
     return {
-      message:
-        'LedgerGroup operations feature is being enhanced. You can manage groups from the Groups section.',
+      message: "I can't change groups from chat. You can do that in Money & People.",
       groupId: enriched.groupId,
     };
   }
@@ -520,12 +543,8 @@ export class ChatService {
 
 📊 **Query Finances**
 - "How much did I spend last month?"
-- "Show my food expenses"
+- "How much did I spend this month?"
 - "What's my balance?"
-
-📈 **Analysis**
-- "Analyze my spending"
-- "Show budget status"
 
 Use @mentions for people/groups and #hashtags for tags!`;
   }
@@ -535,11 +554,13 @@ Use @mentions for people/groups and #hashtags for tags!`;
       return result.message || 'Failed to create transaction.';
     }
 
+    const amount = formatMoney(Number(result.transaction.amount), result.transaction.currency);
+
     if (result.pendingReview) {
-      return `Saved as pending review: ${result.transaction.description} for ${result.transaction.currency || enriched.currency || '$'}${result.transaction.amount}`;
+      return `Saved as pending review: ${result.transaction.description} for ${amount}`;
     }
 
-    const parts = [`Recorded ${enriched.currency || '$'}${enriched.amount}`];
+    const parts = [`Recorded ${amount}`];
 
     if (enriched.description) {
       parts.push(`for ${enriched.description}`);

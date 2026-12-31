@@ -395,21 +395,6 @@ export interface PortfolioSummary {
   };
 }
 
-// ==================== Reminder API Types ====================
-
-export interface Reminder {
-  id: string;
-  title: string;
-  amount?: number;
-  reminderDate: string;
-  frequency: 'once' | 'daily' | 'weekly' | 'monthly' | 'yearly';
-  notes?: string;
-  isDismissed: boolean;
-  userId: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
 // ==================== Generic API Query & Filter Types ====================
 
 /**

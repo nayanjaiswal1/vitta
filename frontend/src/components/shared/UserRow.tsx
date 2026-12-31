@@ -2,7 +2,7 @@ import { formatCurrencyWithPreference } from '@/stores/preferencesStore';
 /**
  * UserRow Component
  * Reusable component for displaying user information in lists/dropdowns
- * Consolidates duplicate patterns from AddMemberModal and UserSearchDropdown
+ * Consolidates duplicate patterns from AddMemberModal
  */
 
 import { Check, User, Users, Mail, UserPlus, AlertCircle } from 'lucide-react';
