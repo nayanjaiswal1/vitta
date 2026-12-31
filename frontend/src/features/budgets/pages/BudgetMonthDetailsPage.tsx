@@ -140,7 +140,6 @@ export default function BudgetMonthDetailsPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Total Budget Card */}
         <div className="relative overflow-hidden rounded-card bg-primary p-5 text-primary-foreground shadow-card">
-          <div className="absolute top-0 right-0 -mt-4 -mr-4 h-24 w-24 rounded-full bg-primary-foreground/10 blur-2xl"></div>
           <div className="relative z-10">
             <div className="flex items-center gap-2 mb-3">
               <div className="p-1.5 bg-primary-foreground/10 rounded-lg backdrop-blur-md">

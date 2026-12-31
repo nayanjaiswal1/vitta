@@ -31,7 +31,7 @@ export function InvestmentsTable({
   onAddFirst,
   fullPageEmptyState,
 }: InvestmentsTableProps) {
-  const { symbol } = useCurrency();
+  const { formatLocale } = useCurrency();
 
   if (isLoading) {
     return <LoadingState message="Loading investments..." />;
@@ -98,12 +98,10 @@ export function InvestmentsTable({
                     {investment.instrument.replace(/_/g, ' ')}
                   </TableCell>
                   <TableCell className="whitespace-nowrap px-6 py-4 text-sm text-foreground">
-                    {symbol()}
-                    {Number(investment.investedAmount).toFixed(2)}
+                    {formatLocale(Number(investment.investedAmount))}
                   </TableCell>
                   <TableCell className="whitespace-nowrap px-6 py-4 text-sm text-foreground">
-                    {symbol()}
-                    {Number(investment.currentValue).toFixed(2)}
+                    {formatLocale(Number(investment.currentValue))}
                   </TableCell>
                   <TableCell className="whitespace-nowrap px-6 py-4">
                     <span
@@ -112,8 +110,7 @@ export function InvestmentsTable({
                       }`}
                     >
                       {roi >= 0 ? '+' : ''}
-                      {symbol()}
-                      {roi.toFixed(2)}
+                      {formatLocale(roi)}
                     </span>
                   </TableCell>
                   <TableCell className="whitespace-nowrap px-6 py-4">
@@ -133,6 +130,7 @@ export function InvestmentsTable({
                     <Button
                       variant="ghost"
                       size="icon"
+                      aria-label={`Edit ${investment.name}`}
                       onClick={() => onEdit(investment)}
                       className="mr-1 text-primary hover:text-primary hover:bg-primary/10"
                     >
@@ -141,6 +139,7 @@ export function InvestmentsTable({
                     <Button
                       variant="ghost"
                       size="icon"
+                      aria-label={`Delete ${investment.name}`}
                       onClick={() => onDelete(investment.id)}
                       className="text-destructive hover:text-destructive hover:bg-destructive/10"
                     >

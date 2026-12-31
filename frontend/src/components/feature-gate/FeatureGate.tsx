@@ -23,7 +23,7 @@ export function FeatureGate({
   showUpgradePrompt = true,
   redirectOnBlock = false,
 }: FeatureGateProps) {
-  const { hasAccess, requiredTier } = useFeatureAccess(feature);
+  const { hasAccess } = useFeatureAccess(feature);
 
   // Backend determines access via allowedFeatures array
   if (hasAccess) {
@@ -41,7 +41,7 @@ export function FeatureGate({
   }
 
   if (showUpgradePrompt) {
-    return <UpgradePrompt feature={feature} requiredTier={requiredTier} />;
+    return <UpgradePrompt />;
   }
 
   return null;

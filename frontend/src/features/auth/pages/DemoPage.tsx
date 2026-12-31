@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { useAuthStore } from '@stores/authStore';
@@ -7,6 +8,7 @@ import { Loader2, Play, AlertCircle, CheckCircle2, Users, TrendingUp, Shield } f
 import { Button } from '@/design-system';
 
 export default function DemoPage() {
+  useDocumentTitle('Demo | Vitta');
   const navigate = useNavigate();
   const setAuth = useAuthStore((state) => state.setAuth);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -47,20 +49,18 @@ export default function DemoPage() {
       <div className="w-full max-w-lg space-y-6">
         {/* Header */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary/80 shadow-card-hover shadow-primary/30 mb-2">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary mb-2">
             <Play className="h-6 w-6 text-primary-foreground" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            Welcome to Demo Mode
-          </h1>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Opening the demo</h1>
           <p className="text-sm text-muted-foreground max-w-sm mx-auto">
-            Exploring the Financial Management System with sample data
+            A Vitta account filled with sample data
           </p>
         </div>
 
         {/* Status Card */}
         <div className="bg-card border border-border rounded-xl shadow-card-hover overflow-hidden">
-          <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-4 border-b border-border">
+          <div className="bg-muted p-4 border-b border-border">
             <div className="flex items-center justify-center gap-2">
               {demoLoginMutation.isPending && (
                 <>
@@ -163,7 +163,7 @@ export default function DemoPage() {
                     <div>
                       <p className="text-xs font-medium text-foreground">Full Access</p>
                       <p className="text-xs text-muted-foreground">
-                        Explore all features (some actions restricted)
+                        Every feature works; a few actions are switched off
                       </p>
                     </div>
                   </div>

@@ -186,6 +186,7 @@ export function UserSearchDropdown({
           <Search className="h-5 w-5 text-muted-foreground" />
         </div>
         <input
+          aria-label="Search people"
           type="text"
           value={value?.user ? `${value.user.firstName} ${value.user.lastName}` : searchTerm}
           onChange={handleInputChange}

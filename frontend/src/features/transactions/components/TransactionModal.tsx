@@ -54,7 +54,7 @@ const KIND_HINTS: Partial<Record<TransactionKind, string>> = {
   refund:
     "Cashback or a refund on a purchase. Pick the purchase's category so it lowers that spending instead of counting as income.",
   settlement:
-    'Money lent to, repaid to or received from a person. Counts as neither spending nor income — split it with them to track who owes whom.',
+    'Money lent to, repaid to or received from a person. Counts as neither spending nor income. Split it with them to track who owes whom.',
 };
 
 /** Form values → API payload: a refund becomes a negative expense; only transfers keep a destination. */
@@ -236,6 +236,7 @@ function TransactionQuickFields({
         />
         <div className="relative flex-1">
           <input
+            aria-label="Description"
             {...descriptionField}
             onChange={(e) => {
               descriptionField.onChange(e);
@@ -280,6 +281,7 @@ function TransactionQuickFields({
             </DropdownMenu>
           </div>
           <input
+            aria-label="Amount"
             {...register('amount', { valueAsNumber: true })}
             type="number"
             step="0.01"
@@ -289,7 +291,7 @@ function TransactionQuickFields({
           />
         </div>
         <div
-          className="relative"
+          className="relative overflow-hidden"
           title={dateValue ? format(new Date(dateValue), 'MMM d, yyyy') : undefined}
         >
           <CalendarDateIcon date={dateValue} />

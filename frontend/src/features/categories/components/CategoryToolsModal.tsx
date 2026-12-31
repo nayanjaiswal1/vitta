@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { GitMerge, Sparkles } from 'lucide-react';
+import { GitMerge } from 'lucide-react';
 import Modal from '@/components/ui/Modal';
 import { Button, Tabs, TabsList, TabsTrigger, TabsContent } from '@/design-system';
 import MergeIconsPanel from './MergeIconsPanel';
@@ -44,10 +44,7 @@ export default function CategoryToolsModal({
             <GitMerge className="mr-1.5 h-3.5 w-3.5" />
             Merge &amp; Icons
           </TabsTrigger>
-          <TabsTrigger value="ai">
-            <Sparkles className="mr-1.5 h-3.5 w-3.5" />
-            AI Suggestions
-          </TabsTrigger>
+          <TabsTrigger value="ai">AI Suggestions</TabsTrigger>
         </TabsList>
 
         <TabsContent value="manage" className="mt-4">

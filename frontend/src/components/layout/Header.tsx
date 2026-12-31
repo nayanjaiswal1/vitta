@@ -1,16 +1,20 @@
 import { useState, useRef, useEffect } from 'react';
 import { useAuthStore } from '@stores/authStore';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useQueryClient } from '@tanstack/react-query';
 import { LogOut, User, Settings, Menu, ChevronRight } from 'lucide-react';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { authApi } from '@services/api';
 import { useBreadcrumbContext } from '@/context/BreadcrumbContext';
 import { Button } from '@/design-system';
+import { cn } from '@/lib/utils';
 
 interface HeaderProps {
   onMenuClick?: () => void;
 }
+
+const ACRONYMS = new Set(['ai', 'api', 'mcp']);
 
 function Breadcrumb() {
   const location = useLocation();
@@ -37,25 +41,44 @@ function Breadcrumb() {
       crumbs.push({
         label: segment
           .split('-')
-          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+          .map((w) => (ACRONYMS.has(w) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1)))
           .join(' '),
         path: pathSoFar,
       });
     }
   }
 
+  // Detail pages (/accounts/<id>) print the record's name as their own h1.
+  const pageHasOwnHeading = segments.length === 0 || isUUID(segments[segments.length - 1]);
+  const pageName = crumbs[crumbs.length - 1]?.label ?? 'Dashboard';
+  const Current = pageHasOwnHeading ? 'span' : 'h1';
+  useDocumentTitle(`${pageName} | Vitta`);
+
   if (crumbs.length === 0) return <div className="flex-1" />;
 
   return (
-    <nav
-      className="hidden lg:flex items-center gap-1.5 text-sm flex-1 min-w-0"
-      aria-label="Breadcrumb"
-    >
+    <nav className="flex items-center gap-1.5 text-sm flex-1 min-w-0" aria-label="Breadcrumb">
       {crumbs.map((crumb, idx) => (
-        <span key={crumb.path} className="flex items-center gap-1.5 min-w-0">
-          {idx > 0 && <ChevronRight className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />}
+        <span
+          key={crumb.path}
+          className={cn(
+            'items-center gap-1.5 min-w-0',
+            idx === crumbs.length - 1 ? 'flex' : 'hidden lg:flex',
+          )}
+        >
+          {idx > 0 && (
+            <ChevronRight
+              className="hidden h-3.5 w-3.5 flex-shrink-0 text-muted-foreground lg:block"
+              aria-hidden="true"
+            />
+          )}
           {idx === crumbs.length - 1 ? (
-            <span className="font-semibold text-foreground truncate text-base">{crumb.label}</span>
+            <Current
+              className="truncate text-base font-semibold text-foreground sm:text-base"
+              aria-current="page"
+            >
+              {crumb.label}
+            </Current>
           ) : (
             <Link
               to={crumb.path}
@@ -112,11 +135,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
   }, []);
 
   return (
-    <div
-      className="z-40 flex h-16 items-center justify-between gap-3 border-b border-border-subtle bg-background/85 px-4 backdrop-blur sm:px-6"
-      role="toolbar"
-      aria-label="User actions"
-    >
+    <header className="z-40 flex h-16 items-center justify-between gap-3 border-b border-border-subtle bg-background/85 px-4 backdrop-blur sm:px-6">
       {/* Mobile menu button */}
       <Button
         onClick={onMenuClick}
@@ -141,7 +160,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
         <div className="relative" ref={dropdownRef}>
           <button
             onClick={() => setIsProfileOpen(!isProfileOpen)}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-primary shadow-button transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="flex h-11 w-11 items-center justify-center rounded-full sm:h-9 sm:w-9 bg-primary shadow-button transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             aria-label={`${user?.firstName} ${user?.lastName} - Profile menu`}
             aria-expanded={isProfileOpen}
             type="button"
@@ -196,6 +215,6 @@ export default function Header({ onMenuClick }: HeaderProps) {
           )}
         </div>
       </div>
-    </div>
+    </header>
   );
 }

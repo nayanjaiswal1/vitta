@@ -1,7 +1,7 @@
 import { ReactNode, useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Check, Upload, Wand2 } from 'lucide-react';
+import { Check, Upload, PencilLine } from 'lucide-react';
 import { categoriesApi, transactionsApi } from '@services/api';
 import { Card } from '@/design-system';
 import { cn } from '@/lib/utils';
@@ -127,7 +127,7 @@ export function AiSyncWorkspace({
         <Tabs
           tabs={[
             { id: 'files', label: 'From files', icon: <Upload className="h-4 w-4" /> },
-            { id: 'edit', label: 'Edit transactions', icon: <Wand2 className="h-4 w-4" /> },
+            { id: 'edit', label: 'Edit transactions', icon: <PencilLine className="h-4 w-4" /> },
           ]}
           activeTab={mode}
           onTabChange={(id) => onModeChange(id as AiSyncMode)}

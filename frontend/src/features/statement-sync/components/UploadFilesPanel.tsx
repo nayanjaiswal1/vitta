@@ -12,7 +12,6 @@ import {
   KeyRound,
   Layers,
   Loader2,
-  Sparkles,
   Trash2,
   Undo2,
   Upload,
@@ -290,7 +289,7 @@ export function UploadFilesPanel({ onReview, isComparing, onWideChange }: Upload
           <div>
             <h2 className="text-base font-semibold text-foreground">Upload history</h2>
             <p className="text-sm text-muted-foreground">
-              Tick the files to combine — today's or ones you uploaded before.
+              Tick the files to combine: today's or ones you uploaded before.
             </p>
           </div>
           <Button type="button" disabled={!selectedUploads.size || isComparing} onClick={combine}>
@@ -396,11 +395,7 @@ export function UploadFilesPanel({ onReview, isComparing, onWideChange }: Upload
                 onClick={() => cleanup.mutate()}
                 title="Ask the AI to merge duplicates, join invoices to payments and drop non-transactions"
               >
-                {cleanup.isPending ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Sparkles className="h-4 w-4" />
-                )}
+                {cleanup.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
                 AI clean up
               </Button>
               <Button

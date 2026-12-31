@@ -84,6 +84,7 @@ export default function JobListImproved({ onViewDetails, onRetryJob, onCancelJob
           <div className="relative">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
+              aria-label="Search by ID, type, or Bull Job ID"
               placeholder="Search by ID, type, or Bull Job ID..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -99,7 +100,7 @@ export default function JobListImproved({ onViewDetails, onRetryJob, onCancelJob
             setPage(1);
           }}
         >
-          <SelectTrigger className="w-[160px]">
+          <SelectTrigger aria-label="Status" className="w-[160px]">
             <SelectValue placeholder="Filter by status" />
           </SelectTrigger>
           <SelectContent>
@@ -121,7 +122,7 @@ export default function JobListImproved({ onViewDetails, onRetryJob, onCancelJob
             setPage(1);
           }}
         >
-          <SelectTrigger className="w-[200px]">
+          <SelectTrigger aria-label="Type" className="w-[200px]">
             <SelectValue placeholder="Filter by type" />
           </SelectTrigger>
           <SelectContent>
@@ -194,7 +195,7 @@ export default function JobListImproved({ onViewDetails, onRetryJob, onCancelJob
                             </span>
                           </div>
                         ) : (
-                          <span className="text-sm text-muted-foreground">—</span>
+                          <span className="text-sm text-muted-foreground">None</span>
                         )}
                       </TableCell>
                       <TableCell>
@@ -206,7 +207,7 @@ export default function JobListImproved({ onViewDetails, onRetryJob, onCancelJob
                       </TableCell>
                       <TableCell>
                         <span className="text-sm">
-                          {job.duration > 0 ? formatDuration(job.duration) : '—'}
+                          {job.duration > 0 ? formatDuration(job.duration) : '-'}
                         </span>
                       </TableCell>
                       <TableCell>

@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { authApi } from '@services/api';
 import { ConfigurableForm } from '@components/form/ConfigurableForm';
 import { forgotPasswordFormConfig, ForgotPasswordFormData } from '../config/authFormConfigs';
-import { AlertCircle, CheckCircle, ArrowLeft } from 'lucide-react';
+import { AlertCircle, CheckCircle } from 'lucide-react';
 import { Button } from '@/design-system';
+import { AuthLayout } from '../components/AuthLayout';
+import { BackToLogin } from '../components/BackToLogin';
 
 export default function ForgotPasswordPage() {
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -22,120 +23,69 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="flex min-h-screen bg-background">
-      {/* Left Side - Form */}
-      <div className="flex w-full flex-col justify-center px-4 py-12 sm:px-6 lg:flex-none lg:px-20 xl:px-24 bg-background border-r border-border/50">
-        <div className="mx-auto w-full max-w-sm lg:w-96 space-y-8">
-          <div className="space-y-2">
-            <h2 className="text-3xl font-bold tracking-tight text-foreground">Reset password</h2>
-            <p className="text-sm text-muted-foreground">
-              {isSubmitted
-                ? 'Check your email for reset instructions'
-                : 'Enter your email address and we will send you a reset link'}
-            </p>
-          </div>
-
-          {!isSubmitted ? (
-            <div className="space-y-6">
-              <ConfigurableForm
-                config={forgotPasswordFormConfig}
-                onSubmit={handleSubmit}
-                isLoading={resetRequestMutation.isPending}
-                submitLabel="Send Reset Link"
-              >
-                {resetRequestMutation.error && (
-                  <div className="rounded-md bg-destructive/10 border border-destructive/20 p-3 mb-4 animate-in slide-in-from-top-1">
-                    <div className="flex items-center gap-2">
-                      <AlertCircle className="h-4 w-4 text-destructive flex-shrink-0" />
-                      <p className="text-xs text-destructive font-medium">
-                        Failed to send reset link. Please try again.
-                      </p>
-                    </div>
-                  </div>
-                )}
-
-                <div className="mt-6 text-center">
-                  <Link
-                    to="/login"
-                    className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    Back to login
-                  </Link>
-                </div>
-              </ConfigurableForm>
-            </div>
-          ) : (
-            <div className="space-y-6 animate-in fade-in slide-in-from-right duration-300">
-              <div className="text-center space-y-4">
-                <div className="flex justify-center">
-                  <div className="relative">
-                    <div className="absolute inset-0 bg-primary/20 blur-2xl rounded-full" />
-                    <CheckCircle className="relative h-16 w-16 text-primary mx-auto" />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <h3 className="text-xl font-semibold text-foreground">Check your email</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    If an account with that email exists, a password reset link has been sent.
-                    Please check your inbox and spam folder.
+    <AuthLayout
+      visualProps={{
+        title: 'Back to your accounts in a minute.',
+        description:
+          'Reset links are sent by email. Your transactions and budgets stay as they are.',
+      }}
+      title={isSubmitted ? 'Check your email' : 'Reset password'}
+      subtitle={
+        isSubmitted
+          ? 'The reset link opens a page where you choose a new password'
+          : 'Enter your email address and we will send you a reset link'
+      }
+    >
+      {!isSubmitted ? (
+        <div className="space-y-6">
+          <ConfigurableForm
+            config={forgotPasswordFormConfig}
+            onSubmit={handleSubmit}
+            isLoading={resetRequestMutation.isPending}
+            submitLabel="Send Reset Link"
+          >
+            {resetRequestMutation.error && (
+              <div className="rounded-md bg-destructive/10 border border-destructive/20 p-3 mb-4 animate-in slide-in-from-top-1">
+                <div className="flex items-center gap-2">
+                  <AlertCircle className="h-4 w-4 text-destructive flex-shrink-0" />
+                  <p className="text-xs text-destructive font-medium">
+                    Failed to send reset link. Please try again.
                   </p>
                 </div>
               </div>
+            )}
 
-              <div className="space-y-3">
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setIsSubmitted(false);
-                    resetRequestMutation.reset();
-                  }}
-                  className="w-full"
-                >
-                  Try another email
-                </Button>
-
-                <div className="text-center">
-                  <Link
-                    to="/login"
-                    className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    Back to login
-                  </Link>
-                </div>
-              </div>
-            </div>
-          )}
+            <BackToLogin />
+          </ConfigurableForm>
         </div>
-      </div>
-
-      {/* Right Side - Visual */}
-      <div className="relative hidden w-0 flex-1 lg:block">
-        <div className="absolute inset-0 bg-panel">
-          <div className="flex h-full items-center justify-center p-12">
-            <div className="max-w-lg text-center space-y-8">
-              <h1 className="text-3xl font-semibold tracking-tight text-panel-foreground">
-                Secure by Design
-              </h1>
-              <p className="text-base text-panel-muted">
-                We use industry-standard encryption to keep your financial data safe and secure.
+      ) : (
+        <div className="space-y-6 animate-in fade-in slide-in-from-right duration-300">
+          <div className="text-center space-y-4">
+            <CheckCircle className="h-16 w-16 text-primary mx-auto" aria-hidden="true" />
+            <div className="space-y-2">
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                If an account with that email exists, a password reset link has been sent. Please
+                check your inbox and spam folder.
               </p>
-
-              {/* Abstract Visual Element */}
-              <div className="relative mx-auto w-64 h-64 mt-12">
-                <div className="absolute inset-0 rounded-full border border-panel-border" />
-                <div className="absolute inset-12 rounded-full border border-panel-border" />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="w-24 h-24 bg-white/5 rounded-full backdrop-blur-xl border border-panel-border flex items-center justify-center">
-                    <div className="w-12 h-12 bg-primary rounded-full opacity-80 blur-xl" />
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
+
+          <div className="space-y-3">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setIsSubmitted(false);
+                resetRequestMutation.reset();
+              }}
+              className="w-full"
+            >
+              Try another email
+            </Button>
+
+            <BackToLogin />
+          </div>
         </div>
-      </div>
-    </div>
+      )}
+    </AuthLayout>
   );
 }

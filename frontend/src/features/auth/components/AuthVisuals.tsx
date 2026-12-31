@@ -17,7 +17,7 @@ interface AuthVisualsProps {
  *
  * The preview below is an illustration of the product, drawn from static
  * sample figures. It deliberately carries no testimonials, star ratings or
- * user avatars — the previous version invented a customer quote and pulled
+ * user avatars: the previous version invented a customer quote and pulled
  * stock portraits from a third-party avatar service, which is not something
  * a finance product should put on its sign-in page.
  */
@@ -31,11 +31,11 @@ export function AuthVisuals({ title, description, features }: AuthVisualsProps) 
       <div className="flex flex-1 items-center justify-center py-10">
         <div className="w-full max-w-sm rounded-card border border-panel-border bg-white/[0.04] p-6">
           <p className="text-xs font-medium uppercase tracking-wide text-panel-muted">
-            Total balance
+            Sample balance
           </p>
 
           <div className="mt-1 flex items-baseline justify-between">
-            <span className="font-mono text-3xl font-semibold tracking-tight">$84,295.00</span>
+            <span className="font-mono text-3xl font-semibold tracking-tight">₹84,295</span>
             <span className="flex items-center gap-1 font-mono text-sm text-success">
               <TrendingUp className="h-4 w-4" aria-hidden="true" />
               4.2%
@@ -59,11 +59,11 @@ export function AuthVisuals({ title, description, features }: AuthVisualsProps) 
           <div className="mt-6 grid grid-cols-2 gap-4 border-t border-panel-border pt-4">
             <div>
               <p className="text-xs uppercase tracking-wide text-panel-muted">Income</p>
-              <p className="mt-0.5 font-mono text-sm font-medium text-success">+$6,120.00</p>
+              <p className="mt-0.5 font-mono text-sm font-medium text-success">+₹61,200</p>
             </div>
             <div>
               <p className="text-xs uppercase tracking-wide text-panel-muted">Spent</p>
-              <p className="mt-0.5 font-mono text-sm font-medium">$3,845.20</p>
+              <p className="mt-0.5 font-mono text-sm font-medium">₹38,452</p>
             </div>
           </div>
         </div>
@@ -82,7 +82,7 @@ export function AuthVisuals({ title, description, features }: AuthVisualsProps) 
                 </span>
                 <span>
                   <span className="font-medium">{feature.title}</span>
-                  <span className="text-panel-muted"> — {feature.description}</span>
+                  <span className="text-panel-muted">: {feature.description}</span>
                 </span>
               </li>
             ))}

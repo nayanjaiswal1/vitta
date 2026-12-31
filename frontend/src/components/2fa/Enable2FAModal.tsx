@@ -139,6 +139,7 @@ export default function Enable2FAModal({ isOpen, onClose, onSuccess }: Enable2FA
                 </label>
                 <div className={cn('flex items-center gap-2')}>
                   <input
+                    aria-label="Or enter this key manually:"
                     type="text"
                     value={qrData.secret}
                     readOnly

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useBudgetByPeriod } from '../hooks/useBudgetByPeriod';
 import {
   Plus,
@@ -51,10 +51,6 @@ export default function BudgetsPage() {
       return;
     }
     navigate('/budgets/new');
-  };
-
-  const handleMonthClick = (month: number) => {
-    navigate(`/budgets/${selectedYear}/${monthIndexToSlug(month)}`);
   };
 
   const nextYear = () => setSelectedYear((prev) => Math.min(prev + 1, MAX_YEAR));
@@ -147,13 +143,17 @@ export default function BudgetsPage() {
                 return (
                   <div
                     key={`${summary.year}-${summary.month}`}
-                    onClick={() => handleMonthClick(summary.month)}
-                    className="group bg-card border border-border rounded-lg p-4 hover:border-primary/50 hover:shadow-card transition-all cursor-pointer"
+                    className="group relative bg-card border border-border rounded-lg p-4 hover:border-primary/50 hover:shadow-card transition-all"
                   >
                     <div className="flex justify-between items-start mb-4">
                       <div>
                         <h3 className="text-lg font-semibold text-foreground group-hover:text-primary transition-colors">
-                          {monthName}
+                          <Link
+                            to={`/budgets/${selectedYear}/${monthIndexToSlug(summary.month)}`}
+                            className="stretched-link"
+                          >
+                            {monthName}
+                          </Link>
                         </h3>
                         <p className="text-xs text-muted-foreground mt-0.5">
                           {summary.budgetCount}{' '}
@@ -198,7 +198,7 @@ export default function BudgetsPage() {
                           >
                             {percentage.toFixed(0)}% used
                           </span>
-                          <span className="text-muted-foreground/70">
+                          <span className="text-muted-foreground">
                             Limit: {symbol()}
                             {summary.totalBudget.toLocaleString()}
                           </span>

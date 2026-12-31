@@ -18,6 +18,5 @@ export const remindersApi = {
   create: (data: any): ApiResponse<any> => api.post('/reminders', data),
   update: (id: string, data: any): ApiResponse<any> => api.patch(`/reminders/${id}`, data),
   delete: (id: string): ApiResponse<void> => api.delete(`/reminders/${id}`),
-  snooze: (id: string, data: any): ApiResponse<any> => api.post(`/reminders/${id}/snooze`, data),
-  dismiss: (id: string): ApiResponse<any> => api.post(`/reminders/${id}/dismiss`),
+  complete: (id: string): ApiResponse<any> => api.post(`/reminders/${id}/complete`),
 };

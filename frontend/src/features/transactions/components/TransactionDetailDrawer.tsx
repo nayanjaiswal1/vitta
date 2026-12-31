@@ -20,7 +20,6 @@ import {
   BadgePercent,
   ShieldCheck,
   ShieldQuestion,
-  Sparkles,
   X,
 } from 'lucide-react';
 import { sourceTypeIconMap, sourceTypeLabels, sourceTypeColors } from '../utils/transactionIcons';
@@ -66,7 +65,7 @@ const KIND_BADGE_CLASS = {
 } as const;
 
 const AI_FILL_INSTRUCTION =
-  "Fill in what's missing: display name, icon, merchant and category. If this is really money moved to my own account, an investment (SIP, broker, FD, PPF…) or a card bill payment, make it a transfer to that account — and propose a new account when it doesn't exist yet. Ask me if you're not sure.";
+  "Fill in what's missing: display name, icon, merchant and category. If this is really money moved to my own account, an investment (SIP, broker, FD, PPF…) or a card bill payment, make it a transfer to that account, and propose a new account when it doesn't exist yet. Ask me if you're not sure.";
 
 export default function TransactionDetailDrawer({
   transaction,
@@ -254,7 +253,7 @@ export default function TransactionDetailDrawer({
                       ) : (
                         <span
                           className="inline-flex items-center gap-1 rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground"
-                          title="Not yet seen on a bank statement — sync one from Transactions → AI sync & edit"
+                          title="Not yet seen on a bank statement. Sync one from Transactions, AI sync & edit"
                         >
                           <ShieldQuestion className="h-3 w-3" />
                           Not on a statement yet
@@ -344,7 +343,6 @@ export default function TransactionDetailDrawer({
                 <section className="pb-5" aria-label="AI suggestions">
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                      <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
                       AI suggestions
                     </h3>
                     <Button

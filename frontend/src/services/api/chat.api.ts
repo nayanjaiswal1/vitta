@@ -1,5 +1,10 @@
 import { api, ApiResponse } from './core';
-import type { Suggestion } from '@/types';
+
+/** Matches ChatService.getSuggestions in the backend. */
+export interface ChatCommandSuggestion {
+  text: string;
+  command: string;
+}
 
 export const chatApi = {
   // Conversation Management
@@ -35,5 +40,5 @@ export const chatApi = {
     api.delete(`/chat/conversations/${conversationId}/clear`),
 
   executeCommand: (data: any): ApiResponse<any> => api.post('/chat/command', data),
-  getSuggestions: (): ApiResponse<Suggestion[]> => api.get('/chat/suggestions'),
+  getSuggestions: (): ApiResponse<ChatCommandSuggestion[]> => api.get('/chat/suggestions'),
 };

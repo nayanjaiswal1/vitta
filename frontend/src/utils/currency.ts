@@ -67,17 +67,12 @@ export function formatCurrency(
 
   const config = getCurrencyConfig(currency);
   const decimals = options.decimals ?? config.decimals ?? 2;
-  const formattedAmount = amount.toFixed(decimals);
+  const digits = { minimumFractionDigits: decimals, maximumFractionDigits: decimals };
+  const formatted = showSymbol
+    ? formatCurrencyLocale(amount, config.code, digits)
+    : new Intl.NumberFormat(config.locale, digits).format(amount);
 
-  if (showSymbol && showCode) {
-    return `${config.symbol}${formattedAmount} ${config.code}`;
-  } else if (showSymbol) {
-    return `${config.symbol}${formattedAmount}`;
-  } else if (showCode) {
-    return `${formattedAmount} ${config.code}`;
-  } else {
-    return formattedAmount;
-  }
+  return showCode ? `${formatted} ${config.code}` : formatted;
 }
 
 /**

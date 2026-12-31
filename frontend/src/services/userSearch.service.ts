@@ -28,37 +28,39 @@ export const userSearchService = {
     searchTerm: string,
     searchType: 'email' | 'phone' | 'name' = 'email',
   ): Promise<UserSearchResult[]> => {
-    const response = await api.post<{ results: UserSearchResult[] }>('/users/search', {
+    const response: any = await api.post<{ results: UserSearchResult[] }>('/users/search', {
       searchTerm,
       searchType,
     });
-    return response.data.results;
+    return response.results;
   },
 
   /**
    * Get all user connections (friends)
    */
   getConnections: async (): Promise<Connection[]> => {
-    const response = await api.get<{ connections: Connection[] }>('/users/connections');
-    return response.data.connections;
+    const response: any = await api.get<{ connections: Connection[] }>('/users/connections');
+    return response.connections;
   },
 
   /**
    * Get incoming connection requests
    */
   getConnectionRequests: async (): Promise<ConnectionRequest[]> => {
-    const response = await api.get<{ requests: ConnectionRequest[] }>(
+    const response: any = await api.get<{ requests: ConnectionRequest[] }>(
       '/users/connections/requests',
     );
-    return response.data.requests;
+    return response.requests;
   },
 
   /**
    * Get sent connection requests
    */
   getSentRequests: async (): Promise<ConnectionRequest[]> => {
-    const response = await api.get<{ requests: ConnectionRequest[] }>('/users/connections/sent');
-    return response.data.requests;
+    const response: any = await api.get<{ requests: ConnectionRequest[] }>(
+      '/users/connections/sent',
+    );
+    return response.requests;
   },
 
   /**
@@ -69,7 +71,7 @@ export const userSearchService = {
     type: 'friend' | 'lend_borrow' | 'group_member' = 'friend',
     message?: string,
   ) => {
-    const response = await api.post<{
+    const response: any = await api.post<{
       success: boolean;
       connection: { id: string; status: string; createdAt: Date };
     }>('/users/connections', {
@@ -77,69 +79,69 @@ export const userSearchService = {
       type,
       message,
     });
-    return response.data;
+    return response;
   },
 
   /**
    * Accept a connection request
    */
   acceptConnection: async (connectionId: string) => {
-    const response = await api.post<{
+    const response: any = await api.post<{
       success: boolean;
       connection: { id: string; status: string; acceptedAt: Date };
     }>(`/users/connections/${connectionId}/accept`);
-    return response.data;
+    return response;
   },
 
   /**
    * Reject a connection request
    */
   rejectConnection: async (connectionId: string) => {
-    const response = await api.post<{
+    const response: any = await api.post<{
       success: boolean;
       message: string;
     }>(`/users/connections/${connectionId}/reject`);
-    return response.data;
+    return response;
   },
 
   /**
    * Send an invitation to an unregistered user
    */
   sendInvitation: async (data: InvitationData) => {
-    const response = await api.post<{
+    const response: any = await api.post<{
       success: boolean;
       invitation: Invitation;
     }>('/users/invitations', data);
-    return response.data;
+    return response;
   },
 
   /**
    * Get all invitations sent by the user
    */
   getUserInvitations: async (): Promise<Invitation[]> => {
-    const response = await api.get<{ invitations: Invitation[] }>('/users/invitations');
-    return response.data.invitations;
+    const response: any = await api.get<{ invitations: Invitation[] }>('/users/invitations');
+    return response.invitations;
   },
 
   /**
    * Resend an invitation
    */
   resendInvitation: async (invitationId: string) => {
-    const response = await api.post<{
+    const response: any = await api.post<{
       success: boolean;
       invitation: { id: string; email: string; expiresAt: Date };
     }>(`/users/invitations/${invitationId}/resend`);
-    return response.data;
+    return response;
   },
 
   /**
    * Cancel an invitation
    */
   cancelInvitation: async (invitationId: string) => {
-    const response = await api.post<{
+    const response: any = await api.post<{
       success: boolean;
       message: string;
     }>(`/users/invitations/${invitationId}/cancel`);
-    return response.data;
+    return response;
   },
 };

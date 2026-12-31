@@ -170,6 +170,7 @@ function TwoStepFormWrapper({
                   Description (optional)
                 </label>
                 <input
+                  aria-label="Description (optional)"
                   type="text"
                   {...methods.register('description')}
                   placeholder="e.g., Lunch, Coffee..."

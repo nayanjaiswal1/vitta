@@ -8,7 +8,7 @@ import { transactionKind } from '../utils/transactionKind';
 
 const CURRENCY_OPTIONS = Object.values(SUPPORTED_CURRENCIES).map((c) => ({
   value: c.code,
-  label: `${c.symbol} ${c.code} — ${c.name}`,
+  label: `${c.symbol} ${c.code}, ${c.name}`,
 }));
 
 export const transactionSchema = z
@@ -113,7 +113,7 @@ export function getTransactionFormConfig(
                   name: 'merchantName',
                   label: 'Merchant',
                   type: 'text',
-                  placeholder: 'Who you paid — filled in for known brands',
+                  placeholder: 'Who you paid, filled in for known brands',
                   description: 'Leave blank to detect it from the description (Swiggy, Amazon…)',
                 },
               ],

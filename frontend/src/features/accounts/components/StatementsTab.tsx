@@ -464,8 +464,8 @@ export const StatementsTab = ({
                           {formatCurrency(extractedData.balanceAnchor.amount, currency)}
                         </span>
                         {extractedData.balanceAnchor.changed
-                          ? ' — account balance updated to match, later transactions added on top'
-                          : ' — matched the account'}
+                          ? ', account balance updated to match, later transactions added on top'
+                          : ', matched the account'}
                       </p>
                     )}
 

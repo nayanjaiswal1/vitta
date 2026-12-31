@@ -269,6 +269,7 @@ export function SplitTransactionModal({
 
           {mode === 'existing' ? (
             <select
+              aria-label="Split with"
               className={selectClassName({ className: 'w-full' })}
               value={selectedGroupId}
               onChange={(e) => setSelectedGroupId(e.target.value)}

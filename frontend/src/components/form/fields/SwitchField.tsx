@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { FieldValues, UseFormReturn } from 'react-hook-form';
 import { FieldConfig } from '@/types/form.types';
 
@@ -12,13 +13,14 @@ export function SwitchField<TFieldValues extends FieldValues>({
   form,
   error,
 }: SwitchFieldProps<TFieldValues>) {
+  const id = useId();
   const { register, watch } = form;
   const value = watch(field.name) as boolean;
 
   return (
     <div className="flex items-start justify-between gap-4">
       <div className="flex-1">
-        <label className="block text-sm font-medium text-muted-foreground">
+        <label htmlFor={id} className="block text-sm font-medium text-muted-foreground">
           {field.label}
           {field.required && <span className="ml-1 text-destructive">*</span>}
         </label>
@@ -30,7 +32,8 @@ export function SwitchField<TFieldValues extends FieldValues>({
       <button
         type="button"
         role="switch"
-        aria-checked={value}
+        id={id}
+        aria-checked={!!value}
         disabled={field.disabled}
         onClick={() => {
           const newValue = !value;
@@ -41,7 +44,7 @@ export function SwitchField<TFieldValues extends FieldValues>({
         }}
         className={`
           relative inline-flex h-6 w-11 items-center rounded-full transition-colors
-          ${value ? 'bg-primary/10' : 'bg-muted/10'}
+          ${value ? 'bg-primary' : 'bg-border-strong'}
           ${field.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}
           focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2
         `}
@@ -53,7 +56,7 @@ export function SwitchField<TFieldValues extends FieldValues>({
           `}
         />
       </button>
-      <input {...register(field.name)} type="checkbox" className="sr-only" />
+      <input {...register(field.name)} type="checkbox" className="hidden" />
     </div>
   );
 }

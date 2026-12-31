@@ -76,6 +76,7 @@ export default function TwoFactorInput({
     <div className="flex justify-center gap-2">
       {digits.map((digit, index) => (
         <input
+          aria-label={`Digit ${index + 1}`}
           key={index}
           ref={(el) => {
             inputRefs.current[index] = el;

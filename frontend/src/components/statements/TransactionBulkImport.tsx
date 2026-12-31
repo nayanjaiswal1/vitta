@@ -30,7 +30,6 @@ import {
   RefreshCw,
   AlertTriangle,
   ArrowRightLeft,
-  Sparkles,
 } from 'lucide-react';
 import { apiClient } from '@/services/api';
 import { toast } from 'sonner';
@@ -552,7 +551,6 @@ export function TransactionBulkImport({
                 onClick={aiSuggestCategories}
                 disabled={isAiCategorizing || selectedCount === 0}
               >
-                <Sparkles className="h-4 w-4 mr-2" />
                 {isAiCategorizing ? 'Categorizing...' : 'AI Suggest Categories'}
               </Button>
               <Button variant="outline" size="sm" onClick={detectSelfTransfers}>

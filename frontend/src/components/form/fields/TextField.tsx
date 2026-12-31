@@ -28,28 +28,30 @@ function TextFieldComponent<TFieldValues extends FieldValues>({
       required={field.required}
       description={field.description}
     >
-      <div className="relative">
-        <input
-          {...register(field.name, {
-            onChange: (e) => {
-              if (field.onChange) {
-                field.onChange(e.target.value, form);
-              }
-            },
-          })}
-          type={inputType}
-          placeholder={field.placeholder}
-          disabled={field.disabled}
-          readOnly={field.readonly}
-          min={field.min}
-          max={field.max}
-          step={field.step}
-          className={`
+      {(control) => (
+        <div className="relative">
+          <input
+            {...control}
+            {...register(field.name, {
+              onChange: (e) => {
+                if (field.onChange) {
+                  field.onChange(e.target.value, form);
+                }
+              },
+            })}
+            type={inputType}
+            placeholder={field.placeholder}
+            disabled={field.disabled}
+            readOnly={field.readonly}
+            min={field.min}
+            max={field.max}
+            step={field.step}
+            className={`
             w-full h-11 rounded-lg border bg-background px-4 py-2.5 text-sm transition-all duration-200
             ${
               error
                 ? 'border-destructive text-destructive placeholder:text-destructive/50 focus:border-destructive focus:ring-2 focus:ring-destructive/20'
-                : 'border-input text-foreground placeholder:text-muted-foreground/70 hover:border-primary/40 focus:border-primary focus:ring-2 focus:ring-primary/20'
+                : 'border-input text-foreground placeholder:text-muted-foreground hover:border-primary/40 focus:border-primary focus:ring-2 focus:ring-primary/20'
             }
             ${field.disabled || field.readonly ? 'cursor-not-allowed opacity-50 bg-muted/30' : ''}
             ${isPassword ? 'pr-11' : ''}
@@ -57,21 +59,22 @@ function TextFieldComponent<TFieldValues extends FieldValues>({
             disabled:cursor-not-allowed
             ${field.className || ''}
           `}
-        />
-        {isPassword && (
-          <Button
-            type="button"
-            onClick={() => setShowPassword(!showPassword)}
-            variant="ghost"
-            size="icon"
-            className="absolute right-2.5 top-1/2 -translate-y-1/2"
-            tabIndex={-1}
-            aria-label={showPassword ? 'Hide password' : 'Show password'}
-          >
-            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-          </Button>
-        )}
-      </div>
+          />
+          {isPassword && (
+            <Button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              variant="ghost"
+              size="icon"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2"
+              tabIndex={-1}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </Button>
+          )}
+        </div>
+      )}
     </FieldWrapper>
   );
 }

@@ -70,6 +70,7 @@ export const AccountFiltersPanel = memo<AccountFiltersPanelProps>(
               Account Type
             </label>
             <select
+              aria-label="Account Type"
               value={filters.accountType}
               onChange={(e) => onFiltersChange({ ...filters, accountType: e.target.value })}
               className={selectClassName({ className: 'w-full h-10 text-sm leading-5' })}
@@ -90,6 +91,7 @@ export const AccountFiltersPanel = memo<AccountFiltersPanelProps>(
               Status
             </label>
             <select
+              aria-label="Status"
               value={filters.reconciliationStatus}
               onChange={(e) =>
                 onFiltersChange({ ...filters, reconciliationStatus: e.target.value })
@@ -109,6 +111,7 @@ export const AccountFiltersPanel = memo<AccountFiltersPanelProps>(
               Min Balance
             </label>
             <Input
+              aria-label="Min Balance"
               type="number"
               value={filters.minBalance ?? ''}
               onChange={(e) =>
@@ -128,6 +131,7 @@ export const AccountFiltersPanel = memo<AccountFiltersPanelProps>(
               Max Balance
             </label>
             <Input
+              aria-label="Max Balance"
               type="number"
               value={filters.maxBalance ?? ''}
               onChange={(e) =>

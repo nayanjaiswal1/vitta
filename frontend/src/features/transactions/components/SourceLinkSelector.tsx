@@ -1,3 +1,4 @@
+import { formatCurrencyWithPreference } from '@/stores/preferencesStore';
 import React from 'react';
 import { useWatch, useFormContext } from 'react-hook-form';
 import { Label } from '@components/ui/label';
@@ -67,7 +68,9 @@ export function SourceLinkSelector({
       return Array.isArray(sharedExpenses)
         ? sharedExpenses.map((expense: any) => ({
             value: expense.id,
-            label: expense.description || `Shared Expense - $${expense.amount}`,
+            label:
+              expense.description ||
+              `Shared Expense - ${formatCurrencyWithPreference(Number(expense.amount))}`,
           }))
         : [];
     }
@@ -114,6 +117,7 @@ export function SourceLinkSelector({
             </p>
           ) : (
             <select
+              aria-label="Person or group"
               value={currentPersonGroupValue}
               onChange={(e) => handlePersonGroupChange(e.target.value)}
               className={selectClassName({ className: 'w-full' })}
@@ -137,6 +141,7 @@ export function SourceLinkSelector({
             </p>
           ) : (
             <select
+              aria-label="Linked record"
               value={sourceId || ''}
               onChange={(e) => setValue('sourceId', e.target.value || null, { shouldDirty: true })}
               className={selectClassName({ className: 'w-full' })}

@@ -82,6 +82,7 @@ export function LanguageSwitcher({
     <div className={`flex items-center gap-2 ${className}`}>
       {showIcon && <Globe className="h-4 w-4 text-muted-foreground" />}
       <select
+        aria-label="Language"
         value={language}
         onChange={(e) => handleLanguageChange(e.target.value as SupportedLanguage)}
         disabled={isChanging}

@@ -11,7 +11,7 @@ import {
   Minimize2,
   Paperclip,
   RotateCcw,
-  Sparkles,
+  MessageSquare,
   Trash2,
   X,
 } from 'lucide-react';
@@ -289,7 +289,7 @@ export default function AiSyncChat() {
           className="fixed bottom-6 right-6 z-50 h-14 w-14 rounded-full shadow-lg transition-transform hover:scale-110"
           aria-label="Open AI sync & edit"
         >
-          <Sparkles className="h-6 w-6" />
+          <MessageSquare className="h-6 w-6" />
         </Button>
       )}
       {mounted && (
@@ -316,7 +316,7 @@ export default function AiSyncChat() {
         >
           <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
             <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
-              <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
+              <MessageSquare className="h-4 w-4 text-primary" aria-hidden="true" />
               AI sync &amp; edit
             </h2>
             <div className="flex items-center gap-1">
@@ -485,7 +485,7 @@ export default function AiSyncChat() {
                   type="password"
                   autoComplete="off"
                   aria-label="Password for locked PDFs"
-                  placeholder="PDF password, e.g. NAME1990 — tried on every locked file, never stored"
+                  placeholder="PDF password, e.g. NAME1990. Tried on every locked file, never stored"
                   value={passwordDraft}
                   onChange={(e) => setPasswordDraft(e.target.value)}
                   className="h-9"

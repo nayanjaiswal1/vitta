@@ -81,6 +81,7 @@ export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: Sett
               Free Trial Days
             </label>
             <input
+              aria-label="Free Trial Days"
               type="number"
               value={settings.freeTrialDays}
               onChange={(e) =>
@@ -98,6 +99,7 @@ export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: Sett
               Max Accounts (Free)
             </label>
             <input
+              aria-label="Max Accounts (Free)"
               type="number"
               value={settings.maxAccountsFree}
               onChange={(e) =>
@@ -115,6 +117,7 @@ export const SettingsTab = ({ settings, onSettingsChange, onSave, saving }: Sett
               Max Transactions (Free)
             </label>
             <input
+              aria-label="Max Transactions (Free)"
               type="number"
               value={settings.maxTransactionsFree}
               onChange={(e) =>

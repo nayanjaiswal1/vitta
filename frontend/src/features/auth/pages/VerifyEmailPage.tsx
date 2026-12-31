@@ -4,6 +4,7 @@ import { api } from '@services/api';
 import { API_CONFIG } from '@config/api.config';
 import { CheckCircle2, XCircle, Loader2 } from 'lucide-react';
 import { Button } from '@/design-system';
+import { AuthLayout } from '../components/AuthLayout';
 
 export function VerifyEmailPage() {
   const [searchParams] = useSearchParams();
@@ -41,107 +42,51 @@ export function VerifyEmailPage() {
     verifyEmail();
   }, [searchParams, navigate]);
 
+  const copy = {
+    loading: { title: 'Verifying your email', subtitle: 'This takes a few seconds' },
+    success: { title: 'Email verified', subtitle: message },
+    error: { title: 'Verification failed', subtitle: message },
+  }[status];
+
   return (
-    <div className="flex min-h-screen bg-background">
-      {/* Left Side - Content */}
-      <div className="flex w-full flex-col justify-center px-4 py-12 sm:px-6 lg:flex-none lg:px-20 xl:px-24 bg-background border-r border-border/50">
-        <div className="mx-auto w-full max-w-sm lg:w-96">
-          <div className="text-center space-y-6 animate-in fade-in duration-500">
-            {status === 'loading' && (
-              <>
-                <div className="flex justify-center">
-                  <Loader2 className="w-16 h-16 text-primary mx-auto mb-4 animate-spin" />
-                </div>
-                <div className="space-y-2">
-                  <h2 className="text-2xl font-bold tracking-tight text-foreground">
-                    Verifying Email
-                  </h2>
-                  <p className="text-sm text-muted-foreground">
-                    Please wait while we verify your email address...
-                  </p>
-                </div>
-              </>
-            )}
+    <AuthLayout
+      visualProps={{
+        title: 'One link, then you are in.',
+        description: 'Verifying your email activates your account.',
+      }}
+      title={copy.title}
+      subtitle={copy.subtitle}
+    >
+      <div className="text-center" role="status">
+        {status === 'loading' && (
+          <Loader2 className="mx-auto h-12 w-12 animate-spin text-primary" aria-hidden="true" />
+        )}
 
-            {status === 'success' && (
-              <>
-                <div className="flex justify-center">
-                  <div className="relative">
-                    <div className="absolute inset-0 bg-success/10/20 blur-2xl rounded-full" />
-                    <CheckCircle2 className="relative w-16 h-16 text-success mx-auto mb-4" />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <h2 className="text-2xl font-bold tracking-tight text-foreground">
-                    Email Verified!
-                  </h2>
-                  <p className="text-sm text-muted-foreground">{message}</p>
-                  <p className="text-xs text-muted-foreground/70">Redirecting to login page...</p>
-                </div>
-              </>
-            )}
+        {status === 'success' && (
+          <>
+            <CheckCircle2 className="mx-auto h-12 w-12 text-success" aria-hidden="true" />
+            <p className="mt-4 text-sm text-muted-foreground">Taking you to the login page...</p>
+          </>
+        )}
 
-            {status === 'error' && (
-              <>
-                <div className="flex justify-center">
-                  <div className="relative">
-                    <div className="absolute inset-0 bg-destructive/20 blur-2xl rounded-full" />
-                    <XCircle className="relative w-16 h-16 text-destructive mx-auto mb-4" />
-                  </div>
-                </div>
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <h2 className="text-2xl font-bold tracking-tight text-foreground">
-                      Verification Failed
-                    </h2>
-                    <p className="text-sm text-muted-foreground">{message}</p>
-                  </div>
-
-                  <div className="space-y-3 pt-2">
-                    <Button variant="default" onClick={() => navigate('/login')} className="w-full">
-                      Go to Login
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() => navigate('/resend-verification')}
-                      className="w-full"
-                    >
-                      Resend Verification Email
-                    </Button>
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Right Side - Visual */}
-      <div className="relative hidden w-0 flex-1 lg:block">
-        <div className="absolute inset-0 bg-panel">
-          <div className="flex h-full items-center justify-center p-12">
-            <div className="max-w-lg text-center space-y-8">
-              <h1 className="text-3xl font-semibold tracking-tight text-panel-foreground">
-                Welcome to Vitta
-              </h1>
-              <p className="text-base text-panel-muted">
-                Verify your email to get started with the most powerful financial management system.
-              </p>
-
-              {/* Abstract Visual Element */}
-              <div className="relative mx-auto w-64 h-64 mt-12">
-                <div className="absolute inset-0 rounded-full border border-panel-border" />
-                <div className="absolute inset-12 rounded-full border border-panel-border" />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="w-24 h-24 bg-white/5 rounded-full backdrop-blur-xl border border-panel-border flex items-center justify-center">
-                    <div className="w-12 h-12 bg-primary rounded-full opacity-80 blur-xl" />
-                  </div>
-                </div>
-              </div>
+        {status === 'error' && (
+          <>
+            <XCircle className="mx-auto h-12 w-12 text-destructive" aria-hidden="true" />
+            <div className="mt-6 space-y-3">
+              <Button variant="default" onClick={() => navigate('/login')} className="w-full">
+                Go to login
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => navigate('/resend-verification')}
+                className="w-full"
+              >
+                Resend verification email
+              </Button>
             </div>
-          </div>
-        </div>
+          </>
+        )}
       </div>
-    </div>
+    </AuthLayout>
   );
 }

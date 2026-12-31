@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import * as LucideIcons from 'lucide-react';
-import { Sparkles, GitMerge, Network, Palette, Loader2, CheckCircle2 } from 'lucide-react';
+import { GitMerge, Network, Palette, Loader2, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/design-system';
 import { useCategoryRecalibration } from '../hooks/useCategoryRecalibration';
 import type {
@@ -16,7 +16,7 @@ interface AiSuggestionsPanelProps {
 }
 
 function CategoryIcon({ name, className }: { name?: string | null; className?: string }) {
-  if (!name) return <span className={className}>—</span>;
+  if (!name) return <span className={className}>None</span>;
   const Icon = (LucideIcons as any)[name] as
     | React.ComponentType<{ className?: string }>
     | undefined;
@@ -83,7 +83,6 @@ export default function AiSuggestionsPanel({ categories }: AiSuggestionsPanelPro
     <div>
       {!hasStarted && (
         <div className="flex flex-col items-center gap-4 py-8 text-center">
-          <Sparkles className="h-10 w-10 text-primary" />
           <div>
             <p className="font-medium text-foreground">Let AI review your categories</p>
             <p className="mt-1 text-sm text-muted-foreground max-w-md">
@@ -113,7 +112,7 @@ export default function AiSuggestionsPanel({ categories }: AiSuggestionsPanelPro
         <div className="flex flex-col items-center gap-2 py-12 text-center">
           <CheckCircle2 className="h-8 w-8 text-success" />
           <p className="text-sm text-muted-foreground">
-            Your categories look clean — nothing to suggest.
+            Your categories look clean. Nothing to suggest.
           </p>
         </div>
       )}

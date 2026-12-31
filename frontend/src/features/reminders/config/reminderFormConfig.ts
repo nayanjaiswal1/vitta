@@ -1,16 +1,12 @@
 import { z } from 'zod';
 import { FormConfig } from '@/types/form.types';
-import { format } from 'date-fns';
-import { REMINDER_FREQUENCY_OPTIONS } from '../../../config/select-options.config';
+import { format, parseISO } from 'date-fns';
 
 export const reminderSchema = z.object({
   title: z.string().min(1, 'Title is required').max(200),
   amount: z.number().positive().optional(),
-  reminderDate: z.string().min(1, 'Reminder date is required'),
-  frequency: z.enum(['once', 'daily', 'weekly', 'monthly', 'yearly'], {
-    error: 'Frequency is required',
-  }),
-  notes: z.string().optional(),
+  dueDate: z.string().min(1, 'Due date is required'),
+  description: z.string().optional(),
 });
 
 export type ReminderFormData = z.infer<typeof reminderSchema>;
@@ -18,7 +14,7 @@ export type ReminderFormData = z.infer<typeof reminderSchema>;
 export function getReminderFormConfig(reminder?: any): FormConfig<ReminderFormData> {
   return {
     title: reminder ? 'Edit Reminder' : 'Add Reminder',
-    description: 'Set up reminders for bills and recurring payments',
+    description: 'Get reminded before a bill or payment is due',
     sections: [
       {
         fields: [
@@ -41,8 +37,8 @@ export function getReminderFormConfig(reminder?: any): FormConfig<ReminderFormDa
             description: 'Optional: Expected amount for this reminder',
           },
           {
-            name: 'reminderDate',
-            label: 'Reminder Date',
+            name: 'dueDate',
+            label: 'Due date',
             type: 'date',
             required: true,
           },
@@ -52,18 +48,7 @@ export function getReminderFormConfig(reminder?: any): FormConfig<ReminderFormDa
       {
         fields: [
           {
-            name: 'frequency',
-            label: 'Frequency',
-            type: 'select',
-            required: true,
-            options: REMINDER_FREQUENCY_OPTIONS,
-          },
-        ],
-      },
-      {
-        fields: [
-          {
-            name: 'notes',
+            name: 'description',
             label: 'Notes',
             type: 'textarea',
             placeholder: 'Add any additional notes...',
@@ -76,11 +61,8 @@ export function getReminderFormConfig(reminder?: any): FormConfig<ReminderFormDa
     defaultValues: {
       title: reminder?.title || '',
       amount: reminder?.amount || undefined,
-      reminderDate: reminder?.reminderDate
-        ? format(new Date(reminder.reminderDate), 'yyyy-MM-dd')
-        : format(new Date(), 'yyyy-MM-dd'),
-      frequency: reminder?.frequency || 'once',
-      notes: reminder?.notes || '',
+      dueDate: format(reminder?.dueDate ? parseISO(reminder.dueDate) : new Date(), 'yyyy-MM-dd'),
+      description: reminder?.description || '',
     },
   };
 }

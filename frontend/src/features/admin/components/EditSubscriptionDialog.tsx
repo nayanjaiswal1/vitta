@@ -53,6 +53,7 @@ export const EditSubscriptionDialog = ({
         <div className="mb-5">
           <label className="block text-sm font-medium text-foreground mb-1.5">Tier</label>
           <select
+            aria-label="Tier"
             value={tier}
             onChange={(e) => onTierChange(e.target.value as SubscriptionTier)}
             className={selectClassName({ className: 'w-full' })}

@@ -1,17 +1,37 @@
 import { useState, useRef, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { chatApi } from '@services/api';
-import { Send, Bot, User, Sparkles, FileText, CheckCircle } from 'lucide-react';
+import { AlertCircle, Send, User, CheckCircle } from 'lucide-react';
 import { Button, Input } from '@/design-system';
+
+const TOOLS = [
+  {
+    to: '/transactions/ai-sync?mode=edit',
+    title: 'Fix categories in bulk',
+    description: 'Describe the change, then tick what to keep',
+  },
+  {
+    to: '/transactions/ai-sync',
+    title: 'Read a receipt or statement',
+    description: 'Upload a file and review what it adds',
+  },
+  {
+    to: '/transactions/duplicates',
+    title: 'Find duplicates',
+    description: 'Compare matching transactions and merge them',
+  },
+];
 
 export default function AIPage() {
   const [message, setMessage] = useState('');
-  const [conversationId] = useState(() => `conv-${Date.now()}`);
+  // The server creates the conversation on the first message and returns its id.
+  const [conversationId, setConversationId] = useState<string>();
   const [messages, setMessages] = useState<any[]>([
     {
       role: 'assistant',
       content:
-        'Hi! I\'m your AI financial assistant. I can help you:\n\n• Create transactions naturally (e.g., "I spent $50 on groceries")\n• Categorize your transactions automatically\n• Parse receipts and extract transaction details\n• Answer questions about your finances\n\nWhat would you like to do?',
+        'I can work on your transactions by chat:\n\n• Add a transaction (e.g., "I spent 500 on groceries")\n• Answer questions about your balance, spending and budgets',
       timestamp: new Date(),
     },
   ]);
@@ -23,38 +43,26 @@ export default function AIPage() {
   });
 
   const sendMessageMutation = useMutation({
-    mutationFn: (data: any) => chatApi.sendMessage(data),
+    mutationFn: (text: string) => chatApi.sendMessage({ message: text, conversationId }),
     onSuccess: (response) => {
+      setConversationId(response.conversationId);
       const assistantMessage = {
         role: 'assistant',
-        content: response.data.message,
-        action: response.data.action,
+        content: response.message,
+        action: response.actionResult?.transaction ? response.action : undefined,
         timestamp: new Date(),
       };
       setMessages((prev) => [...prev, assistantMessage]);
     },
   });
 
-  const handleSend = async () => {
-    if (!message.trim()) return;
+  const handleSend = () => {
+    const text = message.trim();
+    if (!text || sendMessageMutation.isPending) return;
 
-    const userMessage = {
-      role: 'user',
-      content: message,
-      timestamp: new Date(),
-    };
-
-    setMessages((prev) => [...prev, userMessage]);
+    setMessages((prev) => [...prev, { role: 'user', content: text, timestamp: new Date() }]);
     setMessage('');
-
-    await sendMessageMutation.mutateAsync({
-      message,
-      conversationId,
-    });
-  };
-
-  const handleSuggestion = (suggestion: string) => {
-    setMessage(suggestion);
+    sendMessageMutation.mutate(text);
   };
 
   useEffect(() => {
@@ -72,11 +80,6 @@ export default function AIPage() {
               key={index}
               className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
             >
-              {msg.role === 'assistant' && (
-                <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-primary/10">
-                  <Bot className="h-5 w-5 text-primary" />
-                </div>
-              )}
               <div
                 className={`max-w-[70%] rounded-lg px-4 py-3 ${
                   msg.role === 'user'
@@ -89,7 +92,7 @@ export default function AIPage() {
                   <div className="mt-3 rounded border-t border-border pt-3">
                     <div className="flex items-center gap-2 text-xs text-success">
                       <CheckCircle className="h-4 w-4" />
-                      <span>Action completed: {msg.action.action}</span>
+                      <span>Transaction added</span>
                     </div>
                   </div>
                 )}
@@ -104,6 +107,22 @@ export default function AIPage() {
               )}
             </div>
           ))}
+          {sendMessageMutation.isError && (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center gap-3 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+            >
+              <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="flex-1">That message did not go through.</span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => sendMessageMutation.mutate(sendMessageMutation.variables)}
+              >
+                Send again
+              </Button>
+            </div>
+          )}
           <div ref={messagesEndRef} />
         </div>
 
@@ -112,15 +131,14 @@ export default function AIPage() {
           <div className="border-t p-4">
             <p className="mb-3 text-sm font-medium text-foreground">Quick suggestions:</p>
             <div className="flex flex-wrap gap-2">
-              {suggestions.slice(0, 4).map((suggestion: any, index: number) => (
+              {suggestions.slice(0, 4).map((suggestion) => (
                 <Button
-                  key={index}
+                  key={suggestion.command}
                   variant="secondary"
                   size="sm"
-                  onClick={() => handleSuggestion(suggestion.data?.text || suggestion.type)}
-                  className="rounded-full"
+                  onClick={() => setMessage(suggestion.command)}
                 >
-                  {suggestion.data?.text || suggestion.type}
+                  {suggestion.text}
                 </Button>
               ))}
             </div>
@@ -132,10 +150,11 @@ export default function AIPage() {
           <div className="flex gap-3">
             <Input
               type="text"
+              aria-label="Message"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              onKeyPress={(e) => e.key === 'Enter' && handleSend()}
-              placeholder="Type a message... (e.g., 'I spent $50 on groceries today')"
+              onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+              placeholder="Type a message... (e.g., 'I spent 500 on groceries today')"
               className="flex-1"
             />
             <Button
@@ -157,49 +176,19 @@ export default function AIPage() {
         </div>
       </div>
 
-      {/* AI Tools Grid */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <AIToolCard
-          icon={Sparkles}
-          title="Auto-Categorize"
-          description="Automatically categorize uncategorized transactions"
-          color="bg-brand/10 text-brand"
-        />
-        <AIToolCard
-          icon={FileText}
-          title="Parse Receipt"
-          description="Extract transaction details from receipts"
-          color="bg-success/10 text-success"
-        />
-        <AIToolCard
-          icon={CheckCircle}
-          title="Detect Duplicates"
-          description="Find and merge duplicate transactions"
-          color="bg-primary/10 text-primary"
-        />
-      </div>
-    </div>
-  );
-}
-
-function AIToolCard({
-  icon: Icon,
-  title,
-  description,
-  color,
-}: {
-  icon: any;
-  title: string;
-  description: string;
-  color: string;
-}) {
-  return (
-    <div className="cursor-pointer rounded-lg bg-card p-4 shadow transition-shadow hover:shadow-card-hover">
-      <div className={`inline-flex rounded-lg p-3 ${color}`}>
-        <Icon className="h-6 w-6" />
-      </div>
-      <h3 className="mt-3 font-semibold text-foreground">{title}</h3>
-      <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+      {/* Other AI tools */}
+      <nav aria-label="Other AI tools" className="grid gap-4 md:grid-cols-3">
+        {TOOLS.map(({ to, title, description }) => (
+          <Link
+            key={to}
+            to={to}
+            className="rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary/50 active:bg-muted"
+          >
+            <span className="block font-semibold text-foreground">{title}</span>
+            <span className="mt-1 block text-sm text-muted-foreground">{description}</span>
+          </Link>
+        ))}
+      </nav>
     </div>
   );
 }

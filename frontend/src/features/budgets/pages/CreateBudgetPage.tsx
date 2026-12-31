@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useSetPageTitle } from '@/contexts/PageTitleContext';
 
-import { Sparkles } from 'lucide-react';
+import { Target } from 'lucide-react';
 import { EmptyState } from '@/design-system';
 import { BudgetHeader } from '../components/BudgetHeader';
 import { CategorySearch } from '../components/CategorySearch';
@@ -118,7 +118,7 @@ export default function CreateBudgetPage() {
       return;
     }
     if (categoryBudgets.some((cb) => cb.amount <= 0)) {
-      toast.error('All amounts must be greater than $0');
+      toast.error('All amounts must be greater than 0');
       return;
     }
     saveBudgetMutation.mutate();
@@ -148,7 +148,7 @@ export default function CreateBudgetPage() {
       <div className="max-w-6xl mx-auto px-6 md:px-8 py-6 pb-24">
         {categoryBudgets.length === 0 ? (
           <EmptyState
-            icon={Sparkles}
+            icon={Target}
             title="Start your budget"
             description="Search for categories above to build the budget line by line, or use AI Generate to draft one from your spending history."
             className="rounded-card border border-dashed border-border"

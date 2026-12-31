@@ -99,14 +99,14 @@ export function TradingModal({
     >
       <div className="space-y-4 text-sm">
         <p className="text-muted-foreground">
-          Money you invest (SIP, stocks, FD, PPF…) or send to a broker isn&apos;t spending or income
-          — only the profit or loss is. These {transactions.length} transactions become transfers
-          with the investment account you pick.
+          Money you invest (SIP, stocks, FD, PPF…) or send to a broker isn&apos;t spending or
+          income. Only the profit or loss is. These {transactions.length} transactions become
+          transfers with the investment account you pick.
         </p>
 
         {hasTransfer && (
           <p className="text-error">
-            Deselect transfers — they already aren&apos;t income or expense.
+            Deselect transfers: they already aren&apos;t income or expense.
           </p>
         )}
 
@@ -157,7 +157,7 @@ export function TradingModal({
           <label className="flex cursor-pointer items-start gap-2">
             <Checkbox checked={closed} onCheckedChange={(v) => setClosed(v === true)} />
             <span>
-              These trades are closed — record the {net >= 0 ? 'profit' : 'loss'} of{' '}
+              These trades are closed. Record the {net >= 0 ? 'profit' : 'loss'} of{' '}
               {formatLocale(Math.abs(net))} as {net >= 0 ? 'income' : 'an expense'}.
               <span className="block text-xs text-muted-foreground">
                 Leave unticked while positions are still open; the money stays in the investment

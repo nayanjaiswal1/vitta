@@ -389,6 +389,7 @@ export default function FileUploadModal({
                 <div className="flex-1">
                   <p className="text-xs text-muted-foreground">Merchant</p>
                   <input
+                    aria-label="Merchant name"
                     type="text"
                     {...register('merchantName')}
                     className="w-full rounded border border-border px-2 py-1 text-sm"
@@ -402,6 +403,7 @@ export default function FileUploadModal({
                 <div className="flex-1">
                   <p className="text-xs text-muted-foreground">Amount</p>
                   <input
+                    aria-label="Amount"
                     type="number"
                     step="0.01"
                     {...register('amount', { valueAsNumber: true })}
@@ -428,6 +430,7 @@ export default function FileUploadModal({
                 <div className="flex-1">
                   <p className="text-xs text-muted-foreground">Category</p>
                   <input
+                    aria-label="Category"
                     type="text"
                     {...register('category')}
                     className="w-full rounded border border-border px-2 py-1 text-sm"
@@ -441,6 +444,7 @@ export default function FileUploadModal({
                 <div className="flex-1">
                   <p className="text-xs text-muted-foreground">Description</p>
                   <textarea
+                    aria-label="Transaction description"
                     {...register('description')}
                     className="w-full rounded border border-border px-2 py-1 text-sm"
                     rows={2}
@@ -455,6 +459,7 @@ export default function FileUploadModal({
                 Account
               </label>
               <input
+                aria-label="Account"
                 type="text"
                 {...register('accountId')}
                 className="w-full rounded border border-border px-2 py-1.5 text-sm"

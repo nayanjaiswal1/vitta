@@ -1,21 +1,22 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CONNECT } from '../content';
 
-const CHAR_MS = 28;
-/** Pause on the finished chat before it restarts by itself. */
-const LOOP_PAUSE_MS = 4000;
+const CHAR_MS = 14;
 
-/** Start time (ms) of each beat in the scripted chat. Rows fade in by CSS transition delay. */
+/**
+ * Start time (ms) of each beat in the scripted chat. Rows fade in by CSS transition delay.
+ * The whole script ends within 5 seconds, so it needs no pause control.
+ */
 export const AT = {
-  chip: 300,
-  userOne: 900,
-  toolOne: 3100,
-  toolOneDone: 4300,
-  answerOne: 4600,
-  userTwo: 6000,
-  toolTwo: 7500,
-  toolTwoDone: 8500,
-  answerTwo: 8800,
+  chip: 150,
+  userOne: 450,
+  toolOne: 1550,
+  toolOneDone: 2150,
+  answerOne: 2300,
+  userTwo: 3000,
+  toolTwo: 3750,
+  toolTwoDone: 4250,
+  answerTwo: 4400,
 } as const;
 
 /** Typed bubbles: index matches the `slot` each bubble registers. */
@@ -28,23 +29,12 @@ const END_MS = Math.max(...TYPED.map((x) => x.from + x.text.length * CHAR_MS));
 const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
- * Plays the demo after `start` and restarts it after a pause (never under reduced motion). Row reveals are CSS transitions (flip `play`); typing writes
+ * Plays the demo once after `start`. Row reveals are CSS transitions (flip `play`); typing writes
  * straight to the DOM from requestAnimationFrame, so React does not re-render per character.
  */
 export function useConnectScript(start: boolean) {
   const [play, setPlay] = useState(false);
-  const [run, setRun] = useState(0);
   const slots = useRef<(HTMLElement | null)[]>([]);
-
-  const restart = useCallback(() => {
-    slots.current.forEach((el) => {
-      if (el) {
-        el.textContent = '';
-      }
-    });
-    setPlay(false);
-    setRun((n) => n + 1);
-  }, []);
 
   useEffect(() => {
     if (!start) {
@@ -74,22 +64,18 @@ export function useConnectScript(start: boolean) {
         raf = requestAnimationFrame(frame);
       }
     };
-    // One frame with everything hidden, so a replay restarts the transitions from zero.
+    // One frame with everything hidden, so the transitions start from zero.
     raf = requestAnimationFrame((now) => {
       began = now;
       setPlay(true);
       raf = requestAnimationFrame(frame);
     });
-    const loop = window.setTimeout(restart, AT.answerTwo + LOOP_PAUSE_MS);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.clearTimeout(loop);
-    };
-  }, [start, run, restart]);
+    return () => cancelAnimationFrame(raf);
+  }, [start]);
 
   const slot = (i: number) => (el: HTMLElement | null) => {
     slots.current[i] = el;
   };
 
-  return { play, run, slot };
+  return { play, slot };
 }

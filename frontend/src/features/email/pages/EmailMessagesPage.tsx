@@ -77,21 +77,21 @@ const EmailMessagesPage: React.FC = () => {
         params.append('hasTransactions', 'true');
       }
 
-      const response = await api.get<{
+      const response: any = await api.get<{
         emails: EmailMessage[];
         total: number;
         limit: number;
         offset: number;
       }>(`/email/messages?${params.toString()}`);
-      return response.data;
+      return response;
     },
   });
 
   // Reparse mutation
   const reparseMutation = useMutation({
     mutationFn: async (emailId: string) => {
-      const response = await api.post(`/email/messages/${emailId}/reparse`);
-      return response.data;
+      const response: any = await api.post(`/email/messages/${emailId}/reparse`);
+      return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['email-messages'] });
@@ -105,8 +105,8 @@ const EmailMessagesPage: React.FC = () => {
   // Delete mutation
   const deleteMutation = useMutation({
     mutationFn: async (emailId: string) => {
-      const response = await api.delete(`/email/messages/${emailId}`);
-      return response.data;
+      const response: any = await api.delete(`/email/messages/${emailId}`);
+      return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['email-messages'] });
@@ -133,6 +133,7 @@ const EmailMessagesPage: React.FC = () => {
           <div>
             <label className="block text-sm font-medium mb-1">Status</label>
             <select
+              aria-label="Status"
               value={selectedStatus}
               onChange={(e) => {
                 setSelectedStatus(e.target.value);
@@ -234,7 +235,11 @@ const EmailMessagesPage: React.FC = () => {
                                       tx.type === 'expense' ? 'text-destructive' : 'text-success'
                                     }`}
                                   >
-                                    {tx.type === 'expense' ? '-' : '+'}${tx.amount.toFixed(2)}
+                                    {tx.type === 'expense' ? '-' : '+'}
+                                    {Number(tx.amount).toLocaleString(undefined, {
+                                      minimumFractionDigits: 2,
+                                    })}{' '}
+                                    {tx.currency}
                                   </span>
                                   {tx.saved && <Badge variant="success">Saved</Badge>}
                                   <span className="text-xs text-muted-foreground">

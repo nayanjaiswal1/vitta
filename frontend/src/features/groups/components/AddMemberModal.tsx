@@ -167,6 +167,7 @@ export function AddMemberModal({
                     type="button"
                     variant="ghost"
                     size="icon"
+                    aria-label="Remove person"
                     onClick={() => handleSelectUser(user)}
                     className="h-5 w-5 rounded-full bg-primary/20 hover:bg-primary/30 p-0"
                   >
@@ -277,11 +278,13 @@ export function AddMemberModal({
                   }}
                   variant="ghost"
                   size="icon"
+                  aria-label="Close contact form"
                 >
                   <X className="h-4 w-4" />
                 </Button>
               </div>
               <FormInput
+                aria-label="External contact name"
                 type="text"
                 value={externalName}
                 onChange={(e) => setExternalName(e.target.value)}

@@ -5,16 +5,7 @@ import { Button, Label, Input, Textarea } from '@/design-system';
 import { MonthInput } from '@/components/ui/month-input';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { aiApi, settingsApi } from '@services/api';
-import {
-  ArrowLeft,
-  Check,
-  DollarSign,
-  Sparkles,
-  Save,
-  Loader2,
-  TrendingUp,
-  Calendar,
-} from 'lucide-react';
+import { ArrowLeft, Check, DollarSign, Save, Loader2, TrendingUp, Calendar } from 'lucide-react';
 import { toast } from 'sonner';
 import { useCurrency } from '@/hooks/useCurrency';
 import { PageTitle } from '@/components/ui/PageTitle';
@@ -363,7 +354,8 @@ export default function AIBudgetWizardPage() {
                   onChange={(e) => setNewExpense(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && handleAddExpense()}
                   className="flex-1"
-                  placeholder="e.g., Rent: $1200"
+                  aria-label="Regular monthly expense"
+                  placeholder="e.g., Rent: 12000"
                 />
                 <Button variant="default" size="sm" onClick={handleAddExpense}>
                   Add
@@ -405,6 +397,7 @@ export default function AIBudgetWizardPage() {
                   })
                 }
                 rows={3}
+                aria-label="Additional context"
                 placeholder="e.g., I have a family of 4 and want to save for a vacation"
               />
             </div>
@@ -421,10 +414,7 @@ export default function AIBudgetWizardPage() {
                 Generating Budget...
               </>
             ) : (
-              <>
-                <Sparkles className="h-4 w-4 sm:h-5 sm:w-5" />
-                Generate AI Budget
-              </>
+              <>Generate AI Budget</>
             )}
           </Button>
         </div>
@@ -579,6 +569,7 @@ export default function AIBudgetWizardPage() {
                       <DollarSign className="h-4 w-4 text-muted-foreground" />
                       <Input
                         type="number"
+                        aria-label="Budget amount"
                         value={budget.amount}
                         onChange={(e) =>
                           handleUpdateBudgetAmount(index, parseFloat(e.target.value) || 0)

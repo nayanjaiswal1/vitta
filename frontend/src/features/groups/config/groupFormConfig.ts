@@ -88,7 +88,7 @@ export function getGroupFormConfig(group?: any): FormConfig<GroupFormData> {
             label: 'Their email',
             type: 'email',
             placeholder: 'rahul@example.com',
-            description: "Optional — they don't need an account",
+            description: "Optional: they don't need an account",
           },
         ],
       },

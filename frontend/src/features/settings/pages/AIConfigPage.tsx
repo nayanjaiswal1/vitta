@@ -19,8 +19,8 @@ const AIConfigPage: React.FC = () => {
   } = useQuery({
     queryKey: ['ai-config'],
     queryFn: async () => {
-      const response = await api.get<any>('/ai/config');
-      return response.data;
+      const response: any = await api.get<any>('/ai/config');
+      return response;
     },
   });
 
@@ -42,7 +42,7 @@ const AIConfigPage: React.FC = () => {
 
   const updateConfigMutation = useMutation({
     mutationFn: async (data: AIConfigFormData) => {
-      const response = await api.patch('/ai/config', {
+      const response: any = await api.patch('/ai/config', {
         provider: data.provider,
         model: data.model,
         apiKey: data.apiKey,
@@ -61,7 +61,7 @@ const AIConfigPage: React.FC = () => {
         },
         isActive: data.isActive,
       });
-      return response.data;
+      return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['ai-config'] });
@@ -74,10 +74,12 @@ const AIConfigPage: React.FC = () => {
 
   const testConfigMutation = useMutation({
     mutationFn: async () => {
-      const response = await api.post<{ success: boolean; message: string; models?: string[] }>(
-        '/ai/config/test',
-      );
-      return response.data;
+      const response: any = await api.post<{
+        success: boolean;
+        message: string;
+        models?: string[];
+      }>('/ai/config/test');
+      return response;
     },
     onSuccess: (data) => {
       if (data.success) {
@@ -113,7 +115,7 @@ const AIConfigPage: React.FC = () => {
     >
       <div className="p-6 max-w-4xl mx-auto">
         <div className="mb-6">
-          <h1 className="text-3xl font-bold">AI Configuration</h1>
+          <h2 className="text-3xl font-bold">AI Configuration</h2>
           <p className="text-muted-foreground mt-2">
             Configure your AI provider for email parsing, categorization, and insights
           </p>

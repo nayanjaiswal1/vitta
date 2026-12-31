@@ -99,7 +99,7 @@ export default function AccountsPage() {
   const archiveMutation = useMutation({
     mutationFn: (id: string) => accountsApi.delete(id),
     onSuccess: () => {
-      toast.success('Account archived — its transactions are kept, restore it anytime.');
+      toast.success('Account archived. Its transactions are kept, restore it anytime.');
       queryClient.invalidateQueries({ queryKey: ['accounts'] });
     },
     onError: (error) => toast.error(getErrorMessage(error, 'Failed to archive account')),

@@ -19,7 +19,7 @@ import {
   Upload,
   Repeat,
   ShieldCheck,
-  Sparkles,
+  ListChecks,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -162,7 +162,7 @@ export const TRANSACTION_DETAIL_ACTIONS: TransactionAction[] = [
   {
     id: TransactionActionId.AI_FILL,
     label: 'AI fill',
-    icon: Sparkles,
+    icon: ListChecks,
     variant: 'outline',
     showLabel: true,
   },

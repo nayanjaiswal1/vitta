@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { categoriesApi, api, type CategoryUsage } from '@services/api';
 import { handleMutationError } from '@/utils/error-handler';
-import { Plus, Sparkles } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import CategoryModal from './CategoryModal';
 import CategoryList from '@/features/categories/components/CategoryList';
 import CategoryToolsModal from '@/features/categories/components/CategoryToolsModal';
@@ -124,7 +124,7 @@ export default function CategoriesTab() {
           const blockers = error?.response?.data?.error?.blockers as CategoryUsage | undefined;
           const parts = blockers ? describeUsage(blockers) : [];
           if (parts.length > 0) {
-            toast.error(`Can't delete "${name}" — it still has ${joinReadable(parts)}.`);
+            toast.error(`Can't delete "${name}": it still has ${joinReadable(parts)}.`);
           } else {
             handleMutationError(error, 'Failed to delete category');
           }
@@ -147,7 +147,6 @@ export default function CategoriesTab() {
                 variant="outline"
                 size="sm"
               >
-                <Sparkles className="h-4 w-4" />
                 {seedCategoriesMutation.isPending ? 'Creating...' : 'Add defaults'}
               </Button>
             )}
@@ -157,7 +156,6 @@ export default function CategoriesTab() {
               size="sm"
               title="Merge duplicates, change icons, and review optional AI suggestions"
             >
-              <Sparkles className="h-4 w-4" />
               Tools
             </Button>
             <Button onClick={() => categoryModal.openCreate()} size="sm">

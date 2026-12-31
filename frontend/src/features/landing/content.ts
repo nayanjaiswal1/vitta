@@ -1,19 +1,3 @@
-import {
-  ArrowLeftRight,
-  Bot,
-  Download,
-  FileUp,
-  History,
-  Landmark,
-  ListChecks,
-  Lock,
-  Mail,
-  Store,
-  SunMoon,
-  TrendingUp,
-  Undo2,
-} from 'lucide-react';
-
 export const BRAND = 'Vitta';
 
 export const NAV_LINKS = [
@@ -27,16 +11,11 @@ export const NAV_LINKS = [
 
 export const ROUTES = { login: '/login', register: '/register', demo: '/demo' } as const;
 
-export const META = {
-  title: 'Vitta | Your bank statement, sorted',
-  description:
-    'Upload bank statements, receipts and spreadsheets. Vitta matches them to your accounts, sorts categories with AI, and tracks shared costs.',
-};
+export const TITLE = 'Vitta | Your bank statement, sorted';
 
 export const HERO = {
   title: 'Your bank statement,',
   accent: 'sorted.',
-  pill: 'Statements, receipts, spreadsheets',
   sub: 'Drop in PDFs, receipts or spreadsheets. Vitta reads them, matches them to your accounts and shows you what changes before anything is saved.',
   primary: 'Start free',
   secondary: 'Try the demo',
@@ -47,24 +26,21 @@ export const PROOF = [
   { n: 5, unit: 'file types', label: 'PDF, image, CSV, Excel, JSON' },
   { n: 4, unit: 'split methods', label: 'Equal, exact, percent, shares' },
   { n: 1, unit: 'click', label: 'Undo any batch change' },
-  { n: 33, unit: 'tools', label: 'For Claude, over MCP' },
+  { n: 31, unit: 'tools', label: 'For Claude, over MCP' },
 ] as const;
 
 export const HOW = {
-  title: "Three steps. Then it's done.",
+  title: 'From file to ledger.',
   steps: [
     {
-      icon: Landmark,
       title: 'Add your accounts.',
       body: 'Bank, card, wallet, cash or investment, each with its own balance.',
     },
     {
-      icon: FileUp,
       title: 'Drop in your files.',
       body: 'Statements, receipts or a sheet. Locked PDFs ask for the password.',
     },
     {
-      icon: ListChecks,
       title: 'Review, then apply.',
       body: "See what matches, what differs and what's new. Tick what you want.",
     },
@@ -123,7 +99,7 @@ export const CONNECT = {
   eyebrow: 'Connect',
   title: 'Use your AI chat with Vitta.',
   body: 'Link Vitta to any AI app that supports MCP, then add and look up transactions by chatting.',
-  providers: ['Claude', 'ChatGPT', 'Gemini', 'Cursor'],
+  provider: 'Claude',
   transcriptLabel: 'Sample chat with Vitta connected',
   connectorKind: 'Connector',
   connected: 'Vitta connected',
@@ -160,65 +136,48 @@ export const CONNECT = {
   ],
 } as const;
 
-export const BENTO = {
-  title: 'And the rest.',
-  sub: 'Small things that save time every month.',
-  tiles: [
+export const FEATURES = {
+  title: 'Small things that save time every month.',
+  items: [
     {
-      icon: Bot,
       title: 'Use it from Claude.',
       body: 'Connect Claude as a remote MCP connector to read, add and fix transactions by chat.',
-      span: 'lg:col-span-2',
-      tone: 'dark',
     },
     {
-      icon: ArrowLeftRight,
       title: 'Transfers are one row.',
       body: "Paying your card from the bank moves money; it isn't spending.",
-      span: 'lg:col-span-2',
     },
     {
-      icon: Undo2,
       title: 'Refunds net out.',
       body: 'A refund lowers spending in the category it came from.',
     },
     {
-      icon: TrendingUp,
       title: 'Investments and trading.',
       body: 'SIPs are transfers. Closed trades book only the net profit or loss.',
     },
     {
-      icon: History,
       title: 'Undo any batch.',
       body: 'Every import and AI edit is saved and can be reverted.',
-      span: 'lg:col-span-2',
-      tone: 'accent',
     },
     {
-      icon: Lock,
       title: 'Lock past months.',
       body: "Set a date and older rows can't be changed.",
     },
     {
-      icon: Store,
       title: 'Merchant logos.',
       body: '"UPI/SWIGGY/…" becomes Swiggy, with its logo.',
     },
     {
-      icon: Mail,
       title: 'Gmail import.',
       body: 'Pull transactions from receipts in your inbox.',
     },
     {
-      icon: Download,
       title: 'Your data, your call.',
       body: 'Export everything or delete your account from Settings.',
     },
     {
-      icon: SunMoon,
       title: 'Light and dark.',
       body: 'Follows your device, or pick one.',
-      span: 'lg:col-span-2',
     },
   ],
 } as const;
@@ -266,31 +225,10 @@ export const FINAL = {
 
 export const FOOTER = {
   blurb: 'Track accounts, statements and shared costs in one place.',
-  columns: [
-    {
-      heading: 'Product',
-      links: [
-        { href: '#import', label: 'Import' },
-        { href: '#ai-edit', label: 'AI edit' },
-        { href: '#people', label: 'People' },
-        { href: '#connect', label: 'Connect' },
-        { href: '#features', label: 'Features' },
-      ],
-    },
-    {
-      heading: 'Account',
-      links: [
-        { href: ROUTES.login, label: 'Sign in' },
-        { href: ROUTES.register, label: 'Start free' },
-        { href: ROUTES.demo, label: 'Demo' },
-      ],
-    },
-    {
-      heading: 'Help',
-      links: [
-        { href: '#how', label: 'How it works' },
-        { href: '#faq', label: 'FAQ' },
-      ],
-    },
+  links: [
+    { href: '#how', label: 'How it works' },
+    { href: '#faq', label: 'FAQ' },
+    { href: ROUTES.demo, label: 'Demo' },
+    { href: ROUTES.login, label: 'Sign in' },
   ],
 } as const;

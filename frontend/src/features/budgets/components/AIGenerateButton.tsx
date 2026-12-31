@@ -1,4 +1,4 @@
-import { Sparkles, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { Button } from '@/design-system';
 
 interface AIGenerateButtonProps {
@@ -21,7 +21,6 @@ export function AIGenerateButton({ onClick, isLoading, disabled }: AIGenerateBut
         </>
       ) : (
         <>
-          <Sparkles className="h-5 w-5" />
           <span>Generate Budget with AI</span>
         </>
       )}

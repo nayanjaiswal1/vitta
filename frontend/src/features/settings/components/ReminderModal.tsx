@@ -1,4 +1,5 @@
 import { remindersApi } from '@services/api';
+import { useCurrency } from '@/hooks/useCurrency';
 import { EntityCrudModal } from '@components/modals/EntityCrudModal';
 import { getReminderFormConfig, ReminderFormData } from '../../reminders/config/reminderFormConfig';
 
@@ -9,6 +10,7 @@ interface ReminderModalProps {
 }
 
 export default function ReminderModal({ reminder, isOpen, onClose }: ReminderModalProps) {
+  const { currency } = useCurrency();
   return (
     <EntityCrudModal<ReminderFormData>
       entity={reminder}
@@ -16,7 +18,7 @@ export default function ReminderModal({ reminder, isOpen, onClose }: ReminderMod
       onClose={onClose}
       formConfig={getReminderFormConfig(reminder)}
       api={{
-        create: remindersApi.create,
+        create: (data) => remindersApi.create({ ...data, type: 'custom', currency }),
         update: (id, data) => remindersApi.update(String(id), data),
       }}
       queryKey={['reminders']}

@@ -85,94 +85,102 @@ export function CurrencyField<TFieldValues extends FieldValues>({
       required={field.required}
       description={field.description}
     >
-      <div className="relative">
-        {isCurrency && currencySelect ? (
-          <div className="absolute inset-y-0 left-0 flex w-10 items-center justify-center">
-            <span className="pointer-events-none text-sm font-medium text-muted-foreground">
-              {currencySymbol}
-            </span>
-            <select
-              {...register(currencySelect.field as Path<TFieldValues>)}
-              aria-label="Currency"
-              className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0"
-            >
-              {currencySelect.options.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {SUPPORTED_CURRENCIES[o.value]?.symbol || o.value} {o.value}
-                </option>
-              ))}
-            </select>
-          </div>
-        ) : (
-          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-            {isCurrency ? (
-              <span className="text-sm font-medium text-muted-foreground">{currencySymbol}</span>
-            ) : (
-              <Percent className="h-4 w-4 text-muted-foreground" />
-            )}
-          </div>
-        )}
-        {sign && (
-          <button
-            type="button"
-            onClick={toggleSign}
-            aria-label={
-              isNegative
-                ? 'Expense — click to switch to income'
-                : 'Income — click to switch to expense'
-            }
-            className={`absolute inset-y-0 right-0 z-10 flex w-7 items-center justify-center transition-colors ${
-              isNegative
-                ? 'text-destructive hover:text-destructive/80'
-                : 'text-success hover:text-success/80'
-            }`}
-          >
-            {isNegative ? (
-              <ArrowUpRight className="h-4 w-4" />
-            ) : (
-              <ArrowDownLeft className="h-4 w-4" />
-            )}
-          </button>
-        )}
-        <input
-          {...register(field.name, {
-            required: field.required ? `${field.label} is required` : false,
-            valueAsNumber: true,
-            validate: {
-              positive: (value) => {
-                if (field.min !== undefined && Number(value) < field.min) {
-                  return `${field.label} must be at least ${field.min}`;
-                }
-                return true;
-              },
-              maximum: (value) => {
-                if (field.max !== undefined && Number(value) > field.max) {
-                  return `${field.label} must be at most ${field.max}`;
-                }
-                return true;
-              },
-              validNumber: (value) => {
-                if (value !== undefined && value !== null && value !== '' && isNaN(Number(value))) {
-                  return `${field.label} must be a valid number`;
-                }
-                return true;
-              },
-            },
-            onChange: (e) => {
-              if (field.onChange) {
-                field.onChange(e.target.value, form);
+      {(control) => (
+        <div className="relative">
+          {isCurrency && currencySelect ? (
+            <div className="absolute inset-y-0 left-0 flex w-10 items-center justify-center">
+              <span className="pointer-events-none text-sm font-medium text-muted-foreground">
+                {currencySymbol}
+              </span>
+              <select
+                {...register(currencySelect.field as Path<TFieldValues>)}
+                aria-label="Currency"
+                className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0"
+              >
+                {currencySelect.options.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {SUPPORTED_CURRENCIES[o.value]?.symbol || o.value} {o.value}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : (
+            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+              {isCurrency ? (
+                <span className="text-sm font-medium text-muted-foreground">{currencySymbol}</span>
+              ) : (
+                <Percent className="h-4 w-4 text-muted-foreground" />
+              )}
+            </div>
+          )}
+          {sign && (
+            <button
+              type="button"
+              onClick={toggleSign}
+              aria-label={
+                isNegative
+                  ? 'Expense, click to switch to income'
+                  : 'Income, click to switch to expense'
               }
-            },
-          })}
-          type="number"
-          step={field.step || '0.01'}
-          min={field.min}
-          max={field.max}
-          placeholder={field.placeholder}
-          disabled={field.disabled}
-          readOnly={field.readonly}
-          onKeyDown={handleKeyDown}
-          className={`
+              className={`absolute inset-y-0 right-0 z-10 flex w-7 items-center justify-center transition-colors ${
+                isNegative
+                  ? 'text-destructive hover:text-destructive/80'
+                  : 'text-success hover:text-success/80'
+              }`}
+            >
+              {isNegative ? (
+                <ArrowUpRight className="h-4 w-4" />
+              ) : (
+                <ArrowDownLeft className="h-4 w-4" />
+              )}
+            </button>
+          )}
+          <input
+            {...control}
+            {...register(field.name, {
+              required: field.required ? `${field.label} is required` : false,
+              // Blank means "not given". valueAsNumber would turn it into NaN and fail optional amounts.
+              setValueAs: (v) => (v === '' || v == null ? undefined : Number(v)),
+              validate: {
+                positive: (value) => {
+                  if (field.min !== undefined && Number(value) < field.min) {
+                    return `${field.label} must be at least ${field.min}`;
+                  }
+                  return true;
+                },
+                maximum: (value) => {
+                  if (field.max !== undefined && Number(value) > field.max) {
+                    return `${field.label} must be at most ${field.max}`;
+                  }
+                  return true;
+                },
+                validNumber: (value) => {
+                  if (
+                    value !== undefined &&
+                    value !== null &&
+                    value !== '' &&
+                    isNaN(Number(value))
+                  ) {
+                    return `${field.label} must be a valid number`;
+                  }
+                  return true;
+                },
+              },
+              onChange: (e) => {
+                if (field.onChange) {
+                  field.onChange(e.target.value, form);
+                }
+              },
+            })}
+            type="number"
+            step={field.step || '0.01'}
+            min={field.min}
+            max={field.max}
+            placeholder={field.placeholder}
+            disabled={field.disabled}
+            readOnly={field.readonly}
+            onKeyDown={handleKeyDown}
+            className={`
             w-full rounded-lg border py-2.5 pl-10 text-sm transition-all
             [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none
             ${sign ? 'pr-8' : 'pr-4'}
@@ -185,8 +193,9 @@ export function CurrencyField<TFieldValues extends FieldValues>({
             focus:outline-none focus:ring-2 focus:ring-opacity-50
             ${field.className || ''}
           `}
-        />
-      </div>
+          />
+        </div>
+      )}
     </FieldWrapper>
   );
 }

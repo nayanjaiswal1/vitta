@@ -8,7 +8,6 @@ import {
   Loader2,
   PenLine,
   Plus,
-  Sparkles,
   Trash2,
 } from 'lucide-react';
 import { api, categoriesApi, groupsApi } from '@services/api';
@@ -123,7 +122,7 @@ export function StatementReview({
       setFailures(result.failures);
       if (result.failures.length) {
         toast.error(
-          `${result.failures.length} change${result.failures.length > 1 ? 's' : ''} could not be applied — see above the review.`,
+          `${result.failures.length} change${result.failures.length > 1 ? 's' : ''} could not be applied. See above the review.`,
         );
       }
       queryClient.invalidateQueries({ queryKey: queryKeys.accounts.all });
@@ -347,11 +346,7 @@ export function StatementReview({
             onClick={() => detectCategories.mutate()}
             title="Ask the AI to pick a category for each line that will be added"
           >
-            {detectCategories.isPending ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Sparkles className="h-4 w-4" />
-            )}
+            {detectCategories.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
             Auto-detect categories
           </Button>
         </div>
@@ -376,7 +371,7 @@ export function StatementReview({
               ))}
             </ul>
             <p className="mt-2 text-xs text-muted-foreground">
-              Those lines are still in the review below — change or skip them and apply again.
+              Those lines are still in the review below. Change or skip them and apply again.
             </p>
           </Card>
         )}
