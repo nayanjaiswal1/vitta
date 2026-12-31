@@ -120,7 +120,6 @@ export const queryKeys = {
     portfolio: () => [...queryKeys.dashboard.all, 'portfolio'] as const,
     netWorth: (period?: string) => [...queryKeys.dashboard.all, 'net-worth', period] as const,
     bills: () => [...queryKeys.dashboard.all, 'bills'] as const,
-    goals: () => [...queryKeys.dashboard.all, 'goals'] as const,
   },
 
   analytics: {

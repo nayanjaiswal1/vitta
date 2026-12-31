@@ -8,11 +8,9 @@ export interface WidgetConfig {
   visible: boolean;
   config?: {
     title?: string;
-    dateRange?: string;
     filters?: Record<string, any>;
     categories?: string[];
     sections?: string[];
-    refreshInterval?: number;
     /** px; the widget scrolls past it. Unset = as tall as its content. */
     maxHeight?: number;
   };

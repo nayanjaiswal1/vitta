@@ -23,9 +23,6 @@ export const dashboardApi = {
   getBills: (): Promise<Bill[]> =>
     api.get<Bill[]>('/dashboard/bills') as unknown as Promise<Bill[]>,
 
-  getGoals: (): Promise<Goal[]> =>
-    api.get<Goal[]>('/dashboard/goals') as unknown as Promise<Goal[]>,
-
   getCashFlow: (
     period?: 'week' | 'month' | 'year',
     range?: { startDate?: string; endDate?: string },

@@ -1,4 +1,3 @@
-import { ArrowRight } from 'lucide-react';
 import { useCurrency } from '@/hooks/useCurrency';
 import { Button } from '@/design-system';
 
@@ -7,12 +6,12 @@ interface Budget {
   name: string;
   amount: number;
   spent: number;
-  category: string;
 }
 
 interface Props {
   budgets: Budget[];
   onViewAll: () => void;
+  config?: Record<string, any>;
 }
 
 // Bars run 0–120% of the budget, so the limit sits at 100/120 of the track.
@@ -25,9 +24,9 @@ const STATUS = {
   ok: { label: 'On track', bar: 'bg-primary', text: 'text-muted-foreground' },
 } as const;
 
-export function BudgetProgressWidget({ budgets, onViewAll }: Props) {
-  const { symbol } = useCurrency();
-  const money = (n: number) => `${symbol()}${Math.round(Math.abs(n)).toLocaleString('en-IN')}`;
+export function BudgetProgressWidget({ budgets, onViewAll, config }: Props) {
+  const { formatLocale } = useCurrency();
+  const money = (n: number) => formatLocale(Math.abs(n));
 
   const now = new Date();
   const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
@@ -47,12 +46,12 @@ export function BudgetProgressWidget({ budgets, onViewAll }: Props) {
   const daysLeft = daysInMonth - now.getDate() + 1;
 
   return (
-    <div className="flex flex-col h-full bg-card p-4">
+    <div className="flex flex-col h-full p-4">
       <div className="mb-2">
-        <h3 className="text-sm font-semibold text-foreground">Budget Overview</h3>
+        <h3 className="text-base font-semibold">{config?.title || 'Budget Progress'}</h3>
         {rows.length > 0 && (
           <>
-            <p className="mt-0.5 text-lg font-bold tracking-tight text-foreground">
+            <p className="mt-1 text-xl font-bold tracking-tight text-foreground">
               {money(totalLeft)} {totalLeft < 0 ? 'over' : 'left'}{' '}
               <span className="text-xs font-medium text-muted-foreground">
                 of {money(totalAmount)}
@@ -114,31 +113,25 @@ export function BudgetProgressWidget({ budgets, onViewAll }: Props) {
         })}
 
         {rows.length === 0 && (
-          <div className="flex-1 flex items-center justify-center text-center p-4">
-            <p className="text-xs text-muted-foreground">No active budgets</p>
-          </div>
+          <p className="py-6 text-center text-sm text-muted-foreground">No active budgets</p>
         )}
       </div>
 
-      <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
-        <span className="inline-flex items-center gap-1">
-          <span className="h-2.5 w-0.5 bg-foreground" />
-          Even pace today
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <span className="h-2.5 border-l-2 border-dashed border-muted-foreground" />
-          Budget limit
-        </span>
-      </div>
+      {rows.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2.5 w-0.5 bg-foreground" />
+            Even pace today
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2.5 border-l-2 border-dashed border-muted-foreground" />
+            Budget limit
+          </span>
+        </div>
+      )}
 
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={onViewAll}
-        className="mt-1 w-full flex items-center justify-center gap-1.5 text-xs text-primary hover:text-primary/80 font-medium py-1 rounded-md hover:bg-primary/5 transition-colors"
-      >
-        Manage Budgets
-        <ArrowRight className="h-3.5 w-3.5" />
+      <Button variant="ghost" size="sm" onClick={onViewAll} className="mt-1 w-full text-primary">
+        Manage budgets
       </Button>
     </div>
   );

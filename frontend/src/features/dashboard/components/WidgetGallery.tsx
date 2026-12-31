@@ -17,7 +17,6 @@ const categoryLabels: Record<WidgetCategory, string> = {
   financial: 'Financial',
   budgets: 'Budgets',
   analytics: 'Analytics',
-  goals: 'Goals',
   investments: 'Investments',
 };
 
@@ -59,11 +58,17 @@ export function WidgetGallery({ isOpen, onClose }: Props) {
     <Modal isOpen={isOpen} onClose={onClose} title="Widget Gallery" size="4xl">
       <div className="sticky top-0 bg-card z-10">
         {/* Search */}
+        <label htmlFor="widget-search" className="mb-1 block text-sm font-medium text-foreground">
+          Search widgets
+        </label>
         <div className="relative mb-4">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+          <Search
+            className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground"
+            aria-hidden="true"
+          />
           <input
+            id="widget-search"
             type="text"
-            placeholder="Search widgets..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-10 pr-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"

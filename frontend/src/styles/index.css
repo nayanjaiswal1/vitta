@@ -527,6 +527,22 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* Tailwind 4 leaves controls on the default arrow cursor. */
+  button,
+  summary,
+  select,
+  label[for],
+  [role='button'],
+  [role='tab'],
+  [role='switch'],
+  input:is([type='checkbox'], [type='radio']) {
+    cursor: pointer;
+  }
+
+  :disabled {
+    cursor: not-allowed;
+  }
+
   /* Monospace, tabular figures for anything that has to line up in a column. */
   .font-mono,
   code,
@@ -711,6 +727,14 @@
   .group:focus-within .group-reveal {
     opacity: 1;
   }
+}
+
+/* The shared kit Button sets `outline-none` and draws no ring of its own, which beats the
+   :focus-visible outline in @layer base. Unlayered so it wins; components that draw their own
+   focus ring are left alone. */
+:is(button, a):focus-visible:not([class*='focus-visible:ring'], [class*='focus:ring']) {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
 }
 
 /* Recharts hardcodes a white tooltip and a #ccc hover cursor; theme them once for

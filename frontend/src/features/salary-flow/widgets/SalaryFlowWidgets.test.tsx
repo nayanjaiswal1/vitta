@@ -10,10 +10,7 @@ import {
   SalarySentWidget,
   SalaryUsedForWidget,
   SalaryFlowHeaderWidget,
-  SalaryInvestmentsWidget,
   SalaryRecentWidget,
-  SalaryStatsWidget,
-  SalaryTransfersWidget,
 } from './SalaryFlowWidgets';
 
 vi.stubGlobal(
@@ -58,22 +55,18 @@ describe('Salary Flow widgets', () => {
       <QueryClientProvider client={new QueryClient()}>
         <MemoryRouter initialEntries={['/salary-flow?month=2026-09']}>
           <SalaryFlowHeaderWidget />
-          <SalaryStatsWidget />
           <SalaryCreditWidget />
-          <SalarySentWidget />
+          <SalarySentWidget config={{ title: 'My transfers' }} />
           <SalaryUsedForWidget />
           <SalaryExpensesWidget />
-          <SalaryTransfersWidget />
-          <SalaryInvestmentsWidget />
           <SalaryRecentWidget />
           <SalaryAttentionWidget />
         </MemoryRouter>
       </QueryClientProvider>,
     );
-    expect(await screen.findByText('Salary Received')).toBeTruthy();
-    expect(screen.getByText('Transferred to Accounts')).toBeTruthy();
-    expect(screen.getByText('Account Transfer Details')).toBeTruthy();
-    expect(screen.getAllByText('Investments').length).toBeGreaterThan(0);
+    expect(await screen.findByText('Left this month')).toBeTruthy();
+    expect(screen.getByText('My transfers')).toBeTruthy();
+    expect(screen.getByText('Investments')).toBeTruthy();
     expect(screen.getByText('Recent Transactions')).toBeTruthy();
     expect(screen.getByText('Needs Attention')).toBeTruthy();
   });

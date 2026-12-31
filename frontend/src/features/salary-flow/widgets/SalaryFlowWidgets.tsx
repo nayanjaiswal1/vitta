@@ -4,23 +4,17 @@ import { format } from 'date-fns';
 import type { SalaryFlow, SalaryFlowData } from '@shared/types/salary-flow';
 import { EmptyState, LoadingState, Card } from '@/design-system';
 import { SalaryFlowHeader } from '../components/SalaryFlowHeader';
-import { SalaryStatCards } from '../components/SalaryStatCards';
 import { SalaryCreditCard } from '../components/flow/SalaryCreditCard';
 import { TransfersColumn } from '../components/flow/TransfersColumn';
 import { UsedForColumn } from '../components/flow/UsedForColumn';
 import { ExpenseBreakdown } from '../components/ExpenseBreakdown';
-import { InvestmentsPanel } from '../components/InvestmentsPanel';
-import {
-  NeedsAttentionTable,
-  RecentTransactionsTable,
-  TransferDetailsTable,
-} from '../components/SalaryFlowTables';
+import { NeedsAttentionTable, RecentTransactionsTable } from '../components/SalaryFlowTables';
 import { useSalaryFlow } from '../useSalaryFlow';
-import { MONTH, toDate } from '../month';
+import { MONTH } from '../month';
 
 /** What a user can set on a widget (see the widget settings dialog). */
 interface WidgetOptions {
-  sections?: string[];
+  title?: string;
 }
 
 const hasSalaryAccount = (data: SalaryFlow): data is SalaryFlowData => data.salaryAccount !== null;
@@ -39,12 +33,10 @@ function useSalaryFlowView() {
 }
 
 /** A widget that draws once the salary data is ready; the header widget reports load/error/empty. */
-function dataWidget(
-  render: (data: SalaryFlowData, month: string, config?: WidgetOptions) => ReactElement,
-) {
+function dataWidget(render: (data: SalaryFlowData, title?: string) => ReactElement) {
   return function SalaryFlowDataWidget({ config }: { config?: WidgetOptions }) {
-    const { data, month } = useSalaryFlowView();
-    return data && hasSalaryAccount(data) ? render(data, month, config) : null;
+    const { data } = useSalaryFlowView();
+    return data && hasSalaryAccount(data) ? render(data, config?.title) : null;
   };
 }
 
@@ -95,33 +87,25 @@ export function SalaryFlowHeaderWidget() {
   );
 }
 
-export const SalaryStatsWidget = dataWidget((data, month) => (
-  <div className="min-w-0 space-y-3">
-    {data.salaryReceived === 0 && (
-      <p className="rounded-lg border border-warning/40 bg-warning/5 px-3 py-2 text-sm">
-        No income on {data.salaryAccount.name} in {format(toDate(month), 'MMMM yyyy')}. Pick another
-        month or the account your salary is paid into.
-      </p>
-    )}
-    <SalaryStatCards data={data} />
-  </div>
+export const SalaryCreditWidget = dataWidget((data, title) => (
+  <SalaryCreditCard data={data} title={title} />
 ));
-
-export const SalaryCreditWidget = dataWidget((data) => <SalaryCreditCard data={data} />);
-export const SalarySentWidget = dataWidget((data) => (
+export const SalarySentWidget = dataWidget((data, title) => (
   <Card className="h-full min-w-0 p-4">
-    <TransfersColumn data={data} />
+    <TransfersColumn data={data} title={title} />
   </Card>
 ));
-export const SalaryUsedForWidget = dataWidget((data) => (
+export const SalaryUsedForWidget = dataWidget((data, title) => (
   <Card className="h-full min-w-0 p-4">
-    <UsedForColumn data={data} />
+    <UsedForColumn data={data} title={title} />
   </Card>
 ));
-export const SalaryExpensesWidget = dataWidget((data) => (
-  <ExpenseBreakdown data={data} className="h-full" />
+export const SalaryExpensesWidget = dataWidget((data, title) => (
+  <ExpenseBreakdown data={data} title={title} className="h-full" />
 ));
-export const SalaryTransfersWidget = dataWidget((data) => <TransferDetailsTable data={data} />);
-export const SalaryInvestmentsWidget = dataWidget((data) => <InvestmentsPanel data={data} />);
-export const SalaryRecentWidget = dataWidget((data) => <RecentTransactionsTable data={data} />);
-export const SalaryAttentionWidget = dataWidget((data) => <NeedsAttentionTable data={data} />);
+export const SalaryRecentWidget = dataWidget((data, title) => (
+  <RecentTransactionsTable data={data} title={title} />
+));
+export const SalaryAttentionWidget = dataWidget((data, title) => (
+  <NeedsAttentionTable data={data} title={title} />
+));

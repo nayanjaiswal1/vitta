@@ -1,4 +1,4 @@
-import { ArrowUpRight, ArrowDownRight, DollarSign } from 'lucide-react';
+import { format, parseISO } from 'date-fns';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { useCurrency } from '@/hooks/useCurrency';
 import type { CashFlowData as ApiCashFlowData } from '@/types/api.types';
@@ -8,91 +8,59 @@ interface Props {
   config?: Record<string, any>;
 }
 
+const day = (iso: string) => format(parseISO(iso), 'd MMM');
+
 export function CashFlowWidget({ data = [], config }: Props) {
-  const { symbol, format } = useCurrency();
+  const { formatLocale: money } = useCurrency();
   const income = data.reduce((sum, d) => sum + (Number(d.income) || 0), 0);
   const expenses = data.reduce((sum, d) => sum + (Number(d.expenses) || 0), 0);
-  const netCashFlow = income - expenses;
-  const isPositive = netCashFlow >= 0;
+  const net = income - expenses;
+  const color = net >= 0 ? 'hsl(var(--success))' : 'hsl(var(--error))';
 
   return (
-    <div className="rounded-card border border-border bg-card p-4 shadow-card">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-base font-semibold text-foreground">{config?.title || 'Cash Flow'}</h3>
-        <DollarSign className="h-5 w-5 text-primary" />
-      </div>
+    <div className="flex h-full flex-col p-4">
+      <h3 className="text-base font-semibold">{config?.title || 'Cash Flow'}</h3>
 
-      <div className="grid grid-cols-2 gap-4 mb-4">
-        <div className="p-3 bg-success/10 rounded-card">
-          <div className="flex items-center gap-2 mb-1">
-            <ArrowUpRight className="h-4 w-4 text-success" />
-            <span className="text-xs text-muted-foreground">Income</span>
-          </div>
-          <p className="text-lg font-bold text-success">
-            {symbol()}
-            {income.toFixed(2)}
-          </p>
-        </div>
-
-        <div className="p-3 bg-error/10 rounded-card">
-          <div className="flex items-center gap-2 mb-1">
-            <ArrowDownRight className="h-4 w-4 text-error" />
-            <span className="text-xs text-muted-foreground">Expenses</span>
-          </div>
-          <p className="text-lg font-bold text-error">
-            {symbol()}
-            {expenses.toFixed(2)}
-          </p>
-        </div>
-      </div>
-
-      <div className="mb-3 p-3 bg-muted rounded-card">
-        <p className="text-xs text-muted-foreground mb-1">Net Cash Flow</p>
-        <p className={`text-xl font-bold ${isPositive ? 'text-success' : 'text-error'}`}>
-          {isPositive ? '+' : ''}
-          {symbol()}
-          {netCashFlow.toFixed(2)}
+      {data.length === 0 ? (
+        <p className="flex flex-1 items-center justify-center py-6 text-center text-sm text-muted-foreground">
+          No income or spending this month
         </p>
-      </div>
+      ) : (
+        <>
+          <p
+            className={`mt-1 text-xl font-bold tracking-tight tabular-nums ${net >= 0 ? 'text-success' : 'text-error'}`}
+          >
+            {net > 0 && '+'}
+            {money(net)}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {money(income)} in, {money(expenses)} out
+          </p>
 
-      {data.length > 0 && (
-        <div className="h-32">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={data}>
-              <defs>
-                <linearGradient id="colorNet" x1="0" y1="0" x2="0" y2="1">
-                  <stop
-                    offset="5%"
-                    stopColor={isPositive ? 'hsl(var(--success))' : 'hsl(var(--error))'}
-                    stopOpacity={0.3}
-                  />
-                  <stop
-                    offset="95%"
-                    stopColor={isPositive ? 'hsl(var(--success))' : 'hsl(var(--error))'}
-                    stopOpacity={0}
-                  />
-                </linearGradient>
-              </defs>
-              <XAxis dataKey="date" />
-              <YAxis />
-              <Tooltip formatter={(value: number) => format(value)} />
-              <Area
-                type="monotone"
-                dataKey="balance"
-                name="Balance"
-                stroke={isPositive ? 'hsl(var(--success))' : 'hsl(var(--error))'}
-                fillOpacity={1}
-                fill="url(#colorNet)"
-              />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
-      )}
-
-      {data.length === 0 && (
-        <div className="text-center py-4">
-          <p className="text-sm text-muted-foreground">No cash flow yet</p>
-        </div>
+          <div className="mt-4 h-40">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={data} margin={{ top: 4, right: 16, bottom: 0, left: 0 }}>
+                <XAxis dataKey="date" tickFormatter={day} minTickGap={24} />
+                <YAxis
+                  width={56}
+                  tickCount={3}
+                  tickFormatter={(value: number) =>
+                    money(value, undefined, { notation: 'compact', maximumFractionDigits: 1 })
+                  }
+                />
+                <Tooltip formatter={(value: number) => money(value)} labelFormatter={day} />
+                <Area
+                  type="monotone"
+                  dataKey="balance"
+                  name="Net so far"
+                  stroke={color}
+                  fill={color}
+                  fillOpacity={0.12}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </>
       )}
     </div>
   );

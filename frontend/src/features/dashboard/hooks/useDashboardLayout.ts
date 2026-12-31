@@ -20,14 +20,15 @@ export function useDashboardLayout() {
         return;
       }
 
-      const oldIndex = visibleWidgets.findIndex((w) => w.id === active.id);
-      const newIndex = visibleWidgets.findIndex((w) => w.id === over.id);
+      // reorderWidgets moves within the full list, so the indexes must come from it too.
+      const oldIndex = widgets.findIndex((w) => w.id === active.id);
+      const newIndex = widgets.findIndex((w) => w.id === over.id);
 
       if (oldIndex !== -1 && newIndex !== -1) {
         reorderWidgets(oldIndex, newIndex);
       }
     },
-    [visibleWidgets, reorderWidgets],
+    [widgets, reorderWidgets],
   );
 
   const handleDragCancel = useCallback(() => {

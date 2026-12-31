@@ -1,5 +1,5 @@
 import { Button, Card } from '@/design-system';
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 /** A titled card; `min-w-0` lets it shrink inside the page grids instead of overflowing them. */
@@ -27,7 +27,7 @@ export function Panel({
 
 export function ViewAll({ label = 'View All', onClick }: { label?: string; onClick: () => void }) {
   return (
-    <Button type="button" variant="link" onClick={onClick} className="h-auto p-0 text-xs">
+    <Button type="button" variant="link" size="sm" onClick={onClick} className="-mr-3 text-xs">
       {label}
     </Button>
   );
@@ -66,7 +66,10 @@ export function AmountRow({
         <button
           type="button"
           onClick={onClick}
-          className={cn(layout, 'w-full rounded-md text-left hover:bg-muted/60')}
+          className={cn(
+            layout,
+            'min-h-11 w-full rounded-md text-left hover:bg-muted/60 lg:min-h-8',
+          )}
         >
           {row}
         </button>
@@ -77,33 +80,26 @@ export function AmountRow({
   );
 }
 
-/** A tinted tile in the flow: icon, label above a bold amount, and its % on the right. */
+/** One part of a column's total: icon, label above a bold amount, and its % on the right. */
 export function FlowTile({
   icon,
   label,
   value,
   pct,
-  className,
-  style,
 }: {
   icon: ReactNode;
   label: string;
   value: string;
   pct: number;
-  className?: string;
-  style?: CSSProperties;
 }) {
   return (
-    <div
-      className={cn('flex min-w-0 items-center gap-2.5 rounded-xl px-3 py-2.5', className)}
-      style={style}
-    >
+    <div className="flex min-w-0 items-center gap-2.5">
       {icon}
       <div className="min-w-0 flex-1">
         <p className="truncate text-xs text-muted-foreground">{label}</p>
-        <p className="truncate text-base font-bold tabular-nums">{value}</p>
+        <p className="truncate text-sm font-semibold tabular-nums">{value}</p>
       </div>
-      <span className="shrink-0 text-xs text-muted-foreground">{pct}%</span>
+      <span className="shrink-0 text-xs text-muted-foreground">{Math.round(pct)}%</span>
     </div>
   );
 }
