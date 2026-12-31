@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { InvestmentLot, InvestmentInstrument } from '@database/entities';
+import { Account, InvestmentLot, InvestmentInstrument } from '@database/entities';
 import { CreateInvestmentDto, UpdateInvestmentDto } from './dto/investment.dto';
 import { applyOffsetPagination } from '@common/utils/pagination';
 
@@ -10,11 +10,23 @@ export class InvestmentsService {
   constructor(
     @InjectRepository(InvestmentLot)
     private investmentRepository: Repository<InvestmentLot>,
+    @InjectRepository(Account)
+    private accountRepository: Repository<Account>,
   ) {}
 
+  /** The account must belong to this user; an id alone proves nothing. */
+  private async ownAccount(accountId: string, userId: string) {
+    const account = await this.accountRepository.findOne({ where: { id: accountId, userId } });
+    if (!account) throw new NotFoundException('Account not found');
+    return account;
+  }
+
   async create(userId: string, createDto: CreateInvestmentDto) {
+    const account = await this.ownAccount(createDto.accountId, userId);
     const investment = this.investmentRepository.create({
       ...createDto,
+      quantity: String(createDto.quantity ?? 1),
+      currency: createDto.currency ?? account.currency,
       userId,
     });
 
@@ -46,7 +58,7 @@ export class InvestmentsService {
 
     if (filters?.search) {
       queryBuilder.andWhere(
-        '(investment.name ILIKE :search OR investment.symbol ILIKE :search OR investment.instrument ILIKE :search)',
+        '(investment.name ILIKE :search OR investment.symbol ILIKE :search OR CAST(investment.instrument AS text) ILIKE :search)',
         { search: `%${filters.search}%` },
       );
     }
@@ -81,6 +93,8 @@ export class InvestmentsService {
 
   async update(id: string, userId: string, updateDto: UpdateInvestmentDto) {
     const investment = await this.findOne(id, userId);
+
+    if (updateDto.accountId) await this.ownAccount(updateDto.accountId, userId);
 
     Object.assign(investment, updateDto);
 

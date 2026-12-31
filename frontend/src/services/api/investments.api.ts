@@ -1,5 +1,5 @@
 import { api, ApiResponse } from './core';
-import type { Investment, Portfolio, QueryParams } from '@/types';
+import type { Investment, PortfolioSummary, QueryParams } from '@/types';
 
 /**
  * Filters for investments API queries
@@ -23,6 +23,6 @@ export const investmentsApi = {
   create: (data: any): ApiResponse<Investment> => api.post('/investments', data),
   update: (id: string, data: any): ApiResponse<Investment> => api.patch(`/investments/${id}`, data),
   delete: (id: string): ApiResponse<void> => api.delete(`/investments/${id}`),
-  getPortfolio: (): ApiResponse<Portfolio> => api.get('/investments/portfolio'),
+  getPortfolio: (): ApiResponse<PortfolioSummary> => api.get('/investments/portfolio'),
   getPerformance: (id: string): ApiResponse<any> => api.get(`/investments/${id}/performance`),
 };

@@ -70,7 +70,6 @@ export function WidgetConfigModal({ widget, isOpen, onClose }: Props) {
       <div className="pt-4 space-y-4">
         {/* Widget Name */}
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">Widget Type</label>
           <p className="text-foreground font-semibold">{definition.name}</p>
           <p className="text-sm text-muted-foreground">{definition.description}</p>
         </div>
@@ -87,23 +86,25 @@ export function WidgetConfigModal({ widget, isOpen, onClose }: Props) {
 
         {/* Size Selection */}
         <div>
-          <label className="block text-sm font-medium text-foreground mb-2">Width</label>
-          <div className="grid grid-cols-3 gap-2">
-            {WIDTHS.map((w) => (
-              <Button
-                key={w.size}
-                type="button"
-                onClick={() => setSize(w.size)}
-                variant={
-                  size === w.size || (size === 'small' && w.size === 'medium')
-                    ? 'secondary'
-                    : 'outline'
-                }
-                size="sm"
-              >
-                {w.label}
-              </Button>
-            ))}
+          <p id="widget-width" className="block text-sm font-medium text-foreground mb-2">
+            Width
+          </p>
+          <div className="grid grid-cols-3 gap-2" role="group" aria-labelledby="widget-width">
+            {WIDTHS.map((w) => {
+              const selected = size === w.size || (size === 'small' && w.size === 'medium');
+              return (
+                <Button
+                  key={w.size}
+                  type="button"
+                  onClick={() => setSize(w.size)}
+                  variant={selected ? 'default' : 'outline'}
+                  aria-pressed={selected}
+                  size="sm"
+                >
+                  {w.label}
+                </Button>
+              );
+            })}
           </div>
         </div>
 
@@ -146,43 +147,6 @@ export function WidgetConfigModal({ widget, isOpen, onClose }: Props) {
             </div>
           </div>
         )}
-
-        {/* Date Range (if applicable) */}
-        {widget.type.includes('trend') ||
-          (widget.type.includes('flow') && (
-            <div>
-              <label className="block text-sm font-medium text-foreground mb-1">Date Range</label>
-              <select
-                value={config.dateRange || '30days'}
-                onChange={(e) => setConfig({ ...config, dateRange: e.target.value })}
-                className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
-              >
-                <option value="7days">Last 7 Days</option>
-                <option value="30days">Last 30 Days</option>
-                <option value="3months">Last 3 Months</option>
-                <option value="6months">Last 6 Months</option>
-                <option value="1year">Last Year</option>
-              </select>
-            </div>
-          ))}
-
-        {/* Refresh Interval */}
-        <div>
-          <label className="block text-sm font-medium text-foreground mb-1">
-            Auto-Refresh Interval
-          </label>
-          <select
-            value={config.refreshInterval || 0}
-            onChange={(e) => setConfig({ ...config, refreshInterval: Number(e.target.value) })}
-            className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
-          >
-            <option value={0}>Manual Only</option>
-            <option value={30}>30 seconds</option>
-            <option value={60}>1 minute</option>
-            <option value={300}>5 minutes</option>
-            <option value={600}>10 minutes</option>
-          </select>
-        </div>
       </div>
     </Modal>
   );

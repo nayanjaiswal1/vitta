@@ -105,7 +105,8 @@ export class DashboardService {
       id: r.id,
       name: r.title,
       amount: Number(r.amount) || 0,
-      dueDate: r.dueDate.toISOString(),
+      // A `date` column arrives as 'YYYY-MM-DD' text, whatever the entity type says.
+      dueDate: String(r.dueDate),
       isPaid: r.status === 'completed',
       categoryId: r.categoryId,
     }));
@@ -151,7 +152,8 @@ export class DashboardService {
 
     const data = await this.transactionRepository
       .createQueryBuilder('t')
-      .select('DATE(t.date)', 'date')
+      // As text: the driver turns a DATE into local midnight, which JSON then shifts to UTC.
+      .select("TO_CHAR(t.date, 'YYYY-MM-DD')", 'date')
       .addSelect("SUM(CASE WHEN t.type = 'income' THEN t.amount ELSE 0 END)", 'income')
       .addSelect("SUM(CASE WHEN t.type = 'expense' THEN t.amount ELSE 0 END)", 'expenses')
       .where('t.userId = :userId', { userId })
@@ -159,7 +161,7 @@ export class DashboardService {
         startDate: await countedFrom(this.transactionRepository.manager, userId, startDate),
         endDate: endDate.toISOString().split('T')[0],
       })
-      .groupBy('DATE(t.date)')
+      .groupBy('t.date')
       .orderBy('date', 'ASC')
       .getRawMany();
 

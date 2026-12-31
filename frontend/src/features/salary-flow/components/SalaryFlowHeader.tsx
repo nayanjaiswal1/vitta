@@ -38,7 +38,7 @@ function AccountPicker({
       <select
         value={data.salaryAccount?.accountId ?? ''}
         onChange={(e) => onAccount(e.target.value)}
-        className={cn(selectClassName(), 'min-w-0 flex-1 sm:max-w-[220px]')}
+        className={cn(selectClassName(), 'h-11 min-w-0 flex-1 sm:max-w-[220px] lg:h-10')}
       >
         {data.salaryAccounts.map((a) => (
           <option key={a.accountId} value={a.accountId}>

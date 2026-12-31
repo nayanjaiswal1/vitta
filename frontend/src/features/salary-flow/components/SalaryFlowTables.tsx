@@ -1,8 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
-import { ArrowDownLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight } from 'lucide-react';
 import type { SalaryFlowData, SalaryFlowRow } from '@shared/types/salary-flow';
-import { MainTable, type MainColumn } from '@/components/table';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { cn } from '@/lib/utils';
 import { Panel, ViewAll } from './Panel';
@@ -10,7 +9,7 @@ import { getMerchantLogo } from '@/lib/brand-logos';
 import { useMoney } from '../useSalaryFlow';
 import { monthTransactionsUrl } from '../month';
 
-const day = (iso: string, pattern = 'd MMM yyyy') => format(new Date(`${iso}T00:00:00`), pattern);
+const day = (iso: string) => format(new Date(`${iso}T00:00:00`), 'd MMM');
 
 /** Transactions list filtered to this month (and optionally more). */
 function useOpenTransactions(data: SalaryFlowData) {
@@ -22,49 +21,6 @@ function useOpenTransactions(data: SalaryFlowData) {
       navigate(monthTransactionsUrl(data.month, { accountIds: flowAccounts, ...extra })),
     one: (id: string) => navigate(`/transactions?transactionId=${id}`),
   };
-}
-
-export function TransferDetailsTable({ data }: { data: SalaryFlowData }) {
-  const open = useOpenTransactions(data);
-  const money = useMoney(data.currency);
-  const columns: MainColumn[] = [
-    { key: 'from', label: 'From', render: (v) => <span className="text-sm">{v}</span> },
-    {
-      key: 'to',
-      label: 'To',
-      render: (v) => (
-        <span className="inline-flex items-center gap-1.5 text-sm">
-          <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
-          {v}
-        </span>
-      ),
-    },
-    {
-      key: 'amount',
-      label: 'Amount',
-      render: (v) => <span className="text-sm font-semibold tabular-nums">{money(v)}</span>,
-    },
-    {
-      key: 'date',
-      label: 'Date',
-      render: (v) => <span className="text-sm">{day(v, 'd MMM')}</span>,
-    },
-  ];
-  return (
-    <MainTable
-      title="Account Transfer Details"
-      headerLink={{
-        label: 'View Transactions',
-        onClick: () => open.list({ accountIds: data.salaryAccount.accountId, type: 'transfer' }),
-      }}
-      columns={columns}
-      data={data.transferDetails}
-      keyExtractor={(r) => r.id}
-      onRowClick={(r) => open.one(r.id)}
-      emptyMessage="No transfers to your other accounts this month"
-      className="h-full"
-    />
-  );
 }
 
 /** Card list of transactions; absolutely positioned so the card is sized by its grid neighbours, never by its row count. */
@@ -111,7 +67,7 @@ function TransactionList({
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-foreground">{r.description}</p>
                   <p className="truncate text-xs text-muted-foreground">
-                    {r.category ?? 'Uncategorized'} · {r.account} · {day(r.date, 'd MMM')}
+                    {r.category ?? 'Uncategorized'} · {r.account} · {day(r.date)}
                   </p>
                 </div>
                 <span
@@ -136,16 +92,11 @@ function TransactionList({
   );
 }
 
-export function RecentTransactionsTable({ data }: { data: SalaryFlowData }) {
+export function RecentTransactionsTable({ data, title }: { data: SalaryFlowData; title?: string }) {
   const open = useOpenTransactions(data);
   return (
     <Panel
-      title={
-        <>
-          Recent Transactions{' '}
-          <span className="font-normal text-muted-foreground">(This Month)</span>
-        </>
-      }
+      title={title || 'Recent Transactions'}
       action={<ViewAll onClick={() => open.list()} />}
       className="h-full"
     >
@@ -158,17 +109,17 @@ export function RecentTransactionsTable({ data }: { data: SalaryFlowData }) {
   );
 }
 
-export function NeedsAttentionTable({ data }: { data: SalaryFlowData }) {
+export function NeedsAttentionTable({ data, title }: { data: SalaryFlowData; title?: string }) {
   const open = useOpenTransactions(data);
+  const { count } = data.needsAttention;
   return (
     <Panel
       title={
         <>
-          Needs Attention{' '}
-          <span className="font-normal text-muted-foreground">
-            (Unlabelled Transactions
-            {data.needsAttention.count ? ` · ${data.needsAttention.count}` : ''})
-          </span>
+          {title || 'Needs Attention'}
+          {count > 0 && (
+            <span className="font-normal text-muted-foreground"> {count} uncategorized</span>
+          )}
         </>
       }
       action={<ViewAll onClick={() => open.list({ uncategorized: 'true' })} />}

@@ -4,30 +4,28 @@ import { useMoney } from '../../useSalaryFlow';
 import { FlowTile } from '../Panel';
 import { ColumnHeading } from './ColumnHeading';
 
-const TRANSFER_COLORS = [1, 2, 5, 4, 3].map((n) => `hsl(var(--series-${n}))`);
-
-export function TransfersColumn({ data }: { data: SalaryFlowData }) {
+export function TransfersColumn({ data, title }: { data: SalaryFlowData; title?: string }) {
   const money = useMoney(data.currency);
   return (
     <div className="min-w-0">
-      <ColumnHeading title="Transferred to Accounts">
-        {money(data.transferred.amount)} ({data.transferred.pct}%)
-      </ColumnHeading>
+      <ColumnHeading
+        title={title || 'Transferred to Accounts'}
+        total={money(data.transferred.amount)}
+        pct={data.transferred.pct}
+      />
       <div className="space-y-2.5">
         {data.transfers.length === 0 && (
-          <p className="rounded-xl border border-dashed border-border px-3 py-4 text-center text-xs text-muted-foreground">
+          <p className="py-4 text-center text-sm text-muted-foreground">
             No transfers to your other accounts this month
           </p>
         )}
-        {data.transfers.map((t, i) => (
+        {data.transfers.map((t) => (
           <FlowTile
             key={t.accountId}
             icon={<AccountIcon account={t} size="sm" />}
             label={t.name}
             value={money(t.amount)}
             pct={t.pct}
-            className="border border-border/60 bg-card shadow-sm"
-            style={{ borderLeft: `3px solid ${TRANSFER_COLORS[i % TRANSFER_COLORS.length]}` }}
           />
         ))}
       </div>

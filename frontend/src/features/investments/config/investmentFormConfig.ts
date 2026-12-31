@@ -1,40 +1,34 @@
 import { z } from 'zod';
 import { FormConfig } from '@/types/form.types';
 import { format } from 'date-fns';
+import type { Account } from '@/types/entities';
+import type { Investment } from '@/types';
+import { isInvestmentAccount } from '@/features/accounts/config/account-type-config';
 import { INVESTMENT_TYPE_OPTIONS } from '../../../config/select-options.config';
 
 export const investmentSchema = z.object({
-  name: z.string().min(1, 'Investment name is required').max(200),
-  type: z.enum(
-    [
-      'stocks',
-      'bonds',
-      'mutual_funds',
-      'etf',
-      'crypto',
-      'real_estate',
-      'fixed_deposit',
-      'gold',
-      'other',
-    ],
-    {
-      error: 'Type is required',
-    },
-  ),
-  symbol: z.string().optional(),
+  name: z.string().min(1, 'Investment name is required').max(120),
+  accountId: z.string().min(1, 'Account is required'),
+  instrument: z.string().min(1, 'Type is required'),
+  symbol: z.string().max(32).optional(),
   investedAmount: z.number().positive('Invested amount must be greater than 0'),
   currentValue: z.number().positive('Current value must be greater than 0'),
-  quantity: z.number().positive().optional(),
+  // A number input hands back text, and '' when left blank.
+  quantity: z.preprocess(
+    (v) => (v === '' || v == null ? undefined : Number(v)),
+    z.number().positive('Quantity must be greater than 0').optional(),
+  ) as unknown as z.ZodType<number | undefined, number | undefined>,
   purchaseDate: z.string().min(1, 'Purchase date is required'),
   notes: z.string().optional(),
 });
 
 export type InvestmentFormData = z.infer<typeof investmentSchema>;
 
-export function getInvestmentFormConfig(investment?: any): FormConfig<InvestmentFormData> {
+export function getInvestmentFormConfig(
+  accounts: Account[],
+  investment?: Investment,
+): FormConfig<InvestmentFormData> {
   return {
-    title: investment ? 'Edit Investment' : 'Add Investment',
-    description: 'Track your investment portfolio',
     sections: [
       {
         fields: [
@@ -46,7 +40,7 @@ export function getInvestmentFormConfig(investment?: any): FormConfig<Investment
             placeholder: 'e.g., Apple Inc.',
           },
           {
-            name: 'type',
+            name: 'instrument',
             label: 'Type',
             type: 'select',
             required: true,
@@ -54,6 +48,18 @@ export function getInvestmentFormConfig(investment?: any): FormConfig<Investment
           },
         ],
         columns: 2,
+      },
+      {
+        fields: [
+          {
+            name: 'accountId',
+            label: 'Account',
+            type: 'select',
+            required: true,
+            options: accounts.map((a) => ({ value: a.id, label: a.name })),
+            description: 'Where this investment is held',
+          },
+        ],
       },
       {
         fields: [
@@ -93,6 +99,7 @@ export function getInvestmentFormConfig(investment?: any): FormConfig<Investment
             name: 'quantity',
             label: 'Quantity',
             type: 'number',
+            step: 'any',
             placeholder: 'e.g., 100',
             description: 'Optional: Number of shares/units',
           },
@@ -114,11 +121,13 @@ export function getInvestmentFormConfig(investment?: any): FormConfig<Investment
     schema: investmentSchema,
     defaultValues: {
       name: investment?.name || '',
-      type: investment?.type || 'stock',
+      accountId:
+        investment?.accountId ?? accounts.find((a) => isInvestmentAccount(a.type))?.id ?? '',
+      instrument: investment?.instrument || 'stock',
       symbol: investment?.symbol || '',
       investedAmount: investment?.investedAmount || 0,
       currentValue: investment?.currentValue || 0,
-      quantity: investment?.quantity || undefined,
+      quantity: Number(investment?.quantity) || undefined,
       purchaseDate: investment?.purchaseDate
         ? format(new Date(investment.purchaseDate), 'yyyy-MM-dd')
         : format(new Date(), 'yyyy-MM-dd'),

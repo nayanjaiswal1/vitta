@@ -528,32 +528,32 @@ export type NotificationType =
 export interface Investment {
   id: string;
   name: string;
-  type: InvestmentType;
-  symbol?: string;
+  accountId: string;
+  instrument: InvestmentType;
+  symbol?: string | null;
   investedAmount: number;
   currentValue: number;
-  quantity?: number;
+  /** Numeric column, sent as text. */
+  quantity: string;
   currency?: string;
-  investmentDate: string;
-  purchaseDate?: string;
+  purchaseDate: string;
   maturityDate?: string;
   broker?: string;
-  accountNumber?: string;
-  notes?: string;
-  isActive?: boolean;
+  notes?: string | null;
   userId: string;
   createdAt?: string;
   updatedAt?: string;
 }
 
 export type InvestmentType =
-  | 'stocks'
-  | 'mutual_funds'
-  | 'bonds'
+  | 'stock'
+  | 'etf'
+  | 'mutual_fund'
+  | 'bond'
   | 'crypto'
   | 'fixed_deposit'
   | 'real_estate'
-  | 'gold'
+  | 'precious_metal'
   | 'other';
 
 // ==================== Balance Snapshot Types ====================

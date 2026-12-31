@@ -384,15 +384,15 @@ export interface Investment {
   updatedAt: string;
 }
 
-export interface Portfolio {
-  totalValue: number;
-  totalInvested: number;
-  totalReturn: number;
-  returnPercentage: number;
-  totalCurrentValue: number;
-  totalROI: number;
-  totalROIPercentage: number;
-  investments: Investment[];
+/** GET /investments/portfolio */
+export interface PortfolioSummary {
+  summary: {
+    totalInvestments: number;
+    totalInvested: number;
+    totalCurrent: number;
+    totalReturns: number;
+    overallReturnPercentage: number;
+  };
 }
 
 // ==================== Reminder API Types ====================

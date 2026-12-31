@@ -1,31 +1,44 @@
 import { format } from 'date-fns';
-import { Landmark } from 'lucide-react';
 import type { SalaryFlowData } from '@shared/types/salary-flow';
 import { useMoney } from '../../useSalaryFlow';
 
-export function SalaryCreditCard({ data }: { data: SalaryFlowData }) {
+/**
+ * The dashboard's one focal point: what is left of the salary. It is the only solid primary
+ * surface on the page, so keep other cards neutral.
+ */
+export function SalaryCreditCard({ data, title }: { data: SalaryFlowData; title?: string }) {
   const money = useMoney(data.currency);
+  const { amount, pct } = data.remaining;
+  const over = amount < 0;
   return (
-    <div className="flex min-w-0 flex-col items-center justify-center rounded-xl border border-border/60 bg-success/[0.08] p-4 text-center">
-      <span className="rounded-full bg-success/10 p-3 text-success">
-        <Landmark className="h-6 w-6" />
-      </span>
-      <p className="mt-3 text-sm font-semibold">Salary Credit</p>
-      <p className="max-w-full truncate text-xs text-muted-foreground">{data.salaryAccount.name}</p>
-      <p className="mt-1 max-w-full break-words text-2xl font-bold tracking-tight sm:text-2xl">
-        {money(data.salaryReceived)}
-      </p>
-      {data.salaryCredit && (
-        <p className="mt-1 text-xs text-muted-foreground">
-          {format(new Date(`${data.salaryCredit.date}T00:00:00`), 'd MMM yyyy')}
+    <div className="flex h-full min-w-0 flex-col rounded-card bg-primary p-4 text-primary-foreground">
+      <h3 className="text-base font-semibold text-primary-foreground">
+        {title || (over ? 'Overspent this month' : 'Left this month')}
+      </h3>
+      {data.salaryReceived === 0 ? (
+        <p className="mt-2 text-sm">
+          No income on {data.salaryAccount.name} this month. Pick another month, or the account your
+          salary is paid into.
         </p>
+      ) : (
+        <>
+          <p className="mt-2 max-w-full break-words text-4xl font-bold tracking-tight tabular-nums">
+            {money(Math.abs(amount))}
+          </p>
+          <p className="mt-1 text-sm">
+            {over
+              ? 'more spent and invested than your salary'
+              : `${Math.round(pct)}% of your salary not spent or invested`}
+          </p>
+        </>
       )}
-      <div className="mt-3 w-full border-t border-border/60 pt-3">
-        <p className="text-xs text-muted-foreground">Remaining</p>
-        <p className="max-w-full break-words text-lg font-bold tracking-tight">
-          {money(data.remaining.amount)}
+      <div className="mt-auto pt-6 text-sm">
+        <p className="font-semibold tabular-nums">{money(data.salaryReceived)} salary</p>
+        <p className="truncate">
+          {data.salaryAccount.name}
+          {data.salaryCredit &&
+            `, ${format(new Date(`${data.salaryCredit.date}T00:00:00`), 'd MMM yyyy')}`}
         </p>
-        <p className="text-xs text-muted-foreground">{data.remaining.pct}% of salary</p>
       </div>
     </div>
   );

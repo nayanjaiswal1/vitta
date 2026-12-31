@@ -59,7 +59,7 @@ export function SourceLinkSelector({
       return Array.isArray(investments)
         ? investments.map((inv: any) => ({
             value: inv.id,
-            label: `${inv.name} - ${inv.type || ''}`,
+            label: `${inv.name} - ${inv.instrument || ''}`,
           }))
         : [];
     }

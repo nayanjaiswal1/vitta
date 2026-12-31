@@ -28,7 +28,8 @@ export function WidgetWrapper({
     disabled: !isCustomizing,
   });
 
-  const bare = getWidgetDefinition(widget.type)?.bare;
+  const definition = getWidgetDefinition(widget.type);
+  const name = definition?.name ?? 'widget';
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -38,71 +39,62 @@ export function WidgetWrapper({
   };
 
   return (
-    <div ref={setNodeRef} style={style} className="h-full transition-all duration-200">
+    <div ref={setNodeRef} style={style} className="h-full">
       <div
-        className={`relative h-full rounded-card transition-all duration-200 ${
-          bare ? '' : 'bg-card border border-border/50 shadow-card overflow-hidden'
-        } ${
-          isCustomizing
-            ? 'ring-2 ring-primary ring-offset-2 ring-offset-background'
-            : 'hover:shadow-card'
+        className={`flex h-full flex-col rounded-card ${
+          definition?.bare && !isCustomizing
+            ? ''
+            : 'overflow-hidden border border-border bg-card shadow-card [&_.card-base]:border-0 [&_.card-base]:shadow-none'
         }`}
       >
-        {/* Customization Overlay */}
+        {/* A row of its own, so the controls never cover the numbers. */}
         {isCustomizing && (
-          <div className="absolute inset-0 bg-background/50 backdrop-blur-[1px] z-10 pointer-events-none" />
-        )}
-
-        {/* Control Bar */}
-        {isCustomizing && (
-          <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5 bg-background/90 backdrop-blur-md rounded-lg shadow-card-hover border border-border/50 p-1.5 pointer-events-auto animate-in fade-in zoom-in duration-200">
-            {/* Drag Handle */}
+          <div className="flex items-center gap-1 border-b border-border bg-muted px-2 py-1">
             <Button
               variant="ghost"
               size="icon"
               {...attributes}
               {...listeners}
-              className="p-1.5 cursor-move"
+              className="cursor-move touch-none"
+              aria-label={`Move ${name}`}
               title="Drag to reorder"
             >
-              <GripVertical className="h-4 w-4 text-muted-foreground" />
+              <GripVertical className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
             </Button>
-
-            {/* Visibility Toggle */}
+            <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+              {widget.visible ? '' : 'Hidden'}
+            </span>
             <Button
               variant="ghost"
               size="icon"
               onClick={onToggleVisibility}
-              className="p-1.5"
+              aria-label={`${widget.visible ? 'Hide' : 'Show'} ${name}`}
               title={widget.visible ? 'Hide widget' : 'Show widget'}
             >
               {widget.visible ? (
-                <Eye className="h-4 w-4 text-muted-foreground" />
+                <Eye className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
               ) : (
-                <EyeOff className="h-4 w-4 text-muted-foreground" />
+                <EyeOff className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
               )}
             </Button>
-
-            {/* Configure */}
             <Button
               variant="ghost"
               size="icon"
               onClick={onConfigure}
-              className="p-1.5"
+              aria-label={`Configure ${name}`}
               title="Configure widget"
             >
-              <Settings className="h-4 w-4 text-muted-foreground" />
+              <Settings className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
             </Button>
-
-            {/* Remove */}
             <Button
               variant="ghost"
               size="icon"
               onClick={onRemove}
-              className="p-1.5 hover:bg-destructive/10 hover:text-destructive rounded-md transition-colors"
+              className="hover:bg-destructive/10"
+              aria-label={`Remove ${name}`}
               title="Remove widget"
             >
-              <X className="h-4 w-4 text-destructive" />
+              <X className="h-4 w-4 text-destructive" aria-hidden="true" />
             </Button>
           </div>
         )}
@@ -110,7 +102,7 @@ export function WidgetWrapper({
         {/* Widget Content */}
         <div
           style={{ maxHeight: widget.config?.maxHeight }}
-          className={`h-full ${widget.config?.maxHeight ? 'overflow-y-auto' : ''} ${!widget.visible && isCustomizing ? 'opacity-40 grayscale' : ''}`}
+          className={`min-h-0 flex-1 ${widget.config?.maxHeight ? 'overflow-y-auto' : ''} ${!widget.visible && isCustomizing ? 'opacity-40 grayscale' : ''}`}
         >
           {children}
         </div>

@@ -102,14 +102,14 @@ export const ACCOUNT_TYPE_OPTIONS: SelectOption[] = [
  * Investment Types: types of investments
  */
 export const INVESTMENT_TYPE_OPTIONS: SelectOption[] = [
-  { value: 'stocks', label: 'Stocks' },
-  { value: 'bonds', label: 'Bonds' },
-  { value: 'mutual_funds', label: 'Mutual Funds' },
+  { value: 'stock', label: 'Stocks' },
+  { value: 'bond', label: 'Bonds' },
+  { value: 'mutual_fund', label: 'Mutual Funds' },
   { value: 'etf', label: 'ETFs' },
   { value: 'crypto', label: 'Cryptocurrency' },
   { value: 'real_estate', label: 'Real Estate' },
   { value: 'fixed_deposit', label: 'Fixed Deposit' },
-  { value: 'gold', label: 'Gold' },
+  { value: 'precious_metal', label: 'Gold & Precious Metals' },
   { value: 'other', label: 'Other' },
 ];
 
