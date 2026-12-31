@@ -4,20 +4,40 @@ import {
   IsEnum,
   IsDateString,
   IsOptional,
-  IsBoolean,
+  IsPositive,
+  IsUUID,
+  Length,
+  MaxLength,
   Min,
 } from 'class-validator';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import { InvestmentInstrument } from '@database/entities';
 
 export class CreateInvestmentDto {
+  @ApiProperty({ description: 'The account this investment is held in' })
+  @IsUUID()
+  accountId: string;
+
   @ApiProperty({ example: 'Apple Inc. Stock' })
   @IsString()
+  @MaxLength(120)
   name: string;
+
+  @ApiPropertyOptional({ example: 'AAPL' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  symbol?: string | null;
 
   @ApiProperty({ enum: InvestmentInstrument, example: InvestmentInstrument.STOCK })
   @IsEnum(InvestmentInstrument)
-  type: InvestmentInstrument;
+  instrument: InvestmentInstrument;
+
+  @ApiPropertyOptional({ example: 10, description: 'Units held. Defaults to 1.' })
+  @IsOptional()
+  @IsNumber()
+  @IsPositive()
+  quantity?: number;
 
   @ApiProperty({ example: 5000 })
   @IsNumber()
@@ -43,51 +63,16 @@ export class CreateInvestmentDto {
   @IsString()
   broker?: string;
 
-  @ApiPropertyOptional({ example: 'ACC-123456' })
-  @IsOptional()
-  @IsString()
-  accountNumber?: string;
-
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
-  notes?: string;
+  notes?: string | null;
 
-  @ApiPropertyOptional({ example: 'USD' })
+  @ApiPropertyOptional({ example: 'INR', description: "Defaults to the account's currency" })
   @IsOptional()
   @IsString()
+  @Length(3, 3)
   currency?: string;
 }
 
-export class UpdateInvestmentDto {
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsString()
-  name?: string;
-
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsNumber()
-  @Min(0)
-  currentValue?: number;
-
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsDateString()
-  maturityDate?: string;
-
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsString()
-  broker?: string;
-
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsString()
-  notes?: string;
-
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsBoolean()
-  isActive?: boolean;
-}
+export class UpdateInvestmentDto extends PartialType(CreateInvestmentDto) {}

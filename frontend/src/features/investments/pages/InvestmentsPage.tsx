@@ -15,6 +15,7 @@ import { queryKeys } from '@/lib/queryKeys';
 import { Button, selectClassName } from '@/design-system';
 import { FormInput } from '@/components/ui/form-input';
 import { hasNoDataYet } from '@/lib/utils';
+import { INVESTMENT_TYPE_OPTIONS } from '@/config/select-options.config';
 
 export default function InvestmentsPage() {
   const navigate = useNavigate();
@@ -89,11 +90,11 @@ export default function InvestmentsPage() {
 
   const { formatLocale } = useCurrency();
 
-  const portfolioStats = portfolio || {
-    totalInvested: 0,
-    totalCurrentValue: 0,
-    totalROI: 0,
-    totalROIPercentage: 0,
+  const portfolioStats = {
+    totalInvested: portfolio?.summary.totalInvested ?? 0,
+    totalCurrentValue: portfolio?.summary.totalCurrent ?? 0,
+    totalROI: portfolio?.summary.totalReturns ?? 0,
+    totalROIPercentage: portfolio?.summary.overallReturnPercentage ?? 0,
   };
 
   const statusBarItems = useMemo(
@@ -188,13 +189,11 @@ export default function InvestmentsPage() {
                 className={selectClassName({ className: 'w-full' })}
               >
                 <option value="">All Types</option>
-                <option value="stock">Stock</option>
-                <option value="bond">Bond</option>
-                <option value="crypto">Crypto</option>
-                <option value="mutual_fund">Mutual Fund</option>
-                <option value="etf">ETF</option>
-                <option value="real_estate">Real Estate</option>
-                <option value="other">Other</option>
+                {INVESTMENT_TYPE_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
               </select>
             </div>
             <div className="sm:col-span-2 flex items-end gap-2">
@@ -224,8 +223,8 @@ export default function InvestmentsPage() {
 
       {/* Modal */}
       <InvestmentModal
-        isOpen={!!modalMode}
-        investment={modalMode === 'edit' ? selectedInvestmentData : null}
+        isOpen={modalMode === 'new' || (modalMode === 'edit' && !!selectedInvestmentData)}
+        investment={modalMode === 'edit' ? selectedInvestmentData : undefined}
         onClose={handleCloseModal}
       />
 

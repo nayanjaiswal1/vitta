@@ -60,7 +60,7 @@ export interface FieldConfig<TFieldValues extends Record<string, any> = any> {
   readonly?: boolean;
   min?: number;
   max?: number;
-  step?: number;
+  step?: number | 'any';
   rows?: number;
   className?: string;
   grid?: {

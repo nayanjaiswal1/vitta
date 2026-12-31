@@ -1,5 +1,5 @@
 import { Edit, Trash2, TrendingUp } from 'lucide-react';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { useCurrency } from '@/hooks/useCurrency';
 import {
   EmptyState,
@@ -95,7 +95,7 @@ export function InvestmentsTable({
                     )}
                   </TableCell>
                   <TableCell className="whitespace-nowrap px-6 py-4 text-sm capitalize text-muted-foreground">
-                    {investment.type}
+                    {investment.instrument.replace(/_/g, ' ')}
                   </TableCell>
                   <TableCell className="whitespace-nowrap px-6 py-4 text-sm text-foreground">
                     {symbol()}
@@ -127,10 +127,7 @@ export function InvestmentsTable({
                     </span>
                   </TableCell>
                   <TableCell className="whitespace-nowrap px-6 py-4 text-sm text-muted-foreground">
-                    {format(
-                      new Date(investment.purchaseDate ?? investment.investmentDate),
-                      'MMM dd, yyyy',
-                    )}
+                    {format(parseISO(investment.purchaseDate), 'MMM dd, yyyy')}
                   </TableCell>
                   <TableCell className="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
                     <Button
